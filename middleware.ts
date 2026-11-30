@@ -75,6 +75,19 @@ function toSignIn(request: Request, url: URL, path: string): Response {
   return Response.redirect(new URL('/signin/?next=' + encodeURIComponent(next), url), 302);
 }
 
+function expired(): Response {
+  const html = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<title>Link expired — Risers Journey</title><style>' +
+    'body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f6f4ef;color:#1e2a33;font:16px/1.5 Inter,-apple-system,Segoe UI,sans-serif;padding:16px;box-sizing:border-box}' +
+    '.c{background:#fff;border:1px solid #e4e0d6;border-radius:16px;padding:28px 24px;max-width:420px;text-align:center}' +
+    'h1{font-size:1.35rem;margin:0 0 10px}p{margin:0 0 18px;color:#4a5560}' +
+    'a{display:inline-block;background:#1e2a33;color:#fff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:12px}' +
+    '</style></head><body><div class="c"><h1>This link has expired</h1>' +
+    '<p>Personal links aren’t used any more. Sign in with your name and PIN instead.</p>' +
+    '<a href="/signin/">Go to sign in</a></div></body></html>';
+  return new Response(html, { status: 410, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+}
+
 function home(url: URL): Response {
   return Response.redirect(new URL('/', url), 302);
 }
@@ -105,11 +118,16 @@ export default async function middleware(request: Request): Promise<Response> {
     return Response.redirect(new URL(url.pathname + '/' + url.search, url), 308);
   }
 
-  if (process.env.RJ_AUTH !== 'on') return pass();
-
   let path = url.pathname;
   try { path = decodeURIComponent(path); } catch { /* keep as is */ }
   path = path.replace(/\/{2,}/g, '/');
+
+  // The old personal links (eva-misty-bramble/ and the like) have expired,
+  // signed in or not, gate on or off.
+  const oldLink = /^\/([a-z]+)-[a-z]+-[a-z]+\/?(index\.html)?$/.exec(path);
+  if (oldLink && isKid(oldLink[1])) return expired();
+
+  if (process.env.RJ_AUTH !== 'on') return pass();
 
   if (HIDDEN.some((r) => r.test(path))) return new Response('Not found', { status: 404 });
   if (OPEN.some((r) => r.test(path))) return pass();
@@ -121,10 +139,6 @@ export default async function middleware(request: Request): Promise<Response> {
 
   const { device, user } = await readSession(secret, request.headers.get('cookie'));
   if (!device || !user) return toSignIn(request, url, path);
-
-  // The old personal links (eva-misty-bramble/ and the like) are retired.
-  const oldLink = /^\/([a-z]+)-[a-z]+-[a-z]+\/?(index\.html)?$/.exec(path);
-  if (oldLink && isKid(oldLink[1])) return home(url);
 
   if (user.r === 'kid' && kidBlocked(user, path, url)) {
     if (path.startsWith('/api/') || !isPage(request, path)) {
