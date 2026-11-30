@@ -205,9 +205,8 @@
   /* The weeks, one card each. editable: the side ticked here ("Your
      part", shown first and highlighted); the other sides are small cards
      beside it, read only. The header of each week sums up all three
-     (Parents ✓ · Aarav – · Staff ✓). This week, and an open week where
-     your part isn't ticked yet, start unfolded; the rest fold away and
-     open with a tap. */
+     (Parents ✓ · Aarav – · Staff ✓). Every week starts folded and opens
+     with a tap; an open week still missing your tick says so. */
   var MARK_TEXT = { yes: '✓ Done', no: 'Not this week' };
   function chip(v) { return '<span class="ci-mark ci-mark-' + (v || 'none') + '">' + (MARK_TEXT[v] || 'Not ticked') + '</span>'; }
 
@@ -230,7 +229,9 @@
       if (w.n === HOLIDAY_AFTER) box.appendChild(el('div', 'ci-holiday', 'December holidays &middot; 19 Dec – 4 Jan'));
 
       function drawSum() {
-        sum.innerHTML = !open ? '<span class="ci-later">Opens ' + fmt(w.start) + '</span>' : who.map(function (p) {
+        var needsMe = open && mine.some(function (p) { return !mark(state, w.start, p.id, staffWeeks); });
+        row.classList.toggle('needs-me', needsMe);
+        sum.innerHTML = !open ? '<span class="ci-later">Opens ' + fmt(w.start) + '</span>' : (needsMe ? '<span class="ci-need">Your tick needed</span>' : '') + who.map(function (p) {
           var v = mark(state, w.start, p.id, staffWeeks);
           return '<span class="ci-dot ci-dot-' + (v || 'none') + '" title="' + esc(p.label) + ': ' + (MARK_TEXT[v] || 'Not ticked') + '"><i>' + (v === 'yes' ? '✓' : v === 'no' ? '✗' : '–') + '</i>' + esc(p.label) + '</span>';
         }).join('');
@@ -238,8 +239,7 @@
       drawSum();
       if (!open) { head.disabled = true; return; }
 
-      var needsMe = mine.some(function (p) { return !mark(state, w.start, p.id, staffWeeks); });
-      var unfolded = isNow(w) || needsMe;
+      var unfolded = false;
       function fold() { row.classList.toggle('is-open', unfolded); head.setAttribute('aria-expanded', unfolded); }
       head.addEventListener('click', function () { unfolded = !unfolded; fold(); });
       fold();

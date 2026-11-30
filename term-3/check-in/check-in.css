@@ -97,3 +97,4 @@
 .ci-other p { margin: 6px 0 0; font-size: .88rem; color: var(--ink-soft); line-height: 1.45; }
 .ci-holiday { padding: 8px 16px; border-radius: 12px; background: var(--paper-soft); font-size: .82rem; font-weight: 600; color: var(--ink-soft); text-align: center; }
 @media (max-width: 560px) { .ci-sum { margin-left: 0; width: 100%; } .ci-week-head:not(:disabled)::after { position: absolute; right: 16px; } .ci-week-head { position: relative; padding-right: 34px; } }
+.ci-need { font-size: .78rem; font-weight: 700; color: #8a5a00; background: #fdf0d5; border-radius: 99px; padding: 4px 10px; }
