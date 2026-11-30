@@ -2,8 +2,8 @@
    facilitator. Then tap your name (a parent taps their child's) and type
    your 6-digit PIN.
    A facilitator's very first time: make their PIN with the set-up code.
-   A parent's very first time: show they're the family with their child's
-   PIN, then choose their own parent PIN. */
+   A parent's first time, or a forgotten parent PIN: show they're the
+   family with their child's PIN, then choose their own parent PIN. */
 (function () {
   var app = document.getElementById('si-app');
   var params = new URLSearchParams(location.search);
@@ -123,7 +123,7 @@
         '<button type="button" class="si-key is-quiet" data-k="cancel">Not me</button>' +
       '</div>' +
       '<p class="si-err" id="si-err"></p>' +
-      (role === 'parent' ? '<div class="si-links"><button class="si-link" type="button" id="si-first">First time here? Set up your parent PIN</button></div>' : ''), true);
+      (role === 'parent' ? '<div class="si-links"><button class="si-link" type="button" id="si-first">First time, or forgot your PIN? Set it with your child’s PIN</button></div>' : ''), true);
     if (role === 'parent') document.getElementById('si-first').onclick = function () { parentSetup(person); };
     var dots = app.querySelectorAll('.si-dot'), err = document.getElementById('si-err'), input = document.getElementById('si-pin');
     function draw() {
@@ -206,13 +206,14 @@
     };
   }
 
-  /* A parent's very first sign-in: their child's PIN shows they're the
-     family; then they choose their own parent PIN. */
+  /* A parent's PIN, first time or forgotten: their child's PIN shows
+     they're the family; then they choose their own parent PIN (a new one
+     replaces the old). */
   function parentSetup(person) {
     document.onkeydown = null;
     var name = esc(person.name);
     show(
-      '<div class="si-who"><span class="si-av">' + esc(person.name.charAt(0)) + '</span><h1>Set up your parent PIN</h1></div>' +
+      '<div class="si-who"><span class="si-av">' + esc(person.name.charAt(0)) + '</span><h1>Set your parent PIN</h1></div>' +
       '<p class="si-sub">First, type ' + name + '’s PIN (the one ' + name + ' signs in with), so we know you’re ' + name + '’s family. Then choose your own 6-digit parent PIN.</p>' +
       '<input id="si-cpin" class="si-field" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="' + name + '’s PIN">' +
       '<input id="si-p1" class="si-field" style="margin-top:10px" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="Your new parent PIN">' +

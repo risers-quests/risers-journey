@@ -13,8 +13,8 @@
                            set-up code (RJ_SETUP_CODE) -> set up
      POST signin           {role, id, pin}  role: kid, staff or parent
                            (a parent's id is their child's)
-     POST parent-setup     {id, childPin, pin}  a parent's first PIN: the
-                           child's PIN shows they're the family
+     POST parent-setup     {id, childPin, pin}  a parent's PIN, first time or
+                           forgotten: the child's PIN shows they're the family
      POST first-pin        {id, setupCode, pin}  a facilitator's first PIN
      POST ping             still here: a fresh 15 minutes
      POST signout          {device?: true} also forget this device
@@ -218,7 +218,7 @@ export default async function handler(req: Req, res: Res) {
       if (out.ok) return send(res, 200, { ok: true, role, id }, await userCookies(secret, String(device.d), role, id));
       if (out.nopin) return send(res, 400, { nopin: true, error: role === 'kid' ? 'You don’t have a PIN yet. Ask a facilitator to set one.' : role === 'parent' ? 'No parent PIN yet. Set one up first.' : 'You don’t have a PIN yet.' });
       if (out.locked) return send(res, 429, { error: lockedMessage(out.wait) });
-      return send(res, 400, { error: 'That PIN isn’t right.' + (out.left ? ' ' + out.left + ' tr' + (out.left === 1 ? 'y' : 'ies') + ' left.' : '') });
+      return send(res, 400, { error: 'That PIN isn’t right.' + (out.left ? ' ' + out.left + ' tr' + (out.left === 1 ? 'y' : 'ies') + ' left.' : '') + (role === 'parent' ? ' Forgot it? Set a new one with the link below.' : '') });
     }
 
     // First time only: a facilitator with no PIN yet makes their own, with
@@ -240,10 +240,10 @@ export default async function handler(req: Req, res: Res) {
       return send(res, 200, { ok: true, role: 'staff', id }, await userCookies(secret, String(device.d), 'staff', id));
     }
 
-    // A parent's first time: they show they're the family with their
-    // child's PIN (wrong tries count towards locking the child's name),
-    // then choose their own. Once set, this refuses; a forgotten parent
-    // PIN is cleared by a facilitator and set up again.
+    // A parent's PIN, the first time or when they've forgotten it: they
+    // show they're the family with their child's PIN (wrong tries count
+    // towards locking the child's name), then choose their own. Setting it
+    // again replaces the old one, so parents never need a facilitator.
     if (method === 'POST' && path === 'parent-setup') {
       if (!device) return send(res, 401, { error: 'Please reload the page and try again.' });
       const id = String(body.id || '').toLowerCase();
@@ -253,8 +253,6 @@ export default async function handler(req: Req, res: Res) {
       if (!pinOk('parent', pin)) return send(res, 400, { error: 'Your PIN is ' + PARENT_PIN_LENGTH + ' digits.' });
       if (easyPin(pin)) return send(res, 400, { error: 'Too easy to guess. Pick another.' });
       if (pin === childPin) return send(res, 400, { error: 'Choose a different PIN from your child’s.' });
-      const list = await store(secret, 'pin-list');
-      if ((list.set || []).indexOf('parent:' + id) !== -1) return send(res, 400, { error: 'This family already has a parent PIN. If you forgot it, ask a facilitator to clear it, then set it up again.' });
       const check = await store(secret, 'pin-check', { role: 'kid', id, pin: childPin });
       if (check.nopin) return send(res, 400, { error: 'Your child doesn’t have a PIN yet. Ask a facilitator.' });
       if (check.locked) return send(res, 429, { error: lockedMessage(check.wait) });

@@ -30,7 +30,7 @@
 
   var kidsSec = el('section', 'sg-sec', '<h2>Risers’ PINs</h2><p>Give each Riser a 6-digit PIN they’ll remember. Setting a new one replaces the old one and unlocks them if they were locked out after wrong tries. Don’t reuse the same PIN for everyone.</p><ul class="sg-list"><li class="sg-row">Loading…</li></ul>');
   var staffSec = el('section', 'sg-sec', '<h2>Facilitators’ PINs</h2><p>Change your own here; if a colleague forgot theirs, set them a new one.</p><ul class="sg-list"><li class="sg-row">Loading…</li></ul>');
-  var parentSec = el('section', 'sg-sec', '<h2>Parents’ PINs</h2><p>Parents set their own PIN the first time they sign in, using their child’s PIN to show they’re the family. If they forget it, clear it here and they set a new one the same way.</p><ul class="sg-list"><li class="sg-row">Loading…</li></ul>');
+  var parentSec = el('section', 'sg-sec', '<h2>Parents’ PINs</h2><p>Parents set their own PIN with their child’s PIN, the first time and whenever they forget it, so they don’t need you. Clear one only if a family says someone else set it.</p><ul class="sg-list"><li class="sg-row">Loading…</li></ul>');
   var logSec = el('section', 'sg-sec', '<h2>Recently refused</h2><p>Saves the data store turned down because a Riser’s page asked for something that isn’t theirs. If a Riser says their work won’t save, look here and tell whoever looks after the site.</p><div id="sg-log">Loading…</div>');
   [kidsSec, parentSec, staffSec, logSec].forEach(function (s) { wrap.appendChild(s); });
 
