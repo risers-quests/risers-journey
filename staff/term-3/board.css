@@ -678,3 +678,28 @@ button.qp-ck { font: inherit; text-align: left; border: 2px solid transparent; c
 .qh-open { align-self: flex-start; font-weight: 600; font-size: .88rem; color: var(--accent-dark); text-decoration: none; }
 .qh-open:hover { text-decoration: underline; }
 @media (max-width: 560px) { .qh-card { padding: 14px; } .qh-badge { display: none; } .qh-pics { grid-template-columns: 1fr 1fr; } }
+
+/* Parents' view of a team's quest (parentView in board.js). */
+.pv { display: flex; flex-direction: column; gap: 14px; max-width: 860px; }
+.pv .qp-hero { margin-bottom: 0; }
+.pv-make { margin: 10px 0 0 !important; color: var(--ink) !important; }
+.pv-sec { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 16px 20px; }
+.pv-sec h3 { font-family: var(--font-head); font-size: 1.05rem; margin: 0 0 10px; }
+.pv-sec p { margin: 0; line-height: 1.5; }
+.pv-small { font-size: .88rem; color: var(--ink-soft); }
+.pv-ok { color: var(--good); font-weight: 700; margin-bottom: 10px !important; }
+.pv-bar { height: 12px; background: var(--paper-soft, #f1f1ec); border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
+.pv-bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.pv-role { font-weight: 600; margin-bottom: 10px !important; }
+.pv-jobs { margin-top: 8px; }
+.pv-jobs b { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-faint); }
+.pv-jobs ul, .pv-stuck ul, .pv-past { margin: 4px 0 0; padding-left: 20px; }
+.pv-jobs li, .pv-stuck li, .pv-past li { margin: 3px 0; }
+.pv-job-done { color: var(--ink-soft); }
+.pv-job-done::marker { content: '✓  '; color: var(--good); }
+.pv-stuck { border-color: #e7b9ad; background: #fdf4f1; }
+.pv-stuck small, .pv-past small { color: var(--ink-faint); }
+.pv-stuck .pv-small { margin-top: 8px; }
+.pv-week { font-size: .85rem; color: var(--ink-soft); margin: 14px 0 8px; }
+.pv-week:first-of-type { margin-top: 0; }
+@media (max-width: 560px) { .pv-sec { padding: 14px 16px; } }

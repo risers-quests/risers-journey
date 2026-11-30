@@ -88,6 +88,8 @@
     group = Q.groupOf(me);
     if (!group) { location.replace('../index.html'); return; }
     var ME = group.kids.filter(function (k) { return k.toLowerCase() === me; })[0] || '';
+    // The name parents see (the test Riser is shown as Aarav).
+    var KID_NAME = ME === 'Tester' ? 'Aarav' : ME;
   } else {
     group = GROUPS.filter(function (g) { return g.id === params.get('group'); })[0] || GROUPS[0];
     // Staff land on the overview of every group unless a group is chosen.
@@ -247,7 +249,7 @@
     app.innerHTML = '';
     app.appendChild(el('div', 'dash-crumb', VIEW ? '<a href="../../index.html">&larr; Home</a>' : KID ? '<a href="../index.html">&larr; Term 3</a>' : '<a href="index.html">&larr; Term 3</a>'));
     app.appendChild(el('header', 'hd-page-head pb-head',
-      '<div><p class="hd-eyebrow">Term 3 Quest' + (KID ? ' &middot; ' + group.name + ': ' + group.kids.join(', ') : 's') + '</p><h1>' + (KID ? 'Our quest' : 'Quest boards') + '</h1></div>' +
+      '<div><p class="hd-eyebrow">Term 3 Quest' + (VIEW ? ' &middot; Team: ' + group.kids.map(function (k) { return k === 'Tester' ? 'Aarav' : k; }).join(', ') : KID ? ' &middot; ' + group.name + ': ' + group.kids.join(', ') : 's') + '</p><h1>' + (VIEW ? esc(KID_NAME) + '’s team quest' : KID ? 'Our quest' : 'Quest boards') + '</h1></div>' +
       '<span class="pb-status">Loading…</span>'));
     // Staff: the project list and approvals are a side page.
     if (!KID) app.querySelector('.pb-head').appendChild(el('a', 'bl-boards', 'All projects &amp; approvals &rarr;')).href = 'quests.html';
@@ -291,9 +293,9 @@
     main.innerHTML = '';
     main.classList.toggle('pb-past', !!PAST);
     if (PAST) { main.appendChild(pastBar()); if (!project(meta('project'))) return; }
-    else if (VIEW && !project(meta('project'))) { main.appendChild(el('div', 'pb-finish pb-finish-past', '<div><strong>No quest chosen yet</strong><span>The team’s quest will show here once they’ve chosen it.</span></div>')); return; }
+    else if (VIEW && !project(meta('project'))) { main.appendChild(el('div', 'pb-finish pb-finish-past', '<div><strong>The team is choosing their quest</strong><span>It will show here once they’ve chosen it.</span></div>')); return; }
     else if (!project(meta('project')) || changing) { main.appendChild(chooserView(project(meta('project')))); return; }
-    if (VIEW) main.appendChild(el('div', 'pb-finish pb-finish-past', '<div><strong>👀 View only</strong><span>This is the team’s board as it is now. The team makes the changes.</span></div>'));
+    if (VIEW) { main.appendChild(parentView()); window.scrollTo(0, y); return; }
     // A new own-quest idea from a team already on a quest: staff see it here.
     var idea = project('own');
     if (!KID && idea && idea.st === 'waiting' && meta('project') !== 'own') main.appendChild(ownEl(project(meta('project'))));
@@ -347,6 +349,97 @@
       setMeta('master' + w, this.value); draw();
     });
     return line;
+  }
+
+  /* ---------- parents: their child's quest at a glance ---------- */
+
+  /* What a Riser's parents see (VIEW) instead of the board: the quest, how
+     far along it is, their child's role and jobs, the team's goal this
+     week, what their child is stuck on, the photos, and the quests the team
+     has finished. Read only: no buttons, no other children's stand-ups or
+     jobs, no Look Back, plan, pack or facilitator notes. */
+  // Show what their child is stuck on only once it's been open this many days.
+  var STUCK_DAYS = 3;
+  function parentView() {
+    var b = project(meta('project')), c = CARDS[b.id], p = PACKS[b.id];
+    var due = deadline(), qw = questWeek(), f = finish();
+    var wrap = el('div', 'pv');
+
+    // The quest.
+    var when = !qw ? '' : qw.n < 1 ? 'Getting ready: the quest starts next week' : 'Quest week ' + qw.n + ' of ' + qw.of + (qw.n > qw.of ? ' (extra time)' : '');
+    wrap.appendChild(el('div', 'qp-hero',
+      '<div class="qp-ic">' + (c ? c.icon : b.own ? '💡' : '⭐') + '</div><div><h2>' + esc(b.title) + '</h2><p>' + esc(p ? p.goal : (c ? c.tag : b.what)) + '</p>' +
+      '<div class="qp-chips">' + (when ? '<span>📅 ' + when + '</span>' : '') + (due ? '<span>🎯 Ready by ' + Q.nice(due.date) + '</span>' : '') +
+      '<span>📚 ' + esc(c ? c.learn : b.learn) + '</span></div>' +
+      (b.make ? '<p class="pv-make"><b>What they’re making:</b> ' + esc(b.make) + '</p>' : '') + '</div>'));
+
+    // How far along: jobs done, and the facilitator's check once it's in.
+    var all = cards(), done = all.filter(function (x) { return x.col === 'done'; }).length;
+    var pct = all.length ? Math.round(done / all.length * 100) : 0;
+    wrap.appendChild(el('section', 'pv-sec',
+      '<h3>How it’s going</h3>' +
+      (f.ok ? '<p class="pv-ok">✓ Finished and checked by ' + esc(f.ok.by) + (f.ok.at ? ' on ' + niceDay(f.ok.at) : '') + '.</p>' : '') +
+      (all.length ? '<div class="pv-bar"><i style="width:' + pct + '%"></i></div><p class="pv-small">' + done + ' of ' + all.length + ' jobs done' + (f.total ? ' &middot; ' + f.ticked + ' of ' + f.total + ' “done looks like” checks ticked' : '') + '</p>'
+        : '<p class="pv-small">The team hasn’t put its jobs on the board yet.</p>')));
+
+    // Their child: role and jobs.
+    var roles = Q.ROLES[b.cat] || [], r = meta('role_' + ME), role = (r !== null && r !== undefined) ? roles[r] : null;
+    // Their own jobs (a job with no real words in its name is left out).
+    var minej = all.filter(function (x) { return owner(x) === ME && /[a-z]{2}/i.test(x.title || ''); });
+    var groups = [['doing', 'Doing now'], ['todo', 'This week'], ['done', 'Done']];
+    var me = el('section', 'pv-sec', '<h3>' + esc(KID_NAME) + '’s part</h3>' +
+      (role ? '<p class="pv-role">' + role.icon + ' ' + esc(role.name) + '</p>' : ''));
+    var any = false;
+    groups.forEach(function (g) {
+      var list = minej.filter(function (x) { return (x.col || 'backlog') === g[0] && (g[0] !== 'done' || x.doneWeek === sprint()); });
+      if (!list.length) return;
+      any = true;
+      me.insertAdjacentHTML('beforeend', '<div class="pv-jobs"><b>' + g[1] + '</b><ul>' + list.map(function (x) {
+        return '<li class="pv-job-' + g[0] + '">' + esc(x.title) + '</li>';
+      }).join('') + '</ul></div>');
+    });
+    if (!any) me.insertAdjacentHTML('beforeend', '<p class="pv-small">No jobs for ' + esc(KID_NAME) + ' this week yet.</p>');
+    wrap.appendChild(me);
+
+    // The team's goal this week (set at last week's Look Back).
+    var goal = (state.checkins['w' + (sprint() - 1)] || {}).next;
+    if (goal) wrap.appendChild(el('section', 'pv-sec', '<h3>The team’s goal this week</h3><p>' + esc(goal) + '</p>'));
+
+    // What their child is stuck on, once it's been open a few days.
+    var old = Date.now() - STUCK_DAYS * 86400e3;
+    var stuck = openBlockers().filter(function (x) { return (x.who || []).indexOf(ME) !== -1 && x.at && x.at < old; });
+    if (stuck.length) wrap.appendChild(el('section', 'pv-sec pv-stuck', '<h3>🚩 ' + esc(KID_NAME) + ' is stuck on</h3><ul>' + stuck.map(function (x) {
+      return '<li>' + esc(x.what) + ' <small>since ' + niceDay(new Date(x.at).toISOString()) + '</small></li>';
+    }).join('') + '</ul><p class="pv-small">Their facilitator knows. If you can help at home (materials, a question to talk through), it’s welcome.</p>'));
+
+    // Photos, newest week first.
+    var weeks = {};
+    photoList().forEach(function (x) { weeks[x.w] = 1; });
+    var ws = Object.keys(weeks).map(Number).sort(function (a, b2) { return b2 - a; });
+    var ph = el('section', 'pv-sec', '<h3>📸 Photos</h3>');
+    if (!ws.length) ph.insertAdjacentHTML('beforeend', '<p class="pv-small">No photos yet.</p>');
+    ws.forEach(function (n) {
+      var list = photoList(n).sort(function (a, b2) { return (a.order || 0) - (b2.order || 0); });
+      ph.appendChild(el('h4', 'pv-week', esc(photoWeekName(n))));
+      var grid = el('div', 'ph-grid');
+      list.forEach(function (x) {
+        var fig = el('figure', 'ph-card');
+        var im = photoImg(x);
+        im.addEventListener('click', function () { viewPhoto(x); });
+        fig.appendChild(im);
+        fig.appendChild(el('figcaption', '', '<span>' + esc(x.cap) + '</span><small>' + esc(x.by || '') + '</small>'));
+        grid.appendChild(fig);
+      });
+      ph.appendChild(grid);
+    });
+    wrap.appendChild(ph);
+
+    // Quests the team has finished.
+    var fin = past();
+    if (fin.length) wrap.appendChild(el('section', 'pv-sec', '<h3>🏁 Quests finished</h3><ul class="pv-past">' + fin.slice().reverse().map(function (x) {
+      return '<li><b>' + esc(x.title || 'A quest') + '</b>' + (x.closedAt ? ' <small>finished ' + niceDay(x.closedAt) + '</small>' : '') + '</li>';
+    }).join('') + '</ul>'));
+    return wrap;
   }
 
   /* ---------- closing the quest ---------- */
