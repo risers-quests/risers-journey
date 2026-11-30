@@ -60,8 +60,17 @@
   Q.day = day;
   Q.iso = iso;
   Q.nice = function (d) { return (typeof d === 'string' ? day(d) : d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
+  /* The test Riser (tester, "Aarav") gets a private copy of Group 3's
+     board, saved under their own id, so trying things out never touches a
+     real team's board. Not in GROUPS, so staff pages don't list it. Their
+     name on the board is "Tester" (a name there must match the id). */
+  Q.TEST_GROUP = { id: 'tester', name: 'Test group', kids: ['Tester', 'Owen', 'Gabby'] };
+  Q.LEVELS.tester = Q.LEVELS.g3;
+  Q.TIMES.tester = { mon: Q.TIMES.g3.mon, wed: Q.TIMES.g3.wed, tue: { Tester: Q.TIMES.g3.tue.Shalom, Owen: Q.TIMES.g3.tue.Owen, Gabby: Q.TIMES.g3.tue.Gabby } };
+
   Q.groupOf = function (kid) {
     var k = String(kid || '').toLowerCase();
+    if (k === 'tester') return Q.TEST_GROUP;
     return Q.GROUPS.filter(function (g) { return g.kids.some(function (n) { return n.toLowerCase() === k; }); })[0] || null;
   };
   Q.weeksFor = function (b) { return b.weeks || Q.WEEKS_BY_LEVEL[b.level] || 6; };
