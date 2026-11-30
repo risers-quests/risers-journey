@@ -93,3 +93,6 @@ a.hd-tile:hover .hd-tile-go { color: var(--accent); transform: translateX(3px); 
   .hd-tile-ico { width: 44px; height: 44px; border-radius: 13px; }
   .hd-welcome { padding: 8px 0 22px; }
 }
+
+/* Parents home: a quiet line under the tiles. */
+.hd-note { color: var(--ink-faint, #6b7680); font-size: .92rem; margin: 18px 0 0; }

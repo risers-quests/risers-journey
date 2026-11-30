@@ -77,6 +77,10 @@
   // A Riser (term-3/quest/index.html sets PB_KID_MODE) sees only their own
   // group; staff pick any.
   var KID = !!window.PB_KID_MODE;
+  // A Riser's parents (their own sign-in): their child's team board, to
+  // look at only. Nothing is saved, and the Look Back (the team's notes to
+  // each other) stays with the team.
+  var VIEW = KID && !!(window.RJ_SESSION && window.RJ_SESSION.role === 'parent');
   var group;
   if (KID) {
     var me = null;
@@ -190,7 +194,7 @@
     if (s) { s.textContent = text; s.className = 'pb-status ' + (cls || ''); }
   }
   function changed() {
-    if (PAST) return;   // a closed quest is read-only
+    if (PAST || VIEW) return;   // a closed quest, or a parent looking: read-only
     dirty = true;
     setStatus('Saving…');
     if (saveTimer) clearTimeout(saveTimer);
@@ -241,7 +245,7 @@
 
   function render() {
     app.innerHTML = '';
-    app.appendChild(el('div', 'dash-crumb', KID ? '<a href="../index.html">&larr; Term 3</a>' : '<a href="index.html">&larr; Term 3</a>'));
+    app.appendChild(el('div', 'dash-crumb', VIEW ? '<a href="../../index.html">&larr; Home</a>' : KID ? '<a href="../index.html">&larr; Term 3</a>' : '<a href="index.html">&larr; Term 3</a>'));
     app.appendChild(el('header', 'hd-page-head pb-head',
       '<div><p class="hd-eyebrow">Term 3 Quest' + (KID ? ' &middot; ' + group.name + ': ' + group.kids.join(', ') : 's') + '</p><h1>' + (KID ? 'Our quest' : 'Quest boards') + '</h1></div>' +
       '<span class="pb-status">Loading…</span>'));
@@ -287,17 +291,19 @@
     main.innerHTML = '';
     main.classList.toggle('pb-past', !!PAST);
     if (PAST) { main.appendChild(pastBar()); if (!project(meta('project'))) return; }
+    else if (VIEW && !project(meta('project'))) { main.appendChild(el('div', 'pb-finish pb-finish-past', '<div><strong>No quest chosen yet</strong><span>The team’s quest will show here once they’ve chosen it.</span></div>')); return; }
     else if (!project(meta('project')) || changing) { main.appendChild(chooserView(project(meta('project')))); return; }
+    if (VIEW) main.appendChild(el('div', 'pb-finish pb-finish-past', '<div><strong>👀 View only</strong><span>This is the team’s board as it is now. The team makes the changes.</span></div>'));
     // A new own-quest idea from a team already on a quest: staff see it here.
     var idea = project('own');
     if (!KID && idea && idea.st === 'waiting' && meta('project') !== 'own') main.appendChild(ownEl(project(meta('project'))));
     if (!PAST) main.appendChild(topLine());
     // Checked by a facilitator: close it, on every tab.
-    if (!PAST && finish().ok) main.appendChild(closeBar());
+    if (!PAST && !VIEW && finish().ok) main.appendChild(closeBar());
     // A closed quest: the parts that still make sense (the Board, Stand-up
     // and Look Back only show this school week).
     var shownTabs = PAST ? TABS.filter(function (t) { return ['pack', 'plan', 'photos'].indexOf(t[0]) !== -1; })
-      : TABS.filter(function (t) { return t[0] !== 'history' || past().length; });
+      : TABS.filter(function (t) { return (t[0] !== 'history' || past().length) && !(VIEW && t[0] === 'checkin'); });
     if (shownTabs.map(function (t) { return t[0]; }).indexOf(tab) === -1) tab = PAST ? 'pack' : 'board';
     var tabs = el('div', 'pb-tabs');
     var nb = PAST ? 0 : openBlockers().length;
@@ -313,7 +319,8 @@
     });
     main.appendChild(tabs);
     main.appendChild(tab === 'pack' ? packView() : tab === 'plan' ? planView() : tab === 'standup' ? standupView() : tab === 'checkin' ? checkinView() : tab === 'photos' ? photosView() : tab === 'history' ? historyEl() : boardView());
-    if (PAST) Array.prototype.forEach.call(main.querySelectorAll('.pb-tabs ~ * input, .pb-tabs ~ * textarea, .pb-tabs ~ * select'), function (x) { x.disabled = true; });
+    if (PAST || VIEW) Array.prototype.forEach.call(main.querySelectorAll('.pb-tabs ~ * input, .pb-tabs ~ * textarea, .pb-tabs ~ * select'), function (x) { x.disabled = true; });
+    if (VIEW) Array.prototype.forEach.call(main.querySelectorAll('.ph-add'), function (x) { x.remove(); });
     window.scrollTo(0, y);
   }
 
@@ -1766,6 +1773,7 @@
           save.disabled = true; msg.textContent = 'Uploading…';
           var id = uid();
           // The picture first, so the board never lists a photo that isn't there.
+          if (VIEW) return;
           window.eot2Save('term-3', group.id, 'photo-' + id, { img: data, by: ME || 'staff', u: now() }).then(function (res) {
             if (!res.ok) { save.disabled = false; msg.textContent = 'Not uploaded: check the connection and try again.'; return; }
             pics[id] = data;

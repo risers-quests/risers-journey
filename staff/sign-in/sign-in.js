@@ -30,8 +30,9 @@
 
   var kidsSec = el('section', 'sg-sec', '<h2>Risers’ PINs</h2><p>Give each Riser a 6-digit PIN they’ll remember. Setting a new one replaces the old one and unlocks them if they were locked out after wrong tries. Don’t reuse the same PIN for everyone.</p><ul class="sg-list"><li class="sg-row">Loading…</li></ul>');
   var staffSec = el('section', 'sg-sec', '<h2>Facilitators’ PINs</h2><p>Change your own here; if a colleague forgot theirs, set them a new one.</p><ul class="sg-list"><li class="sg-row">Loading…</li></ul>');
+  var parentSec = el('section', 'sg-sec', '<h2>Parents’ PINs</h2><p>Parents set their own PIN the first time they sign in, using their child’s PIN to show they’re the family. If they forget it, clear it here and they set a new one the same way.</p><ul class="sg-list"><li class="sg-row">Loading…</li></ul>');
   var logSec = el('section', 'sg-sec', '<h2>Recently refused</h2><p>Saves the data store turned down because a Riser’s page asked for something that isn’t theirs. If a Riser says their work won’t save, look here and tell whoever looks after the site.</p><div id="sg-log">Loading…</div>');
-  [kidsSec, staffSec, logSec].forEach(function (s) { wrap.appendChild(s); });
+  [kidsSec, parentSec, staffSec, logSec].forEach(function (s) { wrap.appendChild(s); });
 
   function rows(sec, role, people, set, locked) {
     var len = 6;
@@ -60,13 +61,38 @@
     });
   }
 
+  function parentRows(kids, set, locked) {
+    var ul = parentSec.querySelector('.sg-list');
+    ul.innerHTML = kids.map(function (k) {
+      var key = 'parent:' + k.id, has = set.indexOf(key) !== -1;
+      var tag = locked.indexOf(key) !== -1 ? '<span class="sg-tag is-locked">Locked for now</span>'
+        : has ? '<span class="sg-tag">Set up</span>' : '<span class="sg-tag is-none">Not set up yet</span>';
+      return '<li class="sg-row" data-id="' + esc(k.id) + '"><span class="sg-name">' + esc(k.name) + '’s family</span>' + tag +
+        (has ? '<form><button class="sg-btn is-quiet" type="submit">Clear PIN</button></form>' : '') + '<span class="sg-msg"></span></li>';
+    }).join('');
+    Array.prototype.forEach.call(ul.querySelectorAll('.sg-row form'), function (form) {
+      var li = form.parentNode, msg = li.querySelector('.sg-msg');
+      form.onsubmit = function (e) {
+        e.preventDefault();
+        var name = li.querySelector('.sg-name').textContent;
+        if (!confirm('Clear the parent PIN for ' + name + '? They’ll set a new one with their child’s PIN.')) return;
+        api('pin-clear', { role: 'parent', id: li.getAttribute('data-id') }).then(function (r) {
+          if (r.ok) { form.remove(); var t = li.querySelector('.sg-tag'); t.className = 'sg-tag is-none'; t.textContent = 'Not set up yet'; msg.textContent = 'Cleared.'; }
+          else { msg.className = 'sg-msg is-err'; msg.textContent = r.error || 'Not cleared.'; }
+        });
+      };
+    });
+  }
+
   api('pins').then(function (r) {
     if (!r.ok) {
       kidsSec.querySelector('.sg-list').innerHTML = '<li class="sg-row sg-err">' + esc(r.error || 'Couldn’t load.') + '</li>';
       staffSec.querySelector('.sg-list').innerHTML = '';
+      parentSec.querySelector('.sg-list').innerHTML = '';
       return;
     }
     rows(kidsSec, 'kid', r.kids, r.set, r.locked);
+    parentRows(r.kids, r.set, r.locked);
     rows(staffSec, 'staff', r.staff, r.set, r.locked);
   });
 

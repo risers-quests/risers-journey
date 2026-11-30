@@ -130,7 +130,20 @@
 
   // Grouped: this term, Skill Check, Risers / my tools, past terms.
   // noTab: left out of the phone's bottom tab bar (it has little room).
-  var NAV = isStaff ? [
+  // A Riser's parents (assets/session.js): their own, shorter menu.
+  var isParent = !isStaff && !!(window.RJ_SESSION && window.RJ_SESSION.role === 'parent');
+  var NAV = isParent ? [
+    { label: 'Home', href: root + 'index.html', icon: 'home', match: /\/(index\.html)?$/, exact: true },
+    { section: 'Each week' },
+    { label: 'Weekly Check-in', href: root + 'term-3/check-in/index.html', icon: 'check', short: 'Check-in', match: /\/term-3\/check-in\// },
+    { section: 'Term 3' },
+    { label: 'Quest board', href: root + 'term-3/quest/index.html', icon: 'skills', short: 'Quest', match: /\/term-3\/quest\// },
+    { label: 'Schedule', href: root + 'term-3/schedule/index.html', icon: 'clock', short: 'Schedule', match: /\/term-3\/schedule\//, noTab: true },
+    { label: 'Skill Check reports', href: root + 'diagnostic/index.html?child=' + encodeURIComponent(kidKey), icon: 'paper', short: 'Reports', match: /\/diagnostic\// },
+    { section: 'Conferences' },
+    { label: 'Term 2', href: root + 'end-of-term-2/mom/index.html', icon: 'term', short: 'Term 2', match: /\/end-of-term-2\//, noTab: true },
+    { label: 'Term 1', href: root + 'term-1-conference/index.html', icon: 'conf', short: 'Term 1', match: /\/term-1-conference\//, noTab: true }
+  ] : isStaff ? [
     // Only the staff Home itself (not end-of-term-2/staff/ and the like).
     { label: 'Home', href: root + 'staff/index.html', icon: 'home', match: new RegExp('^' + new URL(root, location.href).pathname + 'staff/(index\\.html)?$') },
     { section: 'This term' },
@@ -177,7 +190,9 @@
     var v = null;
     try { v = localStorage.getItem(isStaff ? STAFF_KEY : KID_KEY); } catch (e) {}
     if (!v) return null;
-    return v.charAt(0).toUpperCase() + v.slice(1);
+    var n = v.charAt(0).toUpperCase() + v.slice(1);
+    if (!isStaff && window.RJ_SESSION && window.RJ_SESSION.role === 'parent') return n + '’s family';
+    return n;
   }
 
   function navHtml(compact) {
@@ -242,11 +257,11 @@
       shell.innerHTML =
         '<aside class="lh-side">' +
           logo +
-          '<div class="lh-side-title">Risers Journey<span>' + (isStaff ? 'Staff workspace' : 'Student portal') + '</span></div>' +
+          '<div class="lh-side-title">Risers Journey<span>' + (isStaff ? 'Staff workspace' : isParent ? 'For parents' : 'Student portal') + '</span></div>' +
           '<nav class="lh-nav" aria-label="Main">' + navHtml(false) + '</nav>' +
           '<div class="lh-profile">' +
             '<span class="lh-avatar">' + initial + '</span>' +
-            '<span class="lh-profile-name">' + name + '<small>' + (isStaff ? 'Facilitator' : 'Riser') + '</small></span>' +
+            '<span class="lh-profile-name">' + name + '<small>' + (isStaff ? 'Facilitator' : isParent ? 'Parent' : 'Riser') + '</small></span>' +
             '<a href="#" class="lh-logout" title="Log out" aria-label="Log out">' + svg('logout') + '</a>' +
           '</div>' +
         '</aside>' +
@@ -322,7 +337,7 @@
     sheet.hidden = true;
     sheet.innerHTML = '<div class="lh-sheet-bg"></div><div class="lh-sheet-panel" role="dialog" aria-label="Your account">' +
       '<div class="lh-sheet-grab"></div>' +
-      '<div class="lh-sheet-who"><span class="lh-avatar">' + name.charAt(0) + '</span><span><b>' + name + '</b><small>' + (isStaff ? 'Facilitator' : 'Riser') + ' · LifeHub</small></span></div>' +
+      '<div class="lh-sheet-who"><span class="lh-avatar">' + name.charAt(0) + '</span><span><b>' + name + '</b><small>' + (isStaff ? 'Facilitator' : isParent ? 'Parent' : 'Riser') + ' · LifeHub</small></span></div>' +
       '<div class="lh-sheet-list"><a class="lh-sheet-row" href="' + root + (isStaff ? 'staff/index.html' : 'index.html') + '">' + svg('home') + 'Home</a>' +
       '<a class="lh-sheet-row is-danger lh-sheet-out" href="#">' + svg('logout') + 'Log out</a></div>' +
       '<button type="button" class="lh-sheet-row lh-sheet-close">Close</button></div>';

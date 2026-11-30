@@ -10,7 +10,8 @@
      rj_store  a short pass for the data store (the Cloudflare Worker),
                readable by the pages; the Worker checks it and only lets a
                Riser touch their own records
-     rj_who    "kid:eva" / "staff:jeran", for the pages to show names
+     rj_who    "kid:eva" / "staff:jeran" / "parent:eva" (Eva's parents),
+               for the pages to show names
    The first three are signed with AUTH_SECRET (a Vercel setting, never in
    the code), so they can't be made up or changed. */
 
@@ -37,13 +38,15 @@ export const STAFF: { id: string; name: string }[] = [
   { id: 'blessy', name: 'Blessy' }
 ];
 
-export type Role = 'kid' | 'staff';
+// A parent signs in as their child's family: id is the child's id.
+export type Role = 'kid' | 'staff' | 'parent';
 
 export const DEVICE_DAYS = 365;
 export const IDLE_MINUTES = 15;
 export const STORE_HOURS = 12;
 export const KID_PIN_LENGTH = 6;
 export const STAFF_PIN_LENGTH = 6;
+export const PARENT_PIN_LENGTH = 6;
 
 export function isKid(id: string): boolean { return KIDS.some((k) => k.id === id); }
 export function isStaff(id: string): boolean { return STAFF.some((s) => s.id === id); }
@@ -141,7 +144,7 @@ export async function readSession(secret: string, cookieHeader: string | null | 
   const device = await verify(secret, readCookie(cookieHeader, 'rj_dev'), 'dev');
   let user = device ? await verify(secret, readCookie(cookieHeader, 'rj_user'), 'user') : null;
   if (user && user.d !== device!.d) user = null;
-  if (user && !(user.r === 'kid' ? isKid(String(user.k)) : user.r === 'staff' ? isStaff(String(user.k)) : false)) user = null;
+  if (user && !(user.r === 'kid' || user.r === 'parent' ? isKid(String(user.k)) : user.r === 'staff' ? isStaff(String(user.k)) : false)) user = null;
   return { device, user };
 }
 

@@ -1,7 +1,6 @@
-/* Risers Journey home. A Riser signs in by opening their own link (their
-   name plus two words, a folder at the site root), which remembers them on
-   this device; there's no name to type, so nobody can open someone else's
-   work. Then a calm launchpad: a greeting and one tile per category. */
+/* Risers Journey home, once signed in (signin/): a Riser's launchpad (a
+   greeting and one tile per category), or, for a Riser's parents, the
+   parents' home (renderParent). */
 (function () {
   var KID_KEY = 'imm-l3-kid';
 
@@ -24,8 +23,8 @@
     app.innerHTML = '';
     app.appendChild(el('div', 'name-gate',
       '<h1>Risers Journey</h1>' +
-      '<p>Open your own Risers Journey link to see your quests and your term.</p>' +
-      '<p class="gate-msg">Don’t have it? Ask your facilitator.</p>'));
+      '<p>Sign in to see your quests and your term.</p>' +
+      '<p><a href="/signin/">Sign in</a>: Riser, parent or facilitator.</p>'));
   }
 
   // Tools added for one Riser only, keyed by their sign-in name.
@@ -58,13 +57,39 @@
     ])));
   }
 
+  // A Riser's parents: the Weekly Check-in first (theirs to tick), then
+  // their child's Term 3, Skill Check reports and conferences, to read.
+  function renderParent(kidEntry, kidKey) {
+    var app = document.getElementById('app');
+    var name = escapeHtml(kidEntry.displayName);
+    app.innerHTML = '';
+    app.appendChild(el('header', 'hd-welcome',
+      '<p class="hd-eyebrow">' + new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + '</p>' +
+      '<h1>Welcome, ' + name + '’s family</h1>' +
+      '<p>Tick this week’s check-in, and see how ' + name + ' is getting on.</p>'));
+    app.appendChild(el('div', 'hd-groups', window.LH_tileGroups([
+      { title: 'Each week', tiles: [
+        { title: 'Weekly Check-in', desc: 'Tick your part of what you agreed at the Term 2 Conference, with a short note.', href: 'term-3/check-in/index.html', icon: 'check', tone: 'amber' }] },
+      { title: name + '’s Term 3', tiles: [
+        { title: 'Quest board', desc: name + '’s team project: their plan, board and photos. To look at.', href: 'term-3/quest/index.html', icon: 'skills', tone: 'green' },
+        { title: 'Schedule', desc: name + '’s week at LifeHub, day by day.', href: 'term-3/schedule/index.html', icon: 'clock', tone: 'violet' },
+        { title: 'Skill Check reports', desc: 'What ' + name + ' has got, and what to work on next.', href: 'diagnostic/index.html?child=' + encodeURIComponent(kidKey), icon: 'paper', tone: 'rose' }] },
+      { title: 'Conferences', tiles: [
+        { title: 'Term 2 Conference', desc: 'The notes from your conference, and what you agreed for Term 3.', href: 'end-of-term-2/mom/index.html', icon: 'term', tone: 'slate' },
+        { title: 'Term 1 Conference', desc: 'What we talked about at the Term 1 conference.', href: 'term-1-conference/index.html', icon: 'conf', tone: 'violet' }] }
+    ])));
+    app.appendChild(el('p', 'hd-note', 'The Term 3 Conference notes will be here after the conference in January.'));
+  }
+
   function init() {
     // Signed in as a facilitator: their home is the staff one.
     if (window.RJ_SESSION && window.RJ_SESSION.role === 'staff') { location.replace('staff/'); return; }
     var roster = window.DASHBOARD_ROSTER || {};
     var kid = null;
     try { kid = (localStorage.getItem(KID_KEY) || '').toLowerCase(); } catch (e) {}
-    if (kid && roster[kid]) {
+    if (kid && roster[kid] && window.RJ_SESSION && window.RJ_SESSION.role === 'parent') {
+      renderParent(roster[kid], kid);
+    } else if (kid && roster[kid]) {
       renderHome(roster[kid], kid);
     } else {
       showGate();

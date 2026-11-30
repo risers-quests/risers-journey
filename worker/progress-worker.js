@@ -488,6 +488,9 @@ async function handleFile(request, env, url, cors) {
 // the site's server know. The pass says who it is for:
 //   r: 'kid'   a Riser: only their own records (rules in kidAllowed)
 //   r: 'staff' a facilitator: everything
+//   r: 'parent' a Riser's parents (k is the child): read their child's
+//              records and team quest board; write only the Weekly
+//              Check-in (rules in parentAllowed)
 //   t: 'server' the site's own server: everything, plus /auth
 // The old shared key (SITE_KEY) still works while LEGACY_KEY is "on", so
 // nothing breaks before the sign-in is switched on; turn it off then.
@@ -530,6 +533,7 @@ async function readPass(env, token) {
   if (c.t === 'server') return { role: 'server' };
   if (c.t === 'store' && c.r === 'staff') return { role: 'staff', id: String(c.k) };
   if (c.t === 'store' && c.r === 'kid' && SAFE_SEGMENT.test(String(c.k))) return { role: 'kid', id: String(c.k) };
+  if (c.t === 'store' && c.r === 'parent' && SAFE_SEGMENT.test(String(c.k))) return { role: 'parent', id: String(c.k) };
   return null;
 }
 
@@ -571,6 +575,23 @@ function kidAllowed(me, path, method, url, body) {
     if (method === 'GET' && /^reflect-w\d+$/.test(week) && team.indexOf(kid) !== -1) return true;
   }
   return kid === 'staff' && method === 'GET'; // shared staff records (approvals, papers): read only; anyone else's: no
+}
+
+// A Riser's parents (child = the Riser's id): read their child's records
+// (not the staff-only ones), the child's team quest board, and the shared
+// staff records the pages read; write only the Weekly Check-in.
+function parentAllowed(child, path, method, url, body) {
+  const src = method === 'POST' && path === '/sync' ? body : null;
+  const pick = (k) => String(src ? (src[k] || '') : (url.searchParams.get(k) || '')).toLowerCase();
+  const kid = pick('kid'), week = pick('week');
+  if (path === '/status' || path === '/rating') return method === 'GET' && kid === child;
+  if (path === '/file') return method === 'GET' && kid === child;
+  if (path !== '/sync') return false;
+  if (method === 'POST') return kid === child && week === 'term3-agreements';
+  if (method !== 'GET') return false;
+  if (kid === child) return !STAFF_ONLY_WEEKS.some((r) => r.test(week));
+  if (pick('group') === 'term-3' && (T3_GROUPS[kid] || []).indexOf(child) !== -1) return true;
+  return kid === 'staff';
 }
 
 async function logRefusal(env, entry) {
@@ -622,7 +643,7 @@ async function handleAuth(request, env, cors) {
   if (request.method !== 'POST') return json({ error: 'method not allowed' }, 405, cors);
   let b;
   try { b = await request.json(); } catch (e) { return json({ error: 'bad json' }, 400, cors); }
-  const role = b.role === 'staff' ? 'staff' : 'kid';
+  const role = b.role === 'staff' ? 'staff' : b.role === 'parent' ? 'parent' : 'kid';
   const id = String(b.id || '').toLowerCase();
   if (b.id !== undefined && !SAFE_SEGMENT.test(id)) return json({ error: 'bad id' }, 400, cors);
   const pinKey = 'auth::pin::' + role + '::' + id, lockKey = 'auth::lock::' + role + '::' + id;
@@ -633,6 +654,11 @@ async function handleAuth(request, env, cors) {
       if (!/^\d{4,8}$/.test(String(b.pin || ''))) return json({ ok: false, error: 'bad pin' }, 400, cors);
       const salt = randomSalt();
       await putJson(env, pinKey, { salt, hash: await hmac(env, 'pin|' + role + '|' + id + '|' + salt + '|' + b.pin), at: new Date().toISOString() });
+      await deleteRecord(env, lockKey);
+      return json({ ok: true }, 200, cors);
+    }
+    case 'pin-clear': {
+      await deleteRecord(env, pinKey);
       await deleteRecord(env, lockKey);
       return json({ ok: true }, 200, cors);
     }
@@ -762,11 +788,12 @@ export default {
       return json({ error: 'Term 2 is finished: its quests are sealed' }, 403, cors);
     }
 
-    if (who.role === 'kid') {
-      if (!kidAllowed(who.id, path, request.method, url, body)) {
+    if (who.role === 'kid' || who.role === 'parent') {
+      const allowed = who.role === 'kid' ? kidAllowed(who.id, path, request.method, url, body) : parentAllowed(who.id, path, request.method, url, body);
+      if (!allowed) {
         const src = body || {};
         await logRefusal(env, {
-          who: who.id, path, method: request.method,
+          who: (who.role === 'parent' ? 'parent of ' : '') + who.id, path, method: request.method,
           group: String(src.group || url.searchParams.get('group') || ''),
           kid: String(src.kid || url.searchParams.get('kid') || ''),
           week: String(src.week || url.searchParams.get('week') || url.searchParams.get('slot') || '')

@@ -83,3 +83,16 @@
   .si-card { padding: 24px 18px 22px; }
   .si-names { grid-template-columns: 1fr 1fr; }
 }
+
+/* First screen: I'm a Riser / a parent / a facilitator. */
+.si-roles { display: grid; gap: 10px; margin-top: 18px; }
+.si-role {
+  display: block; width: 100%; text-align: left; cursor: pointer;
+  font: inherit; color: var(--ink);
+  background: var(--paper); border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  padding: 16px 18px; min-height: 64px;
+}
+.si-role:hover, .si-role:focus-visible { border-color: var(--brand-green); background: var(--accent-soft); outline: none; }
+.si-role strong { display: block; font: 600 1.1rem var(--font-head); }
+.si-role span { display: block; color: var(--ink-soft); font-size: .92rem; margin-top: 2px; }
+.si-field::placeholder { letter-spacing: normal; text-transform: none; font: 500 1rem var(--font-body); }

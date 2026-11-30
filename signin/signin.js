@@ -1,12 +1,16 @@
-/* Risers Journey sign-in page: tap your name, type your 6-digit PIN.
-   A facilitator's very first time: make their PIN with the set-up code. */
+/* Risers Journey sign-in page. First: I'm a Riser / a parent / a
+   facilitator. Then tap your name (a parent taps their child's) and type
+   your 6-digit PIN.
+   A facilitator's very first time: make their PIN with the set-up code.
+   A parent's very first time: show they're the family with their child's
+   PIN, then choose their own parent PIN. */
 (function () {
   var app = document.getElementById('si-app');
   var params = new URLSearchParams(location.search);
   var state = null;
 
   // Whoever was here before is gone: forget their name on this device.
-  try { localStorage.removeItem('imm-l3-kid'); localStorage.removeItem('rj-staff-name'); } catch (e) {}
+  try { localStorage.removeItem('imm-l3-kid'); localStorage.removeItem('rj-staff-name'); localStorage.removeItem('rj-parent'); } catch (e) {}
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -33,6 +37,7 @@
       // A facilitator asking for the Risers' home goes to the staff home.
       if (role === 'staff' && /^\/(index\.html)?(\?|$)/.test(next)) return '/staff/';
       if (role === 'staff' || !/^\/staff(\/|$)/.test(next)) return next;
+      // A parent only goes on to their own pages; the gate takes them home otherwise.
     }
     return role === 'staff' ? '/staff/' : '/';
   }
@@ -54,48 +59,61 @@
       } else if (s.user) {
         location.replace(destination(s.user.role));
       } else {
-        pickName('kid');
+        chooseRole();
       }
     });
   }
 
   /* ---------- who's using it ---------- */
 
+  var ROLES = [
+    { id: 'kid', label: 'I’m a Riser', sub: 'See your quests, your week and your term.' },
+    { id: 'parent', label: 'I’m a parent', sub: 'Your weekly check-in, and how your child is getting on.' },
+    { id: 'staff', label: 'I’m a facilitator', sub: 'The staff workspace.' }
+  ];
+
+  function chooseRole() {
+    document.onkeydown = null;
+    var idle = params.get('idle') === '1';
+    show(
+      (idle ? '<p class="si-ok">You were signed out after ' + (state.idleMinutes || 15) + ' quiet minutes.</p>' : '') +
+      '<h1>Welcome to Risers Journey</h1>' +
+      '<p class="si-sub">Who’s signing in?</p>' +
+      '<div class="si-roles">' + ROLES.map(function (r) {
+        return '<button type="button" class="si-role" data-role="' + r.id + '"><strong>' + r.label + '</strong><span>' + r.sub + '</span></button>';
+      }).join('') + '</div>', true);
+    Array.prototype.forEach.call(app.querySelectorAll('.si-role'), function (b) {
+      b.onclick = function () { params.delete('idle'); pickName(b.getAttribute('data-role')); };
+    });
+  }
+
   function pickName(role, okMessage) {
+    document.onkeydown = null;
     var list = role === 'staff' ? state.staff : state.kids;
-    var idle = params.get('idle') === '1' && !okMessage;
     show(
       (okMessage ? '<p class="si-ok">' + esc(okMessage) + '</p>' : '') +
-      (idle ? '<p class="si-ok">You were signed out after ' + (state.idleMinutes || 15) + ' quiet minutes.</p>' : '') +
-      '<h1>' + (role === 'staff' ? 'Facilitators' : 'Who’s using Risers Journey?') + '</h1>' +
-      '<p class="si-sub">Tap your name.</p>' +
+      '<h1>' + (role === 'staff' ? 'Facilitators' : role === 'parent' ? 'Whose parent are you?' : 'Who’s using Risers Journey?') + '</h1>' +
+      '<p class="si-sub">' + (role === 'parent' ? 'Tap your child’s name.' : 'Tap your name.') + '</p>' +
       '<div class="si-names">' + list.map(function (p) {
         return '<button type="button" class="si-name' + (role === 'staff' ? ' is-staff' : '') + '" data-id="' + esc(p.id) + '">' +
           '<span class="si-av">' + esc(p.name.charAt(0)) + '</span>' + esc(p.name) + '</button>';
       }).join('') + '</div>' +
-      '<div class="si-links">' +
-        (role === 'staff'
-          ? '<button class="si-link" type="button" id="si-switch">I’m a Riser</button>'
-          : '<button class="si-link" type="button" id="si-switch">I’m a facilitator</button>') +
-      '</div>');
+      '<div class="si-links"><button class="si-link" type="button" id="si-switch">&larr; Back</button></div>');
     Array.prototype.forEach.call(app.querySelectorAll('.si-name'), function (b) {
       b.onclick = function () {
         var id = b.getAttribute('data-id');
         enterPin(role, list.filter(function (p) { return p.id === id; })[0]);
       };
     });
-    document.getElementById('si-switch').onclick = function () {
-      params.delete('idle');
-      pickName(role === 'staff' ? 'kid' : 'staff');
-    };
+    document.getElementById('si-switch').onclick = chooseRole;
   }
 
   function enterPin(role, person) {
     var length = 6;
     var pin = '', busy = false;
     show(
-      '<div class="si-who"><span class="si-av">' + esc(person.name.charAt(0)) + '</span><h1>Hi, ' + esc(person.name) + '</h1></div>' +
-      '<p class="si-sub" style="margin-bottom:4px">Type your ' + length + '-digit PIN.</p>' +
+      '<div class="si-who"><span class="si-av">' + esc(person.name.charAt(0)) + '</span><h1>Hi, ' + esc(person.name) + (role === 'parent' ? '’s family' : '') + '</h1></div>' +
+      '<p class="si-sub" style="margin-bottom:4px">Type your ' + (role === 'parent' ? 'parent PIN' : length + '-digit PIN') + '.</p>' +
       '<div class="si-dots" aria-hidden="true">' + new Array(length + 1).join('<span class="si-dot"></span>') + '</div>' +
       '<input class="si-hidden-input" id="si-pin" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN" maxlength="' + length + '">' +
       '<div class="si-pad">' +
@@ -104,7 +122,9 @@
         '<button type="button" class="si-key" data-k="0">0</button>' +
         '<button type="button" class="si-key is-quiet" data-k="cancel">Not me</button>' +
       '</div>' +
-      '<p class="si-err" id="si-err"></p>', true);
+      '<p class="si-err" id="si-err"></p>' +
+      (role === 'parent' ? '<div class="si-links"><button class="si-link" type="button" id="si-first">First time here? Set up your parent PIN</button></div>' : ''), true);
+    if (role === 'parent') document.getElementById('si-first').onclick = function () { parentSetup(person); };
     var dots = app.querySelectorAll('.si-dot'), err = document.getElementById('si-err'), input = document.getElementById('si-pin');
     function draw() {
       Array.prototype.forEach.call(dots, function (d, i) { d.classList.toggle('is-on', i < pin.length); });
@@ -115,13 +135,15 @@
       api('signin', { role: role, id: person.id, pin: pin }).then(function (r) {
         if (r.ok) {
           try {
-            if (role === 'kid') { localStorage.setItem('imm-l3-kid', person.id); }
+            if (role === 'kid' || role === 'parent') { localStorage.setItem('imm-l3-kid', person.id); }
             else { localStorage.setItem('rj-staff-name', person.id); }
+            if (role === 'parent') localStorage.setItem('rj-parent', '1');
           } catch (e) {}
           location.replace(destination(role));
           return;
         }
         if (r.nopin && role === 'staff') return firstPin(person);
+        if (r.nopin && role === 'parent') return parentSetup(person);
         busy = false;
         pin = ''; draw();
         Array.prototype.forEach.call(app.querySelectorAll('.si-key'), function (k) { k.disabled = false; });
@@ -177,6 +199,44 @@
         if (r.ok) {
           try { localStorage.setItem('rj-staff-name', person.id); } catch (e) {}
           location.replace('/staff/sign-in/');
+          return;
+        }
+        err.textContent = r.error || 'Not saved.';
+      });
+    };
+  }
+
+  /* A parent's very first sign-in: their child's PIN shows they're the
+     family; then they choose their own parent PIN. */
+  function parentSetup(person) {
+    document.onkeydown = null;
+    var name = esc(person.name);
+    show(
+      '<div class="si-who"><span class="si-av">' + esc(person.name.charAt(0)) + '</span><h1>Set up your parent PIN</h1></div>' +
+      '<p class="si-sub">First, type ' + name + '’s PIN (the one ' + name + ' signs in with), so we know you’re ' + name + '’s family. Then choose your own 6-digit parent PIN.</p>' +
+      '<input id="si-cpin" class="si-field" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="' + name + '’s PIN">' +
+      '<input id="si-p1" class="si-field" style="margin-top:10px" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="Your new parent PIN">' +
+      '<input id="si-p2" class="si-field" style="margin-top:10px" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="Parent PIN again">' +
+      '<button class="si-btn" type="button" id="si-pgo">Save my PIN and sign in</button>' +
+      '<p class="si-err" id="si-err"></p>' +
+      '<p class="si-sub" style="margin-top:14px;font-size:.88rem">Use a different PIN from ' + name + '’s, and keep it to yourselves: it’s what lets you tick the parents’ part of the check-in.</p>' +
+      '<div class="si-links"><button class="si-link" type="button" id="si-back">&larr; Back</button></div>', true);
+    var err = document.getElementById('si-err'), go = document.getElementById('si-pgo');
+    document.getElementById('si-back').onclick = function () { enterPin('parent', person); };
+    go.onclick = function () {
+      var c = document.getElementById('si-cpin').value, p1 = document.getElementById('si-p1').value, p2 = document.getElementById('si-p2').value;
+      err.textContent = '';
+      if (!/^\d{6}$/.test(c)) { err.textContent = person.name + '’s PIN is 6 digits.'; return; }
+      if (!/^\d{6}$/.test(p1)) { err.textContent = 'Your parent PIN is 6 digits.'; return; }
+      if (p1 !== p2) { err.textContent = 'The two parent PINs don’t match.'; return; }
+      if (p1 === c) { err.textContent = 'Choose a different PIN from ' + person.name + '’s.'; return; }
+      if (/^(\d)\1+$/.test(p1) || '01234567890'.indexOf(p1) !== -1 || '09876543210'.indexOf(p1) !== -1) { err.textContent = 'Too easy to guess. Pick another.'; return; }
+      go.disabled = true;
+      api('parent-setup', { id: person.id, childPin: c, pin: p1 }).then(function (r) {
+        go.disabled = false;
+        if (r.ok) {
+          try { localStorage.setItem('imm-l3-kid', person.id); localStorage.setItem('rj-parent', '1'); } catch (e) {}
+          location.replace('/');
           return;
         }
         err.textContent = r.error || 'Not saved.';

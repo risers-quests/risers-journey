@@ -11,13 +11,18 @@
      POST device/verify    {code}  -> this device is set up
      POST device/code      {code}  a code made on the staff page, or the
                            set-up code (RJ_SETUP_CODE) -> set up
-     POST signin           {role, id, pin}
+     POST signin           {role, id, pin}  role: kid, staff or parent
+                           (a parent's id is their child's)
+     POST parent-setup     {id, childPin, pin}  a parent's first PIN: the
+                           child's PIN shows they're the family
      POST first-pin        {id, setupCode, pin}  a facilitator's first PIN
      POST ping             still here: a fresh 15 minutes
      POST signout          {device?: true} also forget this device
    Facilitators only:
      GET  pins             who has a PIN
      POST pin              {role, id, pin}  set or reset a PIN
+     POST pin-clear        {role: 'parent', id}  clear a parent PIN, so the
+                           family sets a new one (with the child's PIN)
      POST device-code      make a one-use code to set up another device
      GET  blocked          the data store's recent refusals
      GET  parent-form      the parents' link, and which forms each child gets
@@ -26,7 +31,7 @@
      GET  parent/record    ?kid=&week=  whether that form is open
      POST parent/record    {kid, week, state}  a submitted form */
 import {
-  KIDS, STAFF, KID_PIN_LENGTH, STAFF_PIN_LENGTH, IDLE_MINUTES,
+  KIDS, STAFF, KID_PIN_LENGTH, STAFF_PIN_LENGTH, PARENT_PIN_LENGTH, IDLE_MINUTES,
   readSession, userCookies, signedOutCookies, deviceCookie, clearCookie, cookie,
   sign, verify, readCookie, randomId, serverToken, isKid, isStaff, Role
 } from '../lib/rj-auth.js';
@@ -63,7 +68,7 @@ async function store(secret: string, op: string, body: Record<string, unknown> =
 }
 
 function pinOk(role: Role, pin: unknown): pin is string {
-  const n = role === 'kid' ? KID_PIN_LENGTH : STAFF_PIN_LENGTH;
+  const n = role === 'kid' ? KID_PIN_LENGTH : role === 'parent' ? PARENT_PIN_LENGTH : STAFF_PIN_LENGTH;
   return typeof pin === 'string' && new RegExp('^\\d{' + n + '}$').test(pin);
 }
 
@@ -75,6 +80,12 @@ function isSetupCode(code: string): boolean {
   let d = 0;
   for (let i = 0; i < want.length; i++) d |= want.charCodeAt(i) ^ code.charCodeAt(i);
   return d === 0;
+}
+
+function roleOf(v: unknown): Role { return v === 'staff' ? 'staff' : v === 'parent' ? 'parent' : 'kid'; }
+function knownId(role: Role, id: string): boolean { return role === 'staff' ? isStaff(id) : isKid(id); }
+function easyPin(pin: string): boolean {
+  return /^(\d)\1+$/.test(pin) || '01234567890'.indexOf(pin) !== -1 || '09876543210'.indexOf(pin) !== -1;
 }
 
 function lockedMessage(wait: number) {
@@ -199,13 +210,13 @@ export default async function handler(req: Req, res: Res) {
 
     if (method === 'POST' && path === 'signin') {
       if (!device) return send(res, 401, { error: 'Please reload the page and try again.' });
-      const role: Role = body.role === 'staff' ? 'staff' : 'kid';
+      const role = roleOf(body.role);
       const id = String(body.id || '').toLowerCase();
-      if (!(role === 'kid' ? isKid(id) : isStaff(id))) return send(res, 400, { error: 'Unknown name.' });
-      if (!pinOk(role, body.pin)) return send(res, 400, { error: 'Type your ' + (role === 'kid' ? KID_PIN_LENGTH : STAFF_PIN_LENGTH) + '-digit PIN.' });
+      if (!knownId(role, id)) return send(res, 400, { error: 'Unknown name.' });
+      if (!pinOk(role, body.pin)) return send(res, 400, { error: 'Type your 6-digit PIN.' });
       const out = await store(secret, 'pin-check', { role, id, pin: body.pin });
       if (out.ok) return send(res, 200, { ok: true, role, id }, await userCookies(secret, String(device.d), role, id));
-      if (out.nopin) return send(res, 400, { nopin: true, error: role === 'kid' ? 'You don’t have a PIN yet. Ask a facilitator to set one.' : 'You don’t have a PIN yet.' });
+      if (out.nopin) return send(res, 400, { nopin: true, error: role === 'kid' ? 'You don’t have a PIN yet. Ask a facilitator to set one.' : role === 'parent' ? 'No parent PIN yet. Set one up first.' : 'You don’t have a PIN yet.' });
       if (out.locked) return send(res, 429, { error: lockedMessage(out.wait) });
       return send(res, 400, { error: 'That PIN isn’t right.' + (out.left ? ' ' + out.left + ' tr' + (out.left === 1 ? 'y' : 'ies') + ' left.' : '') });
     }
@@ -227,6 +238,30 @@ export default async function handler(req: Req, res: Res) {
       const out = await store(secret, 'pin-set', { role: 'staff', id, pin: body.pin });
       if (!out.ok) return send(res, 400, { error: out.error || 'Not saved.' });
       return send(res, 200, { ok: true, role: 'staff', id }, await userCookies(secret, String(device.d), 'staff', id));
+    }
+
+    // A parent's first time: they show they're the family with their
+    // child's PIN (wrong tries count towards locking the child's name),
+    // then choose their own. Once set, this refuses; a forgotten parent
+    // PIN is cleared by a facilitator and set up again.
+    if (method === 'POST' && path === 'parent-setup') {
+      if (!device) return send(res, 401, { error: 'Please reload the page and try again.' });
+      const id = String(body.id || '').toLowerCase();
+      if (!isKid(id)) return send(res, 400, { error: 'Unknown child.' });
+      const pin = String(body.pin || ''), childPin = String(body.childPin || '');
+      if (!pinOk('kid', childPin)) return send(res, 400, { error: 'Type your child’s 6-digit PIN.' });
+      if (!pinOk('parent', pin)) return send(res, 400, { error: 'Your PIN is ' + PARENT_PIN_LENGTH + ' digits.' });
+      if (easyPin(pin)) return send(res, 400, { error: 'Too easy to guess. Pick another.' });
+      if (pin === childPin) return send(res, 400, { error: 'Choose a different PIN from your child’s.' });
+      const list = await store(secret, 'pin-list');
+      if ((list.set || []).indexOf('parent:' + id) !== -1) return send(res, 400, { error: 'This family already has a parent PIN. If you forgot it, ask a facilitator to clear it, then set it up again.' });
+      const check = await store(secret, 'pin-check', { role: 'kid', id, pin: childPin });
+      if (check.nopin) return send(res, 400, { error: 'Your child doesn’t have a PIN yet. Ask a facilitator.' });
+      if (check.locked) return send(res, 429, { error: lockedMessage(check.wait) });
+      if (!check.ok) return send(res, 400, { error: 'That isn’t your child’s PIN.' + (check.left ? ' ' + check.left + ' tr' + (check.left === 1 ? 'y' : 'ies') + ' left.' : '') });
+      const out = await store(secret, 'pin-set', { role: 'parent', id, pin });
+      if (!out.ok) return send(res, 400, { error: out.error || 'Not saved.' });
+      return send(res, 200, { ok: true, role: 'parent', id }, await userCookies(secret, String(device.d), 'parent', id));
     }
 
     if (method === 'POST' && path === 'ping') {
@@ -284,11 +319,19 @@ export default async function handler(req: Req, res: Res) {
     }
 
     if (method === 'POST' && path === 'pin') {
-      const role: Role = body.role === 'staff' ? 'staff' : 'kid';
+      const role = roleOf(body.role);
       const id = String(body.id || '').toLowerCase();
-      if (!(role === 'kid' ? isKid(id) : isStaff(id))) return send(res, 400, { error: 'Unknown name.' });
+      if (role === 'parent') return send(res, 400, { error: 'Parents set their own PIN. Clear it instead.' });
+      if (!knownId(role, id)) return send(res, 400, { error: 'Unknown name.' });
       if (!pinOk(role, body.pin)) return send(res, 400, { error: 'A ' + (role === 'kid' ? 'Riser' : 'facilitator') + '’s PIN is ' + (role === 'kid' ? KID_PIN_LENGTH : STAFF_PIN_LENGTH) + ' digits.' });
       const out = await store(secret, 'pin-set', { role, id, pin: body.pin });
+      return send(res, out.ok ? 200 : 400, out);
+    }
+
+    if (method === 'POST' && path === 'pin-clear') {
+      const id = String(body.id || '').toLowerCase();
+      if (body.role !== 'parent' || !isKid(id)) return send(res, 400, { error: 'Only a parent PIN can be cleared.' });
+      const out = await store(secret, 'pin-clear', { role: 'parent', id });
       return send(res, out.ok ? 200 : 400, out);
     }
 

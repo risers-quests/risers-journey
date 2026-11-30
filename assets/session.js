@@ -13,7 +13,7 @@
    With nobody signed in through the server (the sign-in switched off),
    this does nothing and the pages work as they always did. */
 (function () {
-  var KID_KEY = 'imm-l3-kid', STAFF_KEY = 'rj-staff-name';
+  var KID_KEY = 'imm-l3-kid', STAFF_KEY = 'rj-staff-name', PARENT_KEY = 'rj-parent';
 
   function readCookie(name) {
     var m = document.cookie.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]*)'));
@@ -22,7 +22,7 @@
   }
 
   function clearIds() {
-    try { localStorage.removeItem(KID_KEY); localStorage.removeItem(STAFF_KEY); } catch (e) {}
+    try { localStorage.removeItem(KID_KEY); localStorage.removeItem(STAFF_KEY); localStorage.removeItem(PARENT_KEY); } catch (e) {}
   }
 
   function signInPage(next) {
@@ -54,23 +54,40 @@
   });
 
   var who = readCookie('rj_who');
-  var m = /^(kid|staff):([a-z]+)$/.exec(who);
+  var m = /^(kid|staff|parent):([a-z]+)$/.exec(who);
   if (!m) {
     window.RJ_SESSION = null;
+    try { localStorage.removeItem(PARENT_KEY); } catch (e) {}
     return;
   }
   var role = m[1], id = m[2];
 
+  /* A parent sees the pages as their child does (the child's id is the
+     page's "who am I"), with rj-parent set so pages know it's the parents. */
   try {
-    if (role === 'kid') {
+    if (role === 'kid' || role === 'parent') {
       localStorage.setItem(KID_KEY, id);
       localStorage.removeItem(STAFF_KEY);
+      if (role === 'parent') localStorage.setItem(PARENT_KEY, '1'); else localStorage.removeItem(PARENT_KEY);
     } else {
       localStorage.setItem(STAFF_KEY, id);
+      localStorage.removeItem(PARENT_KEY);
     }
   } catch (e) {}
 
   window.RJ_SESSION = { role: role, id: id, signOut: function () { signOut('button'); } };
+
+  /* Parents only read, except the Weekly Check-in (the data store refuses
+     their other saves too): typing boxes are locked, and "Saved" hidden. */
+  if (role === 'parent') {
+    document.documentElement.classList.add('rj-parent');
+    if (!/^\/term-3\/check-in\//.test(location.pathname)) {
+      var css = document.createElement('style');
+      css.textContent = 'html.rj-parent input,html.rj-parent textarea,html.rj-parent select{pointer-events:none;background:#f4f4f0}' +
+        'html.rj-parent .eot2-status,html.rj-parent .pb-status{display:none!important}';
+      document.head.appendChild(css);
+    }
+  }
 
 
   // ---- staying signed in while active; signing out when not ----

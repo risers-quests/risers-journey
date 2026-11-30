@@ -3,11 +3,13 @@
    "Child will…" and "Teacher will…" parts of the MOM's Part 2 idea, as
    submitted).
 
-   - Riser's page (their parents use it with them): the agreement, then
-     one row per school week. A week opens on its first day; in an open
-     week the parents and the child each mark their own part "Done" or
-     "Not this week", with a comment that must be written before the tick
-     is saved: what was done, or why not. Saved under week key
+   - The family's page: the agreement, then one row per school week. A
+     week opens on its first day; in an open week each side marks its own
+     part "Done" or "Not this week", with a comment that must be written
+     before the tick is saved: what was done, or why not. Signed in as the
+     Riser, they tick the child's part; signed in as a parent (the
+     parents' sign-in), the parents' part. A save writes only that side,
+     onto the latest saved record, so the two never overwrite each other. Saved under week key
      term3-agreements as
      { weeks: { <first day>: { parent: { v: 'yes'|'no', note, at }, child: … } } }.
    - Staff's own part is ticked by staff on ?view=staff&kid=<slug> and
@@ -105,12 +107,17 @@
 
   /* ---------- the family ---------- */
 
+  var PARENT = !!(window.RJ_SESSION && window.RJ_SESSION.role === 'parent');
+  var SIDE = PARENT ? 'parent' : 'child';
+
   function renderKid(kid) {
     TRIAL = (window.LH_TRIAL || []).indexOf(kid.slug) !== -1;
     app.innerHTML = '';
-    app.appendChild(el('div', 'eot2-crumb', '<a href="../index.html">&larr; Term 3</a>'));
+    app.appendChild(el('div', 'eot2-crumb', PARENT ? '<a href="../../index.html">&larr; Home</a>' : '<a href="../index.html">&larr; Term 3</a>'));
     app.appendChild(el('div', 'eot2-form-header',
-      '<div><h1>Term 3 Check-in</h1><div class="eot2-sub">Each week, parents, child and staff each tick whether they did their part of what you agreed at the Term 2 Conference.</div></div>' +
+      '<div><h1>' + (PARENT ? 'Weekly Check-in' : 'Term 3 Check-in') + '</h1><div class="eot2-sub">' +
+        (PARENT ? 'Each week, tick whether you did your part of what you agreed at the Term 2 Conference, with a short note. ' + esc(kid.name) + ' ticks their own part when they sign in.'
+          : 'Each week, parents, child and staff each tick whether they did their part of what you agreed at the Term 2 Conference. Your parents tick their part from their own sign-in.') + '</div></div>' +
       '<div class="eot2-status eot2-status-offline" id="save-status">Loading&hellip;</div>'));
     var status = document.getElementById('save-status');
     function setStatus(mode, t) { status.className = 'eot2-status eot2-status-' + mode; status.textContent = t; }
@@ -138,12 +145,35 @@
         setStatus('saving', 'Saving…');
         if (timer) clearTimeout(timer);
         timer = setTimeout(function () {
-          window.eot2Save(kid.group, kid.slug, KEY, state).then(function (res) {
-            setStatus(res.ok ? 'saved' : 'offline', res.ok ? 'Saved' : 'Not synced');
+          // Only this side's ticks, onto the latest saved record.
+          window.eot2Fetch(kid.group, kid.slug, KEY).then(function (d) {
+            // Couldn't read it (or nothing saved yet): save what this page has,
+            // which holds everything it loaded, as before.
+            var latest = (d && d.state) || JSON.parse(JSON.stringify(state));
+            latest.weeks = latest.weeks || {};
+            WEEKS.forEach(function (w) {
+              var mine = (state.weeks[w.start] || {})[SIDE];
+              var rec = latest.weeks[w.start] || {};
+              if (rec.v && !rec.parent) { rec.parent = { v: rec.v, at: rec.at }; delete rec.v; delete rec.at; }
+              if (mine) rec[SIDE] = mine; else delete rec[SIDE];
+              if (Object.keys(rec).length) latest.weeks[w.start] = rec; else delete latest.weeks[w.start];
+            });
+            return window.eot2Save(kid.group, kid.slug, KEY, latest).then(function (res) {
+              if (res.ok) {
+                // Keep the other side's latest ticks on screen's record too.
+                WEEKS.forEach(function (w) {
+                  var other = (latest.weeks[w.start] || {})[SIDE === 'parent' ? 'child' : 'parent'];
+                  var rec = state.weeks[w.start] || {};
+                  if (other) rec[SIDE === 'parent' ? 'child' : 'parent'] = other;
+                  if (Object.keys(rec).length) state.weeks[w.start] = rec;
+                });
+              }
+              setStatus(res.ok ? 'saved' : 'offline', res.ok ? 'Saved' : 'Not synced');
+            });
           });
         }, 400);
       }
-      body.appendChild(weeksEl(state, staffWeeks, ['parent', 'child'], save, whoFor(list, kid)));
+      body.appendChild(weeksEl(state, staffWeeks, [SIDE], save, whoFor(list, kid)));
     });
   }
 

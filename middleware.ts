@@ -12,7 +12,9 @@
    Once someone is in:
      a Riser can't open staff pages, staff views (?view=staff and the
      like) or another Riser's quest pages, and can only list their own
-     Skill Check reports; a facilitator can open everything. */
+     Skill Check reports; a facilitator can open everything.
+   A parent (signed in for their child) gets the parents' home and the
+   pages it links to, for their own child only. */
 import { readSession, userCookies, isKid, Claims } from './lib/rj-auth.js';
 
 export const config = { runtime: 'edge' };
@@ -53,6 +55,27 @@ const KID_SHARED = /^\/staff\/term-3\/(board\.css|board\.js|build-pool\.js|quest
 
 // One Riser's own tools (the same list as home.js OWN_TILES).
 const OWN_TOOLS: [RegExp, string][] = [[/^\/tools\/sound-desk(\/|$)/, 'karis']];
+
+// The pages a parent opens (scripts, styles and pictures follow the
+// Riser's rules, for their child). Anything else takes them home.
+const PARENT_PAGES = [
+  /^\/(index\.html)?$/,
+  /^\/term-3\/(check-in|quest|schedule)\/(index\.html)?$/,
+  /^\/term-1-conference\/(index\.html)?$/,
+  /^\/end-of-term-2\/mom\/(index\.html)?$/
+];
+
+function parentBlocked(user: Claims, path: string, url: URL, request: Request): boolean {
+  const child = String(user.k);
+  if (kidBlocked(user, path, url)) return true;
+  // Skill Check: their child's reports only, never taking a test.
+  if (path.startsWith('/api/diagnostic/')) return request.method !== 'GET';
+  if (/^\/diagnostic\/(index\.html)?$/.test(path) && isPage(request, path)) {
+    return (url.searchParams.get('child') || '').toLowerCase() !== child && !url.searchParams.has('report');
+  }
+  if (isPage(request, path) && !path.startsWith('/api/')) return !PARENT_PAGES.some((r) => r.test(path));
+  return false;
+}
 
 function pass(setCookies?: string[]): Response {
   const headers = new Headers({ 'x-middleware-next': '1' });
@@ -140,7 +163,7 @@ export default async function middleware(request: Request): Promise<Response> {
   const { device, user } = await readSession(secret, request.headers.get('cookie'));
   if (!device || !user) return toSignIn(request, url, path);
 
-  if (user.r === 'kid' && kidBlocked(user, path, url)) {
+  if ((user.r === 'kid' && kidBlocked(user, path, url)) || (user.r === 'parent' && parentBlocked(user, path, url, request))) {
     if (path.startsWith('/api/') || !isPage(request, path)) {
       return new Response(JSON.stringify({ error: 'not yours' }), { status: 403, headers: { 'content-type': 'application/json' } });
     }
@@ -149,7 +172,7 @@ export default async function middleware(request: Request): Promise<Response> {
 
   // Opening a page counts as activity: a fresh 15 minutes.
   if (isPage(request, path)) {
-    return pass(await userCookies(secret, String(device.d), user.r as 'kid' | 'staff', String(user.k)));
+    return pass(await userCookies(secret, String(device.d), user.r as 'kid' | 'staff' | 'parent', String(user.k)));
   }
   return pass();
 }

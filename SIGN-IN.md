@@ -11,6 +11,21 @@ work. Staff pages, staff views and other Risers' quests are closed to them,
 and the data store checks the same rules again. A facilitator can open
 everything.
 
+## Parents
+
+The sign-in page starts with **I'm a Riser / I'm a parent / I'm a
+facilitator**. A parent taps their child's name and types their parent PIN.
+The first time, they set it up themselves: they type their child's PIN (to
+show they're the family; wrong tries count towards locking the child's
+name), then choose their own 6-digit PIN. Staff can't set a parent PIN,
+only clear a forgotten one (Sign-in & PINs), so the family sets it again.
+
+A parent sees the parents' home: the Weekly Check-in (they tick the
+parents' part; the Riser now ticks only their own), their child's team
+quest board (view only, without the Look Back), schedule, Skill Check
+reports, and the Term 1 and Term 2 conference notes. Everything but the
+check-in is read-only, and the gate and the data store both enforce it.
+
 ## Where things are
 
 | Part | File |
