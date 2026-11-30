@@ -425,8 +425,7 @@
         '<div class="pv-status-top"><span class="pv-verdict">' + word + '</span><span class="pv-when">' +
           (qw ? (qw.n < 1 ? 'Getting ready' : 'Quest week ' + qw.n + ' of ' + qw.of) : '') + (due ? ' · ready by ' + Q.nice(due.date) : '') + '</span></div>' +
         '<p>' + why + '</p>' +
-        (all.length ? pvBar(teamDone.length, all.length, 'Team’s jobs') + pvBar(doneJ.length, mineJ.length, name + '’s jobs') : '') +
-        (f.total ? pvBar(f.ticked, f.total, '“Done looks like”') : '') + '</div>');
+        (all.length ? pvBar(teamDone.length, all.length, 'Team’s jobs') + pvBar(doneJ.length, mineJ.length, name + '’s jobs') : '') + '</div>');
       var old = Date.now() - STUCK_DAYS * 86400e3;
       var stuck = openBlockers().filter(function (x) { return (x.who || []).indexOf(ME) !== -1 && x.at && x.at < old; });
       if (stuck.length) box.insertAdjacentHTML('beforeend', '<div class="pv-alert"><b>🚩 ' + name + ' has been stuck for over ' + STUCK_DAYS + ' days</b><ul>' +
@@ -442,6 +441,18 @@
       (make ? '<p class="pv-make"><b>Making:</b> ' + esc(make) + '.</p>' : '') +
       '<p class="pv-chips">' + (c || b.learn ? '<span>📚 Learning: ' + esc(c ? c.learn : b.learn) + '</span>' : '') +
         (start ? '<span>📅 ' + shortDate(Q.WEEKS[start - 1][0]) + (len ? ' · ' + len + ' weeks' : '') + '</span>' : '') + '</p></div></div>');
+
+    // What "finished" means for this quest, and which parts are true yet.
+    var lines = (p && p.done) || [];
+    if (current && lines.length) {
+      var tickedN = lines.filter(function (t, i) { return pvGet(s, 'done_' + i, null); }).length;
+      box.insertAdjacentHTML('beforeend', '<div class="pv-block"><h4>🏁 Finished when… <small>' + tickedN + ' of ' + lines.length + ' true so far</small></h4>' +
+        '<p class="pv-note" style="margin:0 0 8px">The quest is done when all of these are true and a facilitator has checked them.</p><ul class="pv-jobs">' +
+        lines.map(function (t, i) {
+          var by = (pvGet(s, 'done_' + i, null) || {}).by;
+          return '<li class="pv-job ' + (by ? 'is-done' : 'is-backlog') + '"><i>' + (by ? '✓' : '○') + '</i><span>' + esc(t) + '</span><small>' + (by ? 'ticked by ' + esc(by === 'Tester' ? 'Aarav' : by) : 'not yet') + '</small></li>';
+        }).join('') + '</ul></div>');
+    }
 
     // Quest Master: who runs each week, the child's weeks marked.
     if (start && len) {
