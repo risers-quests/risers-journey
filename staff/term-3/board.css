@@ -680,26 +680,98 @@ button.qp-ck { font: inherit; text-align: left; border: 2px solid transparent; c
 @media (max-width: 560px) { .qh-card { padding: 14px; } .qh-badge { display: none; } .qh-pics { grid-template-columns: 1fr 1fr; } }
 
 /* Parents' view of a team's quest (parentView in board.js). */
-.pv { display: flex; flex-direction: column; gap: 14px; max-width: 860px; }
-.pv .qp-hero { margin-bottom: 0; }
-.pv-make { margin: 10px 0 0 !important; color: var(--ink) !important; }
-.pv-sec { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 16px 20px; }
-.pv-sec h3 { font-family: var(--font-head); font-size: 1.05rem; margin: 0 0 10px; }
-.pv-sec p { margin: 0; line-height: 1.5; }
-.pv-small { font-size: .88rem; color: var(--ink-soft); }
-.pv-ok { color: var(--good); font-weight: 700; margin-bottom: 10px !important; }
-.pv-bar { height: 12px; background: var(--paper-soft, #f1f1ec); border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
+.pv { display: flex; flex-direction: column; gap: 16px; max-width: 900px; }
+.pv-sec { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 18px 20px; }
+.pv-sec > h2 { font-family: var(--font-head); font-size: 1.2rem; margin: 0 0 12px; }
+.pv-sec > h2 small, .pv-block h4 small { font-size: .8rem; color: var(--ink-faint); font-weight: 600; margin-left: 4px; }
+.pv-facts { display: flex; flex-direction: column; gap: 14px; }
+.pv-note { font-size: .88rem; color: var(--ink-soft); margin: 6px 0 0; line-height: 1.5; }
+
+/* How it's going */
+.pv-status { border-radius: 14px; padding: 14px 16px; background: var(--paper-soft, #f4f5f0); border-left: 5px solid var(--ink-faint); }
+.pv-status.is-good { background: #eef6e6; border-color: var(--good); }
+.pv-status.is-warn { background: #fdf3df; border-color: #d39a22; }
+.pv-status.is-bad { background: #fbeae5; border-color: #a3432b; }
+.pv-status-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; align-items: baseline; }
+.pv-verdict { font: 700 1.2rem var(--font-head); }
+.pv-status.is-good .pv-verdict { color: var(--good); }
+.pv-status.is-warn .pv-verdict { color: #9a6a0c; }
+.pv-status.is-bad .pv-verdict { color: #a3432b; }
+.pv-when { font-size: .86rem; color: var(--ink-soft); font-weight: 600; }
+.pv-status p { margin: 4px 0 10px; font-size: .92rem; }
+.pv-bar-row { display: grid; grid-template-columns: 130px 1fr 56px; align-items: center; gap: 10px; margin-top: 6px; font-size: .84rem; }
+.pv-bar-row span { color: var(--ink-soft); font-weight: 600; }
+.pv-bar-row em { font-style: normal; font-weight: 700; text-align: right; }
+.pv-bar { height: 10px; background: rgba(0,0,0,.08); border-radius: 99px; overflow: hidden; }
 .pv-bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
-.pv-role { font-weight: 600; margin-bottom: 10px !important; }
-.pv-jobs { margin-top: 8px; }
-.pv-jobs b { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-faint); }
-.pv-jobs ul, .pv-stuck ul, .pv-past { margin: 4px 0 0; padding-left: 20px; }
-.pv-jobs li, .pv-stuck li, .pv-past li { margin: 3px 0; }
-.pv-job-done { color: var(--ink-soft); }
-.pv-job-done::marker { content: '✓  '; color: var(--good); }
-.pv-stuck { border-color: #e7b9ad; background: #fdf4f1; }
-.pv-stuck small, .pv-past small { color: var(--ink-faint); }
-.pv-stuck .pv-small { margin-top: 8px; }
-.pv-week { font-size: .85rem; color: var(--ink-soft); margin: 14px 0 8px; }
-.pv-week:first-of-type { margin-top: 0; }
-@media (max-width: 560px) { .pv-sec { padding: 14px 16px; } }
+.pv-alert { border: 1px solid #e7b9ad; background: #fdf4f1; border-radius: 14px; padding: 12px 16px; font-size: .9rem; }
+.pv-alert b { color: #a3432b; }
+.pv-alert ul { margin: 6px 0; padding-left: 20px; }
+.pv-alert p { margin: 0; color: var(--ink-soft); font-size: .85rem; }
+.pv-alert small { color: var(--ink-faint); }
+
+/* The quest */
+.pv-quest { display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: start; }
+.pv-ic { width: 52px; height: 52px; border-radius: 14px; background: #f1f6ea; display: inline-flex; align-items: center; justify-content: center; font-size: 1.7rem; }
+.pv-quest h3 { margin: 0 0 4px; font-family: var(--font-head); font-size: 1.15rem; }
+.pv-quest p { margin: 0 0 6px; line-height: 1.5; color: var(--ink-soft); }
+.pv-quest .pv-make { color: var(--ink); }
+.pv-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pv-chips span { font-size: .8rem; font-weight: 600; background: var(--paper-soft, #f4f5f0); border-radius: 99px; padding: 4px 10px; color: var(--ink-soft); }
+
+/* Blocks */
+.pv-block { border-top: 1px solid var(--border); padding-top: 14px; }
+.pv-block h4 { margin: 0 0 10px; font-size: .95rem; }
+.pv-weeks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.pv-weeks li { border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; }
+.pv-weeks li small { display: block; font-size: .72rem; color: var(--ink-faint); font-weight: 600; }
+.pv-weeks li b { font-size: .9rem; }
+.pv-weeks li.is-me { background: #f1f6ea; border-color: var(--accent); }
+.pv-weeks li.is-now { box-shadow: 0 0 0 2px var(--accent) inset; }
+.pv-jobs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pv-job { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; border-radius: 10px; padding: 8px 10px; background: var(--paper-soft, #f4f5f0); }
+.pv-job i { font-style: normal; text-align: center; }
+.pv-job span { line-height: 1.35; }
+.pv-job small { font-size: .75rem; color: var(--ink-faint); font-weight: 600; white-space: nowrap; }
+.pv-job.is-done { background: #eef6e6; }
+.pv-job.is-done i { color: var(--good); font-weight: 800; }
+.pv-job.is-doing { background: #fdf3df; }
+.pv-job small.is-bad { color: #a3432b; }
+
+/* What the team said */
+.pv-fb { margin-top: 12px; }
+.pv-fb h5 { margin: 0 0 6px; font-size: .85rem; color: var(--ink-soft); }
+.pv-meters { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pv-meters li { display: grid; grid-template-columns: 1fr 76px 92px; gap: 10px; align-items: center; font-size: .9rem; }
+.pv-meters small { font-size: .76rem; color: var(--ink-faint); font-weight: 600; }
+.pv-meter { display: flex; gap: 3px; }
+.pv-meter b { flex: 1; height: 8px; border-radius: 99px; background: rgba(0,0,0,.09); }
+.pv-meter.lv-1 b:nth-child(-n+1), .pv-meter.lv-2 b:nth-child(-n+2), .pv-meter.lv-3 b:nth-child(-n+3), .pv-meter.lv-4 b:nth-child(-n+4) { background: var(--accent); }
+.pv-fb blockquote { margin: 0 0 6px; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--paper-soft, #f4f5f0); border-radius: 0 10px 10px 0; font-size: .9rem; }
+.pv-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pv-steps li { background: var(--paper-soft, #f4f5f0); border-radius: 10px; padding: 8px 12px; font-size: .9rem; }
+.pv-steps li.is-own { background: #f1f6ea; }
+.pv-steps small { display: block; font-size: .72rem; font-weight: 700; color: var(--ink-faint); text-transform: uppercase; letter-spacing: .05em; }
+.pv-block .ph-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+
+/* Finished quests */
+.pv-past { border-top: 1px solid var(--border); }
+.pv-past summary { cursor: pointer; padding: 12px 0; display: flex; align-items: center; gap: 12px; list-style: none; }
+.pv-past summary::-webkit-details-marker { display: none; }
+.pv-past summary::after { content: '▾'; color: var(--ink-faint); margin-left: 4px; }
+.pv-past[open] summary::after { transform: rotate(180deg); }
+.pv-past-t { flex: 1; display: flex; flex-direction: column; }
+.pv-past-t small { color: var(--ink-faint); font-size: .8rem; }
+.pv-pill { font-size: .78rem; font-weight: 700; color: var(--good); background: #eef6e6; border-radius: 99px; padding: 4px 10px; }
+.pv-past-body { padding: 0 0 14px; display: flex; flex-direction: column; gap: 14px; }
+
+@media (max-width: 640px) {
+  .pv-sec { padding: 14px; }
+  .pv-bar-row { grid-template-columns: 100px 1fr 48px; }
+  .pv-meters li { grid-template-columns: 1fr 60px; }
+  .pv-meters small { display: none; }
+  .pv-job { grid-template-columns: 24px 1fr; }
+  .pv-job small { grid-column: 2; }
+  .pv-block .ph-grid { grid-template-columns: 1fr 1fr; }
+}
+.pv-quest.is-past { grid-template-columns: 1fr; }

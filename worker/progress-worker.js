@@ -580,6 +580,32 @@ function kidAllowed(me, path, method, url, body) {
 // A Riser's parents (child = the Riser's id): read their child's records
 // (not the staff-only ones), the child's team quest board, and the shared
 // staff records the pages read; write only the Weekly Check-in.
+// A Riser's teammates (ids), and the name their slips are addressed to.
+// The test Riser reads Group 3's slips to Shalom (a copy of his history).
+function teamOf(child) {
+  if (child === 'tester') return { mates: ['owen', 'gabby'], as: 'shalom' };
+  const ids = Object.keys(T3_GROUPS).map((g) => T3_GROUPS[g]).filter((ks) => ks.indexOf(child) !== -1)[0] || [];
+  return { mates: ids.filter((k) => k !== child), as: child };
+}
+// A parent reading a teammate's weekly reflection: only the slip written to
+// their child, once it's been handed over (never the teammate's own
+// ratings, or what they wrote about anyone else).
+function isTeammateReflect(child, url) {
+  const kid = String(url.searchParams.get('kid') || '').toLowerCase(), week = String(url.searchParams.get('week') || '');
+  return url.searchParams.get('group') === 'term-3' && /^reflect-w\d+$/.test(week) && teamOf(child).mates.indexOf(kid) !== -1;
+}
+async function teammateSlip(request, env, url, cors, child) {
+  const res = await handleSync(request, env, url, cors);
+  let out;
+  try { out = await res.json(); } catch (e) { return json({ found: false }, 200, cors); }
+  const st = out && out.found && out.data && out.data.state;
+  if (!st || !st.sent || !st.slips) return json({ found: false }, 200, cors);
+  const as = teamOf(child).as;
+  const name = Object.keys(st.slips).filter((k) => k.toLowerCase() === as)[0];
+  if (!name) return json({ found: false }, 200, cors);
+  return json({ found: true, data: { state: { sent: true, slips: { [name]: st.slips[name] } } } }, 200, cors);
+}
+
 function parentAllowed(child, path, method, url, body) {
   const src = method === 'POST' && path === '/sync' ? body : null;
   const pick = (k) => String(src ? (src[k] || '') : (url.searchParams.get(k) || '')).toLowerCase();
@@ -591,6 +617,7 @@ function parentAllowed(child, path, method, url, body) {
   if (method !== 'GET') return false;
   if (kid === child) return !STAFF_ONLY_WEEKS.some((r) => r.test(week));
   if (pick('group') === 'term-3' && (T3_GROUPS[kid] || []).indexOf(child) !== -1) return true;
+  if (isTeammateReflect(child, url)) return true;
   return kid === 'staff';
 }
 
@@ -802,6 +829,9 @@ export default {
       }
     }
 
+    if (who.role === 'parent' && path === '/sync' && request.method === 'GET' && isTeammateReflect(who.id, url)) {
+      return teammateSlip(request, env, url, cors, who.id);
+    }
     if (path === '/sync') return handleSync(request, env, url, cors);
     if (path === '/status') return handleStatus(request, env, url, cors);
     if (path === '/evaluate') return handleEvaluate(request, env, cors);

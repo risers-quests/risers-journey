@@ -351,94 +351,210 @@
     return line;
   }
 
-  /* ---------- parents: their child's quest at a glance ---------- */
+  /* ---------- parents: their child's quest, in plain words ---------- */
 
-  /* What a Riser's parents see (VIEW) instead of the board: the quest, how
-     far along it is, their child's role and jobs, the team's goal this
-     week, what their child is stuck on, the photos, and the quests the team
-     has finished. Read only: no buttons, no other children's stand-ups or
-     jobs, no Look Back, plan, pack or facilitator notes. */
-  // Show what their child is stuck on only once it's been open this many days.
-  var STUCK_DAYS = 3;
-  function parentView() {
-    var b = project(meta('project')), c = CARDS[b.id], p = PACKS[b.id];
-    var due = deadline(), qw = questWeek(), f = finish();
-    var wrap = el('div', 'pv');
+  /* What a Riser's parents see (VIEW) instead of the board. Everything is
+     said in sentences that tell them something: which jobs their child has
+     done and when, what's left, whether the team is keeping pace, their
+     child's role and Quest Master weeks, what teammates said to them
+     (summed up, no names), and the same for every finished quest (tap to
+     open). Read only: no buttons, no other children's jobs or stand-ups,
+     no plan, pack or facilitator notes. */
+  var STUCK_DAYS = 3;   // show what their child is stuck on once it's this old
+  function pvGet(s, k, fb) { var x = s.meta[k]; return x && x.v !== undefined && x.v !== null ? x.v : fb; }
+  function pvLive(s, map) {
+    return Object.keys(s[map] || {}).map(function (k) { return Object.assign({ id: k }, s[map][k]); })
+      .filter(function (x) { return !x.deleted; }).sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+  }
+  function pvList(items) { return '<ul class="pv-list">' + items.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>'; }
+  function pvRow(label, html) { return '<div class="pv-row"><b>' + label + '</b><div>' + html + '</div></div>'; }
+  // "quest week 2 (9–13 Nov)", from a school week number and the quest's first week.
+  function pvWeek(n, start) {
+    var r = Q.WEEKS[n - 1], k = start ? n - start + 1 : 0;
+    var dates = r ? shortDate(r[0]) + '–' + shortDate(r[1]) : '';
+    return (k >= 1 ? 'quest week ' + k : k < 1 && start ? 'the getting-ready week' : 'week ' + n) + (dates ? ' (' + dates + ')' : '');
+  }
+
+  // A short week label: "Wk 2 · 9–13 Nov" (quest week when known).
+  function pvWk(n, start) {
+    var r = Q.WEEKS[n - 1], k = start ? n - start + 1 : 0;
+    return (k >= 1 ? 'Wk ' + k : start ? 'Prep' : 'Week ' + n) + (r ? ' · ' + shortDate(r[0]) + '–' + shortDate(r[1]) : '');
+  }
+  function pvBar(done, total, label) {
+    var pct = total ? Math.round(done / total * 100) : 0;
+    return '<div class="pv-bar-row"><span>' + label + '</span><div class="pv-bar"><i style="width:' + pct + '%"></i></div><em>' + done + ' of ' + total + '</em></div>';
+  }
+  // One job: a mark for where it is, its name, and when.
+  var JOB_MARK = { done: ['✓', 'Done'], doing: ['🔨', 'Working on it'], todo: ['📋', 'Planned this week'], backlog: ['⏳', 'Later'] };
+  function pvJob(x, start) {
+    var at = x.col || 'backlog', m = JOB_MARK[at] || JOB_MARK.backlog;
+    return '<li class="pv-job is-' + at + '"><i title="' + m[1] + '">' + m[0] + '</i><span>' + esc(x.title) + '</span>' +
+      (at === 'done' && x.doneWeek ? '<small>' + pvWk(x.doneWeek, start) + '</small>' : x.stuck ? '<small class="is-bad">stuck</small>' : '<small>' + m[1] + '</small>') + '</li>';
+  }
+
+  // The quest, how it's going (current), Quest Master weeks, the child's
+  // jobs, and what the team said. s: a board (the current one, or a
+  // finished quest's copy).
+  function questFacts(s, current) {
+    var b = project(pvGet(s, 'project'), s), c = b && CARDS[b.id], p = b && PACKS[b.id];
+    var started = pvGet(s, 'started', ''), start = started ? Q.startWeek(started) : 0;
+    var len = b && started ? Q.lengthFor(b, started) : 0, now = sprint();
+    var name = esc(KID_NAME), box = el('div', 'pv-facts');
+    var all = pvLive(s, 'cards').filter(function (x) { return /[a-z]{2}/i.test(x.title || ''); });
+    var at = function (x) { return x.col || 'backlog'; };
+    var mineJ = all.filter(function (x) { return owner(x) === ME; });
+    var doneJ = mineJ.filter(function (x) { return at(x) === 'done'; });
+    var teamDone = all.filter(function (x) { return at(x) === 'done'; });
+
+    // How it's going: a verdict, with the numbers it rests on.
+    if (current) {
+      var f = finish(), qw = questWeek(), word, tone, why;
+      if (f.ok) { word = 'Finished'; tone = 'good'; why = 'Checked by ' + esc(f.ok.by || 'a facilitator') + (f.ok.at ? ' on ' + niceDay(f.ok.at) : '') + '.'; }
+      else if (!all.length) { word = 'Not started on the board'; tone = 'mute'; why = 'The team hasn’t put its jobs on the board yet.'; }
+      else {
+        var expect = qw && qw.of ? Math.max(0, Math.min(1, (qw.n - 0.5) / qw.of)) : 0, got = teamDone.length / all.length;
+        var weeksLeft = qw ? Math.max(0, qw.of - qw.n) : 0, left = all.length - teamDone.length;
+        if (qw && qw.n > qw.of) { word = 'Past its planned time'; tone = 'bad'; }
+        else if (got >= expect - 0.1) { word = 'On track'; tone = 'good'; }
+        else if (got >= expect - 0.3) { word = 'A little behind'; tone = 'warn'; }
+        else { word = 'Behind'; tone = 'bad'; }
+        why = left + ' job' + (left === 1 ? '' : 's') + ' left and ' + (weeksLeft ? weeksLeft + ' week' + (weeksLeft === 1 ? '' : 's') + ' after this one' : 'this is the last week') + '.';
+      }
+      var due = deadline();
+      box.insertAdjacentHTML('beforeend', '<div class="pv-status is-' + tone + '">' +
+        '<div class="pv-status-top"><span class="pv-verdict">' + word + '</span><span class="pv-when">' +
+          (qw ? (qw.n < 1 ? 'Getting ready' : 'Quest week ' + qw.n + ' of ' + qw.of) : '') + (due ? ' · ready by ' + Q.nice(due.date) : '') + '</span></div>' +
+        '<p>' + why + '</p>' +
+        (all.length ? pvBar(teamDone.length, all.length, 'Team’s jobs') + pvBar(doneJ.length, mineJ.length, name + '’s jobs') : '') +
+        (f.total ? pvBar(f.ticked, f.total, '“Done looks like”') : '') + '</div>');
+      var old = Date.now() - STUCK_DAYS * 86400e3;
+      var stuck = openBlockers().filter(function (x) { return (x.who || []).indexOf(ME) !== -1 && x.at && x.at < old; });
+      if (stuck.length) box.insertAdjacentHTML('beforeend', '<div class="pv-alert"><b>🚩 ' + name + ' has been stuck for over ' + STUCK_DAYS + ' days</b><ul>' +
+        stuck.map(function (x) { return '<li>' + esc(x.what) + ' <small>since ' + niceDay(new Date(x.at).toISOString()) + '</small></li>'; }).join('') +
+        '</ul><p>Their facilitator can see this too. If you can help at home (materials, or talking it through), it’s welcome.</p></div>');
+    }
 
     // The quest.
-    var when = !qw ? '' : qw.n < 1 ? 'Getting ready: the quest starts next week' : 'Quest week ' + qw.n + ' of ' + qw.of + (qw.n > qw.of ? ' (extra time)' : '');
-    wrap.appendChild(el('div', 'qp-hero',
-      '<div class="qp-ic">' + (c ? c.icon : b.own ? '💡' : '⭐') + '</div><div><h2>' + esc(b.title) + '</h2><p>' + esc(p ? p.goal : (c ? c.tag : b.what)) + '</p>' +
-      '<div class="qp-chips">' + (when ? '<span>📅 ' + when + '</span>' : '') + (due ? '<span>🎯 Ready by ' + Q.nice(due.date) + '</span>' : '') +
-      '<span>📚 ' + esc(c ? c.learn : b.learn) + '</span></div>' +
-      (b.make ? '<p class="pv-make"><b>What they’re making:</b> ' + esc(b.make) + '</p>' : '') + '</div>'));
+    var make = String(b.make || (p && p.make ? p.make.map(function (m) { return m[1]; }).join(', ') : '')).replace(/[.\s]+$/, '');
+    // (A finished quest's title and icon are already on its header.)
+    box.insertAdjacentHTML('beforeend', '<div class="pv-quest' + (current ? '' : ' is-past') + '">' + (current ? '<span class="pv-ic">' + (c ? c.icon : b.own ? '💡' : '⭐') + '</span>' : '') + '<div>' +
+      (current ? '<h3>' + esc(b.title) + '</h3>' : '') + '<p>' + esc(p ? p.goal : (c ? c.tag : b.what) || '') + '</p>' +
+      (make ? '<p class="pv-make"><b>Making:</b> ' + esc(make) + '.</p>' : '') +
+      '<p class="pv-chips">' + (c || b.learn ? '<span>📚 Learning: ' + esc(c ? c.learn : b.learn) + '</span>' : '') +
+        (start ? '<span>📅 ' + shortDate(Q.WEEKS[start - 1][0]) + (len ? ' · ' + len + ' weeks' : '') + '</span>' : '') + '</p></div></div>');
 
-    // How far along: jobs done, and the facilitator's check once it's in.
-    var all = cards(), done = all.filter(function (x) { return x.col === 'done'; }).length;
-    var pct = all.length ? Math.round(done / all.length * 100) : 0;
-    wrap.appendChild(el('section', 'pv-sec',
-      '<h3>How it’s going</h3>' +
-      (f.ok ? '<p class="pv-ok">✓ Finished and checked by ' + esc(f.ok.by) + (f.ok.at ? ' on ' + niceDay(f.ok.at) : '') + '.</p>' : '') +
-      (all.length ? '<div class="pv-bar"><i style="width:' + pct + '%"></i></div><p class="pv-small">' + done + ' of ' + all.length + ' jobs done' + (f.total ? ' &middot; ' + f.ticked + ' of ' + f.total + ' “done looks like” checks ticked' : '') + '</p>'
-        : '<p class="pv-small">The team hasn’t put its jobs on the board yet.</p>')));
+    // Quest Master: who runs each week, the child's weeks marked.
+    if (start && len) {
+      var strip = '';
+      for (var w = start; w < start + len && w <= Q.WEEKS.length; w++) {
+        var who = pvGet(s, 'master' + w, '') || pvGet(s, 'director' + w, '');
+        var me = who === ME;
+        strip += '<li class="' + (me ? 'is-me' : '') + (current && w === now ? ' is-now' : '') + '"><small>' + pvWk(w, start) + '</small><b>' +
+          (me ? '★ ' + name : who ? esc(who === 'Tester' ? 'Aarav' : who) : '–') + '</b></li>';
+      }
+      var mineW = [];
+      for (var w2 = 1; w2 <= Q.WEEKS.length; w2++) if ((pvGet(s, 'master' + w2, '') || pvGet(s, 'director' + w2, '')) === ME) mineW.push(w2);
+      box.insertAdjacentHTML('beforeend', '<div class="pv-block"><h4>🧭 Quest Master</h4><ul class="pv-weeks">' + strip + '</ul>' +
+        '<p class="pv-note">' + (mineW.length ? name + (current ? (mineW[0] > now ? ' leads in ' : mineW[0] === now ? ' is leading this week, ' : ' led in ') : ' led in ') + mineW.map(function (n) { return pvWk(n, start); }).join(' and ') + '. ' : name + (current ? ' has no Quest Master week set yet. ' : ' wasn’t Quest Master in this quest. ')) +
+        'The Quest Master runs the Monday stand-up and the Wednesday Look Back.</p></div>');
+    }
 
-    // Their child: role and jobs.
-    var roles = Q.ROLES[b.cat] || [], r = meta('role_' + ME), role = (r !== null && r !== undefined) ? roles[r] : null;
-    // Their own jobs (a job with no real words in its name is left out).
-    var minej = all.filter(function (x) { return owner(x) === ME && /[a-z]{2}/i.test(x.title || ''); });
-    var groups = [['doing', 'Doing now'], ['todo', 'This week'], ['done', 'Done']];
-    var me = el('section', 'pv-sec', '<h3>' + esc(KID_NAME) + '’s part</h3>' +
-      (role ? '<p class="pv-role">' + role.icon + ' ' + esc(role.name) + '</p>' : ''));
-    var any = false;
-    groups.forEach(function (g) {
-      var list = minej.filter(function (x) { return (x.col || 'backlog') === g[0] && (g[0] !== 'done' || x.doneWeek === sprint()); });
-      if (!list.length) return;
-      any = true;
-      me.insertAdjacentHTML('beforeend', '<div class="pv-jobs"><b>' + g[1] + '</b><ul>' + list.map(function (x) {
-        return '<li class="pv-job-' + g[0] + '">' + esc(x.title) + '</li>';
-      }).join('') + '</ul></div>');
+    // The child's jobs, each named, with where it is and when.
+    var order = { doing: 0, todo: 1, backlog: 2, done: 3 };
+    var shown = (current ? mineJ : doneJ).slice().sort(function (a, b2) { return order[at(a)] - order[at(b2)] || (a.doneWeek || 0) - (b2.doneWeek || 0); });
+    box.insertAdjacentHTML('beforeend', '<div class="pv-block"><h4>🛠 ' + name + '’s jobs</h4>' +
+      (shown.length ? '<ul class="pv-jobs">' + shown.map(function (x) { return pvJob(x, start); }).join('') + '</ul>'
+        : '<p class="pv-note">' + name + ' has no jobs of their own on the team board' + (current ? '. Worth asking what they’ve been working on.' : '.') + '</p>') + '</div>');
+
+    // What the team said, over this quest's weeks.
+    var lastW = current ? now : (s.closed && s.closed.closedAt ? Q.weekOf(new Date(s.closed.closedAt)) : now);
+    var fw = [];
+    for (var x = start || lastW; x <= lastW; x++) fw.push(x);
+    box.appendChild(feedbackEl(fw));
+    return box;
+  }
+
+  // Teammates' slips to the child over some weeks, summed up (no names).
+  function feedbackEl(weeks) {
+    var name = esc(KID_NAME), wrap = el('div', 'pv-block', '<h4>🤝 What the team said</h4><div><p class="pv-note">Loading…</p></div>');
+    var info = window.T3_reflectInfo, body = wrap.lastChild;
+    if (!info || !info.feedback || !weeks.length) { body.innerHTML = '<p class="pv-note">No team feedback for these weeks.</p>'; return wrap; }
+    var mates = group.kids.filter(function (k) { return k !== ME; }).map(function (k) { return k.toLowerCase(); });
+    var to = ME === 'Tester' ? 'Shalom' : ME;   // the test Riser carries Shalom's history
+    var own = ME === 'Tester' ? 'tester' : ME.toLowerCase();
+    info.feedback(mates, to, own, weeks).then(function (fb) {
+      if (!fb.n && !fb.tried.length) { body.innerHTML = '<p class="pv-note">No feedback from teammates yet for these weeks.</p>'; return; }
+      var meter = function (i) {
+        var lv = Math.max(1, Math.min(4, Math.round(i.avg)));
+        return '<li><span>' + esc(info.SHORT[i.n]) + '</span><i class="pv-meter lv-' + lv + '">' + '<b></b><b></b><b></b><b></b></i><small>' + info.SCALE[lv - 1] + '</small></li>';
+      };
+      var top = fb.items.slice(0, 3), low = fb.items.filter(function (i) { return i.avg < 3.5; }).slice(-2).reverse()
+        .filter(function (i) { return top.indexOf(i) === -1; });
+      var out = fb.n ? '<p class="pv-note">From ' + fb.n + ' feedback slip' + (fb.n === 1 ? '' : 's') + ' teammates filled in at the weekly Look Back, rating ten teamwork habits.</p>' : '';
+      if (top.length) out += '<div class="pv-fb"><h5>💪 Strongest</h5><ul class="pv-meters">' + top.map(meter).join('') + '</ul></div>';
+      if (low.length) out += '<div class="pv-fb"><h5>🌱 To grow</h5><ul class="pv-meters">' + low.map(meter).join('') + '</ul></div>';
+      if (fb.shouts.length) out += '<div class="pv-fb"><h5>💬 Teammates appreciated</h5>' + fb.shouts.slice(0, 4).map(function (t) { return '<blockquote>' + esc(t) + '</blockquote>'; }).join('') + '</div>';
+      if (fb.asks.length || fb.tried.length) out += '<div class="pv-fb"><h5>🎯 Next steps</h5><ul class="pv-steps">' +
+        fb.asks.slice(0, 4).map(function (t) { return '<li><small>Team asked</small>' + esc(t) + '</li>'; }).join('') +
+        fb.tried.map(function (t) { return '<li class="is-own"><small>' + name + ' chose</small>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
+      body.innerHTML = out;
     });
-    if (!any) me.insertAdjacentHTML('beforeend', '<p class="pv-small">No jobs for ' + esc(KID_NAME) + ' this week yet.</p>');
-    wrap.appendChild(me);
+    return wrap;
+  }
 
-    // The team's goal this week (set at last week's Look Back).
-    var goal = (state.checkins['w' + (sprint() - 1)] || {}).next;
-    if (goal) wrap.appendChild(el('section', 'pv-sec', '<h3>The team’s goal this week</h3><p>' + esc(goal) + '</p>'));
-
-    // What their child is stuck on, once it's been open a few days.
-    var old = Date.now() - STUCK_DAYS * 86400e3;
-    var stuck = openBlockers().filter(function (x) { return (x.who || []).indexOf(ME) !== -1 && x.at && x.at < old; });
-    if (stuck.length) wrap.appendChild(el('section', 'pv-sec pv-stuck', '<h3>🚩 ' + esc(KID_NAME) + ' is stuck on</h3><ul>' + stuck.map(function (x) {
-      return '<li>' + esc(x.what) + ' <small>since ' + niceDay(new Date(x.at).toISOString()) + '</small></li>';
-    }).join('') + '</ul><p class="pv-small">Their facilitator knows. If you can help at home (materials, a question to talk through), it’s welcome.</p>'));
-
-    // Photos, newest week first.
-    var weeks = {};
-    photoList().forEach(function (x) { weeks[x.w] = 1; });
-    var ws = Object.keys(weeks).map(Number).sort(function (a, b2) { return b2 - a; });
-    var ph = el('section', 'pv-sec', '<h3>📸 Photos</h3>');
-    if (!ws.length) ph.insertAdjacentHTML('beforeend', '<p class="pv-small">No photos yet.</p>');
-    ws.forEach(function (n) {
-      var list = photoList(n).sort(function (a, b2) { return (a.order || 0) - (b2.order || 0); });
-      ph.appendChild(el('h4', 'pv-week', esc(photoWeekName(n))));
-      var grid = el('div', 'ph-grid');
-      list.forEach(function (x) {
-        var fig = el('figure', 'ph-card');
-        var im = photoImg(x);
-        im.addEventListener('click', function () { viewPhoto(x); });
-        fig.appendChild(im);
-        fig.appendChild(el('figcaption', '', '<span>' + esc(x.cap) + '</span><small>' + esc(x.by || '') + '</small>'));
-        grid.appendChild(fig);
-      });
-      ph.appendChild(grid);
+  function pvPhotos(pics, title) {
+    var sec = el('div', 'pv-block', '<h4>📸 ' + title + (pics.length ? ' <small>' + pics.length + '</small>' : '') + '</h4>');
+    if (!pics.length) { sec.insertAdjacentHTML('beforeend', '<p class="pv-note">No photos added yet.</p>'); return sec; }
+    var grid = el('div', 'ph-grid');
+    pics.forEach(function (x) {
+      var fig = el('figure', 'ph-card');
+      var im = photoImg(x);
+      im.addEventListener('click', function () { if (!im.classList.contains('is-missing')) viewPhoto(x); });
+      fig.appendChild(im);
+      fig.appendChild(el('figcaption', '', '<span>' + esc(x.cap || '') + '</span><small>' + esc(x.by === 'Tester' ? 'Aarav' : x.by || '') + '</small>'));
+      grid.appendChild(fig);
     });
-    wrap.appendChild(ph);
+    sec.appendChild(grid);
+    return sec;
+  }
 
-    // Quests the team has finished.
+  function parentView() {
+    var wrap = el('div', 'pv');
+    var cur = el('section', 'pv-sec', '<h2>Current quest</h2>');
+    cur.appendChild(questFacts(state, true));
+    cur.appendChild(pvPhotos(photoList().sort(function (a, b) { return (b.w || 0) - (a.w || 0) || (a.order || 0) - (b.order || 0); }), 'Photos so far'));
+    wrap.appendChild(cur);
+
+    // Finished quests: tap to open; the closed board is read when opened.
     var fin = past();
-    if (fin.length) wrap.appendChild(el('section', 'pv-sec', '<h3>🏁 Quests finished</h3><ul class="pv-past">' + fin.slice().reverse().map(function (x) {
-      return '<li><b>' + esc(x.title || 'A quest') + '</b>' + (x.closedAt ? ' <small>finished ' + niceDay(x.closedAt) + '</small>' : '') + '</li>';
-    }).join('') + '</ul>'));
+    if (fin.length) {
+      var ps = el('section', 'pv-sec', '<h2>Finished quests <small>' + fin.length + '</small></h2>');
+      fin.slice().reverse().forEach(function (x) {
+        var d = el('details', 'pv-past');
+        var ticked = (x.done || []).filter(function (t) { return t.by; }).length;
+        d.innerHTML = '<summary><span class="pv-ic">' + (x.icon || '⭐') + '</span><span class="pv-past-t"><b>' + esc(x.title || 'A quest') + '</b><small>' +
+          (x.started ? shortDate(x.started) + ' – ' : '') + (x.closedAt ? niceDay(x.closedAt) : '') + (x.okBy ? ' · checked by ' + esc(x.okBy) : '') + '</small></span>' +
+          ((x.done || []).length ? '<span class="pv-pill">✓ ' + ticked + '/' + x.done.length + '</span>' : '') + '</summary><div class="pv-past-body"><p class="pv-note">Loading…</p></div>';
+        var loaded = false;
+        d.addEventListener('toggle', function () {
+          if (!d.open || loaded) return;
+          loaded = true;
+          window.eot2Fetch('term-3', group.id, x.key).then(function (rec) {
+            var body = d.querySelector('.pv-past-body');
+            body.innerHTML = '';
+            var full = merge((rec && rec.state) || blank(), blank());
+            full.closed = (rec && rec.state && rec.state.closed) || { closedAt: x.closedAt };
+            if (!project(pvGet(full, 'project'), full)) { body.innerHTML = '<p class="pv-note">This quest’s details couldn’t be found.</p>'; return; }
+            body.appendChild(questFacts(full, false));
+            if ((x.done || []).length) body.insertAdjacentHTML('beforeend', '<div class="pv-block"><h4>🏁 Done looks like <small>' + ticked + ' of ' + x.done.length + ' ticked</small></h4><ul class="pv-jobs">' +
+              x.done.map(function (t) { return '<li class="pv-job ' + (t.by ? 'is-done' : 'is-backlog') + '"><i>' + (t.by ? '✓' : '✗') + '</i><span>' + esc(t.t) + '</span>' + (t.by ? '<small>' + esc(t.by === 'Tester' ? 'Aarav' : t.by) + '</small>' : '') + '</li>'; }).join('') + '</ul></div>');
+            body.appendChild(pvPhotos(pvLive(full, 'photos').sort(function (a, b) { return (a.w || 0) - (b.w || 0) || (a.order || 0) - (b.order || 0); }), 'Photos'));
+          });
+        });
+        ps.appendChild(d);
+      });
+      wrap.appendChild(ps);
+    }
     return wrap;
   }
 

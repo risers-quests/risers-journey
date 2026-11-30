@@ -395,7 +395,46 @@
   };
 
   // For a Riser's dashboard: what their team said to them in week w.
+  /* For parents (board.js parentView): what teammates said to their child
+     over some weeks, summed up. mates: teammates' ids; to: the name the
+     slips are addressed to; own: the child's id (for what they chose to
+     try). The data store hands a parent only the slips to their child.
+     Resolves to { n: slips read, items: [{ n, avg }] best first, shouts,
+     asks (things to try), tried: [what the child chose to try] }. */
+  function feedback(mates, to, own, weeks) {
+    var reads = [];
+    weeks.forEach(function (w) {
+      mates.forEach(function (k) {
+        reads.push(window.eot2Fetch('term-3', k, 'reflect-w' + w).then(function (d) {
+          var sl = d && d.state && d.state.sent && d.state.slips;
+          var key = sl && Object.keys(sl).filter(function (x) { return x.toLowerCase() === to.toLowerCase(); })[0];
+          return key ? sl[key] : null;
+        }));
+      });
+      reads.push(window.eot2Fetch('term-3', own, 'reflect-w' + w).then(function (d) { return { own: (d && d.state && d.state.tryNext) || '' }; }));
+    });
+    return Promise.all(reads).then(function (rs) {
+      var slips = rs.filter(function (x) { return x && !('own' in x); });
+      var sums = {}, counts = {};
+      slips.forEach(function (sl) {
+        ALL.forEach(function (n) { if (sl[n]) { sums[n] = (sums[n] || 0) + sl[n]; counts[n] = (counts[n] || 0) + 1; } });
+      });
+      var items = ALL.filter(function (n) { return counts[n]; }).map(function (n) { return { n: n, avg: sums[n] / counts[n] }; })
+        .sort(function (a, b) { return b.avg - a.avg; });
+      // Only answers with real words in them ("-" and the like are left out).
+      var uniq = function (list) { return list.filter(function (t, i) { return /[a-z]{2}/i.test(t) && list.indexOf(t) === i; }); };
+      return {
+        n: slips.length, items: items,
+        shouts: uniq(slips.map(function (x) { return String(x.shout || '').trim(); })),
+        asks: uniq(slips.map(function (x) { return String(x.next || '').trim(); })),
+        tried: uniq(rs.filter(function (x) { return x && 'own' in x; }).map(function (x) { return String(x.own || '').trim(); }))
+      };
+    });
+  }
+
   window.T3_reflectInfo = {
+    SCALE: SCALE, PEER: PEER, SHORT: SHORT,
+    feedback: feedback,
     summary: function (group, me, w) {
       return fetchTeam(group, w).then(function (team) {
         return { got: slipsFor(team, me).map(function (x) { return { from: x.from, shout: x.slip.shout, next: x.slip.next }; }), tryNext: (team[me] || {}).tryNext || '' };
