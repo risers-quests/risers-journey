@@ -540,6 +540,16 @@ const STAFF_ONLY_WEEKS = [/^term3-tracking$/, /^term2-self-assessment-(jeran|nis
 // the agreed self-assessment).
 const KID_READ_ONLY_WEEKS = [/-staff$/, /-marks$/, /^term2-self-assessment-consolidated$/];
 
+// Term 3 quest groups (the same as staff/term-3/quest-data.js). The quest
+// board and its photos are saved under the group (kid = "g1"...), and the
+// weekly Look Back slips are read across the team.
+const T3_GROUPS = {
+  g1: ['benjamin', 'yokesh', 'eva'],
+  g2: ['michael', 'chris', 'elyon'],
+  g3: ['shalom', 'owen', 'gabby'],
+  g4: ['karis', 'pranavi', 'zach']
+};
+
 function kidAllowed(me, path, method, url, body) {
   if (path === '/evaluate') return true;
   const src = method === 'POST' && path === '/sync' ? body : null;
@@ -552,6 +562,13 @@ function kidAllowed(me, path, method, url, body) {
     if (STAFF_ONLY_WEEKS.some((r) => r.test(week))) return false;
     if (method === 'POST' && KID_READ_ONLY_WEEKS.some((r) => r.test(week))) return false;
     return true;
+  }
+  if (pick('group') === 'term-3') {
+    // Their own group's quest board, records and photos: read and write.
+    if ((T3_GROUPS[kid] || []).indexOf(me) !== -1) return method === 'GET' || method === 'POST';
+    // A teammate's Look Back slips: read only.
+    const team = Object.keys(T3_GROUPS).map((g) => T3_GROUPS[g]).filter((ks) => ks.indexOf(me) !== -1)[0] || [];
+    if (method === 'GET' && /^reflect-w\d+$/.test(week) && team.indexOf(kid) !== -1) return true;
   }
   return kid === 'staff' && method === 'GET'; // shared staff records (approvals, papers): read only; anyone else's: no
 }
