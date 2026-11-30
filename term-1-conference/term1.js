@@ -240,6 +240,9 @@
 
   function renderKid(kid) {
     app.innerHTML = '';
+    // Back: a Riser's parents go home; a Riser goes to their Term 1 page.
+    var parent = !!(window.RJ_SESSION && window.RJ_SESSION.role === 'parent');
+    app.appendChild(el('div', 'dash-crumb', parent ? '<a href="../index.html">&larr; Home</a>' : '<a href="../term-1/index.html">&larr; Term 1</a>'));
     app.appendChild(head('Term 1 &middot; Student-led conference', 'Term 1 Conference', 'What we talked about at your Term 1 conference.'));
     var body = el('div', 't1-notes', '<p class="t1-muted">Loading…</p>');
     app.appendChild(body);

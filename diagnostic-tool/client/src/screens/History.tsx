@@ -3,7 +3,7 @@ import { getHistory } from "../api";
 import { CombinedTopic, History as HistoryData, TopicStatus, fmtDate } from "../reportTypes";
 import { Downloads } from "../components/Downloads";
 import { Lessons, STAFF_WORD, StaffSection, TopicRing, WorkOn } from "../components/ReportParts";
-import { staffSignedIn } from "../staff";
+import { parentSignedIn, staffSignedIn } from "../staff";
 
 const RANK: Record<TopicStatus, number> = { gap: 0, notReached: 0, fragile: 1, secure: 2 };
 
@@ -22,12 +22,20 @@ export function History({ kid }: { kid: string }) {
   if (!data) return <div className="setup-wrap">Getting the reports…</div>;
 
   const { combined: c, reports, childName } = data;
+  // Parents read the reports; only the child (or staff) starts a Skill Check.
+  const parent = parentSignedIn();
   if (!reports.length)
     return (
       <div className="setup-wrap">
-        <h1>{childName}'s reports</h1>
-        <p className="lede">No Skill Checks finished yet. Reports appear here after each one.</p>
-        <a className="btn btn-primary" href={`./?for=${encodeURIComponent(data.kid)}`}>Start a Skill Check</a>
+        <h1>{childName}'s Skill Check reports</h1>
+        {parent ? (
+          <p className="lede">{childName} hasn't taken a Skill Check yet. Each report will appear here once they finish one at LifeHub.</p>
+        ) : (
+          <>
+            <p className="lede">No Skill Checks finished yet. Reports appear here after each one.</p>
+            <a className="btn btn-primary" href={`./?for=${encodeURIComponent(data.kid)}`}>Start a Skill Check</a>
+          </>
+        )}
       </div>
     );
 
@@ -45,9 +53,11 @@ export function History({ kid }: { kid: string }) {
       </header>
 
       <div className="rp-actions">
-        <a className="btn btn-primary rp-start" href={`./?for=${encodeURIComponent(data.kid)}`}>
-          Start a new Skill Check →
-        </a>
+        {!parent && (
+          <a className="btn btn-primary rp-start" href={`./?for=${encodeURIComponent(data.kid)}`}>
+            Start a new Skill Check →
+          </a>
+        )}
         <Downloads childName={childName} reports={reports} fileName={`${childName} - Skill Check reports - ${fmtDate(c.lastDate)}`} />
       </div>
 

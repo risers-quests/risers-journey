@@ -353,13 +353,14 @@
 
   /* ---------- parents: their child's quest, in plain words ---------- */
 
-  /* What a Riser's parents see (VIEW) instead of the board. Everything is
-     said in sentences that tell them something: which jobs their child has
-     done and when, what's left, whether the team is keeping pace, their
-     child's role and Quest Master weeks, what teammates said to them
-     (summed up, no names), and the same for every finished quest (tap to
-     open). Read only: no buttons, no other children's jobs or stand-ups,
-     no plan, pack or facilitator notes. */
+  /* What a Riser's parents see (VIEW) instead of the board, in this
+     order: how the quest is going right now (on track or behind, with the
+     numbers, and anything their child is stuck on), the quest itself, their
+     child's jobs (named, with status and the week done), what teammates
+     said to them (summed up, no names), photos, and last the Quest Master
+     weeks. Finished quests open on tap, in the same order. Read only: no
+     buttons, no other children's jobs or stand-ups, no plan, pack, "done
+     looks like" list or facilitator notes. */
   var STUCK_DAYS = 3;   // show what their child is stuck on once it's this old
   function pvGet(s, k, fb) { var x = s.meta[k]; return x && x.v !== undefined && x.v !== null ? x.v : fb; }
   function pvLive(s, map) {
@@ -442,34 +443,6 @@
       '<p class="pv-chips">' + (c || b.learn ? '<span>📚 Learning: ' + esc(c ? c.learn : b.learn) + '</span>' : '') +
         (start ? '<span>📅 ' + shortDate(Q.WEEKS[start - 1][0]) + (len ? ' · ' + len + ' weeks' : '') + '</span>' : '') + '</p></div></div>');
 
-    // What "finished" means for this quest, and which parts are true yet.
-    var lines = (p && p.done) || [];
-    if (current && lines.length) {
-      var tickedN = lines.filter(function (t, i) { return pvGet(s, 'done_' + i, null); }).length;
-      box.insertAdjacentHTML('beforeend', '<div class="pv-block"><h4>🏁 Finished when… <small>' + tickedN + ' of ' + lines.length + ' true so far</small></h4>' +
-        '<p class="pv-note" style="margin:0 0 8px">The quest is done when all of these are true and a facilitator has checked them.</p><ul class="pv-jobs">' +
-        lines.map(function (t, i) {
-          var by = (pvGet(s, 'done_' + i, null) || {}).by;
-          return '<li class="pv-job ' + (by ? 'is-done' : 'is-backlog') + '"><i>' + (by ? '✓' : '○') + '</i><span>' + esc(t) + '</span><small>' + (by ? 'ticked by ' + esc(by === 'Tester' ? 'Aarav' : by) : 'not yet') + '</small></li>';
-        }).join('') + '</ul></div>');
-    }
-
-    // Quest Master: who runs each week, the child's weeks marked.
-    if (start && len) {
-      var strip = '';
-      for (var w = start; w < start + len && w <= Q.WEEKS.length; w++) {
-        var who = pvGet(s, 'master' + w, '') || pvGet(s, 'director' + w, '');
-        var me = who === ME;
-        strip += '<li class="' + (me ? 'is-me' : '') + (current && w === now ? ' is-now' : '') + '"><small>' + pvWk(w, start) + '</small><b>' +
-          (me ? '★ ' + name : who ? esc(who === 'Tester' ? 'Aarav' : who) : '–') + '</b></li>';
-      }
-      var mineW = [];
-      for (var w2 = 1; w2 <= Q.WEEKS.length; w2++) if ((pvGet(s, 'master' + w2, '') || pvGet(s, 'director' + w2, '')) === ME) mineW.push(w2);
-      box.insertAdjacentHTML('beforeend', '<div class="pv-block"><h4>🧭 Quest Master</h4><ul class="pv-weeks">' + strip + '</ul>' +
-        '<p class="pv-note">' + (mineW.length ? name + (current ? (mineW[0] > now ? ' leads in ' : mineW[0] === now ? ' is leading this week, ' : ' led in ') : ' led in ') + mineW.map(function (n) { return pvWk(n, start); }).join(' and ') + '. ' : name + (current ? ' has no Quest Master week set yet. ' : ' wasn’t Quest Master in this quest. ')) +
-        'The Quest Master runs the Monday stand-up and the Wednesday Look Back.</p></div>');
-    }
-
     // The child's jobs, each named, with where it is and when.
     var order = { doing: 0, todo: 1, backlog: 2, done: 3 };
     var shown = (current ? mineJ : doneJ).slice().sort(function (a, b2) { return order[at(a)] - order[at(b2)] || (a.doneWeek || 0) - (b2.doneWeek || 0); });
@@ -482,6 +455,24 @@
     var fw = [];
     for (var x = start || lastW; x <= lastW; x++) fw.push(x);
     box.appendChild(feedbackEl(fw));
+    // The Quest Master strip goes last on the page (after the photos).
+    box.master = el('div');
+    // Quest Master: who runs each week, the child's weeks marked.
+    if (start && len) {
+      var strip = '';
+      for (var w = start; w < start + len && w <= Q.WEEKS.length; w++) {
+        var who = pvGet(s, 'master' + w, '') || pvGet(s, 'director' + w, '');
+        var me = who === ME;
+        strip += '<li class="' + (me ? 'is-me' : '') + (current && w === now ? ' is-now' : '') + '"><small>' + pvWk(w, start) + '</small><b>' +
+          (me ? '★ ' + name : who ? esc(who === 'Tester' ? 'Aarav' : who) : '–') + '</b></li>';
+      }
+      var mineW = [];
+      for (var w2 = 1; w2 <= Q.WEEKS.length; w2++) if ((pvGet(s, 'master' + w2, '') || pvGet(s, 'director' + w2, '')) === ME) mineW.push(w2);
+      box.master.insertAdjacentHTML('beforeend', '<div class="pv-block"><h4>🧭 Quest Master</h4><ul class="pv-weeks">' + strip + '</ul>' +
+        '<p class="pv-note">' + (mineW.length ? name + (current ? (mineW[0] > now ? ' leads in ' : mineW[0] === now ? ' is leading this week, ' : ' led in ') : ' led in ') + mineW.map(function (n) { return pvWk(n, start); }).join(' and ') + '. ' : name + (current ? ' has no Quest Master week set yet. ' : ' wasn’t Quest Master in this quest. ')) +
+        'The Quest Master runs the Monday stand-up and the Wednesday Look Back.</p></div>');
+    }
+
     return box;
   }
 
@@ -531,9 +522,12 @@
 
   function parentView() {
     var wrap = el('div', 'pv');
+    // Order: how it's going, the jobs, what the team said, photos, Quest Master.
     var cur = el('section', 'pv-sec', '<h2>Current quest</h2>');
-    cur.appendChild(questFacts(state, true));
+    var facts = questFacts(state, true);
+    cur.appendChild(facts);
     cur.appendChild(pvPhotos(photoList().sort(function (a, b) { return (b.w || 0) - (a.w || 0) || (a.order || 0) - (b.order || 0); }), 'Photos so far'));
+    cur.appendChild(facts.master);
     wrap.appendChild(cur);
 
     // Finished quests: tap to open; the closed board is read when opened.
@@ -542,10 +536,9 @@
       var ps = el('section', 'pv-sec', '<h2>Finished quests <small>' + fin.length + '</small></h2>');
       fin.slice().reverse().forEach(function (x) {
         var d = el('details', 'pv-past');
-        var ticked = (x.done || []).filter(function (t) { return t.by; }).length;
         d.innerHTML = '<summary><span class="pv-ic">' + (x.icon || '⭐') + '</span><span class="pv-past-t"><b>' + esc(x.title || 'A quest') + '</b><small>' +
           (x.started ? shortDate(x.started) + ' – ' : '') + (x.closedAt ? niceDay(x.closedAt) : '') + (x.okBy ? ' · checked by ' + esc(x.okBy) : '') + '</small></span>' +
-          ((x.done || []).length ? '<span class="pv-pill">✓ ' + ticked + '/' + x.done.length + '</span>' : '') + '</summary><div class="pv-past-body"><p class="pv-note">Loading…</p></div>';
+          '</summary><div class="pv-past-body"><p class="pv-note">Loading…</p></div>';
         var loaded = false;
         d.addEventListener('toggle', function () {
           if (!d.open || loaded) return;
@@ -556,10 +549,10 @@
             var full = merge((rec && rec.state) || blank(), blank());
             full.closed = (rec && rec.state && rec.state.closed) || { closedAt: x.closedAt };
             if (!project(pvGet(full, 'project'), full)) { body.innerHTML = '<p class="pv-note">This quest’s details couldn’t be found.</p>'; return; }
-            body.appendChild(questFacts(full, false));
-            if ((x.done || []).length) body.insertAdjacentHTML('beforeend', '<div class="pv-block"><h4>🏁 Done looks like <small>' + ticked + ' of ' + x.done.length + ' ticked</small></h4><ul class="pv-jobs">' +
-              x.done.map(function (t) { return '<li class="pv-job ' + (t.by ? 'is-done' : 'is-backlog') + '"><i>' + (t.by ? '✓' : '✗') + '</i><span>' + esc(t.t) + '</span>' + (t.by ? '<small>' + esc(t.by === 'Tester' ? 'Aarav' : t.by) + '</small>' : '') + '</li>'; }).join('') + '</ul></div>');
+            var pf = questFacts(full, false);
+            body.appendChild(pf);
             body.appendChild(pvPhotos(pvLive(full, 'photos').sort(function (a, b) { return (a.w || 0) - (b.w || 0) || (a.order || 0) - (b.order || 0); }), 'Photos'));
+            body.appendChild(pf.master);
           });
         });
         ps.appendChild(d);

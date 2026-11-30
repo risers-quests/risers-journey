@@ -9,3 +9,15 @@ export function staffSignedIn(): boolean {
     return false;
   }
 }
+
+/**
+ * A Riser's parents signed in (the parents' sign-in sets "rj-parent"):
+ * they read their child's reports, but don't start Skill Checks.
+ */
+export function parentSignedIn(): boolean {
+  try {
+    return localStorage.getItem("rj-parent") === "1";
+  } catch {
+    return false;
+  }
+}
