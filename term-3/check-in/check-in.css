@@ -6,19 +6,11 @@
 .ci-agree p:last-child { margin-bottom: 0; }
 .ci-agree span { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 2px; }
 .ci-part { font-weight: 600; }
-.ci-weeks { background: #fff; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
-.ci-week { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-top: 1px solid var(--border); }
-.ci-week:first-child { border-top: 0; }
-.ci-week.is-now { background: var(--accent-soft); }
-.ci-week.is-later { color: var(--ink-faint); }
-.ci-when strong { display: block; font-size: .95rem; }
-.ci-when span { font-size: .82rem; color: var(--ink-soft); }
 .ci-ctl { display: flex; gap: 8px; }
 .ci-btn { font: inherit; font-size: .88rem; font-weight: 600; padding: 8px 16px; border-radius: 99px; border: 1.5px solid var(--border); background: #fff; color: var(--ink-soft); cursor: pointer; }
 .ci-btn-yes.is-on { background: var(--good-soft); border-color: var(--good); color: var(--good); }
 .ci-btn-no.is-on { background: #f8e3dc; border-color: #a3432b; color: #a3432b; }
 .ci-later { font-size: .82rem; }
-.ci-holiday { padding: 10px 16px; border-top: 1px solid var(--border); background: var(--paper-soft); font-size: .82rem; font-weight: 600; color: var(--ink-soft); text-align: center; }
 .ci-mark { font-size: .8rem; font-weight: 700; padding: 4px 10px; border-radius: 99px; }
 .ci-mark-yes { background: var(--good-soft); color: var(--good); }
 .ci-mark-no { background: #f8e3dc; color: #a3432b; }
@@ -68,3 +60,40 @@
 .ci-note-bar small { font-size: .8rem; color: var(--good); }
 .ci-note-bar small.is-need { color: #a3432b; }
 .ci-has-note { font-style: normal; color: var(--ink-soft); margin-left: 1px; }
+
+/* The weeks (weeksEl): one card per week, folded unless it needs you. */
+.ci-weeks { display: flex; flex-direction: column; gap: 10px; }
+.ci-week { background: #fff; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+.ci-week.is-now { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.ci-week.is-later { background: var(--paper-soft); color: var(--ink-faint); }
+.ci-week-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; width: 100%; padding: 14px 16px; background: none; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.ci-week-head:disabled { cursor: default; }
+.ci-week-head:not(:disabled)::after { content: '▾'; color: var(--ink-faint); margin-left: 4px; transition: transform .15s; }
+.ci-week.is-open .ci-week-head::after { transform: rotate(180deg); }
+.ci-when strong { display: block; font-size: 1rem; }
+.ci-when strong em { font-style: normal; font-size: .72rem; font-weight: 700; color: #fff; background: var(--accent); border-radius: 99px; padding: 2px 8px; margin-left: 6px; vertical-align: 2px; }
+.ci-when span { font-size: .84rem; color: var(--ink-soft); }
+.ci-sum { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+.ci-dot { display: inline-flex; align-items: center; gap: 5px; font-size: .8rem; font-weight: 600; color: var(--ink-soft); background: var(--paper-soft); border-radius: 99px; padding: 3px 10px 3px 4px; }
+.ci-dot i { font-style: normal; font-weight: 800; width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: .72rem; background: #fff; }
+.ci-dot-yes i { background: var(--good); color: #fff; }
+.ci-dot-no i { background: #a3432b; color: #fff; }
+.ci-dot-none i { color: var(--ink-faint); }
+.ci-week-body { display: none; padding: 0 16px 16px; }
+.ci-week.is-open .ci-week-body { display: block; }
+.ci-mine { border: 2px solid var(--accent); background: var(--accent-soft); border-radius: 14px; padding: 14px 16px; }
+.ci-mine-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ci-mine-top b { font-size: .95rem; }
+.ci-q { margin: 8px 0 10px; color: var(--ink-soft); font-size: .92rem; }
+.ci-said { margin: 8px 0 0; line-height: 1.5; }
+.ci-change, .ci-cancel, .ci-clear { font: inherit; font-size: .85rem; font-weight: 600; background: none; border: 0; color: var(--accent); padding: 6px 0; cursor: pointer; text-decoration: underline; }
+.ci-clear { color: #a3432b; }
+.ci-mine .ci-note { margin-top: 12px; }
+.ci-mine textarea { background: #fff; }
+.ci-others { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+.ci-other { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+.ci-other-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ci-other-top b { font-size: .85rem; color: var(--ink-soft); }
+.ci-other p { margin: 6px 0 0; font-size: .88rem; color: var(--ink-soft); line-height: 1.45; }
+.ci-holiday { padding: 8px 16px; border-radius: 12px; background: var(--paper-soft); font-size: .82rem; font-weight: 600; color: var(--ink-soft); text-align: center; }
+@media (max-width: 560px) { .ci-sum { margin-left: 0; width: 100%; } .ci-week-head:not(:disabled)::after { position: absolute; right: 16px; } .ci-week-head { position: relative; padding-right: 34px; } }

@@ -190,7 +190,8 @@
     var v = null;
     try { v = localStorage.getItem(isStaff ? STAFF_KEY : KID_KEY); } catch (e) {}
     if (!v) return null;
-    var n = v.charAt(0).toUpperCase() + v.slice(1);
+    // The test Riser's id is "tester"; they're shown as Aarav everywhere.
+    var n = v === 'tester' ? 'Aarav' : v.charAt(0).toUpperCase() + v.slice(1);
     if (!isStaff && window.RJ_SESSION && window.RJ_SESSION.role === 'parent') return n + '’s family';
     return n;
   }

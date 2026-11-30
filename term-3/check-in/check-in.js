@@ -202,100 +202,134 @@
   var NOTE_LABEL = { yes: 'What was done?', no: 'Comments' };
   var NOTE_HINT = { yes: 'Write what was done this week.', no: 'Why not, and what happens next?' };
 
-  // The weeks, one row each. editable: the sides ticked here (the rest
-  // show their tick, read only).
+  /* The weeks, one card each. editable: the side ticked here ("Your
+     part", shown first and highlighted); the other sides are small cards
+     beside it, read only. The header of each week sums up all three
+     (Parents ✓ · Aarav – · Staff ✓). This week, and an open week where
+     your part isn't ticked yet, start unfolded; the rest fold away and
+     open with a tap. */
+  var MARK_TEXT = { yes: '✓ Done', no: 'Not this week' };
+  function chip(v) { return '<span class="ci-mark ci-mark-' + (v || 'none') + '">' + (MARK_TEXT[v] || 'Not ticked') + '</span>'; }
+
   function weeksEl(state, staffWeeks, editable, onChange, who) {
     var box = el('div', 'ci-weeks');
+    var mine = who.filter(function (p) { return editable.indexOf(p.id) !== -1; });
+    var others = who.filter(function (p) { return editable.indexOf(p.id) === -1; });
     WEEKS.forEach(function (w) {
-      var row = el('div', 'ci-week' + (isNow(w) ? ' is-now' : '') + (isOpen(w) ? '' : ' is-later'));
-      row.appendChild(el('div', 'ci-when', '<strong>Week ' + w.n + '</strong><span>' + range(w) + (isNow(w) ? ' &middot; this week' : '') + '</span>'));
-      var sides = el('div', 'ci-sides');
-      if (!isOpen(w)) {
-        sides.appendChild(el('span', 'ci-later', 'Opens ' + fmt(w.start)));
-      } else {
-        who.forEach(function (p) {
-          var line = el('div', 'ci-side', '<span class="ci-who">' + esc(p.label) + '</span>');
-          var ctl = el('div', 'ci-ctl');
-          var v = mark(state, w.start, p.id, staffWeeks);
-          var noteBox = el('div', 'ci-note');
-          if (editable.indexOf(p.id) === -1) {
-            ctl.appendChild(el('span', 'ci-mark ci-mark-' + (v || 'none'), v === 'yes' ? '✓ Done' : v === 'no' ? 'Not this week' : 'Not ticked'));
-            var said = noteOf(state, w.start, p.id, staffWeeks);
-            if (v && said) noteBox.innerHTML = '<span>' + NOTE_LABEL[v] + '</span><p>' + text(said) + '</p>';
-          } else {
-            // A tick is saved only with its comment. draft: the choice being
-            // made (not saved yet); undefined while nothing is being changed.
-            var draft;
-            var put = function (val, note) {
-              if (p.id === 'staff') {
-                if (val) staffWeeks[w.start] = { v: val, note: note, at: new Date().toISOString(), by: staffName() };
-                else delete staffWeeks[w.start];
-                onChange(w.start);
-                return;
-              }
-              var rec = state.weeks[w.start] || {};
-              if (rec.v && !rec.parent) { rec.parent = { v: rec.v, at: rec.at }; delete rec.v; delete rec.at; }
-              if (val) rec[p.id] = { v: val, note: note, at: new Date().toISOString() }; else delete rec[p.id];
-              if (Object.keys(rec).length) state.weeks[w.start] = rec; else delete state.weeks[w.start];
-              onChange();
-            };
-            [['yes', '✓ Done'], ['no', 'Not this week']].forEach(function (o) {
-              var b = el('button', 'ci-btn ci-btn-' + o[0], o[1]);
-              b.type = 'button';
-              b.dataset.v = o[0];
-              b.addEventListener('click', function () {
-                var saved = mark(state, w.start, p.id, staffWeeks), cur = draft || saved;
-                // Tapping the chosen one again takes the tick away.
-                if (cur === o[0]) {
-                  draft = undefined;
-                  if (saved === o[0]) put(null);
-                } else draft = o[0];
-                paint();
-                var ta = noteBox.querySelector('textarea');
-                if (ta && draft) ta.focus();
-              });
-              ctl.appendChild(b);
-            });
-            var paint = function () {
-              var saved = mark(state, w.start, p.id, staffWeeks), savedNote = noteOf(state, w.start, p.id, staffWeeks);
-              var cur = draft || saved;
-              Array.prototype.forEach.call(ctl.children, function (x) {
-                x.classList.toggle('is-on', x.dataset.v === cur);
-                x.setAttribute('aria-pressed', x.dataset.v === cur);
-              });
-              noteBox.innerHTML = '';
-              if (!cur) return;
-              var pending = !!draft && draft !== saved;
-              noteBox.innerHTML = '<label><span>' + NOTE_LABEL[cur] + ' <em>required</em></span>' +
-                '<textarea rows="2" placeholder="' + NOTE_HINT[cur] + '">' + esc(pending ? '' : savedNote) + '</textarea></label>' +
-                '<div class="ci-note-bar"><button type="button" class="ci-note-save">Save</button><small></small></div>';
-              var ta = noteBox.querySelector('textarea'), bt = noteBox.querySelector('.ci-note-save'), msg = noteBox.querySelector('small');
-              var check = function () {
-                var t = ta.value.trim(), same = !pending && t === savedNote.trim();
-                bt.disabled = !t || same;
-                msg.textContent = !t ? (pending ? 'Write a comment to save this tick.' : 'A comment is needed: this tick has none yet.') : same ? 'Saved' : '';
-                msg.className = !t ? 'is-need' : '';
-              };
-              ta.addEventListener('input', check);
-              bt.addEventListener('click', function () {
-                var t = ta.value.trim();
-                if (!t) return;
-                put(cur, t);
-                draft = undefined;
-                paint();
-              });
-              check();
-            };
-            paint();
-          }
-          line.appendChild(ctl);
-          line.appendChild(noteBox);
-          sides.appendChild(line);
-        });
-      }
-      row.appendChild(sides);
+      var open = isOpen(w);
+      var row = el('section', 'ci-week' + (isNow(w) ? ' is-now' : '') + (open ? '' : ' is-later'));
+      var head = el('button', 'ci-week-head');
+      head.type = 'button';
+      var sum = el('span', 'ci-sum');
+      head.innerHTML = '<span class="ci-when"><strong>Week ' + w.n + (isNow(w) ? ' <em>This week</em>' : '') + '</strong><span>' + range(w) + '</span></span>';
+      head.appendChild(sum);
+      row.appendChild(head);
+      var body = el('div', 'ci-week-body');
+      row.appendChild(body);
       box.appendChild(row);
       if (w.n === HOLIDAY_AFTER) box.appendChild(el('div', 'ci-holiday', 'December holidays &middot; 19 Dec – 4 Jan'));
+
+      function drawSum() {
+        sum.innerHTML = !open ? '<span class="ci-later">Opens ' + fmt(w.start) + '</span>' : who.map(function (p) {
+          var v = mark(state, w.start, p.id, staffWeeks);
+          return '<span class="ci-dot ci-dot-' + (v || 'none') + '" title="' + esc(p.label) + ': ' + (MARK_TEXT[v] || 'Not ticked') + '"><i>' + (v === 'yes' ? '✓' : v === 'no' ? '✗' : '–') + '</i>' + esc(p.label) + '</span>';
+        }).join('');
+      }
+      drawSum();
+      if (!open) { head.disabled = true; return; }
+
+      var needsMe = mine.some(function (p) { return !mark(state, w.start, p.id, staffWeeks); });
+      var unfolded = isNow(w) || needsMe;
+      function fold() { row.classList.toggle('is-open', unfolded); head.setAttribute('aria-expanded', unfolded); }
+      head.addEventListener('click', function () { unfolded = !unfolded; fold(); });
+      fold();
+
+      mine.forEach(function (p) { body.appendChild(yourPart(p)); });
+      if (others.length) {
+        var grid = el('div', 'ci-others');
+        others.forEach(function (p) {
+          var v = mark(state, w.start, p.id, staffWeeks), said = noteOf(state, w.start, p.id, staffWeeks);
+          grid.appendChild(el('div', 'ci-other', '<div class="ci-other-top"><b>' + esc(p.label) + '</b>' + chip(v) + '</div>' +
+            (v && said ? '<p>' + text(said) + '</p>' : '')));
+        });
+        body.appendChild(grid);
+      }
+
+      // Your part: the tick and its comment. Once saved it reads as a
+      // sentence, with "Change"; a tick is saved only with its comment.
+      function yourPart(p) {
+        var card = el('div', 'ci-mine');
+        var draft, editing = false;
+        function put(val, note) {
+          if (p.id === 'staff') {
+            if (val) staffWeeks[w.start] = { v: val, note: note, at: new Date().toISOString(), by: staffName() };
+            else delete staffWeeks[w.start];
+            onChange(w.start);
+            return;
+          }
+          var rec = state.weeks[w.start] || {};
+          if (rec.v && !rec.parent) { rec.parent = { v: rec.v, at: rec.at }; delete rec.v; delete rec.at; }
+          if (val) rec[p.id] = { v: val, note: note, at: new Date().toISOString() }; else delete rec[p.id];
+          if (Object.keys(rec).length) state.weeks[w.start] = rec; else delete state.weeks[w.start];
+          onChange();
+        }
+        function paint() {
+          var saved = mark(state, w.start, p.id, staffWeeks), savedNote = noteOf(state, w.start, p.id, staffWeeks);
+          drawSum();
+          card.innerHTML = '<div class="ci-mine-top"><b>Your part' + (p.id === 'child' ? '' : ' &middot; ' + esc(p.label)) + '</b>' +
+            (saved && !editing ? chip(saved) : '') + '</div>';
+          if (saved && savedNote && !editing) {
+            card.insertAdjacentHTML('beforeend', '<p class="ci-said">' + text(savedNote) + '</p>');
+            var ch = el('button', 'ci-change', 'Change');
+            ch.type = 'button';
+            ch.addEventListener('click', function () { editing = true; draft = saved; paint(); });
+            card.appendChild(ch);
+            return;
+          }
+          var cur = draft || saved;
+          var q = el('p', 'ci-q', 'Did you do your part this week?');
+          card.appendChild(q);
+          var ctl = el('div', 'ci-ctl');
+          [['yes', '✓ Done'], ['no', 'Not this week']].forEach(function (o) {
+            var b = el('button', 'ci-btn ci-btn-' + o[0] + (cur === o[0] ? ' is-on' : ''), o[1]);
+            b.type = 'button';
+            b.setAttribute('aria-pressed', cur === o[0]);
+            b.addEventListener('click', function () { draft = o[0]; editing = true; paint(); var ta = card.querySelector('textarea'); if (ta) ta.focus(); });
+            ctl.appendChild(b);
+          });
+          card.appendChild(ctl);
+          if (!cur) return;
+          var keep = saved === cur ? savedNote : '';
+          var note = el('div', 'ci-note', '<label><span>' + NOTE_LABEL[cur] + ' <em>required</em></span>' +
+            '<textarea rows="3" placeholder="' + NOTE_HINT[cur] + '">' + esc(keep) + '</textarea></label>' +
+            '<div class="ci-note-bar"><button type="button" class="ci-note-save">Save</button>' +
+            (saved || editing ? '<button type="button" class="ci-cancel">Cancel</button>' : '') +
+            (saved ? '<button type="button" class="ci-clear">Remove tick</button>' : '') + '<small></small></div>');
+          card.appendChild(note);
+          var ta = note.querySelector('textarea'), bt = note.querySelector('.ci-note-save'), msg = note.querySelector('small');
+          function check() {
+            var t = ta.value.trim();
+            bt.disabled = !t;
+            msg.textContent = t ? '' : 'Write a short comment to save.';
+            msg.className = t ? '' : 'is-need';
+          }
+          ta.addEventListener('input', check);
+          bt.addEventListener('click', function () {
+            var t = ta.value.trim();
+            if (!t) return;
+            put(cur, t);
+            draft = undefined; editing = false;
+            paint();
+          });
+          var cancel = note.querySelector('.ci-cancel');
+          if (cancel) cancel.addEventListener('click', function () { draft = undefined; editing = false; paint(); });
+          var clear = note.querySelector('.ci-clear');
+          if (clear) clear.addEventListener('click', function () { put(null); draft = undefined; editing = false; paint(); });
+          check();
+        }
+        paint();
+        return card;
+      }
     });
     return box;
   }
