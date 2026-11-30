@@ -47,6 +47,10 @@ const STAFF_ONLY = [
   /^\/end-of-term-2\/(staff|consolidate)(\/|$)/
 ];
 
+// Staff-folder files the Risers' own pages run (term-3/ and term-3/quest/):
+// code and styles only, no staff pages.
+const KID_SHARED = /^\/staff\/term-3\/(board\.css|board\.js|build-pool\.js|quest-packs\.js|quest-data\.js|reflect\.js)$/;
+
 // One Riser's own tools (the same list as home.js OWN_TILES).
 const OWN_TOOLS: [RegExp, string][] = [[/^\/tools\/sound-desk(\/|$)/, 'karis']];
 
@@ -78,7 +82,7 @@ function home(url: URL): Response {
 /* What a Riser may not open. Returns true when it's someone else's or staff's. */
 function kidBlocked(user: Claims, path: string, url: URL): boolean {
   const me = String(user.k);
-  if (STAFF_ONLY.some((r) => r.test(path))) return true;
+  if (STAFF_ONLY.some((r) => r.test(path)) && !KID_SHARED.test(path)) return true;
   for (const [r, owner] of OWN_TOOLS) if (r.test(path) && owner !== me) return true;
   // A quest's per-Riser page: /group-00-week-01-…/eva/
   const quest = /^\/group-\d\d-week-\d\d-[^/]+\/([a-z]+)(\/|$)/.exec(path);
