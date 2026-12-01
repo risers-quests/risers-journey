@@ -32,6 +32,8 @@ const OPEN = [
   // The parents' form (no sign-in) and the questionnaire files it runs.
   // They hold questions only; answers go through /api/auth/parent.
   /^\/parents(\/|$)/,
+  // The draft LifeHub website plan: no names, data or security details.
+  /^\/plan(\/|$)/,
   /^\/term-3\/grade10\/(grade10\.js|grade10\.css|grade10-data\.js)$/,
   /^\/term-3\/next-year\/next-year-data\.js$/,
   /^\/end-of-term-2\/shared\/eot2\.css$/,
