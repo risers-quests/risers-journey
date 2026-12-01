@@ -36,6 +36,7 @@
   .crumbs span.sep { color: var(--ink3); }
   .crumbs b { font-weight: 600; padding: 4px 6px; color: var(--ink); }
   .tabs { margin-left: auto; display: flex; gap: 4px; background: var(--soft); border: 1px solid var(--line); border-radius: 99px; padding: 3px; }
+  .tabs[hidden] { display: none; }
   .tabs button { font: 600 .84rem 'Inter', sans-serif; border: 0; background: none; color: var(--ink2); padding: 7px 16px; border-radius: 99px; cursor: pointer; }
   .tabs button.on { background: var(--ink); color: #fff; }
   .tabs button:not(.on):hover { color: var(--ink); }
@@ -265,6 +266,12 @@
   .wk-path li.now { background: rgba(255,255,255,.1); color: #fff; }
   .wk-path li.now b { font-weight: 700; }
   .wk-path li:hover { background: rgba(255,255,255,.07); }
+  .pipe { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pipe .card { background: #fff; border: 1px solid var(--s-line); border-radius: 8px; padding: 10px; display: grid; gap: 4px; }
+  .pipe .card.new { box-shadow: inset 3px 0 0 #d9a441; }
+  .pipe .card b { font: 600 .9rem 'Fraunces', Georgia, serif; color: var(--s-ink); }
+  .pipe .card small { font-size: .74rem; color: var(--s-body); }
+  .pipe .card .bt { margin-top: 6px; font-size: .72rem; padding: 6px 10px; }
   .wk-mode { display: flex; gap: 2px; background: rgba(255,255,255,.08); border-radius: 99px; padding: 3px; margin-bottom: 12px; }
   .wk-mode button { flex: 1; font: 600 .8rem 'Inter', sans-serif; border: 0; background: none; color: rgba(255,255,255,.7); padding: 7px 10px; border-radius: 99px; cursor: pointer; }
   .wk-mode button.on { background: #f5efe6; color: #2b2420; }
@@ -614,18 +621,18 @@
     classes: function () { return frame('/classes', 'classes',
       PAGEHEAD('Our classes', 'Three classes, [one journey]') +
       ['Primary', 'Elementary', 'Risers'].map(function (c) {
-        return SEC('Age group · Focus', '', '<div class="row2">' + PH(c + ' class photo', 'r43') + '<div><h3>' + c + '</h3>' + L(3) + '<span class="lk">About ' + c + ' →</span></div></div>');
+        return SEC('Age group · Focus', '', '<div class="row2">' + PH(c + ' class photo', 'r43') + '<div><h3>' + c + '</h3>' + L(3) + '<span class="lk" data-room="' + ({ Primary: 'pr_intro', Elementary: 'el_intro', Risers: 'ri_intro' })[c] + '">About ' + c + ' →</span></div></div>');
       }).join('')); },
     join: function () { return frame('/join', '',
       PAGEHEAD('Join LifeHub', 'Joining, [step by step]') +
       SEC('Who it suits', '', GRID(2, ['<div class="pl">' + L(3) + '</div>', '<div class="pl">' + L(3) + '</div>'])) +
       SEC('How to join', 'Four [steps]', '<ol class="steps">' + ['Send an enquiry', 'Visit us', 'Meet the facilitators', 'Join'].map(function (t) { return '<li><b>' + t + '</b>' + L(1, 80) + '</li>'; }).join('') + '</ol>') +
       SEC('Fees', 'In outline', '<div class="pl">' + L(2) + '</div>') +
-      SEC('Enquiry', 'Send an [enquiry]', '<div class="form">' + ['Parent’s name', 'Email', 'Phone', 'Child’s age', 'Message'].map(function (f, i) { return '<label>' + f + '<span class="' + (i === 4 ? 'ta' : '') + '"></span></label>'; }).join('') + BTN('Send enquiry') + '</div>')); },
+      SEC('Enquiry', 'Send an [enquiry]', '<div class="form">' + ['Parent’s name', 'Email', 'Phone', 'Child’s age', 'Message'].map(function (f, i) { return '<label>' + f + '<span class="' + (i === 4 ? 'ta' : '') + '"></span></label>'; }).join('') + '<span data-room="ad_admit">' + BTN('Send enquiry') + '</span></div>')); },
     journey: function () { return frame('/journey', 'journey',
       PAGEHEAD('Developmental progression', 'A journey, [not a grade]') +
       ['Primary', 'Elementary', 'Risers'].map(function (c, i) {
-        return SEC('Stage ' + (i + 1) + ' · Age group', '', '<div class="row2">' + PH(c + ' class photo', 'r43') + '<div><h3>' + c + '</h3>' + L(3) + '<span class="lk">About ' + c + ' →</span></div></div>');
+        return SEC('Stage ' + (i + 1) + ' · Age group', '', '<div class="row2">' + PH(c + ' class photo', 'r43') + '<div><h3>' + c + '</h3>' + L(3) + '<span class="lk" data-room="' + ({ Primary: 'pr_intro', Elementary: 'el_intro', Risers: 'ri_intro' })[c] + '">About ' + c + ' →</span></div></div>');
       }).join('') +
       SEC('At the end', 'Certification, [chosen by each family]', FACTS([['Option', 'NIOS'], ['Option', 'Cambridge IGCSE & A Levels'], ['Our role', 'Guidance, not registration']]))); },
     admissions: function () { return frame('/admissions', 'admissions',
@@ -633,7 +640,7 @@
       SEC('Who it suits', '', GRID(2, ['<div class="pl">' + L(3) + '</div>', '<div class="pl">' + L(3) + '</div>'])) +
       SEC('How it works', 'Four steps to [joining]', '<ol class="steps">' + ['Schedule a call', 'Visit us', 'Meet the facilitators', 'Join'].map(function (t) { return '<li><b>' + t + '</b>' + L(1, 80) + '</li>'; }).join('') + '</ol>') +
       SEC('Fees', 'In outline', '<div class="pl">' + L(2) + '</div>') +
-      SEC('', '', '<div class="band"><div><h3>Ready to <em>talk</em>?</h3>' + L(1, 80) + '</div>' + BTN('Schedule a call') + '</div>')); },
+      SEC('', '', '<div class="band"><div><h3>Ready to <em>talk</em>?</h3>' + L(1, 80) + '</div><div class="bts" style="margin:0">' + BTN('Schedule a call') + '<span data-room="join">' + BTN('Send an enquiry', 1) + '</span></div></div>')); },
     about: function () { return frame('/about', 'about',
       PAGEHEAD('About', 'Why [LifeHub] exists') +
       SEC('Our approach', '', GRID(3, ['<div class="pl"><b>Trusted to learn</b>' + L(3) + '</div>', '<div class="pl"><b>Lead and create</b>' + L(3) + '</div>', '<div class="pl"><b>Contribute</b>' + L(3) + '</div>'])) +
@@ -673,10 +680,10 @@
       '<div class="sf-bar"><i></i><i></i><i></i><span>lifehub.in/parents</span></div>' +
       '<header class="st"><img src="../assets/lifehub-logo.png" alt="LifeHub" data-room="home"><nav><span>Parents’ page</span><span data-room="home">Sign out</span></nav></header>' +
       '<div class="sb">' + PAGEHEAD('Parents’ page', 'Good morning, [family]') +
-      '<div class="kids">' + [['Child 1', 'Primary', 'pr_family', ['3 new class photos', 'Progress notes ready']],
-                             ['Child 2', 'Risers', 'ri_family', walkState() === 'done' ? ['Nothing waiting · check-in sent', 'Quest: week 2 of 4', 'New Skill Check report'] : ['Check-in to tick', 'Quest: week 2 of 4', 'New Skill Check report']]].map(function (k) {
+      '<div class="kids">' + (walkState() === 'new' ? [['Your child', 'Risers', 'ri_family', ['Welcome to LifeHub', 'First week’s schedule is ready', 'Meet the facilitators on Monday']]] : [['Child 1', 'Primary', 'pr_family', ['3 new class photos', 'Progress notes ready']],
+                             ['Child 2', 'Risers', 'ri_family', walkState() === 'done' ? ['Nothing waiting · check-in sent', 'Quest: week 2 of 4', 'New Skill Check report'] : ['Check-in to tick', 'Quest: week 2 of 4', 'New Skill Check report']]]).map(function (k) {
         return '<div class="kid" data-room="' + k[2] + '"><div class="kid-h">' + PH('Photo', 'av') + '<div><h3>' + k[0] + '</h3>' + EB(k[1]) + '</div></div>' +
-          '<ul>' + k[3].map(function (x, i) { return '<li class="' + (i === 0 && (k[1] === 'Risers' ? walkState() !== 'done' : walkState() === 'done') ? 'due' : '') + '">' + x + '</li>'; }).join('') + '</ul>' +
+          '<ul>' + k[3].map(function (x, i) { return '<li class="' + (i === 0 && (walkState() === 'new' || (k[1] === 'Risers' ? walkState() !== 'done' : walkState() === 'done')) ? 'due' : '') + '">' + x + '</li>'; }).join('') + '</ul>' +
           '<span class="lk">Open ' + k[0] + '’s class →</span></div>';
       }).join('') + '</div>' +
       SEC('For the family', '', GRID(2, ['<div class="pl"><b>Forms</b>' + L(2) + '</div>', '<div class="pl"><b>Notices</b>' + L(2) + '</div>'])) +
@@ -692,11 +699,11 @@
   /* Risers floor samples. Signed-in pages use appFrame (who's signed in and
      Sign out, no public menu). A shared room is drawn as the group picked
      in its "Seen as" switch (sampleView); v is that group: stu, par or fac. */
-  var ROLE = { stu: 'Student', par: 'Parent', fac: 'Facilitator' };
+  var ROLE = { stu: 'Student', par: 'Parent', fac: 'Facilitator', adm: 'Admin team' };
   function appFrame(path, v, body, cls) {
     return '<div class="sf-bar"><i></i><i></i><i></i><span>lifehub.in' + esc(path) + '</span></div>' +
       '<header class="st in"><img src="../assets/lifehub-logo.png" alt="LifeHub" data-room="home"><span class="who-in">' + (cls || 'Risers') + ' · ' + ROLE[v] + '</span>' +
-      '<nav>' + (v === 'par' ? '<span data-room="parents">Parents’ page</span>' : v === 'stu' ? '<span data-room="ri_home">My page</span>' : '<span data-room="ri_fac">Facilitators’ page</span>') + '<span data-room="home">Sign out</span></nav></header>' +
+      '<nav>' + (v === 'par' ? '<span data-room="parents">Parents’ page</span>' : v === 'stu' ? '<span data-room="ri_home">My page</span>' : v === 'adm' ? '<span data-room="ad_home">Admin desk</span>' : '<span data-room="ri_fac">Facilitators’ page</span>') + '<span data-room="home">Sign out</span></nav></header>' +
       '<div class="sb">' + body + '</div>';
   }
   function wrapSample(inner, room) {
@@ -995,6 +1002,28 @@
         { room: 'home', text: 'They sign out and are back on lifehub.in. One sign-in covered two children on two floors.' }
       ] }
   ];
+  WALKS.push({ id: 'newfamily', bld: 'lifehub', title: 'A new family', sub: 'From finding LifeHub to joining',
+    steps: [
+      { room: 'home', text: 'A family new to LifeHub finds lifehub.in and reads what LifeHub believes about children.' },
+      { room: 'journey', text: 'The journey shows how children move through Primary, Elementary and Risers, and how certification works at the end.' },
+      { room: 'ri_intro', text: 'Their child is the right age for Risers, so they read About Risers: the class picture, why Risers, the classroom and its focus.' },
+      { room: 'ri_gallery', text: 'They look through the Risers gallery: quest builds, field trips and events.' },
+      { room: 'admissions', text: 'Admissions explains who LifeHub suits and the steps to joining.' },
+      { room: 'join', text: 'They fill in the enquiry form (their name, their child’s age, a message) and send it.' },
+      { room: 'ad_admit', text: 'The enquiry lands in Admissions on the Admin floor. The admin team sees a new card at the start of the line.' },
+      { room: 'ad_admit', state: 'visit', text: 'The admin team calls the family and books a visit. The card moves along as they visit, meet the facilitators and join. Then the admin team sends their sign-in.' },
+      { room: 'parents', state: 'new', text: 'The family signs in for the first time and lands on the Parents’ page, with a card for their child.' }
+    ] });
+  function admitSample() {
+    var st = walkState(), cols = ['New enquiry', 'Call booked', 'Visit', 'Joined'], at = st === 'visit' ? 2 : 0;
+    return appFrame('/admissions', 'adm',
+      PAGEHEAD('Admissions', 'Families [on the way in]') +
+      '<div class="board pipe">' + cols.map(function (c, i) {
+        return '<div>' + EB(c) + (i === at ? '<div class="card ' + (st === 'visit' ? '' : 'new') + '"><b>New family</b><small>Child’s age · Risers</small>' +
+          (st === 'visit' ? '<small>Visit: Thursday 10:00</small><span data-room="parents">' + BTN('Send sign-in details', 1) + '</span>' : '<small>From the enquiry form</small>') + '</div>' : '') + '<i></i>' + (i < 2 ? '<i></i>' : '') + '</div>';
+      }).join('') + '</div>', 'Admin');
+  }
+  SAMPLES.ad_admit = function () { return wrapSample(admitSample(), 'ad_admit'); };
   var walk = null; // { id, i }
   function curWalk() { return walk ? WALKS.filter(function (w) { return w.id === walk.id; })[0] : null; }
   function walkState() { var w = curWalk(); var s = w && w.steps[walk.i]; return s && s.room === view.room ? s.state || '' : ''; }
