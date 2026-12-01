@@ -23,7 +23,7 @@ a.staff-ref-pill:hover { background: var(--accent-soft); border-color: #cfe3b3; 
 .staff-ref-off, .staff-quest-link.staff-ref-off { color: var(--ink-soft); opacity: .6; cursor: not-allowed; }
 @media (max-width: 560px) { .staff-ref-label { min-width: 100%; } }
 
-/* "Assessments today" — Blessy's reminder on the staff home (today-assessments.js). */
+/* "Your Risers’ assessments" — Blessy's and Jeran's reminder on the staff home (today-assessments.js). */
 .ta-card { margin: 0 0 32px; }
 .ta-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
 .ta-card h2 { font-family: var(--font-head); font-weight: 600; font-size: 1.25rem; margin: 0; color: var(--ink); }
@@ -51,3 +51,8 @@ a.staff-ref-pill:hover { background: var(--accent-soft); border-color: #cfe3b3; 
 .ta-pct { min-width: 40px; font-weight: 600; color: var(--good); font-size: .9rem; }
 .ta-open { font-size: .88rem; font-weight: 600; color: var(--accent); text-decoration: none; }
 .ta-open:hover { text-decoration: underline; }
+.ta-when {
+  font-style: normal; font-size: .7rem; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  margin-left: 6px; background: var(--accent-soft); color: var(--accent); vertical-align: 2px;
+}
+.ta-when.is-late { background: var(--warn-soft); color: var(--warn); }
