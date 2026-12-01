@@ -7,7 +7,7 @@
    why (a box for "why?" after a choice; whyRequired: it must be filled), optional. A section or question
    with when: 'exam' shows only if they're leaning towards the 10th boards.
    Not taking them (an answer in G.NO) needs no questions of its own.
-   Staff OK it before families see it. */
+   Families get it once they're ticked on Staff → Parents' forms. */
 window.G10 = {
   title: '10th Boards: Before We Meet',
   intro: 'This form helps us understand where you are now on the 10th boards for {name}: which way you are leaning and, if you are thinking about the 10th boards, what you have already looked into and how you would like it to work. Nothing here is a decision. We will go through it with you in detail in person, and will be in touch soon to schedule a time. There are no right or wrong answers. It saves as you type.',
@@ -18,9 +18,10 @@ window.G10 = {
   conds: { exam: 'Shown only if they are leaning towards the 10th boards' },
   text: {
     sub: 'For {name}’s parents, to fill in before our meeting',
+    parentForm: true,
     hideOptional: true,
     thanks: 'Thank you! You submitted this on {date}. We will go through it with you in person, and will be in touch soon to schedule a time.',
-    staffIntro: 'Parents fill this in before we discuss the 10th boards with them in person: which way they are leaning (staying at LifeHub or not is asked separately, in Next year at LifeHub), where they are now and, for the 10th boards, what they have already researched, the materials and ways of working they would like, and the support they need. Families only see it once it’s OK’d here; they fill it in from the one parents’ link (Staff → Parents’ form), and only staff see the answers.'
+    staffIntro: 'Parents fill this in before we discuss the 10th boards with them in person: which way they are leaning (staying at LifeHub or not is asked separately, in Next year at LifeHub), where they are now and, for the 10th boards, what they have already researched, the materials and ways of working they would like, and the support they need. The families ticked for it on Staff → Parents’ forms get it from the one parents’ link, and only staff see the answers. Pick a family below to read theirs.'
   },
   sections: [
     { title: 'Where you are now', qs: [

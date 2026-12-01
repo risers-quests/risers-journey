@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <script src="/assets/session.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Parents’ form — Risers Journey — Staff</title>
+<title>Parents’ forms — Risers Journey — Staff</title>
 <link rel="stylesheet" href="../../home.css" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,11 +35,31 @@
 .sg-log { font-size: .85rem; color: var(--ink-soft); }
 .sg-log td { padding: 6px 10px 6px 0; vertical-align: top; }
 .sg-err { color: #a23a2a; font-weight: 600; }
+.pl-table { margin: 4px 0 0; }
+.pl-row { display: grid; grid-template-columns: 130px 1fr 1fr; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }
+.pl-headrow { border-top: 0; padding-top: 0; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+.pl-name { font-weight: 600; }
+.pl-lab { display: none; }
+.pl-st { font-size: .82rem; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: var(--warn-soft); color: var(--warn); white-space: nowrap; }
+a.pl-st { text-decoration: none; }
+.pl-st.is-sent { background: var(--good-soft); color: var(--good); }
+a.pl-st.is-sent:hover { text-decoration: underline; }
+.pl-st.is-off { background: #eef1f4; color: var(--ink-faint); font-weight: 600; }
+.pl-gets { margin-right: 8px; vertical-align: middle; }
+.pl-gets input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+.pl-foot { margin: 14px 0 0 !important; font-size: .9rem; }
+@media (max-width: 560px) {
+  .pl-headrow { display: none; }
+  .pl-row { grid-template-columns: 1fr; gap: 6px; }
+  .pl-lab { display: inline-block; min-width: 150px; font-style: normal; font-size: .85rem; color: var(--ink-soft); }
+}
 @media (max-width: 560px) { .sg-sec { padding: 18px 16px; } .sg-row form { margin-left: 0; width: 100%; } .sg-row input { flex: 1; } }
 </style>
 </head>
 <body>
 <div id="app"></div>
+<script src="../../end-of-term-2/shared/eot2-data.js"></script>
+<script src="../../end-of-term-2/shared/eot2-sync.js"></script>
 <script src="parent-links.js"></script>
 </body>
 </html>

@@ -345,7 +345,10 @@
     var STAFF = '';
     try { STAFF = localStorage.getItem('rj-staff-name') || ''; } catch (e) {}
     app.innerHTML = '';
-    app.appendChild(el('div', 'eot2-crumb', '<a href="../../staff/term-3/index.html">&larr; Term 3</a>'));
+    // A parents' form (T.parentForm): who gets it and who has sent it are
+    // on Staff → Parents' forms; this page only previews it and shows answers.
+    app.appendChild(el('div', 'eot2-crumb', T.parentForm ? '<a href="../../staff/parent-links/index.html">&larr; Parents’ forms</a>'
+      : '<a href="../../staff/term-3/index.html">&larr; Term 3</a>'));
     app.appendChild(el('div', 'eot2-head', '<h1>' + esc(G.title) + '</h1><p>' + esc(T.staffIntro) + '</p>'));
     var body = el('div', 'g10-body', '<p class="g10-intro">Loading…</p>');
     app.appendChild(body);
@@ -392,16 +395,18 @@
           });
         }
       }
-      body.appendChild(card);
-      paintCard();
+      if (!T.parentForm) { body.appendChild(card); paintCard(); }
       // Preview, and each chosen family's answers.
       var tabs = el('div', 'g10-tabs'), view = el('div');
       body.appendChild(tabs);
       body.appendChild(view);
-      var shown = 'preview';
+      var has = function (k, i) { return answers[i]._sent || filled(answers[i].answers && Object.keys(answers[i].answers)); };
+      var tabKids = kids.filter(function (k, i) { return T.parentForm ? has(k, i) : ap.kids.indexOf(k.slug) !== -1 || has(k, i); });
+      var asked = params.get('kid');
+      var shown = tabKids.some(function (k) { return k.slug === asked; }) ? asked : 'preview';
       function paintTabs() {
         tabs.innerHTML = '';
-        var list = [['preview', 'Preview']].concat(kids.filter(function (k, i) { return ap.kids.indexOf(k.slug) !== -1 || filled(answers[i].answers && Object.keys(answers[i].answers)); }).map(function (k) { return [k.slug, k.name]; }));
+        var list = [['preview', 'Preview']].concat(tabKids.map(function (k) { return [k.slug, k.name]; }));
         list.forEach(function (t) {
           var b = el('button', 'g10-tab' + (t[0] === shown ? ' is-on' : ''), esc(t[1]));
           b.type = 'button';

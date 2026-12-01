@@ -118,12 +118,13 @@ async function emailCode(code: string): Promise<boolean> {
 
 /* ---- The parents' form: one open link, no sign-in ----
    /parents/ lists the Risers; a parent picks their child and gets the
-   questionnaires switched on for that child (the staff "OK" and family
-   list on each questionnaire's staff page). Anyone with the link can send,
+   questionnaires that child has: Next year for every family, 10th Boards
+   for the families ticked on Staff → Parents' forms (its approval
+   record's kids). Anyone with the link can send,
    so it only ever writes: it never shows saved answers, drafts aren't
    kept, and a second submission keeps the earlier one (in _earlier). */
-const PARENT_FORMS: { id: string; week: string; approval: string; title: string; desc: string }[] = [
-  { id: 'next-year', week: 'term3-next-year', approval: 'next-year-approval', title: 'Next year at LifeHub', desc: 'Your plans for next academic year (2027–28). About 3 minutes.' },
+const PARENT_FORMS: { id: string; week: string; approval: string; title: string; desc: string; everyone?: boolean }[] = [
+  { id: 'next-year', everyone: true, week: 'term3-next-year', approval: 'next-year-approval', title: 'Next year at LifeHub', desc: 'Your plans for next academic year (2027–28). About 3 minutes.' },
   { id: 'grade10', week: 'term3-grade10', approval: 'grade10-approval', title: '10th Boards: Before We Meet', desc: 'Where you are now on the 10th boards, before our meeting.' }
 ];
 
@@ -141,11 +142,13 @@ async function storePut(secret: string, group: string, kid: string, week: string
   });
   return r.json().catch(() => ({ ok: false }));
 }
-/* Is this questionnaire switched on for this family? */
-async function formOpen(secret: string, form: { approval: string }, kid: string): Promise<boolean> {
+/* Does this family get this questionnaire? Every family, or the ones
+   ticked for it (no separate "OK"/hide step any more). */
+async function formOpen(secret: string, form: { approval: string; everyone?: boolean }, kid: string): Promise<boolean> {
+  if (form.everyone) return true;
   const r = await storeGet(secret, 'term-3', 'staff', form.approval);
   const ap = r && r.found && r.data && r.data.state;
-  return !!(ap && ap.approved && (ap.kids || []).indexOf(kid) !== -1);
+  return !!(ap && (ap.kids || []).indexOf(kid) !== -1);
 }
 
 export default async function handler(req: Req, res: Res) {
