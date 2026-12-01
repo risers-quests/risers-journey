@@ -272,6 +272,7 @@
   .pipe .card b { font: 600 .9rem 'Fraunces', Georgia, serif; color: var(--s-ink); }
   .pipe .card small { font-size: .74rem; color: var(--s-body); }
   .pipe .card .bt { margin-top: 6px; font-size: .72rem; padding: 6px 10px; }
+  .wk-end { margin: 0 0 10px; font-weight: 600; color: #d9b97c; }
   .wk-mode { display: flex; gap: 2px; background: rgba(255,255,255,.08); border-radius: 99px; padding: 3px; margin-bottom: 12px; }
   .wk-mode button { flex: 1; font: 600 .8rem 'Inter', sans-serif; border: 0; background: none; color: rgba(255,255,255,.7); padding: 7px 10px; border-radius: 99px; cursor: pointer; }
   .wk-mode button.on { background: #f5efe6; color: #2b2420; }
@@ -1044,19 +1045,22 @@
   function walkHtml() {
     var w = curWalk(); if (!w) return '';
     var s = w.steps[walk.i], on = s.room === view.room;
+    var ended = walk.i >= w.steps.length - 1 && !walk.playing && (walk.anim || on);
     var floorName = function (r) { return floorOf(ROOMS[r].floor).name; };
     return '<div class="walk">' +
       '<div class="wk-mode"><button type="button" data-walkgo="anim" class="' + (walk.anim ? 'on' : '') + '">Walk</button><button type="button" data-walkgo="page" class="' + (walk.anim ? '' : 'on') + '">Pages</button></div>' +
       '<p class="wk-eb">Walk-through · step ' + (walk.i + 1) + ' of ' + w.steps.length + '</p>' +
       '<h3>' + esc(w.title) + '</h3>' +
       (on ? '<p class="wk-t">' + esc(s.text) + '</p>' : '<p class="wk-t">You’ve stepped off the walk-through.</p>') +
-      (walk.anim ? '<div class="wk-b"><button type="button" class="pri" data-walkgo="play">' + (walk.playing ? '❚❚ Pause' : walk.i >= w.steps.length - 1 ? '↺ Play again' : '▶ Play') + '</button>' +
-        '<button type="button" data-walkgo="-1"' + (walk.i ? '' : ' disabled') + '>←</button><button type="button" data-walkgo="1"' + (walk.i < w.steps.length - 1 ? '' : ' disabled') + '>→</button>' +
-        '<button type="button" data-walkgo="stop">Stop</button></div>' :
-      '<div class="wk-b">' + (on ? '<button type="button" data-walkgo="-1"' + (walk.i ? '' : ' disabled') + '>← Back</button>' +
-        (walk.i < w.steps.length - 1 ? '<button type="button" class="pri" data-walkgo="1">Next →</button>' : '<button type="button" class="pri" data-walkgo="stop">Finish</button>')
-        : '<button type="button" class="pri" data-walkgo="0">Back to step ' + (walk.i + 1) + '</button>') +
-        '<button type="button" data-walkgo="stop">Stop</button></div>') +
+      // At the last step (and not still walking there): Restart or Close, nothing else.
+      (ended ? '<p class="wk-end">That’s the whole walk-through.</p><div class="wk-b"><button type="button" class="pri" data-walkgo="restart">↺ Restart</button>' +
+          '<button type="button" data-walkgo="-1">← Back</button><button type="button" data-walkgo="close">Close</button></div>' :
+       walk.anim ? '<div class="wk-b"><button type="button" class="pri" data-walkgo="play">' + (walk.playing ? '❚❚ Pause' : '▶ Play') + '</button>' +
+          '<button type="button" data-walkgo="-1"' + (walk.i ? '' : ' disabled') + '>←</button><button type="button" data-walkgo="1">→</button>' +
+          '<button type="button" data-walkgo="close">Close</button></div>' :
+       '<div class="wk-b">' + (on ? '<button type="button" data-walkgo="-1"' + (walk.i ? '' : ' disabled') + '>← Back</button><button type="button" class="pri" data-walkgo="1">Next →</button>'
+          : '<button type="button" class="pri" data-walkgo="0">Back to step ' + (walk.i + 1) + '</button>') +
+          '<button type="button" data-walkgo="close">Close</button></div>') +
       '<ol class="wk-path">' + w.steps.map(function (st, i) {
         return '<li class="' + (i < walk.i ? 'done' : i === walk.i ? 'now' : '') + '" data-walkstep="' + i + '"><b>' + esc(ROOMS[st.room].name) + (st.view ? ' <small>as ' + vn(st.view).toLowerCase() + '</small>' : '') + '</b><span>' + esc(floorName(st.room)) + '</span></li>';
       }).join('') + '</ol></div>';
@@ -1482,11 +1486,18 @@
       }
       if (wb.dataset.walkstep) { if (walk.anim) { animStep(+wb.dataset.walkstep); return; } walk.i = +wb.dataset.walkstep; showStep(); return; }
       var g = wb.dataset.walkgo;
-      if (g === 'stop') { stopAnim(); walk = null; lastKey = ''; draw(); return; }
-      if (g === 'play') {
-        if (walk.i >= curWalk().steps.length - 1) { walk.playing = true; animStep(0); drawPanel(); return; }
-        walk.playing = !walk.playing; drawPanel(); if (walk.playing) animStep(walk.i + 1); else stopAnim(); return;
+      // Close: back to the building, with the walk-throughs list.
+      if (g === 'close') {
+        stopAnim(); var bl = curWalk().bld; walk = null; trail = [];
+        view = { bld: bl, floor: null, room: null };
+        try { history.replaceState(null, '', hashOf(view)); } catch (e) {}
+        lastKey = ''; draw(); return;
       }
+      if (g === 'restart') {
+        if (walk.anim) { stopAnim(); walk.playing = true; animStep(0); drawPanel(); return; }
+        walk.i = 0; showStep(); return;
+      }
+      if (g === 'play') { walk.playing = !walk.playing; drawPanel(); if (walk.playing) animStep(walk.i + 1); else stopAnim(); return; }
       if (g === 'page') { if (!walk.anim) return; stopAnim(); walk.anim = false; walk.playing = false; showStep(); return; }
       if (g === 'anim') { if (walk.anim) return; walk.anim = true; walk.playing = false; lastKey = ''; draw(); return; }
       if (walk.anim) { walk.playing = false; stopAnim(); animStep(walk.i + (+g)); drawPanel(); return; }
