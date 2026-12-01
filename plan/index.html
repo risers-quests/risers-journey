@@ -838,7 +838,8 @@
      stress). LifeHub would be its first customer. Name to decide. */
   var BUILDINGS = [
     { id: 'lifehub', name: 'LifeHub', tab: 'LifeHub', intro: 'Each floor is a part of LifeHub. Each room is a page, coloured by who can open it. Tap a floor to walk in.' },
-    { id: 'edtech', name: '[Name]', tab: 'Ed-tech', intro: 'A separate business: tools for families and schools anywhere, sold by subscription. Skill Check and Inner Weather first. LifeHub is its first customer. Each customer’s data is kept apart.' }
+    // hidden: kept in the plan, but no tab and its links open LifeHub. Remove 'hidden' to show it again.
+    { id: 'edtech', hidden: true, name: '[Name]', tab: 'Ed-tech', intro: 'A separate business: tools for families and schools anywhere, sold by subscription. Skill Check and Inner Weather first. LifeHub is its first customer. Each customer’s data is kept apart.' }
   ];
   // Who-can-open words differ in the ed-tech building.
   var LABELS = {
@@ -1233,8 +1234,14 @@
   var crumbs = document.getElementById('crumbs'), backBtn = document.getElementById('back');
   var view = { bld: 'lifehub', floor: null, room: null }, trail = [];
 
+  function shown(bld) { return !BUILDINGS.some(function (b) { return b.id === bld && b.hidden; }); }
   function parse() {
     var h = location.hash.replace(/^#/, ''), m;
+    var v = parse0(h);
+    return shown(v.bld) ? v : { bld: 'lifehub', floor: null, room: null };
+  }
+  function parse0(h) {
+    var m;
     if ((m = /^r-(\w+)$/.exec(h)) && ROOMS[m[1]] && ROOMS[m[1]].floor) return { bld: bldOf(ROOMS[m[1]].floor), floor: ROOMS[m[1]].floor, room: m[1] };
     if ((m = /^f-(\w+)$/.exec(h)) && floorOf(m[1])) return { bld: bldOf(m[1]), floor: m[1], room: null };
     if ((m = /^b-(\w+)$/.exec(h)) && BUILDINGS.some(function (b) { return b.id === m[1]; })) return { bld: m[1], floor: null, room: null };
@@ -1413,7 +1420,10 @@
   function countOf(f) { var n = 0; eachRoom(f, function () { n++; }); return /store$/.test(f.id) ? 'Locked' : n + ' rooms'; }
 
   function drawTabs() {
-    document.getElementById('tabs').innerHTML = BUILDINGS.map(function (b) {
+    var vis = BUILDINGS.filter(function (b) { return !b.hidden; });
+    var tabs = document.getElementById('tabs');
+    tabs.hidden = vis.length < 2;
+    tabs.innerHTML = vis.map(function (b) {
       return '<button type="button" data-bld="' + b.id + '" class="' + (b.id === curBld() ? 'on' : '') + '">' + esc(b.tab) + '</button>';
     }).join('');
   }
