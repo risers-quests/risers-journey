@@ -112,6 +112,7 @@
   .pv .lst div { height: 9px; border-radius: 5px; background: #e1e6dd; }
   .pv .lst div:nth-child(2n) { width: 78%; }
   .pv .lh { font-size: .66rem; font-weight: 700; color: var(--ink-soft); }
+  .pv .pic { height: 78px; border-radius: 10px; background: linear-gradient(160deg, #d9ecf7 0 50%, #a8cf7a 50% 100%); display: flex; align-items: flex-end; padding: 7px 9px; font: 600 .74rem var(--font-body); color: #24420b; }
   .pv .ph { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
   .pv .ph div { aspect-ratio: 1; border-radius: 6px; background: linear-gradient(160deg, #d9ecf7 0 45%, #a8cf7a 45% 100%); }
   .pv .chips { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -178,9 +179,9 @@
     home: { name: 'Home', hub: true, who: A, shows: ['hero:LifeHub', 'tiles:Primary|Elementary|Risers', 'photos:3', 'tiles:Join LifeHub|Sign in'], doors: ['about', 'classes', 'activities', 'join', 'contact', 'signin'] },
     about: { name: 'About & approach', who: A, shows: ['hero:How LifeHub works', 'list:4', 'photos:3'], doors: ['home', 'classes', 'join'] },
     classes: { name: 'Classes', who: A, shows: ['t:Our classes', 'tiles:Primary|Elementary|Risers'], doors: ['primary', 'elementary', 'risers', 'home'] },
-    primary: { name: 'Primary', who: A, shows: ['hero:Primary', 'chips:Ages|Our week|Facilitators', 'lh:A typical day', 'list:3', 'photos:3'], doors: ['classes', 'join'] },
-    elementary: { name: 'Elementary', who: A, shows: ['hero:Elementary', 'chips:Ages|Our week|Facilitators', 'lh:A typical day', 'list:3', 'photos:3'], doors: ['classes', 'join'] },
-    risers: { name: 'Risers', who: A, shows: ['hero:Risers', 'chips:Ages|Our week|Facilitators', 'tiles:Quests|Core skills|Passions', 'photos:3'], doors: ['classes', 'join', 'signin'] },
+    primary: { name: 'Primary', who: A, shows: ['pic:Primary class picture', 'chips:Age group|Facilitators', 'lh:Why Primary', 'list:2', 'lh:The classroom', 'list:2', 'lh:Our focus', 'list:2'], doors: ['classes', 'join'], note: 'About the class, for families thinking of joining. Its day-to-day pages are upstairs, after signing in.' },
+    elementary: { name: 'Elementary', who: A, shows: ['pic:Elementary class picture', 'chips:Age group|Facilitators', 'lh:Why Elementary', 'list:2', 'lh:The classroom', 'list:2', 'lh:Our focus', 'list:2'], doors: ['classes', 'join'], note: 'About the class, for families thinking of joining. Its day-to-day pages are upstairs, after signing in.' },
+    risers: { name: 'Risers', who: A, shows: ['pic:Risers class picture', 'chips:Age group|Facilitators', 'lh:Why Risers', 'list:2', 'lh:The classroom', 'list:2', 'lh:Our focus', 'list:2'], doors: ['classes', 'join'], note: 'About the class, for families thinking of joining. Its day-to-day pages are upstairs, after signing in.' },
     activities: { name: 'Activities', who: A, shows: ['t:Activities', 'tiles:Badminton|Carpentry|Gallery'], doors: ['badminton', 'carpentry', 'gallery', 'home'] },
     badminton: { name: 'Badminton', who: A, shows: ['hero:Badminton', 'chips:Who|When|Where', 'photos:6'], doors: ['activities', 'gallery'] },
     carpentry: { name: 'Carpentry', who: A, shows: ['hero:Carpentry', 'chips:Who|When|What we make', 'photos:6'], doors: ['activities', 'gallery'] },
@@ -374,6 +375,7 @@
       if (k === 'hero') return '<div class="hero">' + esc(a) + '</div>';
       if (k === 'tiles') { var t = a.split('|'); return '<div class="tiles" style="grid-template-columns:repeat(' + Math.min(t.length, 3) + ',1fr)">' + t.map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') + '</div>'; }
       if (k === 'list') return '<div class="lst">' + new Array(+a + 1).join('<div></div>') + '</div>';
+      if (k === 'pic') return '<div class="pic">📷 ' + esc(a) + '</div>';
       if (k === 'lh') return '<div class="lh">' + esc(a) + '</div>';
       if (k === 'photos') return '<div class="ph">' + new Array(+a + 1).join('<div></div>') + '</div>';
       if (k === 'chips') return '<div class="chips">' + a.split('|').map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') + '</div>';
