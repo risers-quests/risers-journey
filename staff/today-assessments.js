@@ -3,7 +3,8 @@
 
    Reads those Risers' Assessment Tracking records (week key
    term3-tracking, see term-3/tracking.js) and lists every assessment
-   scheduled for today or earlier that has no score yet, tagged with how
+   scheduled from START up to today that has no score yet (older ones are
+   left out: the reminder began on START), tagged with how
    long ago it was (Today, Yesterday, 2 days ago, A few days ago, …).
    Typing a score saves it straight into that assessment entry (the newest
    copy of the record is fetched first, only the one score changes, and
@@ -13,6 +14,8 @@
    there). */
 (function () {
   var KEY = 'term3-tracking';
+  // The reminder starts here; assessments scheduled before it never show.
+  var START = '2026-12-01';
   var MINE = {
     blessy: ['eva', 'elyon', 'gabby', 'owen', 'pranavi'],
     jeran: ['karis', 'michael', 'shalom', 'benjamin', 'zach', 'chris', 'yokesh']
@@ -99,7 +102,7 @@
         var list = (r && r.state && r.state.assessments) || [];
         list.forEach(function (a, i) {
           var iso = isoOfText(a.scheduled);
-          if (!iso || String(a.score || '').trim()) return;
+          if (!iso || iso < START || String(a.score || '').trim()) return;
           var ago = dayDiff(iso, today);
           if (ago >= 0) rows.push({ kid: kids[ki], a: a, i: i, ago: ago });
         });
