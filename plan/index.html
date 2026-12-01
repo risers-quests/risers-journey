@@ -186,6 +186,47 @@
   .steps li { counter-increment: s; border-top: 1px solid var(--s-line); padding-top: 12px; }
   .steps li::before { content: '0' counter(s); display: block; font: 500 .7rem 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .1em; color: var(--s-deep); margin-bottom: 8px; }
   .steps b { display: block; font: 600 .95rem 'Fraunces', Georgia, serif; color: var(--s-ink); margin-bottom: 6px; }
+  .seen { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; margin: -2px 0 12px; }
+  .seen .eb { margin: 0 6px 0 0; }
+  .seen button { font: 500 .8rem 'Inter', sans-serif; padding: 6px 14px; border-radius: 99px; border: 1px solid var(--line2); background: var(--card); color: var(--ink2); cursor: pointer; }
+  .seen button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .st.in { gap: 12px; }
+  .who-in { font: 500 .66rem 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--s-deep); background: #eef4e4; padding: 4px 10px; border-radius: 99px; }
+  .sb > .lk:first-child { margin-top: 18px; cursor: pointer; }
+  .lk[data-room] { cursor: pointer; }
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding-bottom: 34px; }
+  .tile { background: #fff; border: 1px solid var(--s-line); border-radius: 12px; padding: 16px; display: grid; gap: 6px; }
+  .tile[data-room] { cursor: pointer; }
+  .tile[data-room]:hover { box-shadow: 0 6px 18px rgba(31,42,38,.07); }
+  .tile b { font: 600 1rem 'Fraunces', Georgia, serif; color: var(--s-ink); }
+  .tile span { font-size: .8rem; color: var(--s-body); }
+  .tile.due { box-shadow: inset 3px 0 0 var(--s-green); }
+  .tile.due span { color: var(--s-deep); font-weight: 600; }
+  .tb { border: 1px solid var(--s-line); border-radius: 10px; background: #fff; overflow: hidden; margin-bottom: 18px; }
+  .tr { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; padding: 11px 14px; border-top: 1px solid var(--s-line); align-items: center; font-size: .8rem; }
+  .tr:first-child { border-top: 0; }
+  .tr.th { font: 500 .62rem 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--s-mute); background: #fafbf8; }
+  .tr .ln { display: block; height: 7px; border-radius: 4px; background: #e2e5df; }
+  .stt { display: inline-block; font: 500 .62rem 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; padding: 4px 9px; border-radius: 99px; background: #eef0ea; color: var(--s-body); margin: 4px 0; }
+  .stt.ok { background: #e7f2db; color: var(--s-deep); }
+  .stt.due { background: #fbefd6; color: #8a5d08; }
+  .inp { display: inline-block; border: 1px solid var(--s-line); border-radius: 7px; padding: 4px 8px; color: var(--s-mute); font-size: .74rem; }
+  .today { background: #fff; border: 1px solid var(--s-line); border-left: 3px solid #d9a441; border-radius: 12px; padding: 16px 16px 2px; margin-bottom: 22px; }
+  .today h3 { margin-bottom: 12px; }
+  .ticks { border: 1px solid var(--s-line); border-radius: 10px; background: #fff; overflow: hidden; margin-bottom: 10px; }
+  .ticks .tr { grid-template-columns: minmax(0, 2.4fr) repeat(3, minmax(0, 1fr)); grid-auto-flow: row; }
+  .ticks .me { background: #f2f7ea; margin: -11px 0; padding: 11px 0; text-align: center; }
+  .ticks .tr span:not(:first-child) { text-align: center; }
+  .box { display: inline-block; width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid #c9cfc2; vertical-align: middle; }
+  .box.on { background: var(--s-green); border-color: var(--s-green); }
+  .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding-bottom: 30px; }
+  .board > div { background: #eff2ea; border-radius: 10px; padding: 12px; display: grid; gap: 8px; align-content: start; }
+  .board i { display: block; height: 34px; border-radius: 7px; background: #fff; border: 1px solid var(--s-line); }
+  .week { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; padding-bottom: 20px; }
+  .week > div { background: #fff; border: 1px solid var(--s-line); border-radius: 10px; padding: 12px; display: grid; gap: 7px; }
+  .week i { display: block; height: 22px; border-radius: 6px; background: #e8eedf; }
+  .week i.b { background: #f3ead8; }
+  .week em { font-style: normal; font-size: .72rem; color: var(--s-deep); font-weight: 600; }
   .kids { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding-bottom: 30px; }
   .kid { background: #fff; border: 1px solid var(--s-line); border-radius: 14px; padding: 18px; cursor: pointer; transition: box-shadow .2s; }
   .kid:hover { box-shadow: 0 6px 20px rgba(31,42,38,.08); }
@@ -223,7 +264,7 @@
   .si .pin { display: flex; gap: 10px; }
   .si .pin i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--s-mute); }
   @media (max-width: 700px) {
-    .kids { grid-template-columns: 1fr; }
+    .kids, .tiles, .board, .week { grid-template-columns: 1fr; }
     .gd, .steps, .names { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
     .row2, .ft, .hero, .facts, .wk { grid-template-columns: 1fr; }
     .facts > div { border-left: 0; border-top: 1px solid var(--s-line); }
@@ -575,6 +616,119 @@
       '<div class="pin">' + new Array(7).join('<i></i>') + '</div></div></div></div>'; }
   };
 
+  /* Risers floor samples. Signed-in pages use appFrame (who's signed in and
+     Sign out, no public menu). A shared room is drawn as the group picked
+     in its "Seen as" switch (sampleView); v is that group: stu, par or fac. */
+  var ROLE = { stu: 'Student', par: 'Parent', fac: 'Facilitator' };
+  function appFrame(path, v, body) {
+    return '<div class="sf-bar"><i></i><i></i><i></i><span>lifehub.in' + esc(path) + '</span></div>' +
+      '<header class="st in"><img src="../assets/lifehub-logo.png" alt="LifeHub" data-room="home"><span class="who-in">Risers · ' + ROLE[v] + '</span>' +
+      '<nav>' + (v === 'par' ? '<span data-room="parents">Parents’ page</span>' : v === 'stu' ? '<span data-room="ri_home">My page</span>' : '<span data-room="ri_fac">Facilitators’ page</span>') + '<span data-room="home">Sign out</span></nav></header>' +
+      '<div class="sb">' + body + '</div>';
+  }
+  function wrapSample(inner, room) {
+    var rm = ROOMS[room], keys = rm && rm.views ? Object.keys(rm.views) : [];
+    var sw = keys.length > 1 ? '<div class="seen">' + EB('Seen as') + keys.map(function (k) {
+      return '<button type="button" data-view="' + k + '" class="' + (k === curView(room) ? 'on' : '') + '">' + VIEW_OF[k] + '</button>';
+    }).join('') + '</div>' : '';
+    return '<div class="smp"><div class="smp-tag">Sample page · placeholders, not final</div>' + sw + '<div class="sf">' + inner + '</div></div>';
+  }
+  var sampleView = {};
+  function curView(room) { var rm = ROOMS[room]; return sampleView[room] || (rm.views ? Object.keys(rm.views)[0] : rm.accs[0]); }
+  function TB(heads, n, extra) {
+    return '<div class="tb"><div class="tr th">' + heads.map(function (h) { return '<span>' + esc(h) + '</span>'; }).join('') + '</div>' +
+      new Array(n + 1).join('<div class="tr">' + heads.map(function (h, i) { return '<span>' + (extra && extra[i] ? extra[i] : '<i class="ln"></i>') + '</span>'; }).join('') + '</div>') + '</div>';
+  }
+  function TILE(t, note, room, due) { return '<div class="tile' + (due ? ' due' : '') + '"' + (room ? ' data-room="' + room + '"' : '') + '><b>' + esc(t) + '</b><span>' + esc(note) + '</span></div>'; }
+  function TILES(list) { return '<div class="tiles">' + list.join('') + '</div>'; }
+  function STATUS(t, cls) { return '<span class="stt ' + (cls || '') + '">' + esc(t) + '</span>'; }
+  function KIDPICK() { return '<div class="chips">' + ['Riser 1', 'Riser 2', 'Riser 3', 'Riser 4', 'Riser 5'].map(function (k, i) { return '<span class="chip' + (i === 0 ? ' on' : '') + '">' + k + '</span>'; }).join('') + '</div>'; }
+  var WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+  function WEEK(edit) {
+    return '<div class="week">' + WEEKDAYS.map(function (d) { return '<div>' + EB(d) + '<i></i><i class="b"></i><i></i>' + (edit ? '<em>Edit</em>' : '') + '</div>'; }).join('') + '</div>';
+  }
+
+  var RISERS = {
+    ri_intro: function () { return frame('/classes/risers', 'classes',
+      PAGEHEAD('Our classes · Risers', 'Risers: [growing into independence]') + PH('Risers class picture', 'r21') +
+      FACTS([['Age group', 'Ages to confirm'], ['Facilitators', 'Names'], ['Focus', 'Quests, core skills, passions']]) +
+      SEC('Why Risers', 'Why [Risers]', L(4)) +
+      SEC('The classroom', 'A day in the [classroom]', '<div class="wk">' + ['Morning', 'Midday', 'Afternoon'].map(function (d) { return '<div>' + EB(d) + '<i></i><i></i><i class="s"></i></div>'; }).join('') + '</div>') +
+      SEC('Our focus', 'What Risers [work on]', GRID(3, ['<div class="pl"><b>Quests</b>' + L(3) + '</div>', '<div class="pl"><b>Core skills</b>' + L(3) + '</div>', '<div class="pl"><b>Passions</b>' + L(3) + '</div>'])) +
+      SEC('Risers gallery', 'Risers [at work]', GRID(4, [PH('Photo', 'r43'), PH('Photo', 'r43'), PH('Photo', 'r43'), PH('Photo', 'r43')]) + '<span class="lk" data-room="ri_gallery">See the Risers gallery →</span>') +
+      SEC('', '', '<div class="band"><div><h3>Is Risers right for <em>your child</em>?</h3>' + L(1, 80) + '</div>' + BTN('Schedule a call') + '</div>')); },
+    ri_gallery: function () { return frame('/classes/risers/gallery', 'classes',
+      PAGEHEAD('Risers gallery', 'Risers [at work]') +
+      '<div class="chips"><span class="chip on">All</span><span class="chip">Quest builds</span><span class="chip">Field trips</span><span class="chip">Events</span></div>' +
+      SEC('', '', GRID(3, ['Quest build', 'Field trip', 'Quest build', 'Event', 'Quest build', 'Field trip'].map(function (t) {
+        return '<div class="cd">' + PH('Album cover', 'r43') + EB('Term 3 · 18 photos') + '<h4>' + t + '</h4></div>';
+      }))) + '<p class="fine">Only photos that families agreed to share.</p>'); },
+    ri_home: function () { return appFrame('/risers', 'stu',
+      PAGEHEAD('My page', 'Hello, [Riser]') +
+      TILES([TILE('Weekly check-in', 'Week 5: your part to tick', 'ri_checkin', 1), TILE('My quest', 'Week 2 of 4 · 3 jobs left', 'ri_quest'), TILE('My schedule', 'Today: 5 sessions', 'ri_schedule'),
+        TILE('Assessments', '1 paper to answer', 'ri_assess', 1), TILE('Skill Check', 'Maths, language, writing', 'ri_skill'), TILE('Passion Finder', 'What do you love doing?', 'ri_passion')])); },
+    ri_family: function () { return appFrame('/parents/child-2', 'par',
+      '<span class="lk" data-room="parents">← Parents’ page</span>' + PAGEHEAD('Risers · Child 2', 'Child 2’s [week]') +
+      TILES([TILE('Weekly check-in', 'Week 5: parents’ part to tick', 'ri_checkin', 1), TILE('Child’s week', 'Schedule, day by day', 'ri_schedule'), TILE('Quest', 'Week 2 of 4 · view only', 'ri_quest'),
+        TILE('Skill Check reports', '1 new report', 'ri_skill'), TILE('Conference notes', 'Term 1 · Term 2', 'ri_notes'), TILE('Forms', '1 to fill in', 'ri_forms', 1)])); },
+    ri_fac: function () { return appFrame('/risers/facilitators', 'fac',
+      PAGEHEAD('Facilitators’ page', 'Good morning, [facilitator]') +
+      '<div class="today"><div>' + EB('Assessments today') + '<h3>2 waiting for a score</h3></div>' + TB(['Riser', 'Assessment', 'When', 'Score'], 2, [0, 0, 0, '<span class="inp">e.g. 18/20</span>']) + '</div>' +
+      TILES([TILE('Quest boards', 'Every team · 2 ideas to OK', 'ri_quest', 1), TILE('Check-ins', 'Week 5 · 3 families left', 'ri_checkin'), TILE('Schedules', 'Every Riser’s week', 'ri_schedule'),
+        TILE('Assessments', '4 to check', 'ri_assess', 1), TILE('Assessment tracking', 'Scores and feedback', 'ri_tracking'), TILE('Observations', 'Core skills', 'ri_obs')])); },
+
+    ri_checkin: function (v) { return appFrame('/risers/check-in', v,
+      PAGEHEAD('Weekly check-in', v === 'fac' ? 'Week 5, [every family]' : 'Week 5 · [1–5 Dec]') +
+      (v === 'fac' ? TB(['Family', 'Riser', 'Parents', 'Staff'], 5, [0, STATUS('✓', 'ok'), STATUS('To tick', 'due'), STATUS('✓', 'ok')]) :
+        SEC('This week’s goals', '', '<div class="ticks"><div class="tr th"><span>Goal</span><span class="' + (v === 'stu' ? 'me' : '') + '">Riser</span><span class="' + (v === 'par' ? 'me' : '') + '">Parents</span><span>Staff</span></div>' +
+          new Array(5).join('<div class="tr"><span><i class="ln"></i></span><span class="' + (v === 'stu' ? 'me' : '') + '"><i class="box' + (v === 'stu' ? ' on' : '') + '"></i></span><span class="' + (v === 'par' ? 'me' : '') + '"><i class="box"></i></span><span><i class="box on"></i></span></div>') +
+          '</div><p class="fine">' + (v === 'stu' ? 'You tick your column. Parents and staff tick theirs.' : 'You tick the parents’ column. Your child and staff tick theirs.') + '</p>') +
+        SEC('Comments', '', '<div class="form" style="grid-template-columns:1fr"><label>Your comment<span class="ta"></span></label></div>'))); },
+    ri_quest: function (v) { return appFrame('/risers/quest', v,
+      v === 'fac' ? PAGEHEAD('Quest boards', 'Every [team]') + GRID(3, ['Team 1', 'Team 2', 'Team 3'].map(function (t) { return '<div class="pl"><b>' + t + '</b>' + L(2) + STATUS('Week 2 of 4') + '</div>'; })) +
+        SEC('Own quest ideas', 'Ideas [to OK]', TB(['Team', 'Idea', ''], 2, [0, 0, BTN('OK') + ' ' + BTN('Ask for a change', 1)]))
+      : PAGEHEAD('Team quest', 'Our quest: [the build]') + (v === 'par' ? STATUS('View only') : '') +
+        '<div class="board">' + ['To do', 'Doing', 'Done'].map(function (c) { return '<div>' + EB(c) + '<i></i><i></i>' + (c === 'Done' ? '' : '<i></i>') + '</div>'; }).join('') + '</div>' +
+        SEC('Photos of the build', '', GRID(4, [PH('Photo', 'r43'), PH('Photo', 'r43'), PH('Photo', 'r43'), PH('Photo', 'r43')]) + (v === 'stu' ? '<p style="margin-top:12px">' + BTN('Add a photo', 1) + '</p>' : ''))); },
+    ri_schedule: function (v) { return appFrame('/risers/schedule', v,
+      PAGEHEAD('Schedule', v === 'stu' ? 'My [week]' : v === 'par' ? 'Child 2’s [week]' : 'Every Riser’s [week]') + (v === 'fac' ? KIDPICK() : '') + WEEK(v === 'fac') +
+      (v === 'fac' ? '<p class="fine">Only facilitators can change a schedule.</p>' : '')); },
+    ri_skill: function (v) { return appFrame('/risers/skill-check', v,
+      v === 'stu' ? PAGEHEAD('Skill Check', 'Start a [check]') + TILES([TILE('Maths', 'About 20 minutes'), TILE('Language Arts', 'About 20 minutes'), TILE('Writing', 'About 20 minutes')])
+      : v === 'par' ? PAGEHEAD('Skill Check report', 'Child 2: [maths]') + GRID(3, ['<div class="pl"><b>What to work on</b>' + L(3) + '</div>', '<div class="pl"><b>Strengths</b>' + L(3) + '</div>', '<div class="pl"><b>Mistakes to learn from</b>' + L(3) + '</div>'])
+      : PAGEHEAD('Skill Check', 'Every Riser’s [reports]') + TB(['Riser', 'Maths', 'Language Arts', 'Writing'], 5, [0, STATUS('Grade 6'), STATUS('Grade 5'), STATUS('Grade 6')])); },
+    ri_assess: function (v) { return appFrame('/risers/assessments', v,
+      v === 'stu' ? PAGEHEAD('Assessments', 'My [papers]') + TB(['Paper', 'Subject', 'Status'], 3, [0, 0, STATUS('To answer', 'due')]) +
+        SEC('A marked paper', 'My [results]', GRID(2, ['<div class="pl"><b>Right out of total, by section</b>' + L(3) + '</div>', '<div class="pl"><b>What I’ve learnt</b>' + L(3) + '</div>']))
+      : PAGEHEAD('Assessments', 'Papers and [marking]') + '<p style="margin:0 0 16px">' + BTN('Upload a paper') + '</p>' + TB(['Riser', 'Paper', 'Status', ''], 4, [0, 0, STATUS('Marked automatically'), '<span class="lk">Check marks →</span>'])); },
+    ri_passion: function (v) { return appFrame('/risers/passion', v,
+      v === 'stu' ? PAGEHEAD('Passion Finder', 'What do you do when [nobody tells you]?') +
+        '<div class="form" style="grid-template-columns:1fr"><label>In your own words<span class="ta"></span></label></div><p class="fine" style="margin-top:10px">Stuck? See ideas</p>' +
+        SEC('Quick choices', 'This [or] that?', GRID(2, ['<div class="pl"><b>Make something</b></div>', '<div class="pl"><b>Explore something</b></div>'])) + BTN('Next')
+      : PAGEHEAD('Passion Finder', 'Every Riser’s [answers]') + TB(['Riser', 'Their ONE thing', 'Typed or from ideas'], 5)); },
+    ri_notes: function (v) { return appFrame('/risers/conference', v,
+      PAGEHEAD('Conference notes', v === 'par' ? 'Child 2: [term by term]' : 'Every family’s [notes]') + (v === 'fac' ? KIDPICK() : '') +
+      '<div class="chips"><span class="chip">Term 1</span><span class="chip on">Term 2</span><span class="chip">Term 3</span></div>' +
+      GRID(2, ['<div class="pl"><b>What we talked about</b>' + L(4) + '</div>', '<div class="pl"><b>Agreements</b>' + L(4) + '</div>'])); },
+    ri_forms: function (v) { return appFrame('/risers/forms', v,
+      v === 'par' ? PAGEHEAD('Forms', 'For [Child 2’s family]') + GRID(2, ['<div class="pl"><b>Next year at LifeHub</b>' + L(2) + STATUS('Sent 3 Dec', 'ok') + '</div>', '<div class="pl"><b>10th Boards: before we meet</b>' + L(2) + BTN('Fill it in') + '</div>'])
+      : PAGEHEAD('Parents’ forms', 'Who has [sent them]') + TB(['Family', 'Next year', '10th Boards'], 5, [0, STATUS('✓ Sent', 'ok'), STATUS('Not yet', 'due')])); },
+    ri_tracking: function () { return appFrame('/risers/tracking', 'fac',
+      PAGEHEAD('Assessment tracking', 'Riser 1’s [assessments]') + KIDPICK() +
+      TB(['Subject', 'Section', 'Scheduled', 'Score', '%'], 4) +
+      SEC('Times tables', '', TB(['Date', 'Tables', 'Correct', 'Time'], 2)) + SEC('Spelling', '', TB(['Week', 'Date', 'Score'], 2))); },
+    ri_obs: function () { return appFrame('/risers/observations', 'fac',
+      PAGEHEAD('Observations', 'Riser 1’s [core skills]') + KIDPICK() +
+      TB(['Date', 'Area', 'Observation', 'Support offered', 'What happened'], 4)); }
+  };
+  Object.keys(RISERS).forEach(function (id) {
+    SAMPLES[id] = function () {
+      var html = RISERS[id](curView(id));
+      // Public pages come wrapped already; signed-in ones get the frame here.
+      return /^<div class="smp">/.test(html) ? html : wrapSample(html, id);
+    };
+  });
+
   /* ---------- geometry ---------- */
   var CW = 62, G = 8, RG = 12, PAD = 16, SLAB = 12;
   var FW = 0;
@@ -808,6 +962,8 @@
 
   /* ---------- clicks ---------- */
   document.addEventListener('click', function (e) {
+    var vb = e.target.closest('[data-view]');
+    if (vb && view.room) { sampleView[view.room] = vb.dataset.view; var y = stage.firstChild ? stage.firstChild.scrollTop : 0; stage.innerHTML = SAMPLES[view.room](); stage.firstChild.scrollTop = y; return; }
     var t = e.target.closest('[data-room],[data-floor],[data-go]');
     if (!t) return;
     if (t.dataset.room) { if (view.room !== t.dataset.room) go({ floor: ROOMS[t.dataset.room].floor, room: t.dataset.room }); }
