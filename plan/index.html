@@ -272,6 +272,9 @@
     .sb { padding: 0 18px; } .facts { margin: 0 -18px; } .facts > div { padding: 14px 18px; }
     .smp h1 { font-size: 1.8rem; }
   }
+  .url { margin: 6px 0 0; display: grid; gap: 2px; }
+  .url span { font: 500 .78rem 'IBM Plex Mono', ui-monospace, monospace; color: #3f6f1d; word-break: break-all; }
+  .url small { font-size: .74rem; color: var(--ink3); }
   .lead { margin: 10px 0 0; font-size: .95rem; line-height: 1.55; color: var(--ink); }
   .asp { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
   .asp li { position: relative; padding-left: 16px; font-size: .9rem; color: var(--ink); line-height: 1.4; }
@@ -359,7 +362,7 @@
   // Floors, bottom to top: cols wide; each row a depth in px and rooms with
   // their width in columns ('_' leaves a gap).
   var FLOORS = [
-    { id: 'store', name: 'Store room', sub: 'Everything saved', cols: 8,
+    { id: 'store', name: 'Store room', sub: 'Not a web page', cols: 8,
       purpose: 'Every saved record: answers, marks, schedules, photos. Nobody walks in. Each floor fetches only what the person signed in may see.',
       rows: [{ d: 64, items: [['store', 8]] }] },
     { id: 'home', name: 'LifeHub Home', sub: 'lifehub.in', cols: 8,
@@ -370,20 +373,20 @@
       rows: [{ d: 86, items: [['badminton', 1], ['carpentry', 1], ['gallery', 1], ['_', 1], ['classes', 1], ['join', 1], ['parents', 2]] },
              { d: 36, items: [['activities', 3], ['_', 5]] },
              { d: 96, items: [['journey', 1], ['admissions', 1], ['home', 2], ['about', 1], ['faq', 1], ['contact', 1], ['signin', 1]] }] },
-    { id: 'primary', name: 'Primary', sub: 'Class floor', cols: 4,
+    { id: 'primary', name: 'Primary', sub: 'primary.lifehub.in', cols: 4,
       purpose: 'Primary families and facilitators. Young children don’t sign in for now: their parents see the gallery and progress notes for them.',
       rows: [{ d: 86, items: [['pr_family', 1], ['pr_gallery', 1], ['pr_reports', 1], ['pr_obs', 1]] },
              { d: 96, items: [['pr_intro', 2], ['pr_fac', 2]] }] },
-    { id: 'elementary', name: 'Elementary', sub: 'Class floor', cols: 4,
+    { id: 'elementary', name: 'Elementary', sub: 'elementary.lifehub.in', cols: 4,
       purpose: 'Elementary families and facilitators. Laid out like Primary; children don’t sign in for now.',
       rows: [{ d: 86, items: [['el_family', 1], ['el_gallery', 1], ['el_reports', 1], ['el_track', 1]] },
              { d: 96, items: [['el_intro', 2], ['el_fac', 2]] }] },
-    { id: 'risers', name: 'Risers', sub: 'Class floor', cols: 8,
+    { id: 'risers', name: 'Risers', sub: 'risers.lifehub.in', cols: 8,
       purpose: 'Risers, their families and facilitators. Many rooms are shared: the Riser, their parents and the facilitators open the same room and each sees their own part.',
       rows: [{ d: 70, items: [['ri_checkin', 1], ['ri_quest', 1], ['ri_schedule', 1], ['ri_skill', 1], ['ri_assess', 1], ['ri_passion', 1], ['ri_notes', 1], ['ri_forms', 1]] },
              { d: 70, items: [['ri_gallery', 1], ['ri_family', 1], ['_', 4], ['ri_tracking', 1], ['ri_obs', 1]] },
              { d: 96, items: [['ri_intro', 2], ['_', 2], ['ri_home', 2], ['ri_fac', 2]] }] },
-    { id: 'admin', name: 'Admin', sub: 'Running LifeHub', cols: 7,
+    { id: 'admin', name: 'Admin', sub: 'admin.lifehub.in', cols: 7,
       purpose: 'Everything that keeps LifeHub running: attendance, fees, admissions, sign-ins and parents’ forms, across all classes.',
       rows: [{ d: 96, items: [['ad_home', 2], ['ad_attend', 1], ['ad_fees', 1], ['ad_admit', 1], ['ad_forms', 1], ['ad_pins', 1]] }] }
   ];
@@ -729,6 +732,35 @@
     };
   });
 
+  /* ---------- web addresses ----------
+     Each floor is its own address; each room a page on it. [address, today]:
+     today is where the page lives now when that's somewhere else, or ''.
+     Live pages give their real address. On lifehub.in only the home page's
+     address is known; the others are marked 'to confirm'. */
+  var DOMAIN = { home: 'lifehub.in', primary: 'primary.lifehub.in', elementary: 'elementary.lifehub.in', risers: 'risers.lifehub.in', admin: 'admin.lifehub.in', store: '' };
+  var URLS = {
+    home: ['lifehub.in', ''], journey: ['lifehub.in/journey', 'to confirm'], admissions: ['lifehub.in/admissions', 'to confirm'], about: ['lifehub.in/about', 'to confirm'],
+    faq: ['lifehub.in/faq', 'to confirm'], contact: ['lifehub.in/contact', 'to confirm'], classes: ['lifehub.in/classes', ''], join: ['lifehub.in/join', ''],
+    activities: ['lifehub.in/activities', ''], badminton: ['lifehub.in/activities/badminton', ''], carpentry: ['lifehub.in/activities/carpentry', ''], gallery: ['lifehub.in/gallery', ''],
+    signin: ['lifehub.in/signin', 'risers.lifehub.in/signin'], parents: ['lifehub.in/parents', 'risers.lifehub.in (one child at a time)'],
+    pr_intro: ['lifehub.in/classes/primary', ''], el_intro: ['lifehub.in/classes/elementary', ''], ri_intro: ['lifehub.in/classes/risers', ''], ri_gallery: ['lifehub.in/classes/risers/gallery', ''],
+    pr_family: ['primary.lifehub.in', ''], pr_gallery: ['primary.lifehub.in/gallery', ''], pr_reports: ['primary.lifehub.in/progress', ''], pr_obs: ['primary.lifehub.in/observations', ''], pr_fac: ['primary.lifehub.in/facilitators', ''],
+    el_family: ['elementary.lifehub.in', ''], el_gallery: ['elementary.lifehub.in/gallery', ''], el_reports: ['elementary.lifehub.in/progress', ''], el_track: ['elementary.lifehub.in/tracking', ''], el_fac: ['elementary.lifehub.in/facilitators', ''],
+    ri_home: ['risers.lifehub.in', ''], ri_family: ['risers.lifehub.in', ''], ri_fac: ['risers.lifehub.in/staff', ''],
+    ri_checkin: ['risers.lifehub.in/term-3/check-in', ''], ri_quest: ['risers.lifehub.in/term-3/quest', ''], ri_schedule: ['risers.lifehub.in/term-3/schedule', ''],
+    ri_skill: ['risers.lifehub.in/diagnostic', ''], ri_assess: ['risers.lifehub.in/term-3/assessments', ''], ri_passion: ['risers.lifehub.in/term-3/passion', ''],
+    ri_notes: ['risers.lifehub.in/term-1-conference', ''], ri_forms: ['risers.lifehub.in/parents', ''],
+    ri_tracking: ['risers.lifehub.in/staff/term-3/tracking.html', ''], ri_obs: ['risers.lifehub.in/staff/term-3/observations.html', ''],
+    ad_home: ['admin.lifehub.in', ''], ad_attend: ['admin.lifehub.in/attendance', ''], ad_fees: ['admin.lifehub.in/fees', ''], ad_admit: ['admin.lifehub.in/admissions', ''],
+    ad_forms: ['admin.lifehub.in/parents-forms', 'risers.lifehub.in/staff/parent-links'], ad_pins: ['admin.lifehub.in/sign-in', 'risers.lifehub.in/staff/sign-in'],
+    store: ['', '']
+  };
+  function urlHtml(id) {
+    var u = URLS[id] || ['', ''];
+    if (!u[0]) return '<p class="url">Not a web page</p>';
+    return '<p class="url"><span>' + esc(u[0]) + '</span>' + (u[1] ? '<small>' + (u[1] === 'to confirm' ? 'Address to confirm' : 'Today: ' + esc(u[1])) + '</small>' : '') + '</p>';
+  }
+
   /* ---------- geometry ---------- */
   var CW = 62, G = 8, RG = 12, PAD = 16, SLAB = 12;
   var FW = 0;
@@ -821,9 +853,13 @@
     backBtn.disabled = !view.floor;
   }
 
+  function setBar() {
+    var b = stage.querySelector('.sf-bar span'), u = URLS[view.room];
+    if (b && u && u[0]) b.textContent = u[0];
+  }
   function drawScene(fresh) {
     if (view.room && SAMPLES[view.room]) {
-      if (fresh) { stage.innerHTML = SAMPLES[view.room](); stage.firstChild.scrollTop = 0; }
+      if (fresh) { stage.innerHTML = SAMPLES[view.room](); stage.firstChild.scrollTop = 0; setBar(); }
       return;
     }
     var W = stage.clientWidth, H = stage.clientHeight;
@@ -918,7 +954,7 @@
     } else if (!view.room) {
       var f = floorOf(view.floor), by = {}, list = [];
       eachRoom(f, function (rm) { list.push(rm); rm.accs.forEach(function (a) { (by[a] = by[a] || []).push(rm); }); });
-      h = '<h2>' + esc(f.name) + '</h2><p class="lead">' + esc(f.purpose) + '</p>' +
+      h = '<h2>' + esc(f.name) + '</h2>' + (DOMAIN[f.id] ? '<p class="url"><span>' + DOMAIN[f.id] + '</span></p>' : '') + '<p class="lead">' + esc(f.purpose) + '</p>' +
         '<div class="sub">Who can enter</div><div class="vis">' + ORDER.filter(function (a) { return by[a]; }).map(function (a) {
           return '<div>' + sw(a) + '<span><b>' + ACC[a].name + '</b>' + ACC[a].long + '</span><em>' + by[a].length + (by[a].length === 1 ? ' room' : ' rooms') + '</em></div>';
         }).join('') + '</div>' +
@@ -929,7 +965,7 @@
     } else {
       var rm = ROOMS[view.room], fl = floorOf(rm.floor);
       var views = rm.views ? Object.keys(rm.views) : [];
-      h = '<h2>' + esc(rm.name) + '</h2>' +
+      h = '<h2>' + esc(rm.name) + '</h2>' + urlHtml(rm.id) +
         '<div class="row"><span class="pill">' + esc(fl.name) + '</span>' + rm.accs.map(function (a) { return '<span class="pill">' + sw(a) + ACC[a].name + '</span>'; }).join('') + statusPill(rm.status) + '</div>' +
         '<p class="lead">' + esc(rm.purpose) + '</p>' +
         (rm.aspects.length ? '<div class="sub">What it covers</div><ul class="asp">' + rm.aspects.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
@@ -963,7 +999,7 @@
   /* ---------- clicks ---------- */
   document.addEventListener('click', function (e) {
     var vb = e.target.closest('[data-view]');
-    if (vb && view.room) { sampleView[view.room] = vb.dataset.view; var y = stage.firstChild ? stage.firstChild.scrollTop : 0; stage.innerHTML = SAMPLES[view.room](); stage.firstChild.scrollTop = y; return; }
+    if (vb && view.room) { sampleView[view.room] = vb.dataset.view; var y = stage.firstChild ? stage.firstChild.scrollTop : 0; stage.innerHTML = SAMPLES[view.room](); stage.firstChild.scrollTop = y; setBar(); return; }
     var t = e.target.closest('[data-room],[data-floor],[data-go]');
     if (!t) return;
     if (t.dataset.room) { if (view.room !== t.dataset.room) go({ floor: ROOMS[t.dataset.room].floor, room: t.dataset.room }); }
