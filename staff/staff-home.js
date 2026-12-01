@@ -45,6 +45,9 @@
       '<p class="hd-eyebrow">' + new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + '</p>' +
       '<h1>' + hello + ', ' + staffInfo.label + '</h1>' +
       '<p>Where would you like to go today?</p>'));
+    // Blessy's reminder: who has an assessment scheduled today, with a
+    // box to type each score (today-assessments.js).
+    if (staffInfo.id === 'blessy' && window.RJ_todayAssessments) window.RJ_todayAssessments(app, staffInfo.id);
     app.appendChild(el('div', 'hd-groups', window.LH_tileGroups([
       { title: 'This term', tiles: [
         { title: 'Term 3', desc: 'Quests, weekly check-ins and assessments.', href: 'term-3/index.html', icon: 'skills', tone: 'amber' }] },
