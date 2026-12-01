@@ -186,6 +186,19 @@
   .steps li { counter-increment: s; border-top: 1px solid var(--s-line); padding-top: 12px; }
   .steps li::before { content: '0' counter(s); display: block; font: 500 .7rem 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .1em; color: var(--s-deep); margin-bottom: 8px; }
   .steps b { display: block; font: 600 .95rem 'Fraunces', Georgia, serif; color: var(--s-ink); margin-bottom: 6px; }
+  .kids { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding-bottom: 30px; }
+  .kid { background: #fff; border: 1px solid var(--s-line); border-radius: 14px; padding: 18px; cursor: pointer; transition: box-shadow .2s; }
+  .kid:hover { box-shadow: 0 6px 20px rgba(31,42,38,.08); }
+  .kid-h { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+  .kid-h h3 { margin: 0 0 4px; }
+  .kid-h .eb { margin: 0; }
+  .ph.av { width: 54px; height: 54px; min-height: 0; border-radius: 50%; flex: none; }
+  .ph.av span { display: none; }
+  .kid ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: .86rem; color: var(--s-ink); }
+  .kid li { padding-left: 14px; position: relative; }
+  .kid li::before { content: ''; position: absolute; left: 0; top: .5em; width: 6px; height: 6px; border-radius: 50%; background: #cfd5c8; }
+  .kid li.due::before { background: var(--s-green); }
+  .kid li.due { font-weight: 600; }
   .form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 560px; }
   .form label { font: 500 .64rem 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--s-mute); display: grid; gap: 6px; }
   .form label span { height: 34px; border: 1px solid var(--s-line); border-radius: 8px; background: #fff; }
@@ -210,6 +223,7 @@
   .si .pin { display: flex; gap: 10px; }
   .si .pin i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--s-mute); }
   @media (max-width: 700px) {
+    .kids { grid-template-columns: 1fr; }
     .gd, .steps, .names { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
     .row2, .ft, .hero, .facts, .wk { grid-template-columns: 1fr; }
     .facts > div { border-left: 0; border-top: 1px solid var(--s-line); }
@@ -292,7 +306,7 @@
   // Facilitators can also open their class's parent and student rooms.
   var ACC = {
     pub:  { name: 'Everyone', long: 'Students, parents, facilitators and visitors. No sign-in.', who: ['anyone'], c: '#dcd8b0', cs: '#c3bd8b', ce: '#a8a06c' },
-    par:  { name: 'Parents', long: 'Parents of that class, and its facilitators.', who: ['parent', 'staff'], c: '#ebc7b6', cs: '#d9a68f', ce: '#c38a71' },
+    par:  { name: 'Parents', long: 'Parents, for their own children, and the children’s facilitators.', who: ['parent', 'staff'], c: '#ebc7b6', cs: '#d9a68f', ce: '#c38a71' },
     stu:  { name: 'Students', long: 'Students of that class, and its facilitators.', who: ['student', 'staff'], c: '#f0d39b', cs: '#e1b76a', ce: '#c99b4c' },
     fac:  { name: 'Facilitators', long: 'That class’s facilitators.', who: ['staff'], c: '#d8c3ad', cs: '#bfa286', ce: '#a5876a' },
     adm:  { name: 'Admin team', long: 'The people who run LifeHub’s admin.', who: ['admin'], c: '#d6c3d2', cs: '#bca2b7', ce: '#a1859b' },
@@ -308,25 +322,26 @@
       purpose: 'Every saved record: answers, marks, schedules, photos. Nobody walks in. Each floor fetches only what the person signed in may see.',
       rows: [{ d: 64, items: [['store', 8]] }] },
     { id: 'home', name: 'LifeHub Home', sub: 'lifehub.in', cols: 8,
-      purpose: 'Anyone can walk in to find out what LifeHub is, see its activities and get in touch. Students, parents, facilitators and the admin team sign in here and go to their floor.',
+      purpose: 'Anyone can walk in to find out what LifeHub is, see its activities and get in touch. Students, facilitators and the admin team sign in here and go to their floor; parents land on one Parents’ page with a card for each child.',
       // Front row: lifehub.in's menu, as it is today. Behind it: what we're adding (Classes, Join LifeHub)
       // and Activities, a hall opening onto its rooms.
-      rows: [{ d: 74, items: [['badminton', 1], ['carpentry', 1], ['gallery', 1], ['_', 2], ['classes', 1], ['join', 1], ['_', 1]] },
+      // Back right, just past Sign in: the one Parents' page, for the whole family.
+      rows: [{ d: 86, items: [['badminton', 1], ['carpentry', 1], ['gallery', 1], ['_', 1], ['classes', 1], ['join', 1], ['parents', 2]] },
              { d: 36, items: [['activities', 3], ['_', 5]] },
              { d: 96, items: [['journey', 1], ['admissions', 1], ['home', 2], ['about', 1], ['faq', 1], ['contact', 1], ['signin', 1]] }] },
-    { id: 'primary', name: 'Primary', sub: 'Class floor', cols: 6,
+    { id: 'primary', name: 'Primary', sub: 'Class floor', cols: 4,
       purpose: 'Primary families and facilitators. Young children don’t sign in for now: their parents see the gallery and progress notes for them.',
-      rows: [{ d: 86, items: [['_', 2], ['pr_gallery', 1], ['pr_reports', 1], ['pr_obs', 1], ['_', 1]] },
-             { d: 96, items: [['pr_intro', 2], ['pr_family', 2], ['pr_fac', 2]] }] },
-    { id: 'elementary', name: 'Elementary', sub: 'Class floor', cols: 6,
+      rows: [{ d: 86, items: [['pr_family', 1], ['pr_gallery', 1], ['pr_reports', 1], ['pr_obs', 1]] },
+             { d: 96, items: [['pr_intro', 2], ['pr_fac', 2]] }] },
+    { id: 'elementary', name: 'Elementary', sub: 'Class floor', cols: 4,
       purpose: 'Elementary families and facilitators. Laid out like Primary; children don’t sign in for now.',
-      rows: [{ d: 86, items: [['_', 2], ['el_gallery', 1], ['el_reports', 1], ['el_track', 1], ['_', 1]] },
-             { d: 96, items: [['el_intro', 2], ['el_family', 2], ['el_fac', 2]] }] },
+      rows: [{ d: 86, items: [['el_family', 1], ['el_gallery', 1], ['el_reports', 1], ['el_track', 1]] },
+             { d: 96, items: [['el_intro', 2], ['el_fac', 2]] }] },
     { id: 'risers', name: 'Risers', sub: 'Class floor', cols: 8,
       purpose: 'Risers, their families and facilitators. Many rooms are shared: the Riser, their parents and the facilitators open the same room and each sees their own part.',
       rows: [{ d: 70, items: [['ri_checkin', 1], ['ri_quest', 1], ['ri_schedule', 1], ['ri_skill', 1], ['ri_assess', 1], ['ri_passion', 1], ['ri_notes', 1], ['ri_forms', 1]] },
-             { d: 70, items: [['ri_gallery', 1], ['_', 5], ['ri_tracking', 1], ['ri_obs', 1]] },
-             { d: 96, items: [['ri_intro', 2], ['ri_family', 2], ['ri_home', 2], ['ri_fac', 2]] }] },
+             { d: 70, items: [['ri_gallery', 1], ['ri_family', 1], ['_', 4], ['ri_tracking', 1], ['ri_obs', 1]] },
+             { d: 96, items: [['ri_intro', 2], ['_', 2], ['ri_home', 2], ['ri_fac', 2]] }] },
     { id: 'admin', name: 'Admin', sub: 'Running LifeHub', cols: 7,
       purpose: 'Everything that keeps LifeHub running: attendance, fees, admissions, sign-ins and parents’ forms, across all classes.',
       rows: [{ d: 96, items: [['ad_home', 2], ['ad_attend', 1], ['ad_fees', 1], ['ad_admit', 1], ['ad_forms', 1], ['ad_pins', 1]] }] }
@@ -368,13 +383,16 @@
       doors: ['activities', 'home', 'ri_gallery'] },
     signin: { name: 'Sign in', acc: 'pub', purpose: 'One door for students, parents, facilitators and the admin team.',
       aspects: ['Choose who you are', 'Tap your name, type your PIN', 'Land on your own page, on your class floor'],
-      doors: ['ri_home', 'ri_family', 'pr_family', 'el_family', 'ri_fac', 'pr_fac', 'el_fac', 'ad_home'] },
+      doors: ['parents', 'ri_home', 'ri_fac', 'pr_fac', 'el_fac', 'ad_home'] },
+    parents: { name: 'Parents’ page', acc: 'par', status: P, hub: true, purpose: 'Where every parent lands after signing in: one page for the whole family, with a card for each child.',
+      aspects: ['One sign-in and PIN for the whole family', 'A card for each child: name, class, photo', 'What’s new for each child, e.g. a check-in to tick', 'Each card opens that child’s class'],
+      views: { par: 'Their own children’s cards', fac: 'Any family’s page, to help a parent' }, doors: ['pr_family', 'el_family', 'ri_family', 'home'] },
 
     // Primary
     pr_intro: { name: 'About Primary', acc: 'pub', status: P, hub: true, purpose: 'Introduces the Primary class to families thinking of joining.',
       aspects: ['Age group', 'Why Primary at LifeHub', 'The classroom and its rhythm', 'Our focus', 'Facilitators'], photos: 'Class picture', doors: ['journey', 'admissions'] },
-    pr_family: { name: 'Primary parents’ page', acc: 'par', status: P, hub: true, purpose: 'Where a Primary parent lands after signing in.',
-      aspects: ['Latest photos from the class', 'Their child’s progress notes'], doors: ['pr_gallery', 'pr_reports', 'home'] },
+    pr_family: { name: 'Primary, for parents', acc: 'par', status: P, purpose: 'What a Primary child’s card on the Parents’ page opens.',
+      aspects: ['Latest photos from the class', 'Their child’s progress notes'], doors: ['pr_gallery', 'pr_reports', 'parents'] },
     pr_fac: { name: 'Primary facilitators’ page', acc: 'fac', status: P, hub: true, purpose: 'Where a Primary facilitator lands after signing in.',
       aspects: ['Add photos to the gallery', 'Write progress notes', 'Observations'], doors: ['pr_gallery', 'pr_reports', 'pr_obs', 'home'] },
     pr_gallery: { name: 'Gallery', acc: 'par', status: P, purpose: 'Every photo of the Primary class, for its families only.', aspects: ['Field trips', 'Class days', 'Events'],
@@ -386,8 +404,8 @@
     // Elementary
     el_intro: { name: 'About Elementary', acc: 'pub', status: P, hub: true, purpose: 'Introduces the Elementary class to families thinking of joining.',
       aspects: ['Age group', 'Why Elementary at LifeHub', 'The classroom and its rhythm', 'Our focus', 'Facilitators'], photos: 'Class picture', doors: ['journey', 'admissions'] },
-    el_family: { name: 'Elementary parents’ page', acc: 'par', status: P, hub: true, purpose: 'Where an Elementary parent lands after signing in.',
-      aspects: ['Latest photos from the class', 'Their child’s progress notes'], doors: ['el_gallery', 'el_reports', 'home'] },
+    el_family: { name: 'Elementary, for parents', acc: 'par', status: P, purpose: 'What an Elementary child’s card on the Parents’ page opens.',
+      aspects: ['Latest photos from the class', 'Their child’s progress notes'], doors: ['el_gallery', 'el_reports', 'parents'] },
     el_fac: { name: 'Elementary facilitators’ page', acc: 'fac', status: P, hub: true, purpose: 'Where an Elementary facilitator lands after signing in.',
       aspects: ['Add photos to the gallery', 'Write progress notes', 'Tracking'], doors: ['el_gallery', 'el_reports', 'el_track', 'home'] },
     el_gallery: { name: 'Gallery', acc: 'par', status: P, purpose: 'Every photo of the Elementary class, for its families only.', aspects: ['Field trips', 'Class days', 'Events'],
@@ -403,8 +421,8 @@
       aspects: ['Quest builds', 'Field trips', 'Events', 'Only photos families agreed to share'], photos: 'Risers at work', doors: ['ri_intro', 'gallery'] },
     ri_home: { name: 'Risers students’ page', acc: 'stu', hub: true, purpose: 'Where a Riser lands after signing in.',
       aspects: ['Their quest and team', 'This week’s check-in', 'Schedule and assessments', 'Skill Check'], doors: ['ri_checkin', 'ri_quest', 'ri_schedule', 'ri_skill', 'ri_assess', 'ri_passion', 'home'] },
-    ri_family: { name: 'Risers parents’ page', acc: 'par', hub: true, purpose: 'Where a Risers parent lands after signing in.',
-      aspects: ['The weekly check-in to tick', 'Their child’s week and quest', 'Reports and conference notes', 'Forms to fill in'], doors: ['ri_checkin', 'ri_quest', 'ri_schedule', 'ri_skill', 'ri_notes', 'ri_forms', 'home'] },
+    ri_family: { name: 'Risers, for parents', acc: 'par', purpose: 'What a Riser’s card on the Parents’ page opens. Live today as the parents’ home on Risers Journey, one child at a time.',
+      aspects: ['The weekly check-in to tick', 'Their child’s week and quest', 'Reports and conference notes', 'Forms to fill in'], doors: ['ri_checkin', 'ri_quest', 'ri_schedule', 'ri_skill', 'ri_notes', 'ri_forms', 'parents'] },
     ri_fac: { name: 'Risers facilitators’ page', acc: 'fac', hub: true, purpose: 'Where a Risers facilitator lands after signing in.',
       aspects: ['Assessments today, to score', 'Every quest board and check-in', 'Tracking and observations'], doors: ['ri_checkin', 'ri_quest', 'ri_schedule', 'ri_assess', 'ri_tracking', 'ri_obs', 'ri_notes', 'home'] },
     ri_checkin: { name: 'Weekly check-in', acc: ['stu', 'par'], purpose: 'The week’s agreement between the Riser, their parents and the facilitators.', aspects: ['This week’s goals', 'Three sets of ticks', 'Comments'],
@@ -537,6 +555,18 @@
         return '<div class="cd">' + PH('Album cover', 'r43') + EB('Month 2026 · 24 photos') + '<h4>' + t + '</h4></div>';
       }))) +
       '<p class="fine">Only photos that families agreed to share.</p>'); },
+    parents: function () { return '<div class="smp"><div class="smp-tag">Sample page · placeholders, not final</div><div class="sf">' +
+      '<div class="sf-bar"><i></i><i></i><i></i><span>lifehub.in/parents</span></div>' +
+      '<header class="st"><img src="../assets/lifehub-logo.png" alt="LifeHub" data-room="home"><nav><span>Parents’ page</span><span data-room="home">Sign out</span></nav></header>' +
+      '<div class="sb">' + PAGEHEAD('Parents’ page', 'Good morning, [family]') +
+      '<div class="kids">' + [['Child 1', 'Primary', 'pr_family', ['3 new class photos', 'Progress notes ready']],
+                             ['Child 2', 'Risers', 'ri_family', ['Check-in to tick', 'Quest: week 2 of 4', 'New Skill Check report']]].map(function (k) {
+        return '<div class="kid" data-room="' + k[2] + '"><div class="kid-h">' + PH('Photo', 'av') + '<div><h3>' + k[0] + '</h3>' + EB(k[1]) + '</div></div>' +
+          '<ul>' + k[3].map(function (x, i) { return '<li class="' + (k[1] === 'Risers' && i === 0 ? 'due' : '') + '">' + x + '</li>'; }).join('') + '</ul>' +
+          '<span class="lk">Open ' + k[0] + '’s class →</span></div>';
+      }).join('') + '</div>' +
+      SEC('For the family', '', GRID(2, ['<div class="pl"><b>Forms</b>' + L(2) + '</div>', '<div class="pl"><b>Notices</b>' + L(2) + '</div>'])) +
+      '</div></div></div>'; },
     signin: function () { return '<div class="smp"><div class="smp-tag">Sample page · placeholders, not final</div><div class="sf">' +
       '<div class="sf-bar"><i></i><i></i><i></i><span>lifehub.in/signin</span></div><div class="si">' +
       '<img src="../assets/lifehub-logo.png" alt="">' + EB('Sign in') + '<h2>Who’s <em>signing in</em>?</h2>' +
