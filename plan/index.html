@@ -126,9 +126,10 @@
   .sf-bar { display: flex; align-items: center; gap: 5px; padding: 9px 12px; background: #efefea; border-bottom: 1px solid var(--s-line); }
   .sf-bar i { width: 8px; height: 8px; border-radius: 50%; background: #d4d6ce; }
   .sf-bar span { margin-left: 10px; font-size: .74rem; color: var(--s-mute); background: #fff; border: 1px solid var(--s-line); border-radius: 99px; padding: 3px 12px; }
-  .st { display: flex; align-items: center; gap: 18px; padding: 14px 32px; background: #fff; border-bottom: 1px solid var(--s-line); flex-wrap: wrap; }
-  .st img { height: 30px; cursor: pointer; }
-  .st nav { display: flex; gap: 18px; flex-wrap: wrap; margin-left: auto; font-size: .84rem; color: var(--s-ink); }
+  .st { display: flex; align-items: center; gap: 14px; padding: 12px 24px; background: #fff; border-bottom: 1px solid var(--s-line); }
+  .st img { height: 28px; cursor: pointer; flex: none; }
+  .st nav { display: flex; gap: 13px; margin-left: auto; font-size: .78rem; color: var(--s-ink); white-space: nowrap; }
+  .st .bt { flex: none; padding: 8px 14px; }
   .st nav span { cursor: pointer; }
   .st nav span:hover { color: var(--s-deep); }
   .st nav .on { color: var(--s-deep); box-shadow: 0 1.5px 0 var(--s-green); }
@@ -185,6 +186,12 @@
   .steps li { counter-increment: s; border-top: 1px solid var(--s-line); padding-top: 12px; }
   .steps li::before { content: '0' counter(s); display: block; font: 500 .7rem 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .1em; color: var(--s-deep); margin-bottom: 8px; }
   .steps b { display: block; font: 600 .95rem 'Fraunces', Georgia, serif; color: var(--s-ink); margin-bottom: 6px; }
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 560px; }
+  .form label { font: 500 .64rem 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--s-mute); display: grid; gap: 6px; }
+  .form label span { height: 34px; border: 1px solid var(--s-line); border-radius: 8px; background: #fff; }
+  .form label span.ta { height: 72px; }
+  .form label:nth-child(5) { grid-column: 1 / -1; }
+  .form .bt { justify-self: start; }
   .qa { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; padding: 16px 0; border-top: 1px solid var(--s-line); }
   .qa b { font: 600 1rem 'Fraunces', Georgia, serif; color: var(--s-ink); }
   .qa span { color: var(--s-deep); font-weight: 600; }
@@ -302,8 +309,9 @@
       rows: [{ d: 64, items: [['store', 8]] }] },
     { id: 'home', name: 'LifeHub Home', sub: 'lifehub.in', cols: 8,
       purpose: 'Anyone can walk in to find out what LifeHub is, see its activities and get in touch. Students, parents, facilitators and the admin team sign in here and go to their floor.',
-      // Front row: lifehub.in's menu, as it is today. Behind it: Activities, a hall opening onto its rooms.
-      rows: [{ d: 74, items: [['badminton', 1], ['carpentry', 1], ['gallery', 1], ['_', 5]] },
+      // Front row: lifehub.in's menu, as it is today. Behind it: what we're adding (Classes, Join LifeHub)
+      // and Activities, a hall opening onto its rooms.
+      rows: [{ d: 74, items: [['badminton', 1], ['carpentry', 1], ['gallery', 1], ['_', 2], ['classes', 1], ['join', 1], ['_', 1]] },
              { d: 36, items: [['activities', 3], ['_', 5]] },
              { d: 96, items: [['journey', 1], ['admissions', 1], ['home', 2], ['about', 1], ['faq', 1], ['contact', 1], ['signin', 1]] }] },
     { id: 'primary', name: 'Primary', sub: 'Class floor', cols: 6,
@@ -332,18 +340,23 @@
   var ROOMS = {
     // LifeHub Home: the pages on lifehub.in today (live), and Activities (planned).
     home: { name: 'Home', acc: 'pub', hub: true, purpose: 'The first page anyone sees: what LifeHub believes about children, in a minute.',
-      aspects: ['What if children are more capable than we think?', 'A film about our community', 'Certification, who chooses the pathway, our role', 'A journey, not a grade', 'Schedule a call'],
-      doors: ['journey', 'admissions', 'about', 'faq', 'contact', 'activities', 'signin'] },
+      aspects: ['What if children are more capable than we think?', 'A film about our community', 'Certification, who chooses the pathway, our role', 'A journey, not a grade',
+        'The three classes', 'Photos from recent days', 'Schedule a call, Join LifeHub and Sign in'], photos: 'Recent days at LifeHub',
+      doors: ['journey', 'classes', 'activities', 'admissions', 'join', 'about', 'faq', 'contact', 'signin'] },
+    classes: { name: 'Classes', acc: 'pub', status: P, purpose: 'Pick a class to read about. Each class has its own floor.',
+      aspects: ['Primary', 'Elementary', 'Risers', 'Age group and focus of each'], doors: ['pr_intro', 'el_intro', 'ri_intro', 'journey', 'home'] },
+    join: { name: 'Join LifeHub', acc: 'pub', status: P, purpose: 'For families who want to join: the steps and an enquiry form.',
+      aspects: ['Who LifeHub suits', 'How to join, step by step', 'Fees, in outline', 'Enquiry form (goes to Admissions)'], doors: ['admissions', 'contact', 'classes', 'home', 'ad_admit'] },
     journey: { name: 'The journey', acc: 'pub', purpose: 'How children move through LifeHub at their own pace: Primary, Elementary, Risers.',
       aspects: ['Developmental progression, not grade levels', 'Primary', 'Elementary', 'Risers', 'Certification at the end: NIOS or Cambridge'],
-      doors: ['pr_intro', 'el_intro', 'ri_intro', 'admissions', 'home'] },
+      doors: ['pr_intro', 'el_intro', 'ri_intro', 'classes', 'admissions', 'home'] },
     admissions: { name: 'Admissions', acc: 'pub', purpose: 'For families thinking of joining.',
-      aspects: ['Who LifeHub suits', 'How joining works, step by step', 'Fees, in outline', 'Schedule a call'], doors: ['faq', 'contact', 'journey', 'home', 'ad_admit'] },
-    about: { name: 'About', acc: 'pub', purpose: 'Who we are and why LifeHub exists.',
-      aspects: ['Why we started', 'How children learn here', 'Families and facilitators together', 'The people'], doors: ['journey', 'admissions', 'home'] },
+      aspects: ['Who LifeHub suits', 'How joining works, step by step', 'Fees, in outline', 'Schedule a call'], doors: ['join', 'faq', 'contact', 'journey', 'home', 'ad_admit'] },
+    about: { name: 'About', acc: 'pub', purpose: 'Who we are, why LifeHub exists, and how a homeschooling cooperative works.',
+      aspects: ['Why we started', 'How children learn here', 'Families and facilitators together', 'A typical week', 'How it differs from school', 'The people'], doors: ['journey', 'classes', 'admissions', 'join', 'home'] },
     faq: { name: 'FAQ', acc: 'pub', purpose: 'Answers to what families ask most.',
       aspects: ['Certification and exams', 'Fees', 'A typical day', 'Who facilitates'], doors: ['admissions', 'contact', 'home'] },
-    contact: { name: 'Contact', acc: 'pub', purpose: 'How to reach us in Ponmar, Chennai.', aspects: ['Address and map', 'Hours', 'Phone and email', 'Schedule a call'], doors: ['admissions', 'home'] },
+    contact: { name: 'Contact', acc: 'pub', purpose: 'How to reach us in Ponmar, Chennai.', aspects: ['Address and map', 'Hours', 'Phone and email', 'Schedule a call'], doors: ['admissions', 'join', 'home'] },
     activities: { name: 'Activities', acc: 'pub', status: P, hall: true, purpose: 'Everything beyond lessons.',
       aspects: ['Badminton', 'Carpentry', 'Gallery of field trips and events'], doors: ['badminton', 'carpentry', 'gallery', 'home'] },
     badminton: { name: 'Badminton', acc: 'pub', status: P, purpose: 'Our badminton sessions.',
@@ -444,7 +457,8 @@
   function GRID(cols, items) { return '<div class="gd" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))">' + items.join('') + '</div>'; }
   function FACTS(list) { return '<div class="facts">' + list.map(function (f) { return '<div>' + EB(f[0]) + '<b>' + esc(f[1]) + '</b></div>'; }).join('') + '</div>'; }
   function PAGEHEAD(label, title) { return '<div class="pg-h">' + EB(label) + '<h2>' + hl(title) + '</h2>' + L(2, 70) + '</div>'; }
-  var NAV = [['The journey', 'journey'], ['Admissions', 'admissions'], ['About', 'about'], ['FAQ', 'faq'], ['Contact', 'contact']];
+  // lifehub.in's menu, with Classes and Activities added.
+  var NAV = [['The journey', 'journey'], ['Classes', 'classes'], ['Activities', 'activities'], ['Admissions', 'admissions'], ['About', 'about'], ['FAQ', 'faq'], ['Contact', 'contact']];
   function frame(path, active, body) {
     return '<div class="smp"><div class="smp-tag">Sample page · placeholders, not final</div><div class="sf">' +
       '<div class="sf-bar"><i></i><i></i><i></i><span>lifehub.in' + esc(path) + '</span></div>' +
@@ -463,7 +477,19 @@
       FACTS([['Certification', 'NIOS, or Cambridge IGCSE & A Levels'], ['Who chooses the pathway', 'Each family, for their own child'], ['Our role', 'Guidance and answers, not registration']]) +
       SEC('Developmental progression', 'A journey, [not a grade]', L(3, 80) + GRID(3, [CARD('Primary photo', 'Primary'), CARD('Elementary photo', 'Elementary'), CARD('Risers photo', 'Risers')])) +
       SEC('Beyond lessons', 'Activities', GRID(3, [CARD('Badminton photo', 'Badminton', 1), CARD('Carpentry photo', 'Carpentry', 1), CARD('Field trip photo', 'Gallery', 1)])) +
-      SEC('', '', '<div class="band"><div><h3>See if LifeHub <em>fits your child</em></h3>' + L(1, 80) + '</div>' + BTN('Schedule a call') + '</div>')); },
+      SEC('Recent days', 'Life at [LifeHub]', GRID(4, [PH('Photo', 'r43'), PH('Photo', 'r43'), PH('Photo', 'r43'), PH('Photo', 'r43')])) +
+      SEC('', '', '<div class="band"><div><h3>See if LifeHub <em>fits your child</em></h3>' + L(1, 80) + '</div><div class="bts" style="margin:0">' + BTN('Schedule a call') + BTN('Join LifeHub', 1) + '</div></div>')); },
+    classes: function () { return frame('/classes', 'classes',
+      PAGEHEAD('Our classes', 'Three classes, [one journey]') +
+      ['Primary', 'Elementary', 'Risers'].map(function (c) {
+        return SEC('Age group · Focus', '', '<div class="row2">' + PH(c + ' class photo', 'r43') + '<div><h3>' + c + '</h3>' + L(3) + '<span class="lk">About ' + c + ' →</span></div></div>');
+      }).join('')); },
+    join: function () { return frame('/join', '',
+      PAGEHEAD('Join LifeHub', 'Joining, [step by step]') +
+      SEC('Who it suits', '', GRID(2, ['<div class="pl">' + L(3) + '</div>', '<div class="pl">' + L(3) + '</div>'])) +
+      SEC('How to join', 'Four [steps]', '<ol class="steps">' + ['Send an enquiry', 'Visit us', 'Meet the facilitators', 'Join'].map(function (t) { return '<li><b>' + t + '</b>' + L(1, 80) + '</li>'; }).join('') + '</ol>') +
+      SEC('Fees', 'In outline', '<div class="pl">' + L(2) + '</div>') +
+      SEC('Enquiry', 'Send an [enquiry]', '<div class="form">' + ['Parent’s name', 'Email', 'Phone', 'Child’s age', 'Message'].map(function (f, i) { return '<label>' + f + '<span class="' + (i === 4 ? 'ta' : '') + '"></span></label>'; }).join('') + BTN('Send enquiry') + '</div>')); },
     journey: function () { return frame('/journey', 'journey',
       PAGEHEAD('Developmental progression', 'A journey, [not a grade]') +
       ['Primary', 'Elementary', 'Risers'].map(function (c, i) {
