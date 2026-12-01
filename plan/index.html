@@ -270,6 +270,22 @@
   .hint { position: relative; outline: 2.5px solid #d9a441 !important; outline-offset: 3px; border-radius: 10px; animation: hint 1.4s ease-in-out infinite; }
   @keyframes hint { 50% { outline-color: rgba(217,164,65,.25); } }
   @media (prefers-reduced-motion: reduce) { .hint { animation: none; } }
+  .shaft { position: absolute; width: 10px; transform-origin: top; transform: rotateX(90deg); background: linear-gradient(90deg, rgba(176,141,87,.12), rgba(176,141,87,.35), rgba(176,141,87,.12)); border-left: 1px dashed rgba(176,141,87,.6); border-right: 1px dashed rgba(176,141,87,.6); pointer-events: none; }
+  .floor.above .f, .floor.above .lbl { opacity: .1; transition: opacity .4s; }
+  .floor .f, .floor .lbl { transition: opacity .4s; }
+  .liftpad .top { background: #e7d3ac !important; }
+  .walker { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition-property: transform; transition-timing-function: ease-in-out; pointer-events: none; z-index: 5; }
+  .walker svg { display: block; filter: drop-shadow(0 2px 3px rgba(43,36,32,.25)); }
+  .walker .say { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -6px); white-space: nowrap; font: 600 11px 'Inter', sans-serif; color: #fff; background: var(--ink); padding: 3px 9px; border-radius: 99px; }
+  .walker.moving .lg1 { animation: legA .45s ease-in-out infinite alternate; transform-origin: 9.5px 26px; }
+  .walker.moving .lg2 { animation: legB .45s ease-in-out infinite alternate; transform-origin: 14.5px 26px; }
+  .walker.moving .bob { animation: bob .45s ease-in-out infinite alternate; }
+  .walker.riding .lg1, .walker.riding .lg2, .walker.riding .bob { animation: none; }
+  @keyframes legA { from { transform: rotate(18deg); } to { transform: rotate(-18deg); } }
+  @keyframes legB { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+  @keyframes bob { to { transform: translateY(-1.5px); } }
+  .wshadow { position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(rgba(43,36,32,.28), rgba(43,36,32,0) 70%); transition-property: transform; transition-timing-function: ease-in-out; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .walker, .wshadow { transition-duration: 0ms !important; } .walker * { animation: none !important; } }
   .kids { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding-bottom: 30px; }
   .kid { background: #fff; border: 1px solid var(--s-line); border-radius: 14px; padding: 18px; cursor: pointer; transition: box-shadow .2s; }
   .kid:hover { box-shadow: 0 6px 20px rgba(31,42,38,.08); }
@@ -993,10 +1009,13 @@
     return '<div class="walk">' + '<p class="wk-eb">Walk-through · step ' + (walk.i + 1) + ' of ' + w.steps.length + '</p>' +
       '<h3>' + esc(w.title) + '</h3>' +
       (on ? '<p class="wk-t">' + esc(s.text) + '</p>' : '<p class="wk-t">You’ve stepped off the walk-through.</p>') +
+      (walk.anim ? '<div class="wk-b"><button type="button" class="pri" data-walkgo="play">' + (walk.playing ? '❚❚ Pause' : walk.i >= w.steps.length - 1 ? '↺ Play again' : '▶ Play') + '</button>' +
+        '<button type="button" data-walkgo="-1"' + (walk.i ? '' : ' disabled') + '>←</button><button type="button" data-walkgo="1"' + (walk.i < w.steps.length - 1 ? '' : ' disabled') + '>→</button>' +
+        '<button type="button" data-walkgo="page">Open this page</button><button type="button" data-walkgo="stop">Stop</button></div>' :
       '<div class="wk-b">' + (on ? '<button type="button" data-walkgo="-1"' + (walk.i ? '' : ' disabled') + '>← Back</button>' +
         (walk.i < w.steps.length - 1 ? '<button type="button" class="pri" data-walkgo="1">Next →</button>' : '<button type="button" class="pri" data-walkgo="stop">Finish</button>')
         : '<button type="button" class="pri" data-walkgo="0">Back to step ' + (walk.i + 1) + '</button>') +
-        '<button type="button" data-walkgo="stop">Stop</button></div>' +
+        '<button type="button" data-walkgo="anim">▶ Watch it walk</button><button type="button" data-walkgo="stop">Stop</button></div>') +
       '<ol class="wk-path">' + w.steps.map(function (st, i) {
         return '<li class="' + (i < walk.i ? 'done' : i === walk.i ? 'now' : '') + '" data-walkstep="' + i + '"><b>' + esc(ROOMS[st.room].name) + (st.view ? ' <small>as ' + vn(st.view).toLowerCase() + '</small>' : '') + '</b><span>' + esc(floorName(st.room)) + '</span></li>';
       }).join('') + '</ol></div>';
@@ -1017,6 +1036,132 @@
     if (!n || s.room !== view.room) return;
     Array.prototype.forEach.call(stage.querySelectorAll('[data-room="' + n.room + '"]'), function (el) { el.classList.add('hint'); });
   }
+
+  /* ---------- walk-through as an animation ----------
+     The whole building, with a figure walking room to room. Between floors
+     it walks to the lift (a shaft at the back-left corner), rides it, and
+     walks on. Rooms it has been to keep a gold edge; the room it's in
+     lifts. Plays by itself (walk.playing); Next/Back step it by hand. */
+  var AGAP = 130, animTimer = null, moveTimers = [];
+  function animFloors() { var w = curWalk(); return FLOORS.filter(function (f) { return f.bld === w.bld; }); }
+  function zOf(floorId) { return animFloors().map(function (f) { return f.id; }).indexOf(floorId) * AGAP; }
+  function spotOf(roomId) {
+    var rm = ROOMS[roomId];
+    // + 15: the room it's in is lifted (.room.sel), and it stands on top.
+    return { x: rm.x + rm.w / 2, y: rm.y + rm.d / 2, z: zOf(rm.floor) + SLAB + hOf(rm, true) + 15 };
+  }
+  function liftOf(floorId) { return { x: -16, y: 22, z: zOf(floorId) + SLAB }; }
+  function walkerTf(p) {
+    return 'translate3d(' + p.x + 'px,' + p.y + 'px,' + p.z + 'px) rotateZ(calc(-1 * var(--rz))) rotateX(calc(-1 * var(--rx))) scale(var(--ls, 1)) translate(-50%,-100%)';
+  }
+  function shadowTf(p) { return 'translate3d(' + (p.x - 11) + 'px,' + (p.y - 11) + 'px,' + p.z + 'px)'; }
+  function drawAnimScene() {
+    var w = curWalk(), BF = animFloors(), n = BF.length;
+    var W = stage.clientWidth, H = stage.clientHeight, rx = 56 * Math.PI / 180, rz = 38 * Math.PI / 180;
+    var BFW = Math.max.apply(null, BF.map(function (f) { return f.FW; }));
+    var projW = BFW * Math.cos(rz) + 300 * Math.sin(rz);
+    var projH = (BFW * Math.sin(rz) + 300 * Math.cos(rz)) * Math.cos(rx) + (n - 1) * AGAP * Math.sin(rx) + 80;
+    var scale = Math.min(W / (projW + 300), H / projH, 1), lift = -(n - 1) * AGAP / 2;
+    var html = '';
+    BF.forEach(function (f, i) {
+      var rooms = '';
+      eachRoom(f, function (rm) { rooms += block(rm.x, rm.y, rm.w, rm.d, hOf(rm, true), 'room ' + rm.status, 'style2="' + roomStyle(rm) + '" data-aroom="' + rm.id + '"'); });
+      html += '<div class="floor" data-afloor="' + f.id + '" style="transform:translateZ(' + (i * AGAP) + 'px);width:' + BFW + 'px;height:' + f.D + 'px">' +
+        block(0, 0, f.FW, f.D, SLAB, 'slab') +
+        block(-28, 10, 24, 24, SLAB, 'slab liftpad') +
+        '<div style="position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(' + SLAB + 'px)">' + rooms + '</div>' +
+        label(esc(f.name) + '<small>' + esc(f.sub) + '</small>', SLAB + 4, 'big', '', -40, 10, '-100%,-50%') + '</div>';
+    });
+    // The lift shaft, standing at the back-left corner through every floor.
+    html += '<div class="shaft" style="left:-20px;top:22px;height:' + ((n - 1) * AGAP + 40) + 'px"></div>';
+    var p = spotOf(w.steps[walk.i].room);
+    html += '<div class="wshadow" style="transform:' + shadowTf(p) + '"></div>' +
+      '<div class="walker" style="transform:' + walkerTf(p) + '">' +
+      '<svg viewBox="0 0 24 40" width="34" height="56" aria-hidden="true"><g class="bob"><circle cx="12" cy="6" r="5" fill="#2b2420"/>' +
+      '<path d="M6 14 q6 -3 12 0 l-1.5 13 h-9 z" fill="#d9a441"/><path class="lg1" d="M9.5 26 l-1.5 12" stroke="#2b2420" stroke-width="3" stroke-linecap="round"/>' +
+      '<path class="lg2" d="M14.5 26 l1.5 12" stroke="#2b2420" stroke-width="3" stroke-linecap="round"/></g></svg></div>';
+    var ls = Math.min(Math.max(1, 0.85 / scale), 2.4).toFixed(3);
+    var D = 230;
+    stage.innerHTML = '<div class="zoom"><div class="building anim" style="width:' + BFW + 'px;height:' + D + 'px;margin:' + (-D / 2) + 'px 0 0 ' + (-BFW / 2) + 'px;--ls:' + ls +
+      ';transform:scale(' + scale.toFixed(3) + ') rotateX(var(--rx)) rotateZ(var(--rz)) translateZ(' + lift + 'px)">' + html + '</div></div>';
+    markRooms();
+  }
+  function markRooms() {
+    var w = curWalk(), seen = w.steps.slice(0, walk.i).map(function (s) { return s.room; }), now = w.steps[walk.i].room;
+    Array.prototype.forEach.call(stage.querySelectorAll('[data-aroom]'), function (el) {
+      var id = el.getAttribute('data-aroom');
+      el.classList.toggle('sel', id === now);
+      el.classList.toggle('door', id !== now && seen.indexOf(id) !== -1);
+    });
+    fadeAbove(ROOMS[now].floor);
+  }
+  // Floors above the figure fade, so it's never hidden under them.
+  function fadeAbove(floorId) {
+    var ids = animFloors().map(function (f) { return f.id; }), at = ids.indexOf(floorId);
+    Array.prototype.forEach.call(stage.querySelectorAll('[data-afloor]'), function (el) {
+      el.classList.toggle('above', ids.indexOf(el.getAttribute('data-afloor')) > at);
+    });
+  }
+  // Moves the figure through points, one leg at a time; calls done at the end.
+  function moveThrough(points, done) {
+    moveTimers.forEach(clearTimeout); moveTimers = [];
+    var wk = stage.querySelector('.walker'), sh = stage.querySelector('.wshadow');
+    if (!wk) return done && done();
+    wk.classList.add('moving');
+    var t = 0;
+    points.forEach(function (pt) {
+      moveTimers.push(setTimeout(function () {
+        var ms = pt.ms + 'ms';
+        wk.style.transitionDuration = ms; sh.style.transitionDuration = ms;
+        wk.style.transform = walkerTf(pt); sh.style.transform = shadowTf(pt);
+        wk.classList.toggle('riding', !!pt.ride);
+        if (pt.floor) fadeAbove(pt.floor);
+      }, t));
+      t += pt.ms + 60;
+    });
+    moveTimers.push(setTimeout(function () { moveTimers = []; wk.classList.remove('moving', 'riding'); if (done) done(); }, t));
+    return t;
+  }
+  function placeAt(roomId) {
+    var wk = stage.querySelector('.walker'), sh = stage.querySelector('.wshadow'), p = spotOf(roomId);
+    if (!wk) return;
+    moveTimers.forEach(clearTimeout); moveTimers = [];
+    wk.style.transitionDuration = '0ms'; sh.style.transitionDuration = '0ms';
+    wk.style.transform = walkerTf(p); sh.style.transform = shadowTf(p);
+    wk.classList.remove('moving', 'riding');
+    fadeAbove(ROOMS[roomId].floor);
+  }
+  function setStepView() {
+    var w = curWalk(), s = w.steps[walk.i];
+    if (s.view) sampleView[s.room] = s.view;
+    view = { bld: w.bld, floor: ROOMS[s.room].floor, room: s.room };
+    try { history.replaceState(null, '', hashOf(view)); } catch (e) {}
+    drawPanel(); drawCrumbs(); drawTabs(); backBtn.disabled = false;
+  }
+  // One step on (animated) or back / jump (placed at once).
+  function animStep(to) {
+    var w = curWalk(), from = walk.i;
+    to = Math.max(0, Math.min(w.steps.length - 1, to));
+    clearTimeout(animTimer);
+    walk.i = to; setStepView(); markRooms();
+    if (to === from + 1 && ROOMS[w.steps[from].room].floor !== ROOMS[w.steps[to].room].floor) fadeAbove(zOf(ROOMS[w.steps[to].room].floor) > zOf(ROOMS[w.steps[from].room].floor) ? ROOMS[w.steps[to].room].floor : ROOMS[w.steps[from].room].floor);
+    if (to !== from + 1) { placeAt(w.steps[to].room); schedule(); return; }
+    var a = w.steps[from].room, b = w.steps[to].room, fa = ROOMS[a].floor, fb = ROOMS[b].floor, pts;
+    // Still walking the last leg? Finish it at once, then walk this one.
+    if (moveTimers.length) { placeAt(a); stage.querySelector('.walker').getBoundingClientRect(); }
+    if (a === b) pts = [];
+    else if (fa === fb) pts = [Object.assign(spotOf(b), { ms: 1100 })];
+    else pts = [Object.assign(liftOf(fa), { ms: 900, floor: zOf(fb) > zOf(fa) ? fb : fa }), Object.assign(liftOf(fb), { ms: 300 + Math.abs(zOf(fb) - zOf(fa)) * 3, ride: 1, floor: fb }), Object.assign(spotOf(b), { ms: 1000 })];
+    moveThrough(pts, schedule);
+  }
+  function schedule() {
+    clearTimeout(animTimer);
+    var w = curWalk();
+    if (!walk || !walk.anim || !walk.playing) return;
+    if (walk.i >= w.steps.length - 1) { walk.playing = false; drawPanel(); return; }
+    animTimer = setTimeout(function () { animStep(walk.i + 1); }, 2400);
+  }
+  function stopAnim() { clearTimeout(animTimer); moveTimers.forEach(clearTimeout); moveTimers = []; }
 
   /* ---------- geometry ---------- */
   var CW = 62, G = 8, RG = 12, PAD = 16, SLAB = 12;
@@ -1103,6 +1248,11 @@
   /* ---------- drawing ---------- */
   var lastKey = '';
   function draw() {
+    if (walk && walk.anim) {
+      if (lastKey !== 'anim-' + walk.id) { lastKey = 'anim-' + walk.id; drawAnimScene(); }
+      setStepView();
+      return;
+    }
     var key = view.room && SAMPLES[view.room] ? 'sample-' + view.room : view.floor || 'all-' + curBld();
     var fresh = key !== lastKey;
     lastKey = key;
@@ -1274,10 +1424,17 @@
     if (vb && view.room) { sampleView[view.room] = vb.dataset.view; var y = stage.firstChild ? stage.firstChild.scrollTop : 0; stage.innerHTML = SAMPLES[view.room](); stage.firstChild.scrollTop = y; setBar(); hintNext(); return; }
     var wb = e.target.closest('[data-walk],[data-walkgo],[data-walkstep]');
     if (wb) {
-      if (wb.dataset.walk) { walk = { id: wb.dataset.walk, i: 0 }; showStep(); return; }
-      if (wb.dataset.walkstep) { walk.i = +wb.dataset.walkstep; showStep(); return; }
+      if (wb.dataset.walk) { stopAnim(); walk = { id: wb.dataset.walk, i: 0, anim: true, playing: true }; trail = []; lastKey = ''; draw(); schedule(); return; }
+      if (wb.dataset.walkstep) { if (walk.anim) { animStep(+wb.dataset.walkstep); return; } walk.i = +wb.dataset.walkstep; showStep(); return; }
       var g = wb.dataset.walkgo;
-      if (g === 'stop') { walk = null; lastKey = ''; draw(); return; }
+      if (g === 'stop') { stopAnim(); walk = null; lastKey = ''; draw(); return; }
+      if (g === 'play') {
+        if (walk.i >= curWalk().steps.length - 1) { walk.playing = true; animStep(0); drawPanel(); return; }
+        walk.playing = !walk.playing; drawPanel(); if (walk.playing) animStep(walk.i + 1); else stopAnim(); return;
+      }
+      if (g === 'page') { stopAnim(); walk.anim = false; walk.playing = false; showStep(); return; }
+      if (g === 'anim') { walk.anim = true; walk.playing = false; lastKey = ''; draw(); return; }
+      if (walk.anim) { walk.playing = false; stopAnim(); animStep(walk.i + (+g)); drawPanel(); return; }
       walk.i = Math.max(0, Math.min(curWalk().steps.length - 1, walk.i + (+g))); showStep(); return;
     }
     // In a walk-through, tapping the ringed thing moves to the next step.
@@ -1296,7 +1453,7 @@
   });
   // Redraw only when the width changes (phones resize on scroll as the address bar hides).
   var lastW = stage.clientWidth;
-  window.addEventListener('resize', function () { if (stage.clientWidth !== lastW) { lastW = stage.clientWidth; drawScene(false); } });
+  window.addEventListener('resize', function () { if (stage.clientWidth !== lastW) { lastW = stage.clientWidth; if (walk && walk.anim) drawAnimScene(); else drawScene(false); } });
 
   // A link to a floor or room opened in this tab.
   window.addEventListener('hashchange', function () { trail = []; view = parse(); draw(); });
