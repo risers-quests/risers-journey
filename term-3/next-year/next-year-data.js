@@ -43,8 +43,6 @@
           options: ['A school', 'Another homeschool group', 'Homeschooling on our own', 'Something else'], why: 'Tell us a little more, if you like.' }
       ] },
       { title: 'Anything else', qs: [
-        { id: 'meet', text: 'Would you like a meeting with us about this?', kind: 'one',
-          options: ['Yes, please', 'No, not needed'] },
         { id: 'else', text: 'Anything else you would like us to know?', kind: 'text', optional: true }
       ] }
     ]
