@@ -245,6 +245,31 @@
   .plan { background: #fff; border: 1px solid var(--s-line); border-radius: 14px; padding: 20px; display: grid; gap: 4px; align-content: start; }
   .plan.hot { box-shadow: inset 0 0 0 2px var(--s-green); }
   .plan .bt { justify-self: start; margin-top: 12px; }
+  .walk { background: var(--ink); color: #f5efe6; border-radius: 14px; padding: 16px 16px 12px; margin: -6px -6px 18px; }
+  .walk h3 { font: 600 1.15rem 'Fraunces', Georgia, serif; margin: 2px 0 8px; color: #fff; }
+  .wk-eb { margin: 0; font: 500 .62rem 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: #d9b97c; }
+  .wk-t { margin: 0 0 12px; font-size: .92rem; line-height: 1.5; }
+  .wk-b { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .wk-b button { font: 600 .8rem 'Inter', sans-serif; border-radius: 99px; padding: 7px 14px; cursor: pointer; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #fff; }
+  .wk-b button.pri { background: #d9b97c; border-color: #d9b97c; color: #2b2420; }
+  .wk-b button:disabled { opacity: .35; cursor: default; }
+  .wk-b button:last-child { margin-left: auto; }
+  .wk-path { list-style: none; margin: 0; padding: 10px 0 0; border-top: 1px solid rgba(255,255,255,.15); display: grid; gap: 2px; counter-reset: w; }
+  .wk-path li { counter-increment: w; display: grid; grid-template-columns: 20px 1fr auto; gap: 8px; align-items: baseline; padding: 5px 6px; border-radius: 8px; cursor: pointer; font-size: .8rem; color: rgba(255,255,255,.6); }
+  .wk-path li::before { content: counter(w); font: 500 .7rem 'IBM Plex Mono', ui-monospace, monospace; }
+  .wk-path li b { font-weight: 500; }
+  .wk-path li small { font-weight: 400; opacity: .8; }
+  .wk-path li span { font-size: .72rem; opacity: .8; }
+  .wk-path li.done { color: rgba(255,255,255,.85); }
+  .wk-path li.done::before { content: '✓'; color: #d9b97c; }
+  .wk-path li.now { background: rgba(255,255,255,.1); color: #fff; }
+  .wk-path li.now b { font-weight: 700; }
+  .wk-path li:hover { background: rgba(255,255,255,.07); }
+  .wk-start { border-color: var(--ink) !important; }
+  .wk-start em { color: var(--ink) !important; font-weight: 600 !important; }
+  .hint { position: relative; outline: 2.5px solid #d9a441 !important; outline-offset: 3px; border-radius: 10px; animation: hint 1.4s ease-in-out infinite; }
+  @keyframes hint { 50% { outline-color: rgba(217,164,65,.25); } }
+  @media (prefers-reduced-motion: reduce) { .hint { animation: none; } }
   .kids { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding-bottom: 30px; }
   .kid { background: #fff; border: 1px solid var(--s-line); border-radius: 14px; padding: 18px; cursor: pointer; transition: box-shadow .2s; }
   .kid:hover { box-shadow: 0 6px 20px rgba(31,42,38,.08); }
@@ -624,9 +649,9 @@
       '<header class="st"><img src="../assets/lifehub-logo.png" alt="LifeHub" data-room="home"><nav><span>Parents’ page</span><span data-room="home">Sign out</span></nav></header>' +
       '<div class="sb">' + PAGEHEAD('Parents’ page', 'Good morning, [family]') +
       '<div class="kids">' + [['Child 1', 'Primary', 'pr_family', ['3 new class photos', 'Progress notes ready']],
-                             ['Child 2', 'Risers', 'ri_family', ['Check-in to tick', 'Quest: week 2 of 4', 'New Skill Check report']]].map(function (k) {
+                             ['Child 2', 'Risers', 'ri_family', walkState() === 'done' ? ['Nothing waiting · check-in sent', 'Quest: week 2 of 4', 'New Skill Check report'] : ['Check-in to tick', 'Quest: week 2 of 4', 'New Skill Check report']]].map(function (k) {
         return '<div class="kid" data-room="' + k[2] + '"><div class="kid-h">' + PH('Photo', 'av') + '<div><h3>' + k[0] + '</h3>' + EB(k[1]) + '</div></div>' +
-          '<ul>' + k[3].map(function (x, i) { return '<li class="' + (k[1] === 'Risers' && i === 0 ? 'due' : '') + '">' + x + '</li>'; }).join('') + '</ul>' +
+          '<ul>' + k[3].map(function (x, i) { return '<li class="' + (i === 0 && (k[1] === 'Risers' ? walkState() !== 'done' : walkState() === 'done') ? 'due' : '') + '">' + x + '</li>'; }).join('') + '</ul>' +
           '<span class="lk">Open ' + k[0] + '’s class →</span></div>';
       }).join('') + '</div>' +
       SEC('For the family', '', GRID(2, ['<div class="pl"><b>Forms</b>' + L(2) + '</div>', '<div class="pl"><b>Notices</b>' + L(2) + '</div>'])) +
@@ -634,8 +659,8 @@
     signin: function () { return '<div class="smp"><div class="smp-tag">Sample page · placeholders, not final</div><div class="sf">' +
       '<div class="sf-bar"><i></i><i></i><i></i><span>lifehub.in/signin</span></div><div class="si">' +
       '<img src="../assets/lifehub-logo.png" alt="">' + EB('Sign in') + '<h2>Who’s <em>signing in</em>?</h2>' +
-      '<div class="gd" style="grid-template-columns:repeat(4,minmax(0,1fr))">' + ['Student', 'Parent', 'Facilitator', 'Admin'].map(function (t, i) { return '<div class="pl' + (i === 1 ? ' on' : '') + '"><b>' + t + '</b></div>'; }).join('') + '</div>' +
-      '<p class="fine">Then tap your name and type your PIN</p><div class="names">' + new Array(9).join('<span><i></i></span>') + '</div>' +
+      '<div class="gd" style="grid-template-columns:repeat(4,minmax(0,1fr))">' + ['Student', 'Parent', 'Facilitator', 'Admin'].map(function (t, i) { return '<div class="pl' + (i === 1 ? ' on' : '') + '"' + (i === 1 ? ' data-room="parents"' : '') + '><b>' + t + '</b></div>'; }).join('') + '</div>' +
+      '<p class="fine">Then tap your name (parents: your family’s name) and type your PIN</p><div class="names">' + new Array(9).join('<span><i></i></span>') + '</div>' +
       '<div class="pin">' + new Array(7).join('<i></i>') + '</div></div></div></div>'; }
   };
 
@@ -643,9 +668,9 @@
      Sign out, no public menu). A shared room is drawn as the group picked
      in its "Seen as" switch (sampleView); v is that group: stu, par or fac. */
   var ROLE = { stu: 'Student', par: 'Parent', fac: 'Facilitator' };
-  function appFrame(path, v, body) {
+  function appFrame(path, v, body, cls) {
     return '<div class="sf-bar"><i></i><i></i><i></i><span>lifehub.in' + esc(path) + '</span></div>' +
-      '<header class="st in"><img src="../assets/lifehub-logo.png" alt="LifeHub" data-room="home"><span class="who-in">Risers · ' + ROLE[v] + '</span>' +
+      '<header class="st in"><img src="../assets/lifehub-logo.png" alt="LifeHub" data-room="home"><span class="who-in">' + (cls || 'Risers') + ' · ' + ROLE[v] + '</span>' +
       '<nav>' + (v === 'par' ? '<span data-room="parents">Parents’ page</span>' : v === 'stu' ? '<span data-room="ri_home">My page</span>' : '<span data-room="ri_fac">Facilitators’ page</span>') + '<span data-room="home">Sign out</span></nav></header>' +
       '<div class="sb">' + body + '</div>';
   }
@@ -925,6 +950,74 @@
     GRID(2, ['<div class="pl"><b>Consent first</b>' + L(3) + '</div>', '<div class="pl"><b>Who sees what</b>' + L(3) + '</div>', '<div class="pl"><b>Not a diagnosis</b>' + L(3) + '</div>', '<div class="pl"><b>When a child may need help</b>' + L(3) + '</div>']) +
     SEC('Your data', 'Delete it [any time]', L(2) + BTN('Request deletion', 1))); };
 
+  /* ---------- walk-throughs ----------
+     How one person moves through the building, step by step. Each step
+     opens a room (in a shared room, as seen by 'view'); 'state' lets a
+     sample show what changed (e.g. the check-in done). In the sample, the
+     thing to tap next has a gold ring; tapping it moves on. */
+  var WALKS = [
+    { id: 'twokids', bld: 'lifehub', title: 'A parent with two children', sub: 'One sign-in, two classes',
+      steps: [
+        { room: 'home', text: 'The parent opens lifehub.in and taps Sign in.' },
+        { room: 'signin', text: 'They choose “Parent”, tap their family’s name and type one PIN: the same PIN for both children.' },
+        { room: 'parents', text: 'They land on the Parents’ page: one card for each child. Child 2’s card says the weekly check-in is waiting.' },
+        { room: 'ri_family', text: 'Tapping Child 2’s card opens Risers, for parents: everything for that child, on the Risers floor.' },
+        { room: 'ri_checkin', view: 'par', text: 'They open the weekly check-in and tick the parents’ column. Child 2 and the facilitators tick their own columns.' },
+        { room: 'parents', state: 'done', text: 'Back on the Parents’ page, Child 2 has nothing waiting. Child 1’s card shows new class photos.' },
+        { room: 'pr_family', text: 'Tapping Child 1’s card goes to the Primary floor, with no second sign-in.' },
+        { room: 'pr_gallery', view: 'par', text: 'They look through this week’s class photos.' },
+        { room: 'home', text: 'They sign out and are back on lifehub.in. One sign-in covered two children on two floors.' }
+      ] }
+  ];
+  var walk = null; // { id, i }
+  function curWalk() { return walk ? WALKS.filter(function (w) { return w.id === walk.id; })[0] : null; }
+  function walkState() { var w = curWalk(); var s = w && w.steps[walk.i]; return s && s.room === view.room ? s.state || '' : ''; }
+
+  // Samples for the Primary rooms a parent opens on the way.
+  var PRIMARY = {
+    pr_family: function () { return appFrame('/', 'par',
+      '<span class="lk" data-room="parents">← Parents’ page</span>' + PAGEHEAD('Primary · Child 1', 'Child 1’s [class]') +
+      TILES([TILE('Gallery', '3 new photos this week', 'pr_gallery', 1), TILE('Progress notes', 'Ready to read', 'pr_reports')]), 'Primary'); },
+    pr_gallery: function (v) { return appFrame('/gallery', v,
+      PAGEHEAD('Primary gallery', 'This week in [Primary]') + (v === 'fac' ? '<p style="margin:0 0 16px">' + BTN('Add photos') + '</p>' : '') +
+      '<div class="chips"><span class="chip on">This week</span><span class="chip">Field trips</span><span class="chip">Class days</span></div>' +
+      GRID(3, [PH('Photo', 'r43'), PH('Photo', 'r43'), PH('Photo', 'r43'), PH('Photo', 'r43'), PH('Photo', 'r43'), PH('Photo', 'r43')]) +
+      '<p class="fine" style="margin-top:14px">For Primary families only.</p>', 'Primary'); }
+  };
+  Object.keys(PRIMARY).forEach(function (id) { SAMPLES[id] = function () { return wrapSample(PRIMARY[id](curView(id)), id); }; });
+
+  function walkHtml() {
+    var w = curWalk(); if (!w) return '';
+    var s = w.steps[walk.i], on = s.room === view.room;
+    var floorName = function (r) { return floorOf(ROOMS[r].floor).name; };
+    return '<div class="walk">' + '<p class="wk-eb">Walk-through · step ' + (walk.i + 1) + ' of ' + w.steps.length + '</p>' +
+      '<h3>' + esc(w.title) + '</h3>' +
+      (on ? '<p class="wk-t">' + esc(s.text) + '</p>' : '<p class="wk-t">You’ve stepped off the walk-through.</p>') +
+      '<div class="wk-b">' + (on ? '<button type="button" data-walkgo="-1"' + (walk.i ? '' : ' disabled') + '>← Back</button>' +
+        (walk.i < w.steps.length - 1 ? '<button type="button" class="pri" data-walkgo="1">Next →</button>' : '<button type="button" class="pri" data-walkgo="stop">Finish</button>')
+        : '<button type="button" class="pri" data-walkgo="0">Back to step ' + (walk.i + 1) + '</button>') +
+        '<button type="button" data-walkgo="stop">Stop</button></div>' +
+      '<ol class="wk-path">' + w.steps.map(function (st, i) {
+        return '<li class="' + (i < walk.i ? 'done' : i === walk.i ? 'now' : '') + '" data-walkstep="' + i + '"><b>' + esc(ROOMS[st.room].name) + (st.view ? ' <small>as ' + vn(st.view).toLowerCase() + '</small>' : '') + '</b><span>' + esc(floorName(st.room)) + '</span></li>';
+      }).join('') + '</ol></div>';
+  }
+  function showStep() {
+    var w = curWalk(), s = w.steps[walk.i];
+    if (s.view) sampleView[s.room] = s.view;
+    trail = [];
+    view = { bld: w.bld, floor: ROOMS[s.room].floor, room: s.room };
+    try { history.replaceState(null, '', hashOf(view)); } catch (e) {}
+    lastKey = '';
+    draw();
+  }
+  // Ring the thing to tap next, inside the sample.
+  function hintNext() {
+    var w = curWalk(); if (!w) return;
+    var s = w.steps[walk.i], n = w.steps[walk.i + 1];
+    if (!n || s.room !== view.room) return;
+    Array.prototype.forEach.call(stage.querySelectorAll('[data-room="' + n.room + '"]'), function (el) { el.classList.add('hint'); });
+  }
+
   /* ---------- geometry ---------- */
   var CW = 62, G = 8, RG = 12, PAD = 16, SLAB = 12;
   var FW = 0;
@@ -1026,7 +1119,7 @@
   }
   function drawScene(fresh) {
     if (view.room && SAMPLES[view.room]) {
-      if (fresh) { stage.innerHTML = SAMPLES[view.room](); stage.firstChild.scrollTop = 0; setBar(); }
+      if (fresh) { stage.innerHTML = SAMPLES[view.room](); stage.firstChild.scrollTop = 0; setBar(); hintNext(); }
       return;
     }
     var W = stage.clientWidth, H = stage.clientHeight;
@@ -1118,6 +1211,9 @@
       var B = BUILDINGS.filter(function (b) { return b.id === curBld(); })[0];
       h = '<h2>' + esc(B.name) + '</h2>' +
         '<p class="note" style="margin-top:6px">' + esc(B.intro) + '</p>' +
+        (WALKS.some(function (w) { return w.bld === B.id; }) && !walk ? '<div class="sub">Walk-throughs</div><div class="flist">' + WALKS.filter(function (w) { return w.bld === B.id; }).map(function (w) {
+          return '<button type="button" data-walk="' + w.id + '" class="wk-start"><span>' + esc(w.title) + '<small>' + esc(w.sub) + '</small></span><em>' + w.steps.length + ' steps ▶</em></button>';
+        }).join('') + '</div>' : '') +
         '<div class="sub">Floors</div><div class="flist">' + FLOORS.filter(function (f) { return f.bld === B.id; }).reverse().map(function (f) {
           return '<button type="button" data-floor="' + f.id + '"><span>' + esc(f.name) + '<small>' + esc(f.sub) + '</small></span><em>' + countOf(f) + '</em></button>';
         }).join('') + '</div>' + KEY();
@@ -1150,7 +1246,7 @@
             '<em>' + (same ? 'this floor' : (FLOORS.indexOf(tf) > FLOORS.indexOf(fl) ? '↑ ' : '↓ ') + esc(tf.name)) + '</em></button>';
         }).join('') + '</div>' : '');
     }
-    panel.innerHTML = h;
+    panel.innerHTML = walkHtml() + h;
   }
   function countOf(f) { var n = 0; eachRoom(f, function () { n++; }); return /store$/.test(f.id) ? 'Locked' : n + ' rooms'; }
 
@@ -1175,7 +1271,18 @@
   /* ---------- clicks ---------- */
   document.addEventListener('click', function (e) {
     var vb = e.target.closest('[data-view]');
-    if (vb && view.room) { sampleView[view.room] = vb.dataset.view; var y = stage.firstChild ? stage.firstChild.scrollTop : 0; stage.innerHTML = SAMPLES[view.room](); stage.firstChild.scrollTop = y; setBar(); return; }
+    if (vb && view.room) { sampleView[view.room] = vb.dataset.view; var y = stage.firstChild ? stage.firstChild.scrollTop : 0; stage.innerHTML = SAMPLES[view.room](); stage.firstChild.scrollTop = y; setBar(); hintNext(); return; }
+    var wb = e.target.closest('[data-walk],[data-walkgo],[data-walkstep]');
+    if (wb) {
+      if (wb.dataset.walk) { walk = { id: wb.dataset.walk, i: 0 }; showStep(); return; }
+      if (wb.dataset.walkstep) { walk.i = +wb.dataset.walkstep; showStep(); return; }
+      var g = wb.dataset.walkgo;
+      if (g === 'stop') { walk = null; lastKey = ''; draw(); return; }
+      walk.i = Math.max(0, Math.min(curWalk().steps.length - 1, walk.i + (+g))); showStep(); return;
+    }
+    // In a walk-through, tapping the ringed thing moves to the next step.
+    var wr = e.target.closest('[data-room]'), cw = curWalk();
+    if (wr && cw && cw.steps[walk.i + 1] && cw.steps[walk.i].room === view.room && wr.dataset.room === cw.steps[walk.i + 1].room) { walk.i++; showStep(); return; }
     var tb = e.target.closest('[data-bld]');
     if (tb) { if (tb.dataset.bld !== curBld() || view.floor) go({ bld: tb.dataset.bld, floor: null, room: null }); return; }
     var t = e.target.closest('[data-room],[data-floor],[data-go]');
