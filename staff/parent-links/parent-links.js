@@ -43,7 +43,8 @@
   }, function () { linkSec.querySelector('p').textContent = 'Couldn’t load. Check the connection.'; });
 
   // ---- the list ----
-  var kids = window.EOT2_KIDS.slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
+  // Not the pretend Riser (tester, "Aarav"): parents never see them.
+  var kids = window.EOT2_KIDS.filter(function (k) { return k.slug !== 'tester'; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
   var jobs = [window.eot2Fetch('term-3', 'staff', G10.approval)];
   kids.forEach(function (k) { jobs.push(window.eot2Fetch(k.group, k.slug, NY.week), window.eot2Fetch(k.group, k.slug, G10.week)); });
   Promise.all(jobs).then(function (rs) {

@@ -90,6 +90,8 @@
   function pickName(role, okMessage) {
     document.onkeydown = null;
     var list = role === 'staff' ? state.staff : state.kids;
+    // Parents never see the pretend Riser (tester, "Aarav").
+    if (role === 'parent') list = list.filter(function (p) { return p.id !== 'tester'; });
     show(
       (okMessage ? '<p class="si-ok">' + esc(okMessage) + '</p>' : '') +
       '<h1>' + (role === 'staff' ? 'Facilitators' : role === 'parent' ? 'Whose parent are you?' : 'Who’s using Risers Journey?') + '</h1>' +

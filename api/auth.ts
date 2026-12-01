@@ -280,10 +280,13 @@ export default async function handler(req: Req, res: Res) {
     if (path === 'parent' || path === 'parent/record') {
       const sp = new URL(req.url || '/', 'http://x').searchParams;
       const kidId = String((method === 'GET' ? sp.get('kid') : body.kid) || '').toLowerCase();
+      // The pretend Riser (tester, "Aarav") is for staff trying things out:
+      // never on the parents' link.
+      const REAL = KIDS.filter((k) => k.id !== 'tester');
       if (method === 'GET' && path === 'parent' && !kidId) {
-        return send(res, 200, { ok: true, kids: KIDS.map((k) => ({ slug: k.id, name: k.name, group: k.group })) });
+        return send(res, 200, { ok: true, kids: REAL.map((k) => ({ slug: k.id, name: k.name, group: k.group })) });
       }
-      const kid = KIDS.filter((k) => k.id === kidId)[0];
+      const kid = REAL.filter((k) => k.id === kidId)[0];
       if (!kid) return send(res, 404, { error: 'Unknown child.' });
       if (method === 'GET' && path === 'parent') {
         const forms = [];
@@ -343,7 +346,7 @@ export default async function handler(req: Req, res: Res) {
 
     if (method === 'GET' && path === 'parent-form') {
       const out = [];
-      for (const k of KIDS) {
+      for (const k of KIDS.filter((x) => x.id !== 'tester')) {
         const forms = [];
         for (const form of PARENT_FORMS) if (await formOpen(secret, form, k.id)) forms.push(form.title);
         out.push({ id: k.id, name: k.name, forms });
