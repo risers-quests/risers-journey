@@ -111,6 +111,10 @@
       if (G && G.intro) G.intro = G.intro.replace(/\s*It saves as you type\.?/, '') + (next ? ' This is form ' + (i + 1) + ' of ' + forms.length + '; the next one follows straight after.' : ' Press Submit at the end to send it.');
       // Before the last form, the button says where it goes.
       if (G && next) { G.text = G.text || {}; G.text.send = 'Send and go to form ' + (i + 2) + ' of ' + forms.length + ' →'; }
+      // The engine warns "you can't change them after this", but from the
+      // next form a parent can come back and change these (while this
+      // page stays open), so say that instead. The last form keeps it.
+      if (G && next) G.text.confirm = 'Send your answers and go to form ' + (i + 2) + '? You can still come back and change them from the next form, as long as you keep this page open.';
       load('/term-3/grade10/grade10.js');
     });
   });

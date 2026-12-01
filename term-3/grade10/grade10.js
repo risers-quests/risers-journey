@@ -323,7 +323,7 @@
           document.querySelector('.g10-q.is-missing').scrollIntoView({ behavior: 'smooth', block: 'center' });
           return;
         }
-        if (!confirm('Submit your answers? You can’t change them after this.')) return;
+        if (!confirm(T.confirm || 'Submit your answers? You can’t change them after this.')) return;
         ans._sent = new Date().toISOString();
         send.disabled = true;
         save(true).then(function (ok) {
