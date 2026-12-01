@@ -45,9 +45,9 @@
       '<p class="hd-eyebrow">' + new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + '</p>' +
       '<h1>' + hello + ', ' + staffInfo.label + '</h1>' +
       '<p>Where would you like to go today?</p>'));
-    // Blessy's and Jeran's reminder: their Risers' assessments from today
-    // and the last two days, with a box to type each score
-    // (today-assessments.js; it does nothing for anyone else).
+    // Blessy's and Jeran's reminder: their Risers' assessments, today's
+    // and earlier ones, until each has a score (today-assessments.js;
+    // it does nothing for anyone else).
     if (window.RJ_todayAssessments) window.RJ_todayAssessments(app, staffInfo.id);
     app.appendChild(el('div', 'hd-groups', window.LH_tileGroups([
       { title: 'This term', tiles: [

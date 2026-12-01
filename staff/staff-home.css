@@ -27,8 +27,7 @@ a.staff-ref-pill:hover { background: var(--accent-soft); border-color: #cfe3b3; 
 .ta-card { margin: 0 0 32px; }
 .ta-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
 .ta-card h2 { font-family: var(--font-head); font-weight: 600; font-size: 1.25rem; margin: 0; color: var(--ink); }
-.ta-sub { margin: 4px 0 14px; color: var(--ink-soft); font-size: .92rem; }
-.ta-empty { margin: 8px 0 0; color: var(--ink-soft); }
+.ta-sub { margin: 4px 0 10px; color: var(--ink-soft); font-size: .92rem; }
 .ta-msg { font-size: .85rem; font-weight: 600; color: var(--ink-soft); }
 .ta-msg.is-ok { color: var(--good); }
 .ta-msg.is-bad { color: #a3432b; }
@@ -47,7 +46,10 @@ a.staff-ref-pill:hover { background: var(--accent-soft); border-color: #cfe3b3; 
   border: 1.5px solid var(--border); background: #fff; color: var(--ink);
 }
 .ta-score input:focus { outline: none; border-color: var(--accent); }
-.ta-row.is-done .ta-score input { border-color: #bfe0c9; background: var(--good-soft); }
+.ta-undo {
+  margin-left: 4px; font: 600 .85rem var(--font-body); color: var(--accent); background: none;
+  border: 0; padding: 0; text-decoration: underline; cursor: pointer;
+}
 .ta-pct { min-width: 40px; font-weight: 600; color: var(--good); font-size: .9rem; }
 .ta-open { font-size: .88rem; font-weight: 600; color: var(--accent); text-decoration: none; }
 .ta-open:hover { text-decoration: underline; }

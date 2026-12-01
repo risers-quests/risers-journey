@@ -1,17 +1,18 @@
-/* Staff home — "Assessments", a reminder for Blessy and Jeran, each for
-   their own Risers (MINE below).
+/* Staff home — "Your Risers' assessments", a reminder for Blessy and
+   Jeran, each for their own Risers (MINE below).
 
    Reads those Risers' Assessment Tracking records (week key
-   term3-tracking, see term-3/tracking.js) and lists the assessments whose
-   Scheduled date is today or up to DAYS - 1 days before, so a score not
-   typed on the day stays on the list for three days. Each has a Score box. Typing a score saves it straight into
-   that assessment entry: the newest copy of the record is fetched first,
-   only the one score changes, and the whole record is written back.
-   The matching observation is brought in step the next time Assessment
-   Tracking or Observations is opened for that Riser (syncObs there). */
+   term3-tracking, see term-3/tracking.js) and lists every assessment
+   scheduled for today or earlier that has no score yet, tagged with how
+   long ago it was (Today, Yesterday, 2 days ago, A few days ago, …).
+   Typing a score saves it straight into that assessment entry (the newest
+   copy of the record is fetched first, only the one score changes, and
+   the whole record is written back), and the row goes; Undo brings it
+   back. The matching observation is brought in step the next time
+   Assessment Tracking or Observations is opened for that Riser (syncObs
+   there). */
 (function () {
   var KEY = 'term3-tracking';
-  var DAYS = 3;
   var MINE = {
     blessy: ['eva', 'elyon', 'gabby', 'owen', 'pranavi'],
     jeran: ['karis', 'michael', 'shalom', 'benjamin', 'zach', 'chris', 'yokesh']
@@ -44,12 +45,19 @@
     if (m && mo !== -1) return '2026-' + ('0' + (mo + 1)).slice(-2) + '-' + ('0' + m[2]).slice(-2);
     return '';
   }
-  // A day in local time, n days before today (toISOString would be
-  // yesterday before 5:30 am in India).
-  function isoDaysAgo(n) {
+  // Today in local time (toISOString would be yesterday before 5:30 am in India).
+  function todayIso() {
     var d = new Date();
-    d.setDate(d.getDate() - n);
     return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  // Whole days from one yyyy-mm-dd to another.
+  function dayDiff(from, to) {
+    return Math.round((Date.UTC(+to.slice(0, 4), +to.slice(5, 7) - 1, +to.slice(8, 10)) -
+      Date.UTC(+from.slice(0, 4), +from.slice(5, 7) - 1, +from.slice(8, 10))) / 864e5);
+  }
+  function whenText(n) {
+    return n === 0 ? 'Today' : n === 1 ? 'Yesterday' : n === 2 ? '2 days ago'
+      : n <= 5 ? 'A few days ago' : n <= 13 ? 'Several days ago' : 'Over 2 weeks ago';
   }
   // "38/40" → 95, or "" when it isn't a score.
   function pct(s) {
@@ -58,9 +66,6 @@
     var a = parseFloat(m[1]), b = parseFloat(m[2]);
     return isFinite(a) && isFinite(b) && b > 0 ? Math.round(a / b * 100) : '';
   }
-  // 0 = today, 1 = yesterday, … or -1 when it's outside the window.
-  function daysAgo(a, days) { return days.indexOf(isoOfText(a.scheduled)); }
-  var WHEN = ['Today', 'Yesterday', '2 days ago'];
   // The same entry in a fresher copy of the record: by id, or, for entries
   // that have none yet, by position with the same subject and section.
   function findEntry(list, a, i) {
@@ -71,82 +76,96 @@
 
   window.RJ_todayAssessments = function (mount, staffId) {
     if (!MINE[staffId]) return;
-    var days = [];
-    for (var n = 0; n < DAYS; n++) days.push(isoDaysAgo(n));
+    var today = todayIso();
     var card = el('section', 'hd-card ta-card');
     card.innerHTML =
       '<div class="ta-head"><h2>Your Risers’ assessments</h2><span class="ta-msg"></span></div>' +
-      '<p class="ta-empty">Loading…</p>';
+      '<p class="ta-sub">Loading…</p>';
     mount.appendChild(card);
-    var msg = card.querySelector('.ta-msg');
+    var msg = card.querySelector('.ta-msg'), sub = card.querySelector('.ta-sub');
+    var ul = el('ul', 'ta-list');
+    card.appendChild(ul);
     function setMsg(t, cls) { msg.textContent = t; msg.className = 'ta-msg' + (cls ? ' ' + cls : ''); }
+    function count() {
+      var n = ul.children.length;
+      sub.textContent = n ? n + (n === 1 ? ' assessment' : ' assessments') + ' waiting for a score.'
+        : 'All scored. Nothing waiting.';
+    }
 
-    var kids = window.EOT2_KIDS.filter(function (k) { return MINE[staffId].indexOf(k.slug) !== -1; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+    var kids = window.EOT2_KIDS.filter(function (k) { return MINE[staffId].indexOf(k.slug) !== -1; });
     Promise.all(kids.map(function (k) { return window.eot2Fetch(k.group, k.slug, KEY); })).then(function (rs) {
       var rows = [];
       rs.forEach(function (r, ki) {
         var list = (r && r.state && r.state.assessments) || [];
         list.forEach(function (a, i) {
-          var ago = daysAgo(a, days);
-          if (ago !== -1) rows.push({ kid: kids[ki], a: a, i: i, ago: ago });
+          var iso = isoOfText(a.scheduled);
+          if (!iso || String(a.score || '').trim()) return;
+          var ago = dayDiff(iso, today);
+          if (ago >= 0) rows.push({ kid: kids[ki], a: a, i: i, ago: ago });
         });
       });
-      // Today first, then older; by name within a day.
+      // Today first, then further back; by name within a day.
       rows.sort(function (x, y) { return x.ago - y.ago || x.kid.name.localeCompare(y.kid.name); });
-      var empty = card.querySelector('.ta-empty');
-      if (!rows.length) { empty.textContent = 'None of your Risers has an assessment scheduled today or in the last two days.'; return; }
-      empty.remove();
-      var left = rows.filter(function (x) { return !String(x.a.score || '').trim(); }).length;
-      card.querySelector('h2').insertAdjacentHTML('afterend',
-        '<p class="ta-sub">Today and the last two days · ' + rows.length + (rows.length === 1 ? ' assessment' : ' assessments') + ' · ' +
-        '<span class="ta-left">' + left + '</span> still to score</p>');
-      var ul = el('ul', 'ta-list');
       rows.forEach(function (x) { ul.appendChild(row(x)); });
-      card.appendChild(ul);
+      count();
     });
 
-    function countLeft() {
-      var n = card.querySelectorAll('.ta-row:not(.is-done)').length;
-      var s = card.querySelector('.ta-left');
-      if (s) s.textContent = n;
+    // Writes one score (or '' to undo it) into the newest copy of the record.
+    function saveScore(x, v) {
+      return window.eot2Fetch(x.kid.group, x.kid.slug, KEY).then(function (r) {
+        var rec = r && r.state;
+        var entry = rec && findEntry(rec.assessments || [], x.a, x.i);
+        if (!entry) return 'gone';
+        entry.score = v;
+        rec.u = Date.now(); rec.by = staffId;
+        return window.eot2Save(x.kid.group, x.kid.slug, KEY, rec).then(function (res) {
+          if (res.ok) x.a = entry;
+          return res.ok ? 'ok' : 'bad';
+        });
+      });
     }
 
     function row(x) {
       var li = el('li', 'ta-row');
       var what = [x.a.subject, x.a.section].filter(function (v) { return String(v || '').trim(); }).map(esc).join(' — ') || 'Assessment';
       li.innerHTML =
-        '<div class="ta-who"><strong>' + esc(x.kid.name) + ' <em class="ta-when' + (x.ago ? ' is-late' : '') + '">' + WHEN[x.ago] + '</em></strong><span>' + what + '</span></div>' +
+        '<div class="ta-who"><strong>' + esc(x.kid.name) + ' <em class="ta-when' + (x.ago ? ' is-late' : '') + '">' + whenText(x.ago) + '</em></strong><span>' + what + '</span></div>' +
         '<label class="ta-score"><span class="ta-label">Score</span><input type="text" inputmode="decimal" placeholder="e.g. 18/20" aria-label="Score for ' + esc(x.kid.name) + '"></label>' +
         '<span class="ta-pct"></span>' +
         '<a class="ta-open" href="term-3/tracking.html?kid=' + encodeURIComponent(x.kid.slug) + '">Open &rarr;</a>';
       var input = li.querySelector('input'), pctEl = li.querySelector('.ta-pct');
-      input.value = x.a.score || '';
-      var saved = input.value;
-      function paint() {
+      input.addEventListener('input', function () {
         var p = pct(input.value);
         pctEl.textContent = p === '' ? '' : p + '%';
-        li.classList.toggle('is-done', !!input.value.trim());
-        countLeft();
-      }
-      paint();
-      input.addEventListener('input', paint);
+      });
+      var busy = false;
       function commit() {
         var v = input.value.trim();
-        if (v === saved) return;
+        if (!v || busy) return;
+        busy = true; input.disabled = true;
         setMsg('Saving…');
-        window.eot2Fetch(x.kid.group, x.kid.slug, KEY).then(function (r) {
-          var rec = r && r.state;
-          var entry = rec && findEntry(rec.assessments || [], x.a, x.i);
-          if (!entry) {
-            setMsg('Not saved — ' + x.kid.name + '’s entry changed. Open Assessment Tracking.', 'is-bad');
-            return;
-          }
-          entry.score = v;
-          rec.u = Date.now(); rec.by = staffId;
-          return window.eot2Save(x.kid.group, x.kid.slug, KEY, rec).then(function (res) {
-            if (res.ok) { saved = v; x.a = entry; }
-            setMsg(res.ok ? 'Saved' : 'Not saved — check the connection', res.ok ? 'is-ok' : 'is-bad');
+        saveScore(x, v).then(function (res) {
+          busy = false; input.disabled = false;
+          if (res === 'gone') return setMsg('Not saved — ' + x.kid.name + '’s entry changed. Open Assessment Tracking.', 'is-bad');
+          if (res !== 'ok') return setMsg('Not saved — check the connection', 'is-bad');
+          var next = li.nextSibling;
+          li.remove();
+          count();
+          setMsg('Saved ' + x.kid.name + ': ' + v + ' ', 'is-ok');
+          var undo = el('button', 'ta-undo', 'Undo');
+          undo.type = 'button';
+          undo.addEventListener('click', function () {
+            setMsg('Undoing…');
+            saveScore(x, '').then(function (r2) {
+              if (r2 !== 'ok') return setMsg('Couldn’t undo — fix it in Assessment Tracking', 'is-bad');
+              input.value = ''; pctEl.textContent = '';
+              ul.insertBefore(li, next && next.parentNode === ul ? next : null);
+              count();
+              setMsg('');
+              input.focus();
+            });
           });
+          msg.appendChild(undo);
         });
       }
       input.addEventListener('change', commit);
