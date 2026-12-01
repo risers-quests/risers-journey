@@ -8,7 +8,7 @@
 <link rel="icon" href="../assets/lifehub-mark.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- The LifeHub website drawn as a building (open to anyone, like /parents;
      no names, data or security details). Each floor is who it's for, each
      room a page: click a floor to go in, a room to see what it shows and
@@ -66,8 +66,8 @@
 
   .lbl { position: absolute; left: 50%; top: 50%; transform-origin: 0 0; width: max-content; max-width: 150px; pointer-events: none; text-align: center;
          font: 500 11.5px/1.2 'Inter', sans-serif; letter-spacing: .01em; color: var(--ink); background: rgba(255,255,255,.94); padding: 4px 9px; border-radius: 99px; border: 1px solid var(--line); box-shadow: 0 1px 6px rgba(34,40,45,.06); }
-  .lbl.big { font: 500 14px/1.2 'Poppins', 'Inter', sans-serif; text-align: left; padding: 7px 14px; border-radius: 10px; max-width: 220px; pointer-events: auto; cursor: pointer; }
-  .lbl.big small { display: block; font: 400 11px 'Inter', sans-serif; color: var(--ink3); margin-top: 1px; letter-spacing: .02em; }
+  .lbl.big { font: 600 15px/1.2 'Fraunces', Georgia, serif; text-align: left; padding: 7px 14px; border-radius: 10px; max-width: 220px; pointer-events: auto; cursor: pointer; }
+  .lbl.big small { display: block; font: 500 9.5px 'IBM Plex Mono', ui-monospace, monospace; text-transform: uppercase; letter-spacing: .12em; color: var(--ink3); margin-top: 1px; letter-spacing: .02em; }
   .lbl.sel { background: var(--ink); border-color: var(--ink); color: #fff; }
 
   /* room colour = who can open it: top, top on hover, south/north side, east/west side, swatch */
@@ -81,7 +81,7 @@
 
   /* panel */
   aside { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px; box-shadow: 0 1px 2px rgba(34,40,45,.03), 0 10px 30px rgba(34,40,45,.05); align-self: start; min-width: 0; }
-  aside h2 { font: 500 1.35rem/1.2 'Poppins', 'Inter', sans-serif; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+  aside h2 { font: 600 1.5rem/1.15 'Fraunces', Georgia, serif; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
   .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0 0; }
   .pill { font-size: .72rem; font-weight: 500; padding: 3px 10px; border-radius: 99px; background: var(--soft); color: var(--ink2); border: 1px solid var(--line); }
   .pill.live::before, .pill.planned::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: #7d8a4a; }
@@ -90,7 +90,7 @@
   .who { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 16px; }
   .who span { text-align: center; font-size: .74rem; font-weight: 500; padding: 9px 2px; border-radius: 10px; border: 1px dashed var(--line2); color: var(--ink3); }
   .who span.on { border: 1px solid var(--ink); color: var(--ink); background: var(--soft); }
-  .sub { font-size: .68rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink3); margin: 22px 0 9px; }
+  .sub { font: 500 .64rem 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; color: var(--ink3); margin: 22px 0 9px; }
   .doors, .flist { display: grid; gap: 6px; }
   .doors button, .flist button { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; font: 500 .9rem 'Inter', sans-serif; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; transition: border-color .2s, background .2s; }
   .doors button:hover, .flist button:hover { border-color: var(--ink); background: var(--soft); }
@@ -118,92 +118,97 @@
   .views span { color: var(--ink2); }
   .pill i.ac { width: 8px; height: 8px; margin: 0 6px 0 0; box-shadow: none; vertical-align: 0; }
 
-  /* sample pages */
-  .smp { position: absolute; inset: 0; overflow-y: auto; padding: 4px 6px 24px; animation: zin .45s cubic-bezier(.2,.8,.2,1); }
-  .smp-tag { text-align: center; font-size: .7rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink3); margin: 2px 0 10px; }
-  .sf { max-width: 900px; margin: 0 auto; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 36px rgba(43,36,32,.08); overflow: hidden; }
-  .sf-bar { display: flex; align-items: center; gap: 5px; padding: 9px 12px; background: var(--soft); border-bottom: 1px solid var(--line); }
-  .sf-bar i { width: 8px; height: 8px; border-radius: 50%; background: var(--line2); }
-  .sf-bar span { margin-left: 10px; font-size: .74rem; color: var(--ink3); background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 3px 12px; }
-  .st { display: flex; align-items: center; gap: 18px; padding: 14px 24px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-  .st img { height: 28px; }
-  .st nav { display: flex; gap: 16px; flex-wrap: wrap; margin-left: auto; font-size: .82rem; color: var(--ink2); }
-  .st [data-room] { cursor: pointer; }
-  .st nav span:hover { color: var(--ink); }
-  .st nav .on { color: var(--ink); font-weight: 600; border-bottom: 1.5px solid var(--gold); }
-  .bt { display: inline-block; font-size: .78rem; font-weight: 500; padding: 7px 14px; border-radius: 99px; background: var(--ink); color: #fff; white-space: nowrap; }
-  .bt.q { background: transparent; color: var(--ink); border: 1px solid var(--line2); }
-  .sb { padding: 0 24px; }
-  .sc { padding: 22px 0; border-top: 1px solid var(--line); }
-  .sc:first-child { border-top: 0; }
-  .sc h3, .pg-h h2, .hero h1 { font-family: 'Poppins', 'Inter', sans-serif; font-weight: 500; color: var(--ink); margin: 0 0 12px; }
-  .sc h3 { font-size: 1.05rem; }
-  .pg-h { padding: 28px 0 6px; max-width: 560px; }
-  .pg-h h2 { font-size: 1.6rem; }
-  .hero { position: relative; margin: 18px 0 4px; }
-  .hero-ph { height: 260px; }
-  .hero-t { position: absolute; left: 24px; bottom: 22px; right: 24px; max-width: 420px; background: rgba(255,253,249,.94); border-radius: 12px; padding: 18px 20px; }
-  .hero h1 { font-size: 1.5rem; }
-  .bts { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
-  .ph { position: relative; border-radius: 10px; background: linear-gradient(180deg, #f1e6d6 0 58%, #e0d5b4 58% 100%); min-height: 70px; display: flex; align-items: flex-end; }
-  .ph::before { content: ''; position: absolute; right: 22%; top: 18%; width: 16px; height: 16px; border-radius: 50%; background: #e9cf9a; }
-  .ph span { position: relative; margin: 8px; font-size: .68rem; font-weight: 500; color: var(--ink2); background: rgba(255,253,249,.85); padding: 2px 8px; border-radius: 99px; }
+  /* sample pages: lifehub.in's style */
+  .smp { --s-bg: #f8f8f5; --s-ink: #1f2a26; --s-body: #4d5b63; --s-mute: #7d8a90; --s-line: #e3e5de; --s-green: #8fc63f; --s-deep: #3f6f1d;
+         position: absolute; inset: 0; overflow-y: auto; padding: 4px 6px 24px; animation: zin .45s cubic-bezier(.2,.8,.2,1); }
+  .smp-tag { text-align: center; font: 500 .66rem 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; color: var(--ink3); margin: 2px 0 10px; }
+  .sf { max-width: 920px; margin: 0 auto; background: var(--s-bg); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 36px rgba(43,36,32,.08); overflow: hidden; color: var(--s-body); }
+  .sf-bar { display: flex; align-items: center; gap: 5px; padding: 9px 12px; background: #efefea; border-bottom: 1px solid var(--s-line); }
+  .sf-bar i { width: 8px; height: 8px; border-radius: 50%; background: #d4d6ce; }
+  .sf-bar span { margin-left: 10px; font-size: .74rem; color: var(--s-mute); background: #fff; border: 1px solid var(--s-line); border-radius: 99px; padding: 3px 12px; }
+  .st { display: flex; align-items: center; gap: 18px; padding: 14px 32px; background: #fff; border-bottom: 1px solid var(--s-line); flex-wrap: wrap; }
+  .st img { height: 30px; cursor: pointer; }
+  .st nav { display: flex; gap: 18px; flex-wrap: wrap; margin-left: auto; font-size: .84rem; color: var(--s-ink); }
+  .st nav span { cursor: pointer; }
+  .st nav span:hover { color: var(--s-deep); }
+  .st nav .on { color: var(--s-deep); box-shadow: 0 1.5px 0 var(--s-green); }
+  .smp .eb { margin: 0 0 10px; font: 500 .66rem/1.4 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; color: var(--s-mute); }
+  .smp h1, .smp h2, .smp h3, .smp h4 { font-family: 'Fraunces', Georgia, serif; font-weight: 600; color: var(--s-ink); letter-spacing: -.01em; margin: 0 0 12px; text-wrap: balance; }
+  .smp h1 em, .smp h2 em, .smp h3 em { font-style: normal; color: var(--s-deep); }
+  .smp h1 { font-size: 2.3rem; line-height: 1.08; }
+  .smp h2 { font-size: 1.9rem; line-height: 1.12; }
+  .smp h3 { font-size: 1.3rem; line-height: 1.2; }
+  .smp h4 { font-size: 1rem; margin: 10px 0 6px; }
+  .bt { display: inline-block; font-size: .8rem; font-weight: 600; padding: 9px 18px; border-radius: 99px; background: var(--s-green); color: #17300a; white-space: nowrap; }
+  .bt.q { background: transparent; color: var(--s-ink); box-shadow: inset 0 0 0 1.5px var(--s-ink); }
+  .lk { display: inline-block; margin-top: 10px; font-size: .8rem; font-weight: 600; color: var(--s-deep); }
+  .sb { padding: 0 32px; }
+  .sc { padding: 34px 0; border-top: 1px solid var(--s-line); }
+  .pg-h { padding: 40px 0 26px; max-width: 600px; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 32px; align-items: center; padding: 44px 0 40px; }
+  .bts { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 -32px; border-top: 1px solid var(--s-line); border-bottom: 1px solid var(--s-line); }
+  .facts > div { padding: 16px 32px; border-left: 1px solid var(--s-line); }
+  .facts > div:first-child { border-left: 0; }
+  .facts b { font: 600 .95rem/1.3 'Fraunces', Georgia, serif; color: var(--s-ink); }
+  .ph { position: relative; border-radius: 8px; background: linear-gradient(180deg, #e6ece0 0 58%, #d5dcc9 58% 100%); min-height: 70px; display: flex; align-items: flex-end; }
+  .ph::before { content: ''; position: absolute; right: 22%; top: 18%; width: 16px; height: 16px; border-radius: 50%; background: #f0dfae; }
+  .ph span { position: relative; margin: 8px; font: 500 .62rem 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .06em; color: var(--s-body); background: rgba(255,255,255,.85); padding: 2px 8px; border-radius: 99px; }
   .ph.r43 { aspect-ratio: 4 / 3; min-height: 0; }
-  .ph.map { background: repeating-linear-gradient(0deg, #efe7db 0 15px, #e3d9ca 15px 16px), repeating-linear-gradient(90deg, transparent 0 15px, #e3d9ca 15px 16px), #efe7db; }
-  .ph.map::before { background: var(--ink); width: 12px; height: 12px; left: 48%; top: 42%; box-shadow: 0 0 0 5px rgba(43,36,32,.12); }
-  .lns { display: grid; gap: 7px; margin: 4px 0; }
-  .ln { display: block; height: 7px; border-radius: 4px; background: #ece3d6; }
-  .gd { display: grid; gap: 14px; }
-  .cd h4 { font: 500 .92rem 'Poppins', 'Inter', sans-serif; margin: 10px 0 6px; color: var(--ink); }
-  .cd small { font-size: .72rem; color: var(--ink3); }
-  .pl { border: 1px solid var(--line); border-radius: 10px; padding: 14px; background: #fbf6ef; }
-  .pl.q { background: var(--card); }
-  .pl.on { border-color: var(--ink); background: var(--soft); }
-  .pl b { display: block; font-size: .84rem; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
-  .quote blockquote { margin: 0 auto; max-width: 520px; text-align: center; }
-  .quote cite { display: block; margin-top: 10px; font-size: .78rem; color: var(--ink3); font-style: normal; }
-  .band { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; background: var(--soft); border-radius: 12px; padding: 18px 20px; }
+  .ph.r169 { aspect-ratio: 16 / 9; min-height: 0; margin-bottom: 10px; }
+  .ph.r21 { aspect-ratio: 21 / 9; min-height: 0; margin-bottom: 0; }
+  .ph.film { background: linear-gradient(160deg, #2f6b2a, #1d4a1b); align-items: center; justify-content: center; }
+  .ph.film::before { right: auto; left: 50%; top: 50%; width: 0; height: 0; border-radius: 0; background: none; border-left: 18px solid #fff; border-top: 11px solid transparent; border-bottom: 11px solid transparent; transform: translate(-40%, -50%); }
+  .ph.film span { position: absolute; left: 0; bottom: 0; }
+  .ph.map { background: repeating-linear-gradient(0deg, #ecefe7 0 15px, #dfe3d8 15px 16px), repeating-linear-gradient(90deg, transparent 0 15px, #dfe3d8 15px 16px), #ecefe7; }
+  .ph.map::before { background: var(--s-deep); width: 12px; height: 12px; left: 48%; top: 42%; box-shadow: 0 0 0 5px rgba(63,111,29,.15); }
+  .lns { display: grid; gap: 8px; margin: 6px 0; }
+  .ln { display: block; height: 7px; border-radius: 4px; background: #e2e5df; }
+  .gd { display: grid; gap: 18px; }
+  .pl { border-top: 1px solid var(--s-line); padding: 14px 0 0; }
+  .pl.on b { color: var(--s-deep); }
+  .pl b { display: block; font: 600 .95rem 'Fraunces', Georgia, serif; color: var(--s-ink); margin-bottom: 10px; }
+  .band { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; background: #fff; border: 1px solid var(--s-line); border-radius: 12px; padding: 22px 24px; }
   .band h3 { margin: 0 0 8px; }
   .band > div { flex: 1; min-width: 200px; }
-  .wk { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-  .wk div { border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: grid; gap: 6px; }
-  .wk b { font-size: .78rem; }
-  .wk i { height: 18px; border-radius: 5px; background: #f0e2c6; }
-  .wk i.s { background: #ecd3c6; }
-  .row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 20px; align-items: center; }
-  .row2 h3 { margin: 8px 0; }
-  .row2 .bt { margin-top: 12px; }
-  .chip { display: inline-block; font-size: .7rem; font-weight: 500; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--line2); color: var(--ink2); }
-  .chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
-  .chips { display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 0 4px; }
-  .fine { font-size: .76rem; color: var(--ink3); margin: 0 0 18px; }
-  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; counter-reset: s; }
-  .steps li { counter-increment: s; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
-  .steps li::before { content: counter(s); display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: #fff; font-size: .72rem; margin-bottom: 8px; }
-  .steps b { display: block; font-size: .82rem; margin-bottom: 6px; }
-  .form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 560px; }
-  .form label { font-size: .76rem; color: var(--ink2); display: grid; gap: 5px; }
-  .form label span { height: 32px; border: 1px solid var(--line2); border-radius: 8px; background: var(--card); }
-  .form label span.ta { height: 70px; }
-  .form label:nth-child(5) { grid-column: 1 / -1; }
-  .form .bt { justify-self: start; }
-  .ft { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; padding: 20px 24px; background: var(--soft); border-top: 1px solid var(--line); font-size: .78rem; }
-  .ft b { display: block; margin-bottom: 8px; }
-  .si { padding: 36px 24px 40px; max-width: 520px; margin: 0 auto; text-align: center; display: grid; gap: 14px; justify-items: center; }
+  .wk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .wk div { border: 1px solid var(--s-line); border-radius: 10px; padding: 14px; display: grid; gap: 8px; background: #fff; }
+  .wk .eb { margin: 0; }
+  .wk i { height: 16px; border-radius: 5px; background: #e6ece0; }
+  .wk i.s { background: #eef1ea; width: 60%; }
+  .row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 26px; align-items: center; }
+  .chip { display: inline-block; font: 500 .66rem 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; padding: 5px 12px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--s-line); color: var(--s-body); }
+  .chip.on { background: var(--s-ink); color: #fff; box-shadow: none; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 0 18px; }
+  .fine { font-size: .76rem; color: var(--s-mute); margin: 0 0 22px; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; counter-reset: s; }
+  .steps li { counter-increment: s; border-top: 1px solid var(--s-line); padding-top: 12px; }
+  .steps li::before { content: '0' counter(s); display: block; font: 500 .7rem 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .1em; color: var(--s-deep); margin-bottom: 8px; }
+  .steps b { display: block; font: 600 .95rem 'Fraunces', Georgia, serif; color: var(--s-ink); margin-bottom: 6px; }
+  .qa { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; padding: 16px 0; border-top: 1px solid var(--s-line); }
+  .qa b { font: 600 1rem 'Fraunces', Georgia, serif; color: var(--s-ink); }
+  .qa span { color: var(--s-deep); font-weight: 600; }
+  .qa .lns { grid-column: 1 / -1; }
+  .ft { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; padding: 24px 32px; background: #fff; border-top: 1px solid var(--s-line); }
+  .si { padding: 40px 24px 44px; max-width: 540px; margin: 0 auto; text-align: center; display: grid; gap: 14px; justify-items: center; }
   .si img { height: 34px; }
-  .si h2 { font: 500 1.4rem 'Poppins', 'Inter', sans-serif; margin: 0; }
-  .si .gd { width: 100%; }
+  .si h2 { margin: 0; }
+  .si .gd { width: 100%; gap: 10px; }
+  .si .pl { border: 1px solid var(--s-line); border-radius: 10px; padding: 14px; background: #fff; }
+  .si .pl b { margin: 0; }
+  .si .pl.on { box-shadow: inset 0 0 0 1.5px var(--s-deep); }
   .names { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; }
-  .names span { border: 1px solid var(--line); border-radius: 10px; padding: 12px 8px; }
-  .names i { display: block; height: 7px; border-radius: 4px; background: #ece3d6; }
+  .names span { border: 1px solid var(--s-line); border-radius: 10px; padding: 12px 8px; background: #fff; }
+  .names i { display: block; height: 7px; border-radius: 4px; background: #e2e5df; }
   .si .pin { display: flex; gap: 10px; }
-  .si .pin i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--ink3); }
+  .si .pin i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--s-mute); }
   @media (max-width: 700px) {
     .gd, .steps, .names { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-    .row2, .form, .ft { grid-template-columns: 1fr; }
-    .wk { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .hero-t { position: static; max-width: none; margin-top: 10px; padding: 0; background: none; }
+    .row2, .ft, .hero, .facts, .wk { grid-template-columns: 1fr; }
+    .facts > div { border-left: 0; border-top: 1px solid var(--s-line); }
     .st nav { display: none; }
+    .sb { padding: 0 18px; } .facts { margin: 0 -18px; } .facts > div { padding: 14px 18px; }
+    .smp h1 { font-size: 1.8rem; }
   }
   .lead { margin: 10px 0 0; font-size: .95rem; line-height: 1.55; color: var(--ink); }
   .asp { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
@@ -295,12 +300,12 @@
     { id: 'store', name: 'Store room', sub: 'Everything saved', cols: 8,
       purpose: 'Every saved record: answers, marks, schedules, photos. Nobody walks in. Each floor fetches only what the person signed in may see.',
       rows: [{ d: 64, items: [['store', 8]] }] },
-    { id: 'home', name: 'LifeHub Home', sub: 'The front door', cols: 7,
+    { id: 'home', name: 'LifeHub Home', sub: 'lifehub.in', cols: 8,
       purpose: 'Anyone can walk in to find out what LifeHub is, see its activities and get in touch. Students, parents, facilitators and the admin team sign in here and go to their floor.',
-      // Front row: what most visitors want. Behind it: Activities, a hall opening onto its rooms.
-      rows: [{ d: 74, items: [['badminton', 1], ['carpentry', 1], ['gallery', 1], ['_', 4]] },
-             { d: 36, items: [['activities', 3], ['_', 4]] },
-             { d: 96, items: [['about', 1], ['classes', 1], ['home', 2], ['join', 1], ['contact', 1], ['signin', 1]] }] },
+      // Front row: lifehub.in's menu, as it is today. Behind it: Activities, a hall opening onto its rooms.
+      rows: [{ d: 74, items: [['badminton', 1], ['carpentry', 1], ['gallery', 1], ['_', 5]] },
+             { d: 36, items: [['activities', 3], ['_', 5]] },
+             { d: 96, items: [['journey', 1], ['admissions', 1], ['home', 2], ['about', 1], ['faq', 1], ['contact', 1], ['signin', 1]] }] },
     { id: 'primary', name: 'Primary', sub: 'Class floor', cols: 6,
       purpose: 'Primary families and facilitators. Young children don’t sign in for now: their parents see the gallery and progress notes for them.',
       rows: [{ d: 86, items: [['_', 2], ['pr_gallery', 1], ['pr_reports', 1], ['pr_obs', 1], ['_', 1]] },
@@ -325,14 +330,20 @@
   // covers), views (what each group sees, in a shared room), photos, doors.
   var P = 'planned';
   var ROOMS = {
-    // LifeHub Home
-    home: { name: 'Home', acc: 'pub', status: P, hub: true, purpose: 'The first page anyone sees: who LifeHub is, in a minute.',
-      aspects: ['What LifeHub is, in two lines', 'The three classes', 'Photos from recent days', 'Join LifeHub and Sign in'], photos: 'Recent days at LifeHub',
-      doors: ['about', 'classes', 'activities', 'gallery', 'join', 'contact', 'signin'] },
-    about: { name: 'About & approach', acc: 'pub', status: P, purpose: 'How a homeschooling cooperative works, for families new to the idea.',
-      aspects: ['How children learn here', 'Families and facilitators together', 'A typical week', 'How it differs from school'], doors: ['home', 'classes', 'join'] },
-    classes: { name: 'Classes', acc: 'pub', status: P, purpose: 'Pick a class to read about. Each class has its own floor.',
-      aspects: ['Primary', 'Elementary', 'Risers'], doors: ['pr_intro', 'el_intro', 'ri_intro', 'home'] },
+    // LifeHub Home: the pages on lifehub.in today (live), and Activities (planned).
+    home: { name: 'Home', acc: 'pub', hub: true, purpose: 'The first page anyone sees: what LifeHub believes about children, in a minute.',
+      aspects: ['What if children are more capable than we think?', 'A film about our community', 'Certification, who chooses the pathway, our role', 'A journey, not a grade', 'Schedule a call'],
+      doors: ['journey', 'admissions', 'about', 'faq', 'contact', 'activities', 'signin'] },
+    journey: { name: 'The journey', acc: 'pub', purpose: 'How children move through LifeHub at their own pace: Primary, Elementary, Risers.',
+      aspects: ['Developmental progression, not grade levels', 'Primary', 'Elementary', 'Risers', 'Certification at the end: NIOS or Cambridge'],
+      doors: ['pr_intro', 'el_intro', 'ri_intro', 'admissions', 'home'] },
+    admissions: { name: 'Admissions', acc: 'pub', purpose: 'For families thinking of joining.',
+      aspects: ['Who LifeHub suits', 'How joining works, step by step', 'Fees, in outline', 'Schedule a call'], doors: ['faq', 'contact', 'journey', 'home', 'ad_admit'] },
+    about: { name: 'About', acc: 'pub', purpose: 'Who we are and why LifeHub exists.',
+      aspects: ['Why we started', 'How children learn here', 'Families and facilitators together', 'The people'], doors: ['journey', 'admissions', 'home'] },
+    faq: { name: 'FAQ', acc: 'pub', purpose: 'Answers to what families ask most.',
+      aspects: ['Certification and exams', 'Fees', 'A typical day', 'Who facilitates'], doors: ['admissions', 'contact', 'home'] },
+    contact: { name: 'Contact', acc: 'pub', purpose: 'How to reach us in Ponmar, Chennai.', aspects: ['Address and map', 'Hours', 'Phone and email', 'Schedule a call'], doors: ['admissions', 'home'] },
     activities: { name: 'Activities', acc: 'pub', status: P, hall: true, purpose: 'Everything beyond lessons.',
       aspects: ['Badminton', 'Carpentry', 'Gallery of field trips and events'], doors: ['badminton', 'carpentry', 'gallery', 'home'] },
     badminton: { name: 'Badminton', acc: 'pub', status: P, purpose: 'Our badminton sessions.',
@@ -342,16 +353,13 @@
     gallery: { name: 'Gallery', acc: 'pub', status: P, purpose: 'Pictures from field trips and events at school.',
       aspects: ['Grouped by trip or event, newest first', 'Field trips', 'Events at school', 'Only photos families agreed to share'], photos: 'Field trips and school events',
       doors: ['activities', 'home', 'ri_gallery'] },
-    join: { name: 'Join LifeHub', acc: 'pub', status: P, purpose: 'For families who want to join.',
-      aspects: ['Who LifeHub suits', 'How to join, step by step', 'Fees, in outline', 'Enquiry form (goes to Admissions)'], doors: ['contact', 'classes', 'home', 'ad_admit'] },
-    contact: { name: 'Contact', acc: 'pub', status: P, purpose: 'How to reach us.', aspects: ['Address and map', 'Hours', 'Phone and email'], doors: ['join', 'home'] },
     signin: { name: 'Sign in', acc: 'pub', purpose: 'One door for students, parents, facilitators and the admin team.',
       aspects: ['Choose who you are', 'Tap your name, type your PIN', 'Land on your own home, on your floor'],
       doors: ['ri_home', 'ri_family', 'pr_family', 'el_family', 'ri_fac', 'pr_fac', 'el_fac', 'ad_home'] },
 
     // Primary
     pr_intro: { name: 'About Primary', acc: 'pub', status: P, hub: true, purpose: 'Introduces the Primary class to families thinking of joining.',
-      aspects: ['Age group', 'Why Primary at LifeHub', 'The classroom and its rhythm', 'Our focus', 'Facilitators'], photos: 'Class picture', doors: ['classes', 'join'] },
+      aspects: ['Age group', 'Why Primary at LifeHub', 'The classroom and its rhythm', 'Our focus', 'Facilitators'], photos: 'Class picture', doors: ['journey', 'admissions'] },
     pr_family: { name: 'Primary family home', acc: 'par', status: P, hub: true, purpose: 'Where a Primary parent lands after signing in.',
       aspects: ['Latest photos from the class', 'Their child’s progress notes'], doors: ['pr_gallery', 'pr_reports', 'home'] },
     pr_fac: { name: 'Primary facilitators', acc: 'fac', status: P, hub: true, purpose: 'Where a Primary facilitator lands after signing in.',
@@ -364,7 +372,7 @@
 
     // Elementary
     el_intro: { name: 'About Elementary', acc: 'pub', status: P, hub: true, purpose: 'Introduces the Elementary class to families thinking of joining.',
-      aspects: ['Age group', 'Why Elementary at LifeHub', 'The classroom and its rhythm', 'Our focus', 'Facilitators'], photos: 'Class picture', doors: ['classes', 'join'] },
+      aspects: ['Age group', 'Why Elementary at LifeHub', 'The classroom and its rhythm', 'Our focus', 'Facilitators'], photos: 'Class picture', doors: ['journey', 'admissions'] },
     el_family: { name: 'Elementary family home', acc: 'par', status: P, hub: true, purpose: 'Where an Elementary parent lands after signing in.',
       aspects: ['Latest photos from the class', 'Their child’s progress notes'], doors: ['el_gallery', 'el_reports', 'home'] },
     el_fac: { name: 'Elementary facilitators', acc: 'fac', status: P, hub: true, purpose: 'Where an Elementary facilitator lands after signing in.',
@@ -377,7 +385,7 @@
 
     // Risers
     ri_intro: { name: 'About Risers', acc: 'pub', status: P, hub: true, purpose: 'Introduces the Risers class to families thinking of joining.',
-      aspects: ['Age group', 'Why Risers', 'The classroom and its rhythm', 'Our focus', 'Facilitators'], photos: 'Class picture', doors: ['classes', 'join', 'ri_gallery'] },
+      aspects: ['Age group', 'Why Risers', 'The classroom and its rhythm', 'Our focus', 'Facilitators'], photos: 'Class picture', doors: ['journey', 'admissions', 'ri_gallery'] },
     ri_gallery: { name: 'Risers gallery', acc: 'pub', status: P, purpose: 'Risers’ builds, quests and trips, for anyone to see.',
       aspects: ['Quest builds', 'Field trips', 'Events', 'Only photos families agreed to share'], photos: 'Risers at work', doors: ['ri_intro', 'gallery'] },
     ri_home: { name: 'Risers home', acc: 'stu', hub: true, purpose: 'Where a Riser lands after signing in.',
@@ -410,7 +418,7 @@
       aspects: ['Fees owing', 'New enquiries', 'Today’s attendance', 'Emails waiting for a reply'], doors: ['ad_attend', 'ad_fees', 'ad_admit', 'ad_forms', 'ad_pins', 'home'] },
     ad_attend: { name: 'Attendance', acc: 'adm', status: P, purpose: 'Who was in, each day, in every class.', aspects: ['Daily register per class', 'Absences and reasons', 'Monthly summary'], doors: ['ad_home'] },
     ad_fees: { name: 'Fees & payments', acc: 'adm', status: P, purpose: 'What each family owes and has paid.', aspects: ['Fees owing', 'Recording payments', 'Reminder emails', 'Receipts'], doors: ['ad_home'] },
-    ad_admit: { name: 'Admissions', acc: 'adm', status: P, purpose: 'Enquiries and new families, from first contact to joining.', aspects: ['Enquiries from Join LifeHub', 'Visits and meetings', 'Joining steps'], doors: ['ad_home', 'join'] },
+    ad_admit: { name: 'Admissions', acc: 'adm', status: P, purpose: 'Enquiries and new families, from first contact to joining.', aspects: ['Calls and enquiries from lifehub.in', 'Visits and meetings', 'Joining steps'], doors: ['ad_home', 'admissions'] },
     ad_forms: { name: 'Parents’ forms', acc: 'adm', purpose: 'Every parents’ form, and who has sent it.', aspects: ['The one link for parents', 'Sent or not yet, per family', 'Read the answers'], doors: ['ad_home', 'ri_forms'] },
     ad_pins: { name: 'Sign-in & PINs', acc: 'adm', purpose: 'Set and clear PINs; see refused sign-ins.', aspects: ['Students’ and facilitators’ PINs', 'Clear a parent PIN', 'Device codes'], doors: ['ad_home', 'signin'] },
 
@@ -418,77 +426,94 @@
   };
 
   /* ---------- sample pages (placeholders) ----------
-     What a room's page could look like: real headings, grey lines for
-     words, boxes for photos. Shown in place of the model when a room that
-     has one is opened. */
+     What a room's page could look like, in lifehub.in's style: serif
+     headlines with one phrase in green, small spaced monospace labels,
+     quiet body text, green pill buttons, hairlines. Grey lines stand in
+     for words and boxes for photos. Shown in place of the model when a
+     room that has one is opened. */
   function L(n, last) { var h = ''; for (var i = 0; i < n; i++) h += '<i class="ln" style="width:' + (i === n - 1 ? (last || 62) : 100) + '%"></i>'; return '<div class="lns">' + h + '</div>'; }
   function PH(label, cls) { return '<div class="ph ' + (cls || '') + '"><span>' + esc(label) + '</span></div>'; }
   function BTN(t, q) { return '<span class="bt' + (q ? ' q' : '') + '">' + esc(t) + '</span>'; }
-  function SEC(title, body, cls) { return '<section class="sc ' + (cls || '') + '">' + (title ? '<h3>' + esc(title) + '</h3>' : '') + body + '</section>'; }
+  function EB(t) { return '<p class="eb">' + esc(t) + '</p>'; }
+  // A section: monospace label, serif heading (a phrase in [brackets] goes green), then the body.
+  function SEC(label, title, body, cls) {
+    return '<section class="sc ' + (cls || '') + '">' + (label ? EB(label) : '') + (title ? '<h3>' + hl(title) + '</h3>' : '') + body + '</section>';
+  }
+  function hl(t) { return esc(t).replace(/\[([^\]]+)\]/g, '<em>$1</em>'); }
   function CARD(img, title, n) { return '<div class="cd">' + PH(img, 'r43') + '<h4>' + esc(title) + '</h4>' + L(n || 2) + '</div>'; }
   function GRID(cols, items) { return '<div class="gd" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))">' + items.join('') + '</div>'; }
-  function HEAD(title, lede) { return '<div class="pg-h"><h2>' + esc(title) + '</h2>' + (lede ? L(2, 70) : '') + '</div>'; }
-  var NAV = ['About', 'Classes', 'Activities', 'Gallery', 'Join', 'Contact'];
-  var NAV_ROOM = { About: 'about', Classes: 'classes', Activities: 'activities', Gallery: 'gallery', Join: 'join', Contact: 'contact' };
+  function FACTS(list) { return '<div class="facts">' + list.map(function (f) { return '<div>' + EB(f[0]) + '<b>' + esc(f[1]) + '</b></div>'; }).join('') + '</div>'; }
+  function PAGEHEAD(label, title) { return '<div class="pg-h">' + EB(label) + '<h2>' + hl(title) + '</h2>' + L(2, 70) + '</div>'; }
+  var NAV = [['The journey', 'journey'], ['Admissions', 'admissions'], ['About', 'about'], ['FAQ', 'faq'], ['Contact', 'contact']];
   function frame(path, active, body) {
     return '<div class="smp"><div class="smp-tag">Sample page · placeholders, not final</div><div class="sf">' +
       '<div class="sf-bar"><i></i><i></i><i></i><span>lifehub.in' + esc(path) + '</span></div>' +
-      '<header class="st"><img src="../assets/lifehub-logo.png" alt="LifeHub" data-room="home"><nav>' + NAV.map(function (n) { return '<span data-room="' + NAV_ROOM[n] + '" class="' + (n === active ? 'on' : '') + '">' + n + '</span>'; }).join('') + '</nav><span data-room="signin">' + BTN('Sign in') + '</span></header>' +
+      '<header class="st"><img src="../assets/lifehub-logo.png" alt="LifeHub" data-room="home"><nav>' +
+      NAV.map(function (n) { return '<span data-room="' + n[1] + '" class="' + (n[1] === active ? 'on' : '') + '">' + n[0] + '</span>'; }).join('') +
+      '<span data-room="signin">Sign in</span></nav>' + BTN('Schedule a call') + '</header>' +
       '<div class="sb">' + body + '</div>' +
-      '<footer class="ft"><div><b>LifeHub</b>' + L(2, 50) + '</div><div><b>Visit</b>' + L(3, 60) + '</div><div><b>Contact</b>' + L(2, 70) + '</div></footer>' +
+      '<footer class="ft"><div>' + EB('LifeHub') + L(2, 50) + '</div><div>' + EB('Visit') + L(3, 60) + '</div><div>' + EB('Contact') + L(2, 70) + '</div></footer>' +
       '</div></div>';
   }
   var SAMPLES = {
-    home: function () { return frame('/', '',
-      '<div class="hero">' + PH('Big photo: a LifeHub day', 'hero-ph') + '<div class="hero-t"><h1>A homeschooling cooperative</h1>' + L(2, 55) + '<div class="bts">' + BTN('Join LifeHub') + BTN('Sign in', 1) + '</div></div></div>' +
-      SEC('Our classes', GRID(3, [CARD('Primary class photo', 'Primary'), CARD('Elementary class photo', 'Elementary'), CARD('Risers class photo', 'Risers')])) +
-      SEC('Beyond lessons', GRID(3, [CARD('Badminton photo', 'Badminton', 1), CARD('Carpentry photo', 'Carpentry', 1), CARD('Field trip photo', 'Gallery', 1)])) +
-      SEC('', '<blockquote>' + L(2, 60) + '<cite>— A LifeHub parent</cite></blockquote>', 'quote') +
-      SEC('', '<div class="band"><div><h3>Thinking of joining?</h3>' + L(1, 80) + '</div>' + BTN('How to join') + '</div>')); },
-    about: function () { return frame('/about', 'About',
-      HEAD('About & approach', 1) +
-      SEC('', GRID(3, ['<div class="pl"><b>How children learn here</b>' + L(3) + '</div>', '<div class="pl"><b>Families and facilitators</b>' + L(3) + '</div>', '<div class="pl"><b>Small classes</b>' + L(3) + '</div>'])) +
-      SEC('A typical week', '<div class="wk">' + ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map(function (d) { return '<div><b>' + d + '</b><i></i><i></i><i class="s"></i></div>'; }).join('') + '</div>') +
-      SEC('How it differs from school', GRID(2, ['<div class="pl"><b>At LifeHub</b>' + L(4) + '</div>', '<div class="pl q"><b>At most schools</b>' + L(4) + '</div>'])) +
-      SEC('The people', GRID(4, [CARD('Photo', 'Facilitator', 1), CARD('Photo', 'Facilitator', 1), CARD('Photo', 'Facilitator', 1), CARD('Photo', 'Facilitator', 1)]))); },
-    classes: function () { return frame('/classes', 'Classes',
-      HEAD('Our classes', 1) +
-      ['Primary', 'Elementary', 'Risers'].map(function (c) {
-        return SEC('', '<div class="row2">' + PH(c + ' class photo', 'r43') + '<div><span class="chip">Age group</span><h3>' + c + '</h3>' + L(3) + BTN('Read about ' + c, 1) + '</div></div>');
-      }).join('')); },
-    activities: function () { return frame('/activities', 'Activities',
-      HEAD('Activities', 1) +
-      SEC('', GRID(3, [CARD('Badminton photo', 'Badminton', 3), CARD('Carpentry photo', 'Carpentry', 3), CARD('Field trip photo', 'Gallery', 3)]))); },
-    badminton: function () { return frame('/activities/badminton', 'Activities',
-      '<div class="hero">' + PH('Photo on court', 'hero-ph') + '<div class="hero-t"><h1>Badminton</h1>' + L(2, 50) + '</div></div>' +
-      SEC('', GRID(3, ['<div class="pl"><b>Who plays</b>' + L(2) + '</div>', '<div class="pl"><b>When</b>' + L(2) + '</div>', '<div class="pl"><b>Where</b>' + L(2) + '</div>'])) +
-      SEC('What they learn', L(4)) +
-      SEC('Matches and highlights', GRID(4, [PH('Photo'), PH('Photo'), PH('Photo'), PH('Photo')]))); },
-    carpentry: function () { return frame('/activities/carpentry', 'Activities',
-      '<div class="hero">' + PH('Photo in the workshop', 'hero-ph') + '<div class="hero-t"><h1>Carpentry</h1>' + L(2, 50) + '</div></div>' +
-      SEC('', GRID(3, ['<div class="pl"><b>Who takes part</b>' + L(2) + '</div>', '<div class="pl"><b>Tools and safety</b>' + L(2) + '</div>', '<div class="pl"><b>The workshop</b>' + L(2) + '</div>'])) +
-      SEC('Things they built', GRID(4, [CARD('Photo', 'A build', 1), CARD('Photo', 'A build', 1), CARD('Photo', 'A build', 1), CARD('Photo', 'A build', 1)]))); },
-    gallery: function () { return frame('/gallery', 'Gallery',
-      HEAD('Gallery', 0) +
+    home: function () { return frame('/', 'home',
+      '<div class="hero"><div>' + EB('A homeschooling cooperative · Ponmar, Chennai') + '<h1>What if children are <em>more capable</em> than we think?</h1>' + L(3, 70) +
+        '<div class="bts">' + BTN('Schedule a call') + BTN('See an ordinary day', 1) + '</div></div>' +
+        '<div>' + PH('A film about our community', 'r169 film') + EB('●●● A film about our community') + '</div></div>' +
+      FACTS([['Certification', 'NIOS, or Cambridge IGCSE & A Levels'], ['Who chooses the pathway', 'Each family, for their own child'], ['Our role', 'Guidance and answers, not registration']]) +
+      SEC('Developmental progression', 'A journey, [not a grade]', L(3, 80) + GRID(3, [CARD('Primary photo', 'Primary'), CARD('Elementary photo', 'Elementary'), CARD('Risers photo', 'Risers')])) +
+      SEC('Beyond lessons', 'Activities', GRID(3, [CARD('Badminton photo', 'Badminton', 1), CARD('Carpentry photo', 'Carpentry', 1), CARD('Field trip photo', 'Gallery', 1)])) +
+      SEC('', '', '<div class="band"><div><h3>See if LifeHub <em>fits your child</em></h3>' + L(1, 80) + '</div>' + BTN('Schedule a call') + '</div>')); },
+    journey: function () { return frame('/journey', 'journey',
+      PAGEHEAD('Developmental progression', 'A journey, [not a grade]') +
+      ['Primary', 'Elementary', 'Risers'].map(function (c, i) {
+        return SEC('Stage ' + (i + 1) + ' · Age group', '', '<div class="row2">' + PH(c + ' class photo', 'r43') + '<div><h3>' + c + '</h3>' + L(3) + '<span class="lk">About ' + c + ' →</span></div></div>');
+      }).join('') +
+      SEC('At the end', 'Certification, [chosen by each family]', FACTS([['Option', 'NIOS'], ['Option', 'Cambridge IGCSE & A Levels'], ['Our role', 'Guidance, not registration']]))); },
+    admissions: function () { return frame('/admissions', 'admissions',
+      PAGEHEAD('Admissions', 'Joining [LifeHub]') +
+      SEC('Who it suits', '', GRID(2, ['<div class="pl">' + L(3) + '</div>', '<div class="pl">' + L(3) + '</div>'])) +
+      SEC('How it works', 'Four steps to [joining]', '<ol class="steps">' + ['Schedule a call', 'Visit us', 'Meet the facilitators', 'Join'].map(function (t) { return '<li><b>' + t + '</b>' + L(1, 80) + '</li>'; }).join('') + '</ol>') +
+      SEC('Fees', 'In outline', '<div class="pl">' + L(2) + '</div>') +
+      SEC('', '', '<div class="band"><div><h3>Ready to <em>talk</em>?</h3>' + L(1, 80) + '</div>' + BTN('Schedule a call') + '</div>')); },
+    about: function () { return frame('/about', 'about',
+      PAGEHEAD('About', 'Why [LifeHub] exists') +
+      SEC('Our approach', '', GRID(3, ['<div class="pl"><b>Trusted to learn</b>' + L(3) + '</div>', '<div class="pl"><b>Lead and create</b>' + L(3) + '</div>', '<div class="pl"><b>Contribute</b>' + L(3) + '</div>'])) +
+      SEC('An ordinary day', 'What a day [looks like]', '<div class="wk">' + ['Morning', 'Midday', 'Afternoon'].map(function (d) { return '<div>' + EB(d) + '<i></i><i></i><i class="s"></i></div>'; }).join('') + '</div>') +
+      SEC('The people', 'Families and [facilitators]', GRID(4, [CARD('Photo', 'Name', 1), CARD('Photo', 'Name', 1), CARD('Photo', 'Name', 1), CARD('Photo', 'Name', 1)]))); },
+    faq: function () { return frame('/faq', 'faq',
+      PAGEHEAD('FAQ', 'Questions [families ask]') +
+      ['Certification and exams', 'Fees', 'A typical day', 'Who facilitates', 'Moving to or from a school'].map(function (q, i) {
+        return '<div class="qa' + (i === 0 ? ' open' : '') + '"><b>' + q + '</b><span>' + (i === 0 ? '−' : '+') + '</span>' + (i === 0 ? L(3, 60) : '') + '</div>';
+      }).join('') +
+      SEC('', '', '<div class="band"><div><h3>Still <em>wondering</em>?</h3>' + L(1, 80) + '</div>' + BTN('Schedule a call') + '</div>')); },
+    contact: function () { return frame('/contact', 'contact',
+      PAGEHEAD('Contact', 'Visit us in [Ponmar]') +
+      SEC('', '', '<div class="row2">' + PH('Map', 'r43 map') + '<div class="gd" style="grid-template-columns:1fr 1fr">' +
+        ['Address', 'Hours', 'Phone', 'Email'].map(function (t) { return '<div>' + EB(t) + L(2) + '</div>'; }).join('') + '</div></div>') +
+      SEC('', '', '<div class="band"><div><h3>Prefer to <em>talk</em>?</h3>' + L(1, 80) + '</div>' + BTN('Schedule a call') + '</div>')); },
+    activities: function () { return frame('/activities', '',
+      PAGEHEAD('Beyond lessons', '[Activities]') +
+      SEC('', '', GRID(3, [CARD('Badminton photo', 'Badminton', 3), CARD('Carpentry photo', 'Carpentry', 3), CARD('Field trip photo', 'Gallery', 3)]))); },
+    badminton: function () { return frame('/activities/badminton', '',
+      PAGEHEAD('Activities', '[Badminton]') + PH('Photo on court', 'r21') +
+      FACTS([['Who plays', 'Classes and ages'], ['When', 'Days and times'], ['Where', 'The court']]) +
+      SEC('What they learn', 'Skill, fitness, [teamwork]', L(4)) +
+      SEC('Highlights', '', GRID(4, [PH('Photo', 'r43'), PH('Photo', 'r43'), PH('Photo', 'r43'), PH('Photo', 'r43')]))); },
+    carpentry: function () { return frame('/activities/carpentry', '',
+      PAGEHEAD('Activities', '[Carpentry]') + PH('Photo in the workshop', 'r21') +
+      FACTS([['Who takes part', 'Classes and ages'], ['Tools and safety', 'How it’s run'], ['The workshop', 'Where']]) +
+      SEC('Things they built', 'Made [by hand]', GRID(4, [CARD('Photo', 'A build', 1), CARD('Photo', 'A build', 1), CARD('Photo', 'A build', 1), CARD('Photo', 'A build', 1)]))); },
+    gallery: function () { return frame('/gallery', '',
+      PAGEHEAD('Gallery', 'Days [worth remembering]') +
       '<div class="chips"><span class="chip on">All</span><span class="chip">Field trips</span><span class="chip">Events at school</span></div>' +
-      SEC('', GRID(3, ['Field trip', 'Sports day', 'Field trip', 'Annual day', 'Field trip', 'Workshop'].map(function (t) {
-        return '<div class="cd">' + PH('Album cover', 'r43') + '<h4>' + t + '</h4><small>Month 2026 · 24 photos</small></div>';
+      SEC('', '', GRID(3, ['Field trip', 'Sports day', 'Field trip', 'Annual day', 'Field trip', 'Workshop'].map(function (t) {
+        return '<div class="cd">' + PH('Album cover', 'r43') + EB('Month 2026 · 24 photos') + '<h4>' + t + '</h4></div>';
       }))) +
       '<p class="fine">Only photos that families agreed to share.</p>'); },
-    join: function () { return frame('/join', 'Join',
-      HEAD('Join LifeHub', 1) +
-      SEC('Who LifeHub suits', GRID(2, ['<div class="pl">' + L(3) + '</div>', '<div class="pl">' + L(3) + '</div>'])) +
-      SEC('How to join', '<ol class="steps">' + ['Send an enquiry', 'Visit us', 'Meet the facilitators', 'Join'].map(function (t) { return '<li><b>' + t + '</b>' + L(1, 80) + '</li>'; }).join('') + '</ol>') +
-      SEC('Fees, in outline', '<div class="pl">' + L(2) + '</div>') +
-      SEC('Send an enquiry', '<div class="form">' + ['Parent’s name', 'Email', 'Phone', 'Child’s age', 'Message'].map(function (f, i) { return '<label>' + f + '<span class="' + (i === 4 ? 'ta' : '') + '"></span></label>'; }).join('') + BTN('Send enquiry') + '</div>')); },
-    contact: function () { return frame('/contact', 'Contact',
-      HEAD('Contact', 0) +
-      SEC('', '<div class="row2">' + PH('Map', 'r43 map') + '<div class="gd" style="grid-template-columns:1fr 1fr">' +
-        ['Address', 'Hours', 'Phone', 'Email'].map(function (t) { return '<div class="pl"><b>' + t + '</b>' + L(2) + '</div>'; }).join('') + '</div></div>') +
-      SEC('', '<div class="band"><div><h3>Want to visit?</h3>' + L(1, 80) + '</div>' + BTN('Send an enquiry') + '</div>')); },
     signin: function () { return '<div class="smp"><div class="smp-tag">Sample page · placeholders, not final</div><div class="sf">' +
       '<div class="sf-bar"><i></i><i></i><i></i><span>lifehub.in/signin</span></div><div class="si">' +
-      '<img src="../assets/lifehub-logo.png" alt=""><h2>Who’s signing in?</h2>' +
+      '<img src="../assets/lifehub-logo.png" alt="">' + EB('Sign in') + '<h2>Who’s <em>signing in</em>?</h2>' +
       '<div class="gd" style="grid-template-columns:repeat(4,minmax(0,1fr))">' + ['Student', 'Parent', 'Facilitator', 'Admin'].map(function (t, i) { return '<div class="pl' + (i === 1 ? ' on' : '') + '"><b>' + t + '</b></div>'; }).join('') + '</div>' +
       '<p class="fine">Then tap your name and type your PIN</p><div class="names">' + new Array(9).join('<span><i></i></span>') + '</div>' +
       '<div class="pin">' + new Array(7).join('<i></i>') + '</div></div></div></div>'; }
