@@ -35,6 +35,10 @@
   .crumbs button:hover { color: var(--ink); background: var(--soft); }
   .crumbs span.sep { color: var(--ink3); }
   .crumbs b { font-weight: 600; padding: 4px 6px; color: var(--ink); }
+  .tabs { margin-left: auto; display: flex; gap: 4px; background: var(--soft); border: 1px solid var(--line); border-radius: 99px; padding: 3px; }
+  .tabs button { font: 600 .84rem 'Inter', sans-serif; border: 0; background: none; color: var(--ink2); padding: 7px 16px; border-radius: 99px; cursor: pointer; }
+  .tabs button.on { background: var(--ink); color: #fff; }
+  .tabs button:not(.on):hover { color: var(--ink); }
 
   .stage { position: sticky; top: 12px; align-self: start; height: calc(100vh - 110px); min-height: 480px; overflow: hidden; touch-action: manipulation; }
   .zoom { position: absolute; inset: 0; perspective: 2400px; perspective-origin: 50% 40%; animation: zin .6s cubic-bezier(.2,.8,.2,1); }
@@ -227,6 +231,20 @@
   .week i { display: block; height: 22px; border-radius: 6px; background: #e8eedf; }
   .week i.b { background: #f3ead8; }
   .week em { font-style: normal; font-size: .72rem; color: var(--s-deep); font-weight: 600; }
+  .smp.xb { --s-green: #6d5bd0; --s-deep: #4b3aa8; }
+  .smp.xb .bt { color: #fff; }
+  .smp.xb .bt.q { color: var(--s-ink); }
+  .wm { font: 700 1.05rem 'Fraunces', Georgia, serif; color: var(--s-ink); cursor: pointer; letter-spacing: -.01em; }
+  .wx { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .wx div { background: #fff; border: 1px solid var(--s-line); border-radius: 12px; padding: 14px 8px; text-align: center; display: grid; gap: 8px; justify-items: center; }
+  .wx i { width: 34px; height: 34px; border-radius: 50%; }
+  .wx .w0 i { background: #f6c945; } .wx .w1 i { background: radial-gradient(circle at 35% 40%, #f6c945 0 45%, #d5dbe3 46%); }
+  .wx .w2 i { background: #cfd6df; } .wx .w3 i { background: linear-gradient(#b9c3cf 60%, #7fa6d6 60%); } .wx .w4 i { background: #6c7686; }
+  .wx b { font-size: .78rem; color: var(--s-ink); }
+  .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding-bottom: 30px; }
+  .plan { background: #fff; border: 1px solid var(--s-line); border-radius: 14px; padding: 20px; display: grid; gap: 4px; align-content: start; }
+  .plan.hot { box-shadow: inset 0 0 0 2px var(--s-green); }
+  .plan .bt { justify-self: start; margin-top: 12px; }
   .kids { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding-bottom: 30px; }
   .kid { background: #fff; border: 1px solid var(--s-line); border-radius: 14px; padding: 18px; cursor: pointer; transition: box-shadow .2s; }
   .kid:hover { box-shadow: 0 6px 20px rgba(31,42,38,.08); }
@@ -264,7 +282,8 @@
   .si .pin { display: flex; gap: 10px; }
   .si .pin i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--s-mute); }
   @media (max-width: 700px) {
-    .kids, .tiles, .board, .week { grid-template-columns: 1fr; }
+    .kids, .tiles, .board, .week, .plans { grid-template-columns: 1fr; }
+    .wx { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .gd, .steps, .names { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
     .row2, .ft, .hero, .facts, .wk { grid-template-columns: 1fr; }
     .facts > div { border-left: 0; border-top: 1px solid var(--s-line); }
@@ -337,6 +356,7 @@
     <img src="../assets/lifehub-logo.png" alt="LifeHub">
     <button class="back" id="back" type="button">&larr; Back</button>
     <nav class="crumbs" id="crumbs" aria-label="Where you are"></nav>
+    <nav class="tabs" id="tabs" aria-label="Buildings"></nav>
   </header>
   <div class="stage" id="stage"></div>
   <aside id="panel" aria-live="polite"></aside>
@@ -632,7 +652,7 @@
   function wrapSample(inner, room) {
     var rm = ROOMS[room], keys = rm && rm.views ? Object.keys(rm.views) : [];
     var sw = keys.length > 1 ? '<div class="seen">' + EB('Seen as') + keys.map(function (k) {
-      return '<button type="button" data-view="' + k + '" class="' + (k === curView(room) ? 'on' : '') + '">' + VIEW_OF[k] + '</button>';
+      return '<button type="button" data-view="' + k + '" class="' + (k === curView(room) ? 'on' : '') + '">' + vn(k) + '</button>';
     }).join('') + '</div>' : '';
     return '<div class="smp"><div class="smp-tag">Sample page · placeholders, not final</div>' + sw + '<div class="sf">' + inner + '</div></div>';
   }
@@ -761,13 +781,157 @@
     return '<p class="url"><span>' + esc(u[0]) + '</span>' + (u[1] ? '<small>' + (u[1] === 'to confirm' ? 'Address to confirm' : 'Today: ' + esc(u[1])) + '</small>' : '') + '</p>';
   }
 
+  /* ---------- the second building: the ed-tech business ----------
+     A separate business selling tools to families and schools anywhere:
+     Skill Check (the assessment tool LifeHub already uses) and Inner
+     Weather (a gentle check on how a child is feeling: worry, calm,
+     stress). LifeHub would be its first customer. Name to decide. */
+  var BUILDINGS = [
+    { id: 'lifehub', name: 'LifeHub', tab: 'LifeHub', intro: 'Each floor is a part of LifeHub. Each room is a page, coloured by who can open it. Tap a floor to walk in.' },
+    { id: 'edtech', name: '[Name]', tab: 'Ed-tech', intro: 'A separate business: tools for families and schools anywhere, sold by subscription. Skill Check and Inner Weather first. LifeHub is its first customer. Each customer’s data is kept apart.' }
+  ];
+  // Who-can-open words differ in the ed-tech building.
+  var LABELS = {
+    edtech: { acc: { pub: ['Everyone', 'Families, schools and visitors. No sign-in.'], par: ['Families', 'A family’s own account, for their own children.'],
+      stu: ['Children', 'A child taking a check, signed in by their family or school.'], fac: ['School staff', 'A customer school’s own staff, for their own students.'],
+      adm: ['Our team', 'The people who run the business.'], lock: ['Nobody', 'Nobody walks in.'] },
+      who: { student: 'Children', parent: 'Families', staff: 'School staff', admin: 'Our team' },
+      view: { stu: 'Children', par: 'Families', fac: 'School staff', adm: 'Our team', pub: 'Everyone' } }
+  };
+  function bldOf(floorId) { var f = floorOf(floorId); return f ? f.bld : 'lifehub'; }
+  function curBld() { return view.floor ? bldOf(view.floor) : view.bld || 'lifehub'; }
+  function an(a) { var L2 = LABELS[curBld()]; return L2 ? L2.acc[a][0] : ACC[a].name; }
+  function al(a) { var L2 = LABELS[curBld()]; return L2 ? L2.acc[a][1] : ACC[a].long; }
+  function wn(k) { var L2 = LABELS[curBld()]; return L2 ? L2.who[k] : WHO[k]; }
+  function vn(k) { var L2 = LABELS[curBld()]; return L2 ? L2.view[k] : VIEW_OF[k]; }
+
+  FLOORS.forEach(function (f) { f.bld = 'lifehub'; });
+  [
+    { id: 'xstore', bld: 'edtech', name: 'Store room', sub: 'Not a web page', cols: 7,
+      purpose: 'Every customer’s records, each school and family kept apart from the others. Nobody walks in.',
+      rows: [{ d: 64, items: [['x_store', 7]] }] },
+    { id: 'xpub', bld: 'edtech', name: 'Front', sub: '[name].com', cols: 7,
+      purpose: 'Where families and schools find out what the tools do, what they cost, and sign up.',
+      rows: [{ d: 80, items: [['x_skill', 1], ['x_weather', 1], ['x_families', 1], ['x_schools', 1], ['x_safety', 1], ['x_help', 1], ['_', 1]] },
+             { d: 96, items: [['_', 1], ['x_home', 2], ['x_pricing', 1], ['x_signup', 1], ['x_login', 1], ['_', 1]] }] },
+    { id: 'xfam', bld: 'edtech', name: 'Families', sub: 'app.[name].com', cols: 5,
+      purpose: 'A family’s own account: their children, the checks they take, the reports, and the plan they pay for.',
+      rows: [{ d: 86, items: [['x_ftest', 1], ['x_fweather', 1], ['x_freports', 1], ['x_fwresults', 1], ['x_fbill', 1]] },
+             { d: 96, items: [['x_fhome', 2], ['x_kid', 2], ['_', 1]] }] },
+    { id: 'xsch', bld: 'edtech', name: 'Schools', sub: 'app.[name].com/school', cols: 5,
+      purpose: 'Each customer school gets its own copy: its classes, its children, their results. No school sees another’s.',
+      rows: [{ d: 86, items: [['x_sroster', 1], ['x_sassign', 1], ['x_sresults', 1], ['x_swell', 1], ['x_sbill', 1]] },
+             { d: 96, items: [['x_shome', 2], ['_', 3]] }] },
+    { id: 'xops', bld: 'edtech', name: 'Our team', sub: 'team.[name].com', cols: 5,
+      purpose: 'Running the business: customers, payments, the questions in each tool, support, and safety.',
+      rows: [{ d: 86, items: [['x_ocust', 1], ['x_osubs', 1], ['x_obank', 1], ['x_osupport', 1], ['x_osafe', 1]] },
+             { d: 96, items: [['x_ohome', 2], ['_', 3]] }] }
+  ].forEach(function (f) { FLOORS.push(f); });
+
+  var X = {
+    x_home: { name: 'Home', acc: 'pub', status: P, hub: true, purpose: 'What the tools do, for families and schools, in a minute.',
+      aspects: ['Skill Check and Inner Weather', 'Who it’s for: families and schools', 'How it works, in three steps', 'Start free'], doors: ['x_skill', 'x_weather', 'x_families', 'x_schools', 'x_pricing', 'x_signup', 'x_login'] },
+    x_skill: { name: 'Skill Check', acc: 'pub', status: P, purpose: 'The assessment tool: where a child is in maths, language arts and writing, and what to work on next.',
+      aspects: ['Maths, Language Arts, Writing, Grades 3 to 8', 'About 20 minutes a check', 'A report: what to work on, strengths, mistakes', 'Built and used at LifeHub today'], doors: ['x_pricing', 'x_signup', 'x_home'] },
+    x_weather: { name: 'Inner Weather', acc: 'pub', status: P, purpose: 'A gentle check on how a child is feeling: worry, calm and stress, told as their inner weather.',
+      aspects: ['A few minutes, in a child’s own words and pictures', 'Sunny, cloudy or stormy, and why', 'Guidance for parents, and when to get help', 'Not a diagnosis'], doors: ['x_safety', 'x_pricing', 'x_signup', 'x_home'] },
+    x_families: { name: 'For families', acc: 'pub', status: P, purpose: 'What a family gets, at home.', aspects: ['Checks for each child', 'Reports in plain words', 'What to do next'], doors: ['x_pricing', 'x_signup', 'x_home'] },
+    x_schools: { name: 'For schools', acc: 'pub', status: P, purpose: 'What a school gets, for a class or the whole school.', aspects: ['Checks for every class', 'Class results and who needs support', 'Each school’s data kept apart'], doors: ['x_pricing', 'x_signup', 'x_home'] },
+    x_pricing: { name: 'Pricing', acc: 'pub', status: P, purpose: 'What it costs.', aspects: ['Free trial', 'Family plan, per child', 'School plan, per student', 'What each plan includes'], doors: ['x_signup', 'x_families', 'x_schools', 'x_home'] },
+    x_safety: { name: 'Privacy & safety', acc: 'pub', status: P, purpose: 'How children’s information is kept, who sees it, and what happens when a check raises a worry.',
+      aspects: ['Parents’ consent before a child takes a check', 'Who sees what', 'Inner Weather is not a diagnosis', 'What happens when a child may need help', 'Deleting a family’s data'], doors: ['x_weather', 'x_help', 'x_home'] },
+    x_help: { name: 'Help & FAQ', acc: 'pub', status: P, purpose: 'Answers, and how to reach us.', aspects: ['Getting started', 'Billing', 'Contact support'], doors: ['x_home'] },
+    x_signup: { name: 'Start free', acc: 'pub', status: P, purpose: 'Sign up as a family or a school.', aspects: ['Family or school', 'Email and password', 'Add children (with consent)'], doors: ['x_fhome', 'x_shome'] },
+    x_login: { name: 'Log in', acc: 'pub', status: P, purpose: 'One door for families, school staff and our team.', aspects: ['Email and password', 'Lands on your own page'], doors: ['x_fhome', 'x_shome', 'x_ohome'] },
+
+    x_fhome: { name: 'Family page', acc: 'par', status: P, hub: true, purpose: 'Where a family lands: a card for each child, with their latest results and what to do next.',
+      aspects: ['A card per child', 'Latest Skill Check and Inner Weather', 'Start the next check', 'Plan and billing'], doors: ['x_kid', 'x_freports', 'x_fwresults', 'x_fbill', 'x_home'] },
+    x_kid: { name: 'Child’s page', acc: 'stu', status: P, hub: true, purpose: 'What a child sees when it’s time for a check: simple, calm, one thing at a time.',
+      aspects: ['Today’s check', 'Big buttons, few words', 'A friendly finish'], doors: ['x_ftest', 'x_fweather'] },
+    x_ftest: { name: 'Taking a Skill Check', acc: 'stu', status: P, purpose: 'The check itself: one question at a time.', aspects: ['One question at a time', 'Gets harder or easier as they go', 'No marks shown to the child'], doors: ['x_kid'] },
+    x_fweather: { name: 'Inner Weather check-in', acc: 'stu', status: P, purpose: 'The child picks their inner weather and says a little about it.', aspects: ['Pick a weather', 'A few gentle questions', 'Nothing is right or wrong'], doors: ['x_kid'] },
+    x_freports: { name: 'Skill Check reports', acc: 'par', status: P, purpose: 'Each child’s reports, and what to work on.', aspects: ['What to work on', 'Strengths', 'Progress over time'], doors: ['x_fhome'] },
+    x_fwresults: { name: 'Inner Weather results', acc: 'par', status: P, purpose: 'How each child has been feeling over time, with guidance.',
+      aspects: ['Their weather over the weeks', 'What it might mean, in plain words', 'Ideas for home', 'When and where to get help'], doors: ['x_fhome', 'x_safety'] },
+    x_fbill: { name: 'Plan & billing', acc: 'par', status: P, purpose: 'The family’s plan and payments.', aspects: ['Plan', 'Payments and receipts', 'Cancel'], doors: ['x_fhome', 'x_pricing'] },
+
+    x_shome: { name: 'School page', acc: 'fac', status: P, hub: true, purpose: 'Where a customer school’s staff land: their classes and what needs attention.',
+      aspects: ['Checks due this week', 'Children who may need support', 'Class results'], doors: ['x_sroster', 'x_sassign', 'x_sresults', 'x_swell', 'x_sbill', 'x_home'] },
+    x_sroster: { name: 'Classes & children', acc: 'fac', status: P, purpose: 'The school’s classes and children.', aspects: ['Add classes and children', 'Parents’ consent for each child'], doors: ['x_shome'] },
+    x_sassign: { name: 'Set checks', acc: 'fac', status: P, purpose: 'Choose which checks a class takes, and when.', aspects: ['Skill Check or Inner Weather', 'Whole class or some children', 'When'], doors: ['x_shome'] },
+    x_sresults: { name: 'Class results', acc: 'fac', status: P, purpose: 'Skill Check results for a class, and each child.', aspects: ['Class at a glance', 'Each child’s report', 'What to teach next'], doors: ['x_shome'] },
+    x_swell: { name: 'Class wellbeing', acc: 'fac', status: P, purpose: 'Inner Weather across a class, and the children who may need support.',
+      aspects: ['The class’s weather over time', 'Children flagged for a gentle check-in', 'Who at the school is told, and what they do'], doors: ['x_shome', 'x_safety'] },
+    x_sbill: { name: 'Seats & billing', acc: 'fac', status: P, purpose: 'The school’s plan: how many children, payments.', aspects: ['Seats', 'Invoices'], doors: ['x_shome', 'x_pricing'] },
+
+    x_ohome: { name: 'Team desk', acc: 'adm', status: P, hub: true, purpose: 'Where our team lands: new customers, payments due, support waiting, safety alerts.',
+      aspects: ['New sign-ups', 'Payments due', 'Support waiting', 'Safety alerts'], doors: ['x_ocust', 'x_osubs', 'x_obank', 'x_osupport', 'x_osafe'] },
+    x_ocust: { name: 'Customers', acc: 'adm', status: P, purpose: 'Every family and school that has signed up.', aspects: ['Families', 'Schools', 'Trials'], doors: ['x_ohome'] },
+    x_osubs: { name: 'Subscriptions', acc: 'adm', status: P, purpose: 'Plans, payments and renewals.', aspects: ['Payments', 'Renewals', 'Refunds'], doors: ['x_ohome'] },
+    x_obank: { name: 'Question bank', acc: 'adm', status: P, purpose: 'The questions inside Skill Check and Inner Weather.', aspects: ['Skill Check questions by grade', 'Inner Weather questions', 'Who checked them'], doors: ['x_ohome'] },
+    x_osupport: { name: 'Support', acc: 'adm', status: P, purpose: 'Questions and problems from customers.', aspects: ['Open requests', 'Replies'], doors: ['x_ohome'] },
+    x_osafe: { name: 'Safety & data', acc: 'adm', status: P, purpose: 'Consent records, requests to delete data, and how worrying Inner Weather results are handled.',
+      aspects: ['Consent records', 'Delete-my-data requests', 'The rule for worrying results'], doors: ['x_ohome', 'x_safety'] },
+    x_store: { name: 'Store room', acc: 'lock', status: 'locked', purpose: 'Every customer’s records, each kept apart.', aspects: [], doors: [] }
+  };
+  Object.keys(X).forEach(function (k) { ROOMS[k] = X[k]; });
+
+  DOMAIN.xpub = '[name].com'; DOMAIN.xfam = 'app.[name].com'; DOMAIN.xsch = 'app.[name].com/school'; DOMAIN.xops = 'team.[name].com'; DOMAIN.xstore = '';
+  [['x_home', ''], ['x_skill', '/skill-check'], ['x_weather', '/inner-weather'], ['x_families', '/families'], ['x_schools', '/schools'], ['x_pricing', '/pricing'],
+   ['x_safety', '/privacy-and-safety'], ['x_help', '/help'], ['x_signup', '/start'], ['x_login', '/login']].forEach(function (u) { URLS[u[0]] = ['[name].com' + u[1], '']; });
+  [['x_fhome', ''], ['x_kid', '/child'], ['x_ftest', '/child/skill-check'], ['x_fweather', '/child/inner-weather'], ['x_freports', '/reports'], ['x_fwresults', '/inner-weather'], ['x_fbill', '/billing']]
+    .forEach(function (u) { URLS[u[0]] = ['app.[name].com' + u[1], '']; });
+  [['x_shome', ''], ['x_sroster', '/classes'], ['x_sassign', '/set-checks'], ['x_sresults', '/results'], ['x_swell', '/wellbeing'], ['x_sbill', '/billing']]
+    .forEach(function (u) { URLS[u[0]] = ['app.[name].com/school' + u[1], '']; });
+  [['x_ohome', ''], ['x_ocust', '/customers'], ['x_osubs', '/subscriptions'], ['x_obank', '/questions'], ['x_osupport', '/support'], ['x_osafe', '/safety']]
+    .forEach(function (u) { URLS[u[0]] = ['team.[name].com' + u[1], '']; });
+  URLS.x_store = ['', ''];
+
+  // Sample pages for the front: their own look (a separate business), placeholders as before.
+  var XNAV = [['Skill Check', 'x_skill'], ['Inner Weather', 'x_weather'], ['Families', 'x_families'], ['Schools', 'x_schools'], ['Pricing', 'x_pricing']];
+  function xframe(path, active, body) {
+    return '<div class="smp xb"><div class="smp-tag">Sample page · placeholders, not final</div><div class="sf">' +
+      '<div class="sf-bar"><i></i><i></i><i></i><span>' + esc(path) + '</span></div>' +
+      '<header class="st"><b class="wm" data-room="x_home">[Name]</b><nav>' + XNAV.map(function (n) { return '<span data-room="' + n[1] + '" class="' + (n[1] === active ? 'on' : '') + '">' + n[0] + '</span>'; }).join('') +
+      '<span data-room="x_login">Log in</span></nav><span data-room="x_signup">' + BTN('Start free') + '</span></header>' +
+      '<div class="sb">' + body + '</div>' +
+      '<footer class="ft"><div>' + EB('[Name]') + L(2, 50) + '</div><div>' + EB('Product') + L(3, 60) + '</div><div>' + EB('Privacy & safety') + L(2, 70) + '</div></footer></div></div>';
+  }
+  var WEATHER = ['Sunny', 'Partly cloudy', 'Cloudy', 'Rainy', 'Stormy'];
+  SAMPLES.x_home = function () { return xframe('[name].com', '',
+    '<div class="hero"><div>' + EB('For families and schools') + '<h1>Know where your child is, <em>inside and out</em></h1>' + L(3, 70) +
+      '<div class="bts">' + BTN('Start free') + BTN('See pricing', 1) + '</div></div><div>' + PH('Product picture', 'r169') + '</div></div>' +
+    FACTS([['Skill Check', 'Maths, language and writing'], ['Inner Weather', 'How a child is feeling'], ['For', 'Families and schools']]) +
+    SEC('How it works', 'Three [steps]', '<ol class="steps">' + ['Sign up', 'Your child takes a check', 'Read the report', 'Act on it'].slice(0, 3).map(function (t) { return '<li><b>' + t + '</b>' + L(1, 80) + '</li>'; }).join('') + '</ol>') +
+    SEC('', '', '<div class="band"><div><h3>Try it <em>free</em></h3>' + L(1, 80) + '</div>' + BTN('Start free') + '</div>')); };
+  SAMPLES.x_skill = function () { return xframe('[name].com/skill-check', 'x_skill',
+    PAGEHEAD('Skill Check', 'Where your child is, and [what’s next]') +
+    FACTS([['Subjects', 'Maths, Language Arts, Writing'], ['Grades', '3 to 8'], ['Time', 'About 20 minutes']]) +
+    SEC('The report', 'What you [get]', GRID(3, ['<div class="pl"><b>What to work on</b>' + L(3) + '</div>', '<div class="pl"><b>Strengths</b>' + L(3) + '</div>', '<div class="pl"><b>Mistakes to learn from</b>' + L(3) + '</div>'])) +
+    SEC('', '', '<div class="band"><div><h3>See a <em>sample report</em></h3>' + L(1, 80) + '</div>' + BTN('Start free') + '</div>')); };
+  SAMPLES.x_weather = function () { return xframe('[name].com/inner-weather', 'x_weather',
+    PAGEHEAD('Inner Weather', 'How is your child [really] feeling?') +
+    SEC('The check', 'A child picks their [weather]', '<div class="wx">' + WEATHER.map(function (w, i) { return '<div class="w' + i + '"><i></i><b>' + w + '</b></div>'; }).join('') + '</div>' + L(2, 70)) +
+    SEC('For parents', 'What you [see]', GRID(3, ['<div class="pl"><b>Their weather over time</b>' + L(3) + '</div>', '<div class="pl"><b>What it might mean</b>' + L(3) + '</div>', '<div class="pl"><b>When to get help</b>' + L(3) + '</div>'])) +
+    '<p class="fine">Inner Weather is not a diagnosis. If you are worried about your child, talk to a doctor or counsellor.</p>'); };
+  SAMPLES.x_pricing = function () { return xframe('[name].com/pricing', 'x_pricing',
+    PAGEHEAD('Pricing', 'Simple [plans]') +
+    '<div class="plans">' + [['Free trial', 'One child, one check each', 'Start free'], ['Family', 'Per child, per month', 'Choose family'], ['School', 'Per student, per year', 'Talk to us']].map(function (p, i) {
+      return '<div class="plan' + (i === 1 ? ' hot' : '') + '">' + EB(p[0]) + '<h3>₹ —</h3><p class="fine" style="margin:0 0 12px">' + p[1] + '</p>' + L(4, 70) + BTN(p[2], i !== 1) + '</div>';
+    }).join('') + '</div>' +
+    SEC('Questions', '', '<div class="qa open"><b>Can I cancel any time?</b><span>−</span>' + L(2, 60) + '</div><div class="qa"><b>Is my child’s data safe?</b><span>+</span></div>')); };
+  SAMPLES.x_safety = function () { return xframe('[name].com/privacy-and-safety', '',
+    PAGEHEAD('Privacy & safety', 'Children’s information, [handled with care]') +
+    GRID(2, ['<div class="pl"><b>Consent first</b>' + L(3) + '</div>', '<div class="pl"><b>Who sees what</b>' + L(3) + '</div>', '<div class="pl"><b>Not a diagnosis</b>' + L(3) + '</div>', '<div class="pl"><b>When a child may need help</b>' + L(3) + '</div>']) +
+    SEC('Your data', 'Delete it [any time]', L(2) + BTN('Request deletion', 1))); };
+
   /* ---------- geometry ---------- */
   var CW = 62, G = 8, RG = 12, PAD = 16, SLAB = 12;
   var FW = 0;
   FLOORS.forEach(function (f) {
     var y = PAD;
     f.FW = f.cols * CW + (f.cols - 1) * G + 2 * PAD;
-    FW = Math.max(FW, f.FW);
+    if (f.bld === 'lifehub') FW = Math.max(FW, f.FW);
     f.rows.forEach(function (r) {
       var x = PAD;
       r.items.forEach(function (it) {
@@ -818,16 +982,18 @@
   /* ---------- state ---------- */
   var stage = document.getElementById('stage'), panel = document.getElementById('panel');
   var crumbs = document.getElementById('crumbs'), backBtn = document.getElementById('back');
-  var view = { floor: null, room: null }, trail = [];
+  var view = { bld: 'lifehub', floor: null, room: null }, trail = [];
 
   function parse() {
     var h = location.hash.replace(/^#/, ''), m;
-    if ((m = /^r-(\w+)$/.exec(h)) && ROOMS[m[1]]) return { floor: ROOMS[m[1]].floor, room: m[1] };
-    if ((m = /^f-(\w+)$/.exec(h)) && floorOf(m[1])) return { floor: m[1], room: null };
-    return { floor: null, room: null };
+    if ((m = /^r-(\w+)$/.exec(h)) && ROOMS[m[1]] && ROOMS[m[1]].floor) return { bld: bldOf(ROOMS[m[1]].floor), floor: ROOMS[m[1]].floor, room: m[1] };
+    if ((m = /^f-(\w+)$/.exec(h)) && floorOf(m[1])) return { bld: bldOf(m[1]), floor: m[1], room: null };
+    if ((m = /^b-(\w+)$/.exec(h)) && BUILDINGS.some(function (b) { return b.id === m[1]; })) return { bld: m[1], floor: null, room: null };
+    return { bld: 'lifehub', floor: null, room: null };
   }
-  function hashOf(v) { return v.room ? '#r-' + v.room : v.floor ? '#f-' + v.floor : '#building'; }
+  function hashOf(v) { return v.room ? '#r-' + v.room : v.floor ? '#f-' + v.floor : v.bld && v.bld !== 'lifehub' ? '#b-' + v.bld : '#building'; }
   function go(v) {
+    v.bld = v.floor ? bldOf(v.floor) : v.bld || curBld();
     trail.push(view);
     view = v;
     try { history.replaceState(null, '', hashOf(v)); } catch (e) {}
@@ -835,8 +1001,8 @@
   }
   backBtn.onclick = function () {
     if (trail.length) { view = trail.pop(); }
-    else if (view.room) { view = { floor: view.floor, room: null }; }
-    else { view = { floor: null, room: null }; }
+    else if (view.room) { view = { bld: view.bld, floor: view.floor, room: null }; }
+    else { view = { bld: view.bld, floor: null, room: null }; }
     try { history.replaceState(null, '', hashOf(view)); } catch (e) {}
     draw();
   };
@@ -844,12 +1010,13 @@
   /* ---------- drawing ---------- */
   var lastKey = '';
   function draw() {
-    var key = view.room && SAMPLES[view.room] ? 'sample-' + view.room : view.floor || 'all';
+    var key = view.room && SAMPLES[view.room] ? 'sample-' + view.room : view.floor || 'all-' + curBld();
     var fresh = key !== lastKey;
     lastKey = key;
     drawScene(fresh);
     drawPanel();
     drawCrumbs();
+    drawTabs();
     backBtn.disabled = !view.floor;
   }
 
@@ -865,19 +1032,21 @@
     var W = stage.clientWidth, H = stage.clientHeight;
     var rx = 56 * Math.PI / 180, rz = 38 * Math.PI / 180;
     var html = '', scale, lift = 0;
-    var projW = FW * Math.cos(rz) + 300 * Math.sin(rz);
+    var BF = FLOORS.filter(function (f) { return f.bld === curBld(); });
+    var BFW = Math.max.apply(null, BF.map(function (f) { return f.FW; }));
+    var projW = BFW * Math.cos(rz) + 300 * Math.sin(rz);
     if (!view.floor) {
       // The whole building: floors stacked apart, rooms low, a name on each floor.
-      var GAP = 130, n = FLOORS.length;
-      var projH = (FW * Math.sin(rz) + 300 * Math.cos(rz)) * Math.cos(rx) + (n - 1) * GAP * Math.sin(rx) + 80;
+      var GAP = 130, n = BF.length;
+      var projH = (BFW * Math.sin(rz) + 300 * Math.cos(rz)) * Math.cos(rx) + (n - 1) * GAP * Math.sin(rx) + 80;
       scale = Math.min(W / (projW + 300), H / projH, 1);
       lift = -(n - 1) * GAP / 2;
-      FLOORS.forEach(function (f, i) {
+      BF.forEach(function (f, i) {
         var t = 'translateZ(' + (i * GAP) + 'px)';
         // Low room blocks standing on the floor's slab.
         var rooms = '';
         eachRoom(f, function (rm) { rooms += block(rm.x, rm.y, rm.w, rm.d, hOf(rm, true), 'room ' + rm.status, 'style2="' + roomStyle(rm) + '"'); });
-        html += '<div class="floor pick" data-floor="' + f.id + '" style="--ft:' + t + ';transform:' + t + ';width:' + FW + 'px;height:' + f.D + 'px">' +
+        html += '<div class="floor pick" data-floor="' + f.id + '" style="--ft:' + t + ';transform:' + t + ';width:' + BFW + 'px;height:' + f.D + 'px">' +
           block(0, 0, f.FW, f.D, SLAB, 'slab') +
           '<div style="position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(' + SLAB + 'px)">' + rooms + '</div>' +
           label(esc(f.name) + '<small>' + esc(f.sub) + '</small>', SLAB + 4, 'big', 'data-floor="' + f.id + '"', -14, 10, '-100%,-50%') +
@@ -901,7 +1070,7 @@
         block(0, 0, f.FW, f.D, SLAB, 'slab') +
         '<div style="position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(' + SLAB + 'px)">' + rooms + '</div></div>';
     }
-    var D = view.floor ? floorOf(view.floor).D : 230, BW = view.floor ? floorOf(view.floor).FW : FW;
+    var D = view.floor ? floorOf(view.floor).D : 230, BW = view.floor ? floorOf(view.floor).FW : BFW;
     // Labels keep a readable size however small the building is drawn.
     var ls = Math.min(Math.max(1, 0.85 / scale), 2.4).toFixed(3);
     var tf = 'scale(' + scale.toFixed(3) + ') rotateX(var(--rx)) rotateZ(var(--rz)) translateZ(' + lift + 'px)';
@@ -922,11 +1091,11 @@
     return w;
   }
   function whoHtml(accs) {
-    if (accs.indexOf('pub') !== -1) return '<div class="who"><span class="on all">Everyone: ' + ACC.pub.long + '</span></div>';
+    if (accs.indexOf('pub') !== -1) return '<div class="who"><span class="on all">Everyone: ' + al('pub') + '</span></div>';
     if (accs.indexOf('lock') !== -1) return '<div class="who"><span class="all">Nobody walks in.</span></div>';
     var w = whoOf(accs);
     return '<div class="who">' + ['student', 'parent', 'staff', 'admin'].map(function (k) {
-      return '<span class="' + (w.indexOf(k) !== -1 ? 'on' : '') + '">' + WHO[k] + '</span>';
+      return '<span class="' + (w.indexOf(k) !== -1 ? 'on' : '') + '">' + wn(k) + '</span>';
     }).join('') + '</div>';
   }
   function statusPill(s) {
@@ -935,42 +1104,43 @@
   function sw(k) { var a = ACC[k]; return '<i class="ac" style="--c:' + a.c + ';--ce:' + a.ce + '"></i>'; }
   function swRoom(rm) { return '<span class="sw" style="' + roomStyle(rm) + 'background:var(--top)"></span>'; }
   var ORDER = ['pub', 'par', 'stu', 'fac', 'adm', 'lock'];
-  var KEY = '<div class="sub">How to read it</div><div class="key">' +
+  function KEY() { return '<div class="sub">How to read it</div><div class="key">' +
     '<div><i class="k-hub"></i><span><b>Landing page</b>Where someone arrives on that floor. Wide and tall.</span></div>' +
     '<div><i class="k-room"></i><span><b>Page</b>A page a landing page leads to. All one size.</span></div>' +
     '<div><i class="k-hall"></i><span><b>Hall</b>Only opens onto the rooms behind it.</span></div>' +
     '<div><i class="k-shared"></i><span><b>Shared room</b>Striped: open to more than one group, each seeing its own part.</span></div></div>' +
-    '<div class="legend">' + ['pub', 'par', 'stu', 'fac', 'adm'].map(function (a) { return '<span>' + sw(a) + ACC[a].name + '</span>'; }).join('') + '</div>' +
-    '<div class="legend" style="border:0;padding-top:0;margin-top:8px"><span><i class="lv"></i>Live today</span><span><i class="pl"></i>Planned</span></div>';
+    '<div class="legend">' + ['pub', 'par', 'stu', 'fac', 'adm'].map(function (a) { return '<span>' + sw(a) + an(a) + '</span>'; }).join('') + '</div>' +
+    '<div class="legend" style="border:0;padding-top:0;margin-top:8px"><span><i class="lv"></i>Live today</span><span><i class="pl"></i>Planned</span></div>'; }
 
   function drawPanel() {
     var h = '';
     if (!view.floor) {
-      h = '<h2>LifeHub</h2>' +
-        '<p class="note" style="margin-top:6px">Each floor is a part of LifeHub. Each room is a page, coloured by who can open it. Tap a floor to walk in.</p>' +
-        '<div class="sub">Floors</div><div class="flist">' + FLOORS.slice().reverse().map(function (f) {
+      var B = BUILDINGS.filter(function (b) { return b.id === curBld(); })[0];
+      h = '<h2>' + esc(B.name) + '</h2>' +
+        '<p class="note" style="margin-top:6px">' + esc(B.intro) + '</p>' +
+        '<div class="sub">Floors</div><div class="flist">' + FLOORS.filter(function (f) { return f.bld === B.id; }).reverse().map(function (f) {
           return '<button type="button" data-floor="' + f.id + '"><span>' + esc(f.name) + '<small>' + esc(f.sub) + '</small></span><em>' + countOf(f) + '</em></button>';
-        }).join('') + '</div>' + KEY;
+        }).join('') + '</div>' + KEY();
     } else if (!view.room) {
       var f = floorOf(view.floor), by = {}, list = [];
       eachRoom(f, function (rm) { list.push(rm); rm.accs.forEach(function (a) { (by[a] = by[a] || []).push(rm); }); });
       h = '<h2>' + esc(f.name) + '</h2>' + (DOMAIN[f.id] ? '<p class="url"><span>' + DOMAIN[f.id] + '</span></p>' : '') + '<p class="lead">' + esc(f.purpose) + '</p>' +
         '<div class="sub">Who can enter</div><div class="vis">' + ORDER.filter(function (a) { return by[a]; }).map(function (a) {
-          return '<div>' + sw(a) + '<span><b>' + ACC[a].name + '</b>' + ACC[a].long + '</span><em>' + by[a].length + (by[a].length === 1 ? ' room' : ' rooms') + '</em></div>';
+          return '<div>' + sw(a) + '<span><b>' + an(a) + '</b>' + al(a) + '</span><em>' + by[a].length + (by[a].length === 1 ? ' room' : ' rooms') + '</em></div>';
         }).join('') + '</div>' +
         '<div class="sub">Rooms</div><div class="doors">' + list.map(function (rm) {
           return '<button type="button" data-room="' + rm.id + '">' + swRoom(rm) + esc(rm.name) +
             (rm.accs.length > 1 ? '<em>Shared</em>' : rm.status !== 'live' ? '<em>' + (rm.status === 'planned' ? 'Planned' : 'Locked') + '</em>' : '') + '</button>';
-        }).join('') + '</div>' + KEY;
+        }).join('') + '</div>' + KEY();
     } else {
       var rm = ROOMS[view.room], fl = floorOf(rm.floor);
       var views = rm.views ? Object.keys(rm.views) : [];
       h = '<h2>' + esc(rm.name) + '</h2>' + urlHtml(rm.id) +
-        '<div class="row"><span class="pill">' + esc(fl.name) + '</span>' + rm.accs.map(function (a) { return '<span class="pill">' + sw(a) + ACC[a].name + '</span>'; }).join('') + statusPill(rm.status) + '</div>' +
+        '<div class="row"><span class="pill">' + esc(fl.name) + '</span>' + rm.accs.map(function (a) { return '<span class="pill">' + sw(a) + an(a) + '</span>'; }).join('') + statusPill(rm.status) + '</div>' +
         '<p class="lead">' + esc(rm.purpose) + '</p>' +
         (rm.aspects.length ? '<div class="sub">What it covers</div><ul class="asp">' + rm.aspects.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
         (views.length ? '<div class="sub">What each sees</div><div class="views">' + views.map(function (k) {
-          return '<div>' + sw(k) + '<b>' + VIEW_OF[k] + '</b><span>' + esc(rm.views[k]) + '</span></div>';
+          return '<div>' + sw(k) + '<b>' + vn(k) + '</b><span>' + esc(rm.views[k]) + '</span></div>';
         }).join('') + '</div>' : '') +
         (rm.photos && !SAMPLES[rm.id] ? '<div class="sub">Photos</div><div class="photos">' + new Array(rm.photos === 'Class picture' ? 2 : 7).join('<div></div>') + '</div><p class="cap">' + esc(rm.photos) + '</p>' : '') +
         '<div class="sub">Who can open it</div>' + whoHtml(rm.accs) +
@@ -982,17 +1152,23 @@
     }
     panel.innerHTML = h;
   }
-  function countOf(f) { var n = 0; eachRoom(f, function () { n++; }); return f.id === 'store' ? 'Locked' : n + ' rooms'; }
+  function countOf(f) { var n = 0; eachRoom(f, function () { n++; }); return /store$/.test(f.id) ? 'Locked' : n + ' rooms'; }
 
+  function drawTabs() {
+    document.getElementById('tabs').innerHTML = BUILDINGS.map(function (b) {
+      return '<button type="button" data-bld="' + b.id + '" class="' + (b.id === curBld() ? 'on' : '') + '">' + esc(b.tab) + '</button>';
+    }).join('');
+  }
   function drawCrumbs() {
-    var parts = ['<button type="button" data-go="building">LifeHub</button>'];
+    var bname = BUILDINGS.filter(function (b) { return b.id === curBld(); })[0].name;
+    var parts = ['<button type="button" data-go="building">' + esc(bname) + '</button>'];
     if (view.floor) {
       var f = floorOf(view.floor);
       parts.push('<span class="sep">›</span>');
       parts.push(view.room ? '<button type="button" data-floor="' + f.id + '">' + esc(f.name) + '</button>' : '<b>' + esc(f.name) + '</b>');
     }
     if (view.room) parts.push('<span class="sep">›</span><b>' + esc(ROOMS[view.room].name) + '</b>');
-    if (!view.floor) parts[0] = '<b>LifeHub</b>';
+    if (!view.floor) parts[0] = '<b>' + esc(bname) + '</b>';
     crumbs.innerHTML = parts.join('');
   }
 
@@ -1000,11 +1176,13 @@
   document.addEventListener('click', function (e) {
     var vb = e.target.closest('[data-view]');
     if (vb && view.room) { sampleView[view.room] = vb.dataset.view; var y = stage.firstChild ? stage.firstChild.scrollTop : 0; stage.innerHTML = SAMPLES[view.room](); stage.firstChild.scrollTop = y; setBar(); return; }
+    var tb = e.target.closest('[data-bld]');
+    if (tb) { if (tb.dataset.bld !== curBld() || view.floor) go({ bld: tb.dataset.bld, floor: null, room: null }); return; }
     var t = e.target.closest('[data-room],[data-floor],[data-go]');
     if (!t) return;
     if (t.dataset.room) { if (view.room !== t.dataset.room) go({ floor: ROOMS[t.dataset.room].floor, room: t.dataset.room }); }
     else if (t.dataset.floor) { go({ floor: t.dataset.floor, room: null }); }
-    else if (t.dataset.go === 'building') { go({ floor: null, room: null }); }
+    else if (t.dataset.go === 'building') { go({ bld: curBld(), floor: null, room: null }); }
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' || (e.key === 'Backspace' && !/input|textarea/i.test(e.target.tagName))) { if (view.floor) backBtn.click(); }
