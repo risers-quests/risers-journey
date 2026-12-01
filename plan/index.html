@@ -4,226 +4,454 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="noindex" />
-<title>LifeHub Website Plan</title>
+<title>LifeHub Building</title>
 <link rel="icon" href="../assets/lifehub-mark.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/lifehub.css" />
-<!-- A draft plan for the whole LifeHub site: open to anyone (like /parents),
-     so it holds no names, data or security details. -->
+<!-- The LifeHub website drawn as a building (open to anyone, like /parents;
+     no names, data or security details). Each floor is who it's for, each
+     room a page: click a floor to go in, a room to see what it shows and
+     where its doors lead, Back to come out. Everything is in ROOMS and
+     FLOORS below. -->
 <style>
-  body { background: var(--paper); color: var(--ink); font-family: var(--font-body); margin: 0; }
-  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
-  .top { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
-  .top img { height: 44px; }
-  .eyebrow { font-size: .74rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--brand-slate); margin: 0 0 8px; }
-  h1, h2, h3 { font-family: var(--font-head); color: var(--ink); text-wrap: balance; }
-  h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); font-weight: 600; line-height: 1.15; margin: 0 0 10px; }
-  h2 { font-size: 1.35rem; font-weight: 600; margin: 0 0 6px; }
-  h3 { font-size: 1.02rem; font-weight: 600; margin: 0 0 4px; }
-  .lede { font-size: 1.08rem; color: var(--ink-soft); max-width: 62ch; margin: 0; line-height: 1.55; }
-  section { margin-top: 44px; }
-  section > p { color: var(--ink-soft); max-width: 66ch; line-height: 1.55; margin: 0 0 16px; }
-  .draft { display: inline-block; font-size: .75rem; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: var(--warn-soft); color: var(--warn); margin-bottom: 14px; }
+  :root { --rx: 56deg; --rz: -38deg; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: radial-gradient(1200px 600px at 30% 0%, #ffffff 0%, var(--paper) 55%, #eef3e8 100%); color: var(--ink); font-family: var(--font-body); min-height: 100vh; }
+  .app { max-width: 1240px; margin: 0 auto; padding: 14px 16px 28px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto 1fr; gap: 12px 18px; min-height: 100vh; }
+  header { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  header img { height: 36px; }
+  .back { font: 600 .92rem var(--font-body); border: 1.5px solid var(--border); background: var(--card); color: var(--ink); border-radius: 99px; padding: 8px 14px; cursor: pointer; }
+  .back:disabled { opacity: .4; cursor: default; }
+  .back:not(:disabled):hover { border-color: var(--accent); color: var(--accent); }
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: .92rem; min-width: 0; }
+  .crumbs button { font: 600 .92rem var(--font-body); background: none; border: 0; padding: 4px 6px; border-radius: 8px; color: var(--accent); cursor: pointer; }
+  .crumbs button:hover { background: var(--accent-soft); }
+  .crumbs span.sep { color: var(--ink-faint); }
+  .crumbs b { font-weight: 600; padding: 4px 6px; }
 
-  /* The three layers */
-  .layers { display: grid; gap: 0; }
-  .layer { border: 1px solid var(--border); background: var(--card); border-radius: var(--radius); padding: 20px 22px; }
-  .layer + .arrow + .layer { margin-top: 0; }
-  .arrow { text-align: center; color: var(--ink-faint); font-size: .85rem; padding: 8px 0; }
-  .arrow b { display: block; font-size: 1.3rem; line-height: 1; color: var(--brand-green); }
-  .layer-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-bottom: 12px; }
-  .tag { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 9px; border-radius: 99px; }
-  .tag-open { background: var(--good-soft); color: var(--good); }
-  .tag-door { background: #eef1f4; color: var(--brand-slate); }
-  .tag-in { background: var(--accent-soft); color: var(--accent); }
-  .layer-public { border-color: #cfe3b3; background: var(--brand-green-soft); }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-size: .9rem; font-weight: 600; }
-  .chip small { display: block; font-weight: 400; color: var(--ink-soft); font-size: .78rem; margin-top: 2px; }
-  .portals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-  .portal { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; background: var(--paper); min-width: 0; }
-  .portal ul { margin: 8px 0 0; padding-left: 18px; color: var(--ink-soft); font-size: .9rem; line-height: 1.5; }
+  .stage { position: relative; min-height: 520px; overflow: hidden; border-radius: 22px; touch-action: manipulation; }
+  .zoom { position: absolute; inset: 0; perspective: 2400px; perspective-origin: 50% 40%; animation: zin .55s cubic-bezier(.2,.8,.2,1); }
+  @keyframes zin { from { opacity: 0; transform: scale(.92) translateY(14px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .zoom { animation: none; } .floor, .blk { transition: none !important; } }
+  .building { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+  .floor { position: absolute; left: 0; top: 0; transform-style: preserve-3d; transition: transform .35s ease; }
+  .floor.pick { cursor: pointer; }
+  .floor.pick:hover { transform: var(--ft) translateZ(14px) !important; }
+  .blk { position: absolute; transform-style: preserve-3d; transition: transform .3s ease; }
+  .f { position: absolute; left: 0; top: 0; }
+  .f.s, .f.n { transform-origin: top; transform: rotateX(90deg); }
+  .f.e, .f.w { transform-origin: left; transform: rotateY(-90deg); }
+  .blk .top { inset: 0; background: var(--c); border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
+  .blk .s { background: var(--cs); } .blk .n { background: var(--cs); }
+  .blk .e { background: var(--ce); } .blk .w { background: var(--ce); }
+  .room { cursor: pointer; }
+  .room:hover .top { filter: brightness(1.08); }
+  .room.planned .top { background: color-mix(in srgb, var(--c) 40%, #fff); outline: 2px dashed var(--ce); outline-offset: -2px; }
+  .room.planned .s, .room.planned .n, .room.planned .e, .room.planned .w { opacity: .45; }
+  .room.ghost .top { background: transparent; outline: 2px dashed var(--ce); outline-offset: -2px; }
+  .room.locked .top { background: repeating-linear-gradient(45deg, var(--c) 0 8px, var(--cs) 8px 16px); }
+  .room.sel { transform: translateZ(16px); }
+  .room.sel .top { box-shadow: inset 0 0 0 3px #fff, 0 0 0 3px var(--ink); }
+  .room.door .top { box-shadow: inset 0 0 0 3px #fff, 0 0 0 3px #e3a21a; }
+  .room.dim .f { opacity: .3; }
+  .slab .top { background: var(--sl); box-shadow: 0 0 0 1px rgba(30,42,51,.06); border-radius: 6px; }
+  .slab .s, .slab .n { background: var(--sls); } .slab .e, .slab .w { background: var(--sle); }
 
-  /* Cards for public pages */
-  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; min-width: 0; }
-  .card p, .card li { color: var(--ink-soft); font-size: .93rem; line-height: 1.5; }
-  .card p { margin: 0; }
-  .card ul { margin: 8px 0 0; padding-left: 18px; }
-  .path { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; color: var(--accent); background: var(--accent-soft); padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
-  .card-wide { grid-column: 1 / -1; }
+  .lbl { position: absolute; left: 50%; top: 50%; transform-origin: 0 0; width: max-content; max-width: 150px; pointer-events: none; text-align: center;
+         font: 600 12px/1.15 var(--font-body); color: var(--ink); background: rgba(255,255,255,.92); padding: 4px 8px; border-radius: 8px; box-shadow: 0 2px 8px rgba(30,42,51,.12); }
+  .lbl.big { font: 600 15px/1.2 var(--font-head); padding: 7px 12px; max-width: 220px; pointer-events: auto; cursor: pointer; }
+  .lbl.big small { display: block; font: 500 11.5px var(--font-body); color: var(--ink-soft); margin-top: 1px; }
+  .lbl.sel { background: var(--ink); color: #fff; }
 
-  /* Who sees what */
-  .tbl-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); }
-  table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: .92rem; }
-  th, td { text-align: left; padding: 11px 14px; border-top: 1px solid var(--border); vertical-align: top; }
-  thead th { border-top: 0; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); background: var(--paper-soft); }
-  td:first-child { font-weight: 600; }
-  .y { color: var(--good); font-weight: 700; }
-  .n { color: var(--ink-faint); }
-  .p { color: var(--warn); font-weight: 600; }
+  /* tones: top, south/north side, east/west side, slab */
+  .t-green  { --c:#c6e59a; --cs:#a5cf6b; --ce:#86b44c; --sl:#eaf4dc; --sls:#d3e6bb; --sle:#bfd8a0; --sw:#8fc63f; }
+  .t-violet { --c:#cfc7f2; --cs:#ad9fe5; --ce:#8c7dd2; --sl:#eeebfb; --sls:#dad4f5; --sle:#c6bdee; --sw:#8c7dd2; }
+  .t-amber  { --c:#f6d590; --cs:#ecbb56; --ce:#d49e33; --sl:#fcf2dc; --sls:#f3e1b6; --sle:#ead094; --sw:#e0a93c; }
+  .t-slate  { --c:#c2d0da; --cs:#9cb2c2; --ce:#7c95a8; --sl:#e9eff3; --sls:#d4dee5; --sle:#bfcdd7; --sw:#607a8e; }
+  .t-store  { --c:#d4d8db; --cs:#b6bcc1; --ce:#9aa1a7; --sl:#e6e8ea; --sls:#d3d7da; --sle:#c2c7cb; --sw:#9aa1a7; }
 
-  /* Steps */
-  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; counter-reset: s; }
-  .steps li { counter-increment: s; display: grid; grid-template-columns: 40px 1fr; gap: 14px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
-  .steps li::before { content: counter(s); width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-green); color: #fff; font: 700 1rem var(--font-head); }
-  .steps p { margin: 4px 0 0; color: var(--ink-soft); font-size: .93rem; line-height: 1.5; }
+  /* panel */
+  aside { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 18px; box-shadow: var(--shadow-sm); align-self: start; min-width: 0; }
+  aside h2 { font: 600 1.25rem/1.2 var(--font-head); margin: 0; text-wrap: balance; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0 0; }
+  .pill { font-size: .74rem; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: #eef1f4; color: var(--ink-soft); }
+  .pill.live { background: var(--good-soft); color: var(--good); }
+  .pill.planned { background: var(--warn-soft); color: var(--warn); }
+  .pill.fl { color: #fff; background: var(--sw); }
+  .who { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 14px; }
+  .who span { text-align: center; font-size: .72rem; font-weight: 700; padding: 8px 2px 6px; border-radius: 10px; background: var(--paper-soft); color: var(--ink-faint); }
+  .who span i { display: block; font-style: normal; font-size: 1.1rem; margin-bottom: 2px; filter: grayscale(1); opacity: .45; }
+  .who span.on { background: var(--accent-soft); color: var(--accent); }
+  .who span.on i { filter: none; opacity: 1; }
+  .sub { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); margin: 18px 0 8px; }
+  .doors { display: grid; gap: 6px; }
+  .doors button, .flist button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font: 600 .92rem var(--font-body); color: var(--ink); background: var(--paper); border: 1.5px solid var(--border); border-radius: 12px; padding: 9px 12px; cursor: pointer; }
+  .doors button:hover, .flist button:hover { border-color: var(--accent); }
+  .doors button em, .flist button em { font-style: normal; font-weight: 500; font-size: .78rem; color: var(--ink-soft); margin-left: auto; white-space: nowrap; }
+  .sw { width: 14px; height: 14px; border-radius: 4px; flex: none; background: var(--sw); }
+  .flist { display: grid; gap: 6px; }
+  .flist button small { display: block; font-weight: 500; font-size: .78rem; color: var(--ink-soft); }
+  .note { margin: 14px 0 0; font-size: .88rem; color: var(--ink-soft); line-height: 1.45; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; font-size: .8rem; color: var(--ink-soft); }
+  .legend i { display: inline-block; width: 16px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; background: #c6e59a; }
+  .legend i.pl { background: #eef6e2; outline: 2px dashed #86b44c; outline-offset: -2px; }
+  .legend i.gh { background: transparent; outline: 2px dashed #86b44c; outline-offset: -2px; }
 
-  .qs { margin: 0; padding-left: 20px; color: var(--ink); line-height: 1.6; max-width: 70ch; }
-  .qs li { margin-bottom: 6px; }
-  .notes { display: grid; gap: 10px; }
-  .note { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--warn); border-radius: var(--radius-sm); padding: 14px 16px; }
-  .note p { margin: 4px 0 0; color: var(--ink-soft); font-size: .93rem; line-height: 1.5; }
-  footer { margin-top: 48px; color: var(--ink-faint); font-size: .85rem; }
+  /* mini page preview */
+  .pv { margin-top: 2px; border: 1.5px solid var(--border); border-radius: 16px; background: var(--paper); padding: 10px; display: grid; gap: 7px; }
+  .pv .bar { display: flex; gap: 4px; padding-bottom: 2px; }
+  .pv .bar i { width: 6px; height: 6px; border-radius: 50%; background: #d6dcd2; }
+  .pv .t { font: 600 .8rem var(--font-head); color: var(--ink); }
+  .pv .hero { height: 54px; border-radius: 10px; background: linear-gradient(135deg, #cfe8a8, #8fc63f); display: flex; align-items: flex-end; padding: 7px 9px; font: 600 .8rem var(--font-head); color: #24420b; }
+  .pv .tiles { display: grid; gap: 5px; }
+  .pv .tiles div { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 9px 4px; font-size: .66rem; font-weight: 600; text-align: center; color: var(--ink-soft); }
+  .pv .lst { display: grid; gap: 4px; }
+  .pv .lst div { height: 9px; border-radius: 5px; background: #e1e6dd; }
+  .pv .lst div:nth-child(2n) { width: 78%; }
+  .pv .lh { font-size: .66rem; font-weight: 700; color: var(--ink-soft); }
+  .pv .ph { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .pv .ph div { aspect-ratio: 1; border-radius: 6px; background: linear-gradient(160deg, #d9ecf7 0 45%, #a8cf7a 45% 100%); }
+  .pv .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .pv .chips div { font-size: .62rem; font-weight: 700; padding: 3px 7px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
+  .pv .fm div { height: 16px; border-radius: 6px; background: var(--card); border: 1px solid var(--border); margin-bottom: 4px; }
+  .pv .fm b { display: inline-block; font-size: .62rem; padding: 4px 10px; border-radius: 99px; background: var(--accent); color: #fff; }
+  .pv .tb { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+  .pv .tb div { height: 14px; border-radius: 3px; background: #e1e6dd; }
+  .pv .tb div:nth-child(-n+5) { background: #c9d3c3; }
+  .pv .bd { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .pv .bd div { border-radius: 6px; background: #e8ece4; padding: 4px; display: grid; gap: 3px; }
+  .pv .bd div::before, .pv .bd div::after { content: ''; height: 12px; border-radius: 4px; background: var(--card); }
+  .pv .cd { border-radius: 10px; background: var(--card); border: 1.5px solid #e3a21a; padding: 7px 9px; font-size: .68rem; font-weight: 700; color: #8a5d08; }
+  .pv .pin { display: flex; gap: 6px; justify-content: center; padding: 4px 0; }
+  .pv .pin i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink-faint); }
+  .pv .map { height: 46px; border-radius: 8px; background: repeating-linear-gradient(0deg, #e6ece0 0 11px, #d8e1d0 11px 12px), #e6ece0; position: relative; }
+  .pv .map::after { content: '📍'; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-60%); font-size: 1rem; }
+  .pv .lock { text-align: center; padding: 22px 0; font-size: 1.6rem; }
 
-  @media (max-width: 760px) {
-    .portals, .grid { grid-template-columns: 1fr; }
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: auto auto auto; min-height: 0; }
+    .stage { min-height: 380px; height: 58vh; }
   }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top"><img src="../assets/lifehub-logo.png" alt="LifeHub — A Homeschooling Cooperative"></header>
-
-  <span class="draft">Draft plan · 1 December 2026</span>
-  <p class="eyebrow">LifeHub website</p>
-  <h1>One site for all of LifeHub</h1>
-  <p class="lede">Anyone can read about LifeHub, its classes and activities. Students, parents and staff sign in through one door and see only what’s theirs: Primary, Elementary and Risers alike.</p>
-
-  <section>
-    <h2>The site in three layers</h2>
-    <p>What anyone can see, the one sign-in, and what each person sees after it.</p>
-    <div class="layers">
-      <div class="layer layer-public">
-        <div class="layer-head"><h3>Public pages</h3><span class="tag tag-open">Anyone, no sign-in</span></div>
-        <div class="chips">
-          <span class="chip">Home<small>Who we are, in a minute</small></span>
-          <span class="chip">About &amp; approach<small>How a homeschooling cooperative works</small></span>
-          <span class="chip">Classes<small>Primary · Elementary · Risers</small></span>
-          <span class="chip">Activities<small>Badminton · Carpentry · Gallery</small></span>
-          <span class="chip">Join LifeHub<small>Admissions and enquiries</small></span>
-          <span class="chip">Contact<small>Where, when, how to reach us</small></span>
-        </div>
-      </div>
-      <div class="arrow"><b>↓</b>Sign in</div>
-      <div class="layer">
-        <div class="layer-head"><h3>One sign-in</h3><span class="tag tag-door">Name and PIN</span></div>
-        <p style="margin:0;color:var(--ink-soft);line-height:1.5">“I’m a student / I’m a parent / I’m staff”, then name and PIN, as on Risers Journey today. Each person lands on their own home.</p>
-      </div>
-      <div class="arrow"><b>↓</b>Their own home</div>
-      <div class="layer">
-        <div class="layer-head"><h3>My LifeHub</h3><span class="tag tag-in">Signed in</span></div>
-        <div class="portals">
-          <div class="portal"><h3>Students</h3><ul>
-            <li>Risers: Risers Journey as it is now (quests, check-ins, schedule, assessments, Skill Check)</li>
-            <li>Elementary: their own simpler home, once there’s something to put on it</li>
-            <li>Primary: no sign-in of their own; their parents see it for them</li></ul></div>
-          <div class="portal"><h3>Parents</h3><ul>
-            <li>One family sign-in, with all their children, whatever their class</li>
-            <li>Each child’s week, check-ins, reports and conference notes</li>
-            <li>Forms (like Next year at LifeHub), notices and the family photo gallery</li></ul></div>
-          <div class="portal"><h3>Staff</h3><ul>
-            <li>Their own classes first, every class one tap away</li>
-            <li>Tracking, observations, assessments, parents’ forms</li>
-            <li>Admin (fees, payments) for those who handle it</li></ul></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <h2>Public pages</h2>
-    <p>What a family thinking of joining, or a grandparent, would want to see. No child’s name, work or record is ever on these pages.</p>
-    <div class="grid">
-      <div class="card"><h3>Home <span class="path">/</span></h3><p>What LifeHub is, the three classes, a few photos, and two buttons: “Join LifeHub” and “Sign in”.</p></div>
-      <div class="card"><h3>About &amp; approach <span class="path">/about</span></h3><p>How the cooperative works: families, facilitators, a typical week, and what makes it different from school.</p></div>
-      <div class="card card-wide"><h3>Classes <span class="path">/classes</span></h3>
-        <p>One page for each class, all laid out the same way so families can compare: ages, the rhythm of the week, what they learn and how, the facilitators, and a sample day.</p>
-        <ul>
-          <li><b>Primary</b> <span class="path">/classes/primary</span></li>
-          <li><b>Elementary</b> <span class="path">/classes/elementary</span></li>
-          <li><b>Risers</b> <span class="path">/classes/risers</span>: quests, core skills, passions and Beyond the Classroom</li>
-        </ul></div>
-      <div class="card card-wide"><h3>Activities <span class="path">/activities</span></h3>
-        <p>What happens beyond lessons, each with a short write-up, who it’s for, when it runs and a few photos.</p>
-        <ul>
-          <li><b>Badminton</b> <span class="path">/activities/badminton</span></li>
-          <li><b>Carpentry</b> <span class="path">/activities/carpentry</span></li>
-          <li><b>Gallery</b> <span class="path">/activities/gallery</span>: field trips and events at school, grouped by trip or event, newest first</li>
-        </ul></div>
-      <div class="card"><h3>Join LifeHub <span class="path">/join</span></h3><p>Who it suits, how to apply, the steps and a short enquiry form that reaches the LifeHub inbox.</p></div>
-      <div class="card"><h3>Contact <span class="path">/contact</span></h3><p>Address, map link, hours, phone and email.</p></div>
-    </div>
-  </section>
-
-  <section>
-    <h2>Who sees what</h2>
-    <p>One table to check every new page against.</p>
-    <div class="tbl-wrap">
-      <table>
-        <thead><tr><th>What</th><th>Anyone</th><th>Student</th><th>Parent</th><th>Staff</th></tr></thead>
-        <tbody>
-          <tr><td>About, classes, activities</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td></tr>
-          <tr><td>Public gallery</td><td class="p">Only photos with consent</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td></tr>
-          <tr><td>Family gallery (all trip photos)</td><td class="n">No</td><td class="n">No</td><td class="y">Their child’s class</td><td class="y">All</td></tr>
-          <tr><td>A child’s quests, schedule, work</td><td class="n">No</td><td class="y">Their own</td><td class="y">Their children’s</td><td class="y">All</td></tr>
-          <tr><td>Reports, assessments, conference notes</td><td class="n">No</td><td class="y">Their own</td><td class="y">Their children’s</td><td class="y">All</td></tr>
-          <tr><td>Weekly check-in</td><td class="n">No</td><td class="y">Their own part</td><td class="y">The parents’ part</td><td class="y">All</td></tr>
-          <tr><td>Parents’ forms and answers</td><td class="n">No</td><td class="n">No</td><td class="y">Fill in their own</td><td class="y">Read all</td></tr>
-          <tr><td>Observations, tracking, staff notes</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="y">Yes</td></tr>
-          <tr><td>Fees and payments</td><td class="n">No</td><td class="n">No</td><td class="p">Later: their own</td><td class="p">Admin only</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section>
-    <h2>What has to change from today</h2>
-    <p>Risers Journey already does the hard part (sign-in, roles, each person seeing only their own) for the Risers. These are the pieces it needs to cover all of LifeHub.</p>
-    <div class="grid">
-      <div class="card"><h3>One list of families</h3><p>Every child with their class, every family with its children and parents, every facilitator with their classes, kept in one place instead of several.</p></div>
-      <div class="card"><h3>Families, not single children</h3><p>Today a parent signs in for one child. A family with children in two classes should sign in once and see both.</p></div>
-      <div class="card"><h3>A class on everything</h3><p>Each page and record belongs to a class, so a Primary parent never wades through Risers pages, and staff see their own class first.</p></div>
-      <div class="card"><h3>Public pages outside the sign-in</h3><p>The public site sits in front of the sign-in and holds nothing private, so it can change freely without any risk to children’s records.</p></div>
-    </div>
-  </section>
-
-  <section>
-    <h2>Build order</h2>
-    <p>Each step is useful on its own, so nothing waits for the whole plan.</p>
-    <ol class="steps">
-      <li><div><h3>Public site</h3><p>Home, About, the three class pages, Activities (badminton, carpentry, gallery), Join and Contact. Needs words and photos from LifeHub; the building is quick.</p></div></li>
-      <li><div><h3>One list of families and family sign-in</h3><p>Move every name into one list with classes, and let a parent sign in once for all their children. Risers Journey keeps working throughout.</p></div></li>
-      <li><div><h3>Parents’ home for every class</h3><p>Primary and Elementary parents get a home: notices, their child’s week, forms and the family gallery. This gives Primary and Elementary families a reason to sign in.</p></div></li>
-      <li><div><h3>Elementary students’ home</h3><p>Only once Elementary has its own things to show (a weekly plan, reading log, projects). Built from what Risers Journey already has.</p></div></li>
-    </ol>
-  </section>
-
-  <section>
-    <h2>Decisions needed</h2>
-    <ol class="qs">
-      <li>The ages and a few lines for Primary and Elementary, and who facilitates each.</li>
-      <li>Do Elementary children sign in themselves, or only their parents? (Suggested: parents only, at first.)</li>
-      <li>Where the public site lives: lifehub.in for the public pages, with signing in on its own address (for example my.lifehub.in, which today is risers.lifehub.in)?</li>
-      <li>Photo consent: which families agree to photos on the public pages, and how that is recorded.</li>
-      <li>What Primary and Elementary parents most want to see each week.</li>
-      <li>Who writes and updates the public pages, and how often the gallery gets new photos.</li>
-    </ol>
-  </section>
-
-  <section>
-    <h2>Things to get right</h2>
-    <div class="notes">
-      <div class="note"><h3>Photos of children</h3><p>The gallery is the page families will love most and the one most likely to cause trouble. Only photos with written consent go on public pages; everything else goes in the family gallery behind the sign-in. Faces of children without consent are left out or blurred.</p></div>
-      <div class="note"><h3>Keep the public pages and the private site separate</h3><p>Public pages change often and should be easy to edit. Children’s records should change only through the sign-in. Keeping them on separate addresses keeps a mistake on one away from the other.</p></div>
-      <div class="note"><h3>Don’t build empty portals</h3><p>A students’ home for Primary or Elementary with nothing on it teaches families not to open it. Start with the public site and the parents’ home, and add student pages when there is real weekly content.</p></div>
-      <div class="note"><h3>The sign-in page names</h3><p>Today the sign-in page shows every child’s name to tap. Once the public site links to it, anyone can see that list. Before linking it from the public pages, the names should be shown only on the school’s own devices, or replaced by typing a name.</p></div>
-    </div>
-  </section>
-
-  <footer>LifeHub — A Homeschooling Cooperative · Draft plan for discussion, not final.</footer>
+<div class="app">
+  <header>
+    <img src="../assets/lifehub-logo.png" alt="LifeHub">
+    <button class="back" id="back" type="button">&larr; Back</button>
+    <nav class="crumbs" id="crumbs" aria-label="Where you are"></nav>
+  </header>
+  <div class="stage" id="stage"></div>
+  <aside id="panel" aria-live="polite"></aside>
 </div>
+
+<script>
+(function () {
+  /* ---------- the building ---------- */
+  var WHO = { anyone: ['Anyone', '🌍'], student: ['Students', '🎒'], parent: ['Parents', '👪'], staff: ['Staff', '🧑‍🏫'] };
+
+  // Floors, bottom to top. Each row: depth in px and rooms with their width in columns (6 a row).
+  var FLOORS = [
+    { id: 'store', name: 'Store room', sub: 'Everything saved', tone: 'store', who: [],
+      rows: [{ d: 64, items: [['store', 6]] }] },
+    { id: 'public', name: 'Ground floor', sub: 'Open to everyone', tone: 'green', who: ['anyone', 'student', 'parent', 'staff'],
+      rows: [{ d: 86, items: [['primary', 1], ['elementary', 1], ['risers', 1], ['badminton', 1], ['carpentry', 1], ['gallery', 1]] },
+             { d: 46, items: [['classes', 3], ['activities', 3]] },
+             { d: 86, items: [['about', 1], ['home', 2], ['join', 1], ['contact', 1], ['signin', 1]] }] },
+    { id: 'parents', name: 'Parents', sub: 'After signing in', tone: 'violet', who: ['parent', 'staff'],
+      rows: [{ d: 86, items: [['p_checkin', 1], ['p_week', 1], ['p_quest', 1], ['p_reports', 1], ['p_notes', 1], ['p_fees', 1]] },
+             { d: 96, items: [['p_home', 2], ['p_forms', 2], ['p_gallery', 2]] }] },
+    { id: 'students', name: 'Students', sub: 'After signing in', tone: 'amber', who: ['student', 'staff'],
+      rows: [{ d: 86, items: [['s_quest', 1], ['s_checkin', 1], ['s_schedule', 1], ['s_assess', 1], ['s_skill', 1], ['s_passion', 1]] },
+             { d: 96, items: [['s_home', 2], ['s_elem', 2], ['s_primary', 2]] }] },
+    { id: 'staff', name: 'Staff', sub: 'After signing in', tone: 'slate', who: ['staff'],
+      rows: [{ d: 86, items: [['t_boards', 1], ['t_checkins', 1], ['t_schedules', 1], ['t_tracking', 1], ['t_obs', 1], ['t_assess', 1]] },
+             { d: 96, items: [['t_home', 2], ['t_forms', 1], ['t_people', 1], ['t_pins', 1], ['t_admin', 1]] }] }
+  ];
+
+  // Rooms: name, status (live | planned | ghost | locked), hub (taller), who, shows (the page, roughly), doors, note.
+  var A = ['anyone', 'student', 'parent', 'staff'];
+  var ROOMS = {
+    home: { name: 'Home', hub: true, who: A, shows: ['hero:LifeHub', 'tiles:Primary|Elementary|Risers', 'photos:3', 'tiles:Join LifeHub|Sign in'], doors: ['about', 'classes', 'activities', 'join', 'contact', 'signin'] },
+    about: { name: 'About & approach', who: A, shows: ['hero:How LifeHub works', 'list:4', 'photos:3'], doors: ['home', 'classes', 'join'] },
+    classes: { name: 'Classes', who: A, shows: ['t:Our classes', 'tiles:Primary|Elementary|Risers'], doors: ['primary', 'elementary', 'risers', 'home'] },
+    primary: { name: 'Primary', who: A, shows: ['hero:Primary', 'chips:Ages|Our week|Facilitators', 'lh:A typical day', 'list:3', 'photos:3'], doors: ['classes', 'join'] },
+    elementary: { name: 'Elementary', who: A, shows: ['hero:Elementary', 'chips:Ages|Our week|Facilitators', 'lh:A typical day', 'list:3', 'photos:3'], doors: ['classes', 'join'] },
+    risers: { name: 'Risers', who: A, shows: ['hero:Risers', 'chips:Ages|Our week|Facilitators', 'tiles:Quests|Core skills|Passions', 'photos:3'], doors: ['classes', 'join', 'signin'] },
+    activities: { name: 'Activities', who: A, shows: ['t:Activities', 'tiles:Badminton|Carpentry|Gallery'], doors: ['badminton', 'carpentry', 'gallery', 'home'] },
+    badminton: { name: 'Badminton', who: A, shows: ['hero:Badminton', 'chips:Who|When|Where', 'photos:6'], doors: ['activities', 'gallery'] },
+    carpentry: { name: 'Carpentry', who: A, shows: ['hero:Carpentry', 'chips:Who|When|What we make', 'photos:6'], doors: ['activities', 'gallery'] },
+    gallery: { name: 'Gallery', who: A, shows: ['t:Gallery', 'chips:Field trips|Events at school', 'photos:9'], doors: ['activities', 'p_gallery'], note: 'Only photos families agreed to. The rest are in the family gallery.' },
+    join: { name: 'Join LifeHub', who: A, shows: ['hero:Join LifeHub', 'lh:How to join', 'list:3', 'form:3:Send enquiry'], doors: ['contact', 'home'] },
+    contact: { name: 'Contact', who: A, shows: ['t:Contact', 'list:3', 'map'], doors: ['join', 'home'] },
+    signin: { name: 'Sign in', who: A, shows: ['t:Who’s signing in?', 'tiles:Student|Parent|Staff', 'pin'], doors: ['s_home', 'p_home', 't_home'], note: 'One door for everyone: name and PIN.' },
+
+    p_home: { name: 'Family home', hub: true, who: ['parent', 'staff'], shows: ['t:Hello, family', 'tiles:Child 1|Child 2', 'tiles:Check-in|This week|Reports|Forms'], doors: ['p_checkin', 'p_week', 'p_quest', 'p_reports', 'p_notes', 'p_forms', 'p_gallery', 'home'], note: 'One sign-in for the whole family, all their children.' },
+    p_checkin: { name: 'Weekly check-in', who: ['parent', 'staff'], shows: ['t:Weekly check-in', 'chips:Parents ✓|Riser|Staff', 'list:4'], doors: ['p_home'] },
+    p_week: { name: 'Child’s week', who: ['parent', 'staff'], shows: ['t:This week', 'table'], doors: ['p_home'] },
+    p_quest: { name: 'Quest board', who: ['parent', 'staff'], shows: ['t:Team quest', 'board'], doors: ['p_home'], note: 'To look at, not change.' },
+    p_reports: { name: 'Skill Check reports', who: ['parent', 'staff'], shows: ['t:Reports', 'chips:Maths|Language|Writing', 'list:3'], doors: ['p_home'] },
+    p_notes: { name: 'Conference notes', who: ['parent', 'staff'], shows: ['t:Term notes', 'list:4'], doors: ['p_home'] },
+    p_fees: { name: 'Fees', status: 'planned', who: ['parent', 'staff'], shows: ['t:Fees', 'table'], doors: ['p_home'] },
+    p_forms: { name: 'Parents’ forms', who: ['parent', 'staff'], shows: ['t:Next year at LifeHub', 'form:4:Send'], doors: ['p_home', 't_forms'] },
+    p_gallery: { name: 'Family gallery', status: 'planned', who: ['parent', 'staff'], shows: ['t:Family gallery', 'chips:Field trips|Events', 'photos:9'], doors: ['p_home', 'gallery'], note: 'Every trip photo, for LifeHub families only.' },
+
+    s_home: { name: 'Risers home', hub: true, who: ['student', 'staff'], shows: ['t:Hello, Riser', 'tiles:Quest|Check-in|Schedule|Assessments'], doors: ['s_quest', 's_checkin', 's_schedule', 's_assess', 's_skill', 's_passion', 'home'] },
+    s_elem: { name: 'Elementary home', status: 'planned', hub: true, who: ['student', 'staff'], shows: ['t:Hello!', 'tiles:This week|Reading|Projects'], doors: ['home'], note: 'Once Elementary has its own things to show.' },
+    s_primary: { name: 'Primary', status: 'ghost', who: [], shows: ['t:No sign-in', 'tiles:Parents see it for them'], doors: ['p_home'], note: 'Primary children don’t sign in. Their parents see everything.' },
+    s_quest: { name: 'Quest board', who: ['student', 'staff'], shows: ['t:Our quest', 'board'], doors: ['s_home'] },
+    s_checkin: { name: 'Weekly check-in', who: ['student', 'staff'], shows: ['t:Weekly check-in', 'list:4'], doors: ['s_home'] },
+    s_schedule: { name: 'My schedule', who: ['student', 'staff'], shows: ['t:My week', 'table'], doors: ['s_home'] },
+    s_assess: { name: 'Assessments', who: ['student', 'staff'], shows: ['t:My papers', 'list:3', 'form:2:Submit'], doors: ['s_home'] },
+    s_skill: { name: 'Skill Check', who: ['student', 'staff'], shows: ['t:Skill Check', 'tiles:Maths|Language|Writing'], doors: ['s_home'] },
+    s_passion: { name: 'Passion Finder', who: ['student', 'staff'], shows: ['t:What do you love?', 'form:3:Send'], doors: ['s_home'] },
+
+    t_home: { name: 'Staff home', hub: true, who: ['staff'], shows: ['t:Good morning', 'card:Assessments today: 3 to score', 'tiles:Term 3|Skill Check|Reports|Risers|Parents|Admin'], doors: ['t_boards', 't_checkins', 't_schedules', 't_tracking', 't_obs', 't_assess', 't_forms', 't_people', 't_pins', 't_admin', 'home'] },
+    t_boards: { name: 'Quest boards', who: ['staff'], shows: ['t:Every team’s quest', 'board'], doors: ['t_home', 's_quest'] },
+    t_checkins: { name: 'Check-ins', who: ['staff'], shows: ['t:Weekly check-ins', 'table'], doors: ['t_home', 'p_checkin'] },
+    t_schedules: { name: 'Schedules', who: ['staff'], shows: ['t:Every Riser’s week', 'table'], doors: ['t_home', 's_schedule'] },
+    t_tracking: { name: 'Assessment tracking', who: ['staff'], shows: ['t:Assessment tracking', 'table'], doors: ['t_home', 't_obs'] },
+    t_obs: { name: 'Observations', who: ['staff'], shows: ['t:Observations', 'list:4'], doors: ['t_home', 't_tracking'] },
+    t_assess: { name: 'Assessments', who: ['staff'], shows: ['t:Papers and marking', 'list:3', 'form:1:Upload paper'], doors: ['t_home', 's_assess'] },
+    t_forms: { name: 'Parents’ forms', who: ['staff'], shows: ['t:Who has sent them', 'table'], doors: ['t_home', 'p_forms'] },
+    t_people: { name: 'Grades & reports', who: ['staff'], shows: ['t:Risers’ grades', 'list:4'], doors: ['t_home', 'p_reports'] },
+    t_pins: { name: 'Sign-in & PINs', who: ['staff'], shows: ['t:Sign-in & PINs', 'list:4'], doors: ['t_home', 'signin'] },
+    t_admin: { name: 'Admin', status: 'planned', who: ['staff'], shows: ['t:Fees and payments', 'table'], doors: ['t_home', 'p_fees'], note: 'Only those who handle fees.' },
+
+    store: { name: 'Store room', status: 'locked', who: [], shows: ['lock'], doors: [], note: 'Every saved record. Nobody walks in: each floor fetches only what that person may see.' }
+  };
+
+  /* ---------- geometry ---------- */
+  var CW = 74, G = 8, RG = 12, PAD = 16, SLAB = 12;
+  var FW = 6 * CW + 5 * G + 2 * PAD;
+  FLOORS.forEach(function (f) {
+    var y = PAD;
+    f.rows.forEach(function (r) {
+      var x = PAD;
+      r.items.forEach(function (it) {
+        var w = it[1] * CW + (it[1] - 1) * G, rm = ROOMS[it[0]];
+        rm.id = it[0]; rm.floor = f.id; rm.x = x; rm.y = y; rm.w = w; rm.d = r.d;
+        rm.status = rm.status || 'live';
+        x += w + G;
+      });
+      y += r.d + RG;
+    });
+    f.D = y - RG + PAD;
+  });
+  function floorOf(id) { return FLOORS.filter(function (f) { return f.id === id; })[0]; }
+  function hOf(rm, small) {
+    var h = rm.status === 'ghost' ? 0 : rm.status === 'locked' ? 26 : rm.hub ? 56 : 38;
+    return small ? Math.round(h * 0.55) : h;
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function block(x, y, w, d, h, cls, attrs, inner) {
+    var sides = h > 0 ?
+      '<div class="f s" style="width:' + w + 'px;height:' + h + 'px;top:' + d + 'px"></div>' +
+      '<div class="f n" style="width:' + w + 'px;height:' + h + 'px"></div>' +
+      '<div class="f e" style="width:' + h + 'px;height:' + d + 'px;left:' + w + 'px"></div>' +
+      '<div class="f w" style="width:' + h + 'px;height:' + d + 'px"></div>' : '';
+    return '<div class="blk ' + cls + '" style="left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + d + 'px" ' + (attrs || '') + '>' +
+      sides + '<div class="f top" style="transform:translateZ(' + h + 'px)"></div>' + (inner || '') + '</div>';
+  }
+  // A label that faces the viewer, standing on a point of the floor at height z.
+  // shift: where the label hangs from its point ('-50%,-100%' = centred above it).
+  function label(html, z, cls, attrs, left, top, shift) {
+    return '<div class="lbl ' + (cls || '') + '" ' + (attrs || '') + ' style="' + (left != null ? 'left:' + left + 'px;top:' + top + 'px;' : '') +
+      'transform:translateZ(' + z + 'px) rotateZ(calc(-1 * var(--rz))) rotateX(calc(-1 * var(--rx))) scale(var(--ls, 1)) translate(' + (shift || '-50%,-100%') + ')">' + html + '</div>';
+  }
+
+  /* ---------- state ---------- */
+  var stage = document.getElementById('stage'), panel = document.getElementById('panel');
+  var crumbs = document.getElementById('crumbs'), backBtn = document.getElementById('back');
+  var view = { floor: null, room: null }, trail = [];
+
+  function parse() {
+    var h = location.hash.replace(/^#/, ''), m;
+    if ((m = /^r-(\w+)$/.exec(h)) && ROOMS[m[1]]) return { floor: ROOMS[m[1]].floor, room: m[1] };
+    if ((m = /^f-(\w+)$/.exec(h)) && floorOf(m[1])) return { floor: m[1], room: null };
+    return { floor: null, room: null };
+  }
+  function hashOf(v) { return v.room ? '#r-' + v.room : v.floor ? '#f-' + v.floor : '#building'; }
+  function go(v) {
+    trail.push(view);
+    view = v;
+    try { history.replaceState(null, '', hashOf(v)); } catch (e) {}
+    draw();
+  }
+  backBtn.onclick = function () {
+    if (trail.length) { view = trail.pop(); }
+    else if (view.room) { view = { floor: view.floor, room: null }; }
+    else { view = { floor: null, room: null }; }
+    try { history.replaceState(null, '', hashOf(view)); } catch (e) {}
+    draw();
+  };
+
+  /* ---------- drawing ---------- */
+  var lastKey = '';
+  function draw() {
+    var key = view.floor || 'all';
+    var fresh = key !== lastKey;
+    lastKey = key;
+    drawScene(fresh);
+    drawPanel();
+    drawCrumbs();
+    backBtn.disabled = !view.floor;
+  }
+
+  function drawScene(fresh) {
+    var W = stage.clientWidth, H = stage.clientHeight;
+    var rx = 56 * Math.PI / 180, rz = 38 * Math.PI / 180;
+    var html = '', scale, lift = 0;
+    var projW = FW * Math.cos(rz) + 230 * Math.sin(rz);
+    if (!view.floor) {
+      // The whole building: floors stacked apart, rooms low, a name on each floor.
+      var GAP = 140, n = FLOORS.length;
+      var projH = (FW * Math.sin(rz) + 230 * Math.cos(rz)) * Math.cos(rx) + (n - 1) * GAP * Math.sin(rx) + 80;
+      scale = Math.min(W / (projW + 300), H / projH, 1);
+      lift = -(n - 1) * GAP / 2;
+      FLOORS.forEach(function (f, i) {
+        var t = 'translateZ(' + (i * GAP) + 'px)';
+        // Low room blocks standing on the floor's slab.
+        var rooms = '';
+        f.rows.forEach(function (r) { r.items.forEach(function (it) {
+          var rm = ROOMS[it[0]];
+          rooms += block(rm.x, rm.y, rm.w, rm.d, hOf(rm, true), 'room ' + rm.status);
+        }); });
+        html += '<div class="floor pick t-' + f.tone + '" data-floor="' + f.id + '" style="--ft:' + t + ';transform:' + t + ';width:' + FW + 'px;height:' + f.D + 'px">' +
+          block(0, 0, FW, f.D, SLAB, 'slab') +
+          '<div style="position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(' + SLAB + 'px)">' + rooms + '</div>' +
+          label(esc(f.name) + '<small>' + esc(f.sub) + '</small>', SLAB + 4, 'big', 'data-floor="' + f.id + '"', -14, 10, '-100%,-50%') +
+          '</div>';
+      });
+    } else {
+      var f = floorOf(view.floor);
+      var projH1 = (FW * Math.sin(rz) + f.D * Math.cos(rz)) * Math.cos(rx) + 90 * Math.sin(rx) + 60;
+      scale = Math.min(W / (projW + 40), H / projH1, 1.35);
+      var sel = view.room ? ROOMS[view.room] : null;
+      var rooms = '';
+      f.rows.forEach(function (r) { r.items.forEach(function (it) {
+        var rm = ROOMS[it[0]], cls = 'room ' + rm.status;
+        if (sel) cls += rm.id === sel.id ? ' sel' : sel.doors.indexOf(rm.id) !== -1 ? ' door' : ' dim';
+        var h = hOf(rm);
+        rooms += block(rm.x, rm.y, rm.w, rm.d, h, cls, 'data-room="' + rm.id + '" role="button" aria-label="' + esc(rm.name) + '"',
+          label(esc(rm.name), h + (sel && rm.id === sel.id ? 8 : 4), sel && rm.id === sel.id ? 'sel' : ''));
+      }); });
+      html = '<div class="floor t-' + f.tone + '" style="width:' + FW + 'px;height:' + f.D + 'px">' +
+        block(0, 0, FW, f.D, SLAB, 'slab') +
+        '<div style="position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(' + SLAB + 'px)">' + rooms + '</div></div>';
+    }
+    var D = view.floor ? floorOf(view.floor).D : 230;
+    // Labels keep a readable size however small the building is drawn.
+    var ls = Math.min(Math.max(1, 0.85 / scale), 2.4).toFixed(3);
+    var tf = 'scale(' + scale.toFixed(3) + ') rotateX(var(--rx)) rotateZ(var(--rz)) translateZ(' + lift + 'px)';
+    if (fresh || !stage.firstChild) {
+      stage.innerHTML = '<div class="zoom"><div class="building" style="width:' + FW + 'px;height:' + D + 'px;margin:' + (-D / 2) + 'px 0 0 ' + (-FW / 2) + 'px;--ls:' + ls + ';transform:' + tf + '">' + html + '</div></div>';
+    } else {
+      var b = stage.querySelector('.building');
+      b.innerHTML = html;
+      b.style.transform = tf;
+      b.style.setProperty('--ls', ls);
+    }
+  }
+
+  function whoHtml(list) {
+    return '<div class="who">' + Object.keys(WHO).map(function (k) {
+      return '<span class="' + (list.indexOf(k) !== -1 ? 'on' : '') + '"><i>' + WHO[k][1] + '</i>' + WHO[k][0] + '</span>';
+    }).join('') + '</div>';
+  }
+  function statusPill(s) {
+    return s === 'live' ? '<span class="pill live">Live today</span>' : s === 'planned' ? '<span class="pill planned">Planned</span>'
+      : s === 'ghost' ? '<span class="pill">No sign-in</span>' : '<span class="pill">Locked</span>';
+  }
+  function preview(shows) {
+    return '<div class="pv"><div class="bar"><i></i><i></i><i></i></div>' + shows.map(function (s) {
+      var p = s.split(':'), k = p[0], a = p[1] || '', b = p[2] || '';
+      if (k === 't') return '<div class="t">' + esc(a) + '</div>';
+      if (k === 'hero') return '<div class="hero">' + esc(a) + '</div>';
+      if (k === 'tiles') { var t = a.split('|'); return '<div class="tiles" style="grid-template-columns:repeat(' + Math.min(t.length, 3) + ',1fr)">' + t.map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') + '</div>'; }
+      if (k === 'list') return '<div class="lst">' + new Array(+a + 1).join('<div></div>') + '</div>';
+      if (k === 'lh') return '<div class="lh">' + esc(a) + '</div>';
+      if (k === 'photos') return '<div class="ph">' + new Array(+a + 1).join('<div></div>') + '</div>';
+      if (k === 'chips') return '<div class="chips">' + a.split('|').map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') + '</div>';
+      if (k === 'form') return '<div class="fm">' + new Array(+a + 1).join('<div></div>') + '<b>' + esc(b) + '</b></div>';
+      if (k === 'table') return '<div class="tb">' + new Array(21).join('<div></div>') + '</div>';
+      if (k === 'board') return '<div class="bd"><div></div><div></div><div></div></div>';
+      if (k === 'card') return '<div class="cd">' + esc(a) + '</div>';
+      if (k === 'pin') return '<div class="pin"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
+      if (k === 'map') return '<div class="map"></div>';
+      if (k === 'lock') return '<div class="lock">🔒</div>';
+      return '';
+    }).join('') + '</div>';
+  }
+
+  function drawPanel() {
+    var h = '';
+    if (!view.floor) {
+      h = '<h2>LifeHub, as a building</h2>' +
+        '<p class="note" style="margin-top:6px">Each floor is who it’s for. Each room is a page. Tap a floor to walk in.</p>' +
+        '<div class="sub">Floors</div><div class="flist">' + FLOORS.slice().reverse().map(function (f) {
+          return '<button type="button" class="t-' + f.tone + '" data-floor="' + f.id + '"><span class="sw"></span><span>' + esc(f.name) + '<small>' + esc(f.sub) + '</small></span><em>' +
+            (f.who.length ? f.who.map(function (k) { return WHO[k][1]; }).join(' ') : '🔒') + '</em></button>';
+        }).join('') + '</div>' +
+        '<div class="legend"><span><i></i>Live today</span><span><i class="pl"></i>Planned</span><span><i class="gh"></i>No sign-in</span></div>';
+    } else if (!view.room) {
+      var f = floorOf(view.floor), list = [];
+      f.rows.forEach(function (r) { r.items.forEach(function (it) { list.push(ROOMS[it[0]]); }); });
+      h = '<h2>' + esc(f.name) + '</h2><div class="row t-' + f.tone + '"><span class="pill fl">' + esc(f.sub) + '</span></div>' +
+        (f.who.length ? whoHtml(f.who) : '') +
+        '<div class="sub">Rooms on this floor</div><div class="doors">' + list.map(function (rm) {
+          return '<button type="button" data-room="' + rm.id + '" class="t-' + f.tone + '"><span class="sw"></span>' + esc(rm.name) + (rm.status !== 'live' ? '<em>' + (rm.status === 'planned' ? 'Planned' : rm.status === 'ghost' ? 'No sign-in' : 'Locked') + '</em>' : '') + '</button>';
+        }).join('') + '</div>';
+    } else {
+      var rm = ROOMS[view.room], fl = floorOf(rm.floor);
+      h = '<h2>' + esc(rm.name) + '</h2>' +
+        '<div class="row t-' + fl.tone + '"><span class="pill fl">' + esc(fl.name) + '</span>' + statusPill(rm.status) + '</div>' +
+        '<div class="sub">What it shows</div>' + preview(rm.shows) +
+        '<div class="sub">Who can open it</div>' + whoHtml(rm.who).replace('class="who"', 'class="who" style="margin-top:0"') +
+        (rm.doors.length ? '<div class="sub">Where it leads</div><div class="doors">' + rm.doors.map(function (id) {
+          var t = ROOMS[id], tf = floorOf(t.floor), same = t.floor === rm.floor;
+          return '<button type="button" data-room="' + id + '" class="t-' + tf.tone + '"><span class="sw"></span>' + esc(t.name) +
+            '<em>' + (same ? 'this floor' : (FLOORS.indexOf(tf) > FLOORS.indexOf(fl) ? '↑ ' : '↓ ') + esc(tf.name)) + '</em></button>';
+        }).join('') + '</div>' : '') +
+        (rm.note ? '<p class="note">' + esc(rm.note) + '</p>' : '');
+    }
+    panel.innerHTML = h;
+  }
+
+  function drawCrumbs() {
+    var parts = ['<button type="button" data-go="building">Building</button>'];
+    if (view.floor) {
+      var f = floorOf(view.floor);
+      parts.push('<span class="sep">›</span>');
+      parts.push(view.room ? '<button type="button" data-floor="' + f.id + '">' + esc(f.name) + '</button>' : '<b>' + esc(f.name) + '</b>');
+    }
+    if (view.room) parts.push('<span class="sep">›</span><b>' + esc(ROOMS[view.room].name) + '</b>');
+    if (!view.floor) parts[0] = '<b>Building</b>';
+    crumbs.innerHTML = parts.join('');
+  }
+
+  /* ---------- clicks ---------- */
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-room],[data-floor],[data-go]');
+    if (!t) return;
+    if (t.dataset.room) { if (view.room !== t.dataset.room) go({ floor: ROOMS[t.dataset.room].floor, room: t.dataset.room }); }
+    else if (t.dataset.floor) { go({ floor: t.dataset.floor, room: null }); }
+    else if (t.dataset.go === 'building') { go({ floor: null, room: null }); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' || (e.key === 'Backspace' && !/input|textarea/i.test(e.target.tagName))) { if (view.floor) backBtn.click(); }
+  });
+  // Redraw only when the width changes (phones resize on scroll as the address bar hides).
+  var lastW = stage.clientWidth;
+  window.addEventListener('resize', function () { if (stage.clientWidth !== lastW) { lastW = stage.clientWidth; drawScene(false); } });
+
+  view = parse();
+  draw();
+})();
+</script>
 </body>
 </html>
