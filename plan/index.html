@@ -53,8 +53,8 @@
   .blk .e, .blk .w { background: var(--ce); }
   .room { cursor: pointer; }
   .room:hover .top { background: var(--ch); }
-  .room.planned .top { background: rgba(255,255,255,.55); outline: 1px dashed var(--ce); outline-offset: -1px; }
-  .room.planned .s, .room.planned .n, .room.planned .e, .room.planned .w { opacity: .35; }
+  .room.planned .top { background: color-mix(in srgb, var(--c) 62%, #fff); outline: 1.5px dashed var(--ce); outline-offset: -2px; }
+  .room.planned .s, .room.planned .n, .room.planned .e, .room.planned .w { opacity: .55; }
   .room.ghost .top { background: transparent; outline: 1px dashed var(--ce); outline-offset: -1px; }
   .room.locked .top { background: repeating-linear-gradient(45deg, var(--c) 0 6px, var(--cs) 6px 7px); }
   .room.sel { transform: translateZ(14px); }
@@ -70,12 +70,14 @@
   .lbl.big small { display: block; font: 400 11px 'Inter', sans-serif; color: var(--ink3); margin-top: 1px; letter-spacing: .02em; }
   .lbl.sel { background: var(--ink); border-color: var(--ink); color: #fff; }
 
-  /* floor tones: top, top on hover, south/north side, east/west side, slab top/sides, swatch */
-  .t-green  { --c:#dcd8b0; --ch:#e8e5c8; --cs:#c3bd8b; --ce:#a8a06c; --sl:#f2efdf; --sls:#e3dfc6; --sle:#d3ceaf; --sw:#8f8850; }
-  .t-violet { --c:#ebc7b6; --ch:#f3d8cb; --cs:#d9a68f; --ce:#c38a71; --sl:#f9ece5; --sls:#efd7cb; --sle:#e5c6b7; --sw:#b4765d; }
-  .t-amber  { --c:#f0d39b; --ch:#f6e1b8; --cs:#e1b76a; --ce:#c99b4c; --sl:#fbf1dd; --sls:#f2e0bd; --sle:#e9d0a2; --sw:#c39046; }
-  .t-slate  { --c:#d8c3ad; --ch:#e4d3c1; --cs:#bfa286; --ce:#a5876a; --sl:#f4ece3; --sls:#e7d9ca; --sle:#dac7b4; --sw:#8a6b4f; }
-  .t-store  { --c:#ddd5ca; --ch:#e7e0d7; --cs:#c6bbad; --ce:#aea294; --sl:#f0ebe4; --sls:#e3dcd2; --sle:#d6cec2; --sw:#988c7d; }
+  /* room colour = who can open it: top, top on hover, south/north side, east/west side, swatch */
+  .a-pub  { --c:#dcd8b0; --ch:#e8e5c8; --cs:#c3bd8b; --ce:#a8a06c; --sw:#8f8850; }
+  .a-par  { --c:#ebc7b6; --ch:#f3d8cb; --cs:#d9a68f; --ce:#c38a71; --sw:#b4765d; }
+  .a-stu  { --c:#f0d39b; --ch:#f6e1b8; --cs:#e1b76a; --ce:#c99b4c; --sw:#c39046; }
+  .a-fac  { --c:#d8c3ad; --ch:#e4d3c1; --cs:#bfa286; --ce:#a5876a; --sw:#8a6b4f; }
+  .a-lock { --c:#ddd5ca; --ch:#e7e0d7; --cs:#c6bbad; --ce:#aea294; --sw:#988c7d; }
+  /* every floor's slab: warm stone */
+  .floor { --sl:#f5efe6; --sls:#e6dccd; --sle:#d9ccb9; }
 
   /* panel */
   aside { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px; box-shadow: 0 1px 2px rgba(34,40,45,.03), 0 10px 30px rgba(34,40,45,.05); align-self: start; min-width: 0; }
@@ -98,7 +100,7 @@
   .note { margin: 16px 0 0; font-size: .86rem; color: var(--ink2); line-height: 1.5; }
   .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: .76rem; color: var(--ink2); }
   .legend i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; background: #d3ceaf; }
-  .legend i.pl { background: #fff; outline: 1px dashed #a8a06c; outline-offset: -1px; }
+  .legend i.pl { background: #ebe8d2; outline: 1.5px dashed #a8a06c; outline-offset: -1px; }
   .legend i.gh { background: transparent; outline: 1px dashed #a8a06c; outline-offset: -1px; }
   /* how to read the sizes */
   .key { display: grid; gap: 10px; }
@@ -109,6 +111,22 @@
   .key i.k-room { width: 22px; height: 18px; }
   .key i.k-hall { width: 46px; height: 9px; box-shadow: 2px 2px 0 #a8a06c; }
   .who span.all { grid-column: 1 / -1; }
+  .lead { margin: 10px 0 0; font-size: .95rem; line-height: 1.55; color: var(--ink); }
+  .asp { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .asp li { position: relative; padding-left: 16px; font-size: .9rem; color: var(--ink); line-height: 1.4; }
+  .asp li::before { content: ''; position: absolute; left: 2px; top: .55em; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+  .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .photos div { aspect-ratio: 4 / 3; border-radius: 8px; background: linear-gradient(180deg, #f1e3cf 0 55%, #d9cfa6 55% 100%); border: 1px solid var(--line); }
+  .photos div:only-child { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+  .cap { margin: 6px 0 0; font-size: .78rem; color: var(--ink3); }
+  .vis { display: grid; gap: 8px; }
+  .vis div { display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; align-items: start; font-size: .82rem; color: var(--ink2); line-height: 1.4; }
+  .vis b { display: block; color: var(--ink); font-weight: 600; font-size: .86rem; }
+  .vis em { font-style: normal; color: var(--ink3); font-size: .76rem; white-space: nowrap; }
+  i.ac { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--c); box-shadow: 2px 2px 0 var(--ce); margin-top: 3px; }
+  .legend i.ac { margin: 0 6px 0 0; vertical-align: -1px; }
+  .legend i.lv { background: #d9ccb9; }
+  .pill.fl::before { background: var(--sw); }
 
   /* sketch of the page */
   .pv { border: 1px solid var(--line); border-radius: 14px; background: #fbf6ef; padding: 12px; display: grid; gap: 7px; }
@@ -162,83 +180,138 @@
 
 <script>
 (function () {
-  /* ---------- the building ---------- */
-  var WHO = { anyone: ['Everyone'], student: ['Students'], parent: ['Parents'], staff: ['Facilitators'] };
-  // Who a floor or room is for, in words: "Everyone" covers students, parents and facilitators too.
-  function whoText(list) {
-    if (list.indexOf('anyone') !== -1) return 'Everyone';
-    return list.length ? list.map(function (k) { return WHO[k][0]; }).join(' · ') : 'Nobody';
-  }
+  /* ---------- LifeHub ---------- */
+  // Who can open a room, by its colour (acc).
+  var ACC = {
+    pub:   { name: 'Everyone', long: 'Students, parents, facilitators and visitors. No sign-in.', who: ['anyone'] },
+    par:   { name: 'Parents', long: 'Parents of that class, and facilitators.', who: ['parent', 'staff'] },
+    stu:   { name: 'Students', long: 'Students of that class, and facilitators.', who: ['student', 'staff'] },
+    fac:   { name: 'Facilitators', long: 'Facilitators only.', who: ['staff'] },
+    lock:  { name: 'Nobody', long: 'Nobody walks in.', who: [] }
+  };
+  var WHO = { student: 'Students', parent: 'Parents', staff: 'Facilitators' };
 
-  // Floors, bottom to top. Each row: depth in px and rooms with their width in columns (6 a row).
+  // Floors, bottom to top. Each row: depth in px and rooms with their width in
+  // columns (6 a row); '_' leaves a gap.
   var FLOORS = [
-    { id: 'store', name: 'Store room', sub: 'Everything saved', tone: 'store', who: [],
+    { id: 'store', name: 'Store room', sub: 'Everything saved',
+      purpose: 'Every saved record: answers, marks, schedules, photos. Nobody walks in. Each floor fetches only what the person signed in may see.',
       rows: [{ d: 64, items: [['store', 6]] }] },
-    { id: 'public', name: 'Ground floor', sub: 'Open to everyone', tone: 'green', who: ['anyone'],
-      rows: [{ d: 86, items: [['primary', 1], ['elementary', 1], ['risers', 1], ['badminton', 1], ['carpentry', 1], ['gallery', 1]] },
-             { d: 46, items: [['classes', 3], ['activities', 3]] },
-             { d: 86, items: [['about', 1], ['home', 2], ['join', 1], ['contact', 1], ['signin', 1]] }] },
-    { id: 'parents', name: 'Parents', sub: 'After signing in', tone: 'violet', who: ['parent', 'staff'],
-      rows: [{ d: 86, items: [['p_checkin', 1], ['p_week', 1], ['p_quest', 1], ['p_reports', 1], ['p_notes', 1], ['p_fees', 1]] },
-             { d: 96, items: [['p_home', 2], ['p_forms', 1], ['p_gallery', 1]] }] },
-    { id: 'students', name: 'Students', sub: 'After signing in', tone: 'amber', who: ['student', 'staff'],
-      rows: [{ d: 86, items: [['s_quest', 1], ['s_checkin', 1], ['s_schedule', 1], ['s_assess', 1], ['s_skill', 1], ['s_passion', 1]] },
-             { d: 96, items: [['s_home', 2], ['s_elem', 2], ['s_primary', 2]] }] },
-    { id: 'staff', name: 'Facilitators', sub: 'After signing in', tone: 'slate', who: ['staff'],
-      rows: [{ d: 86, items: [['t_boards', 1], ['t_checkins', 1], ['t_schedules', 1], ['t_tracking', 1], ['t_obs', 1], ['t_assess', 1]] },
-             { d: 96, items: [['t_home', 2], ['t_forms', 1], ['t_people', 1], ['t_pins', 1], ['t_admin', 1]] }] }
+    { id: 'home', name: 'LifeHub Home', sub: 'The front door',
+      purpose: 'Anyone can walk in to find out what LifeHub is, see its activities and get in touch. Students, parents and facilitators sign in here and go up to their floor.',
+      rows: [{ d: 86, items: [['badminton', 1], ['carpentry', 1], ['gallery', 1], ['about', 1], ['join', 1], ['contact', 1]] },
+             { d: 40, items: [['activities', 3], ['_', 3]] },
+             { d: 96, items: [['_', 1], ['classes', 1], ['home', 2], ['signin', 1], ['_', 1]] }] },
+    { id: 'primary', name: 'Primary', sub: 'Class floor',
+      purpose: 'Primary children and their families. Children don’t sign in: their parents see the week, notices, photos and progress for them.',
+      rows: [{ d: 86, items: [['pr_notices', 1], ['pr_week', 1], ['pr_gallery', 1], ['pr_reports', 1], ['pr_plan', 1], ['pr_obs', 1]] },
+             { d: 96, items: [['pr_intro', 2], ['pr_family', 2], ['pr_kids', 2]] }] },
+    { id: 'elementary', name: 'Elementary', sub: 'Class floor',
+      purpose: 'Elementary children and their families. Parents first; the children get a simple page of their own once there’s enough for them to use.',
+      rows: [{ d: 86, items: [['el_notices', 1], ['el_week', 1], ['el_gallery', 1], ['el_reports', 1], ['el_plan', 1], ['el_track', 1]] },
+             { d: 96, items: [['el_intro', 2], ['el_family', 2], ['el_home', 2]] }] },
+    { id: 'risers', name: 'Risers', sub: 'Class floor',
+      purpose: 'Risers and their families: quests, check-ins, schedules and assessments. Most of what LifeHub has online today lives on this floor.',
+      rows: [{ d: 66, items: [['ri_t_boards', 1], ['ri_t_checkins', 1], ['ri_t_schedules', 1], ['ri_t_tracking', 1], ['ri_t_obs', 1], ['ri_t_assess', 1]] },
+             { d: 66, items: [['ri_quest', 1], ['ri_checkin', 1], ['ri_schedule', 1], ['ri_assess', 1], ['ri_skill', 1], ['ri_passion', 1]] },
+             { d: 66, items: [['ri_p_checkin', 1], ['ri_p_week', 1], ['ri_p_quest', 1], ['ri_p_reports', 1], ['ri_p_notes', 1], ['ri_p_forms', 1]] },
+             { d: 96, items: [['ri_intro', 2], ['ri_family', 2], ['ri_home', 2]] }] },
+    { id: 'office', name: 'Facilitators’ office', sub: 'Whole school',
+      purpose: 'Work that covers the whole school: each facilitator’s home, sign-ins and PINs, parents’ forms, reports and fees.',
+      rows: [{ d: 96, items: [['fa_home', 2], ['fa_pins', 1], ['fa_forms', 1], ['fa_reports', 1], ['fa_admin', 1]] }] }
   ];
 
-  // Rooms: name, status (live | planned | ghost | locked), hub (taller), who, shows (the page, roughly), doors, note.
-  var A = ['anyone'];
+  // Rooms: name, acc (who can open it), status (live | planned | ghost | locked),
+  // hub (a home page: wide and tall), hall (opens onto the rooms behind it),
+  // purpose, aspects (what it covers), photos (what pictures it holds), doors.
+  var P = 'planned';
   var ROOMS = {
-    home: { name: 'Home', hub: true, who: A, shows: ['hero:LifeHub', 'tiles:Primary|Elementary|Risers', 'photos:3', 'tiles:Join LifeHub|Sign in'], doors: ['about', 'classes', 'activities', 'join', 'contact', 'signin'] },
-    about: { name: 'About & approach', who: A, shows: ['hero:How LifeHub works', 'list:4', 'photos:3'], doors: ['home', 'classes', 'join'] },
-    classes: { name: 'Classes', hall: true, who: A, shows: ['t:Our classes', 'tiles:Primary|Elementary|Risers'], doors: ['primary', 'elementary', 'risers', 'home'] },
-    primary: { name: 'Primary', who: A, shows: ['pic:Primary class picture', 'chips:Age group|Facilitators', 'lh:Why Primary', 'list:2', 'lh:The classroom', 'list:2', 'lh:Our focus', 'list:2'], doors: ['classes', 'join'], note: 'About the class, for families thinking of joining. Its day-to-day pages are upstairs, after signing in.' },
-    elementary: { name: 'Elementary', who: A, shows: ['pic:Elementary class picture', 'chips:Age group|Facilitators', 'lh:Why Elementary', 'list:2', 'lh:The classroom', 'list:2', 'lh:Our focus', 'list:2'], doors: ['classes', 'join'], note: 'About the class, for families thinking of joining. Its day-to-day pages are upstairs, after signing in.' },
-    risers: { name: 'Risers', who: A, shows: ['pic:Risers class picture', 'chips:Age group|Facilitators', 'lh:Why Risers', 'list:2', 'lh:The classroom', 'list:2', 'lh:Our focus', 'list:2'], doors: ['classes', 'join'], note: 'About the class, for families thinking of joining. Its day-to-day pages are upstairs, after signing in.' },
-    activities: { name: 'Activities', hall: true, who: A, shows: ['t:Activities', 'tiles:Badminton|Carpentry|Gallery'], doors: ['badminton', 'carpentry', 'gallery', 'home'] },
-    badminton: { name: 'Badminton', who: A, shows: ['hero:Badminton', 'chips:Who|When|Where', 'photos:6'], doors: ['activities', 'gallery'] },
-    carpentry: { name: 'Carpentry', who: A, shows: ['hero:Carpentry', 'chips:Who|When|What we make', 'photos:6'], doors: ['activities', 'gallery'] },
-    gallery: { name: 'Gallery', who: A, shows: ['t:Gallery', 'chips:Field trips|Events at school', 'photos:9'], doors: ['activities', 'p_gallery'], note: 'Only photos families agreed to. The rest are in the family gallery.' },
-    join: { name: 'Join LifeHub', who: A, shows: ['hero:Join LifeHub', 'lh:How to join', 'list:3', 'form:3:Send enquiry'], doors: ['contact', 'home'] },
-    contact: { name: 'Contact', who: A, shows: ['t:Contact', 'list:3', 'map'], doors: ['join', 'home'] },
-    signin: { name: 'Sign in', who: A, shows: ['t:Who’s signing in?', 'tiles:Student|Parent|Staff', 'pin'], doors: ['s_home', 'p_home', 't_home'], note: 'One door for everyone: name and PIN.' },
+    // LifeHub Home
+    home: { name: 'Home', acc: 'pub', status: P, hub: true, purpose: 'The first page anyone sees: who LifeHub is, in a minute.',
+      aspects: ['What LifeHub is, in two lines', 'The three classes', 'Photos from recent days', 'Join LifeHub and Sign in'], photos: 'Recent days at LifeHub',
+      doors: ['about', 'classes', 'activities', 'join', 'contact', 'signin'] },
+    about: { name: 'About & approach', acc: 'pub', status: P, purpose: 'How a homeschooling cooperative works, for families new to the idea.',
+      aspects: ['How children learn here', 'Families and facilitators together', 'A typical week', 'How it differs from school'], doors: ['home', 'classes', 'join'] },
+    classes: { name: 'Classes', acc: 'pub', status: P, purpose: 'Pick a class to read about. Each class has its own floor.',
+      aspects: ['Primary', 'Elementary', 'Risers'], doors: ['pr_intro', 'el_intro', 'ri_intro', 'home'] },
+    activities: { name: 'Activities', acc: 'pub', status: P, hall: true, purpose: 'Everything beyond lessons, in one place.',
+      aspects: ['Badminton', 'Carpentry', 'Gallery of field trips and events'], doors: ['badminton', 'carpentry', 'gallery', 'home'] },
+    badminton: { name: 'Badminton', acc: 'pub', status: P, purpose: 'Our badminton sessions.',
+      aspects: ['Who plays, and which classes', 'When and where', 'What they learn: skill, fitness, teamwork', 'Matches and highlights'], photos: 'On court', doors: ['activities', 'gallery'] },
+    carpentry: { name: 'Carpentry', acc: 'pub', status: P, purpose: 'Our carpentry workshop.',
+      aspects: ['Who takes part', 'Tools and safety', 'What they make', 'The workshop'], photos: 'Things they built', doors: ['activities', 'gallery'] },
+    gallery: { name: 'Gallery', acc: 'pub', status: P, purpose: 'Pictures from field trips and events at school.',
+      aspects: ['Grouped by trip or event, newest first', 'Field trips', 'Events at school', 'Only photos families agreed to share'], photos: 'Field trips and school events',
+      doors: ['activities', 'home'] },
+    join: { name: 'Join LifeHub', acc: 'pub', status: P, purpose: 'For families who want to join.',
+      aspects: ['Who LifeHub suits', 'How to join, step by step', 'Fees, in outline', 'Enquiry form'], doors: ['contact', 'classes', 'home'] },
+    contact: { name: 'Contact', acc: 'pub', status: P, purpose: 'How to reach us.', aspects: ['Address and map', 'Hours', 'Phone and email'], doors: ['join', 'home'] },
+    signin: { name: 'Sign in', acc: 'pub', purpose: 'One door for students, parents and facilitators.',
+      aspects: ['Choose: student, parent or facilitator', 'Tap your name, type your PIN', 'Land on your own home, on your class floor'],
+      doors: ['ri_home', 'ri_family', 'el_family', 'pr_family', 'fa_home'] },
 
-    p_home: { name: 'Family home', hub: true, who: ['parent', 'staff'], shows: ['t:Hello, family', 'tiles:Child 1|Child 2', 'tiles:Check-in|This week|Reports|Forms'], doors: ['p_checkin', 'p_week', 'p_quest', 'p_reports', 'p_notes', 'p_forms', 'p_gallery', 'home'], note: 'One sign-in for the whole family, all their children.' },
-    p_checkin: { name: 'Weekly check-in', who: ['parent', 'staff'], shows: ['t:Weekly check-in', 'chips:Parents ✓|Riser|Staff', 'list:4'], doors: ['p_home'] },
-    p_week: { name: 'Child’s week', who: ['parent', 'staff'], shows: ['t:This week', 'table'], doors: ['p_home'] },
-    p_quest: { name: 'Quest board', who: ['parent', 'staff'], shows: ['t:Team quest', 'board'], doors: ['p_home'], note: 'To look at, not change.' },
-    p_reports: { name: 'Skill Check reports', who: ['parent', 'staff'], shows: ['t:Reports', 'chips:Maths|Language|Writing', 'list:3'], doors: ['p_home'] },
-    p_notes: { name: 'Conference notes', who: ['parent', 'staff'], shows: ['t:Term notes', 'list:4'], doors: ['p_home'] },
-    p_fees: { name: 'Fees', status: 'planned', who: ['parent', 'staff'], shows: ['t:Fees', 'table'], doors: ['p_home'] },
-    p_forms: { name: 'Parents’ forms', who: ['parent', 'staff'], shows: ['t:Next year at LifeHub', 'form:4:Send'], doors: ['p_home', 't_forms'] },
-    p_gallery: { name: 'Family gallery', status: 'planned', who: ['parent', 'staff'], shows: ['t:Family gallery', 'chips:Field trips|Events', 'photos:9'], doors: ['p_home', 'gallery'], note: 'Every trip photo, for LifeHub families only.' },
+    // Primary
+    pr_intro: { name: 'About Primary', acc: 'pub', status: P, hub: true, purpose: 'Introduces the Primary class to families thinking of joining.',
+      aspects: ['Age group', 'Why Primary at LifeHub', 'The classroom and its rhythm', 'Our focus', 'Facilitators'], photos: 'Class picture', doors: ['classes', 'join'] },
+    pr_family: { name: 'Primary family home', acc: 'par', status: P, hub: true, purpose: 'Where a Primary parent lands after signing in.',
+      aspects: ['Their child’s week at a glance', 'New notices', 'Latest class photos', 'Progress notes when ready'], doors: ['pr_notices', 'pr_week', 'pr_gallery', 'pr_reports', 'home'] },
+    pr_kids: { name: 'Primary children', acc: 'stu', status: 'ghost', hub: true, purpose: 'Primary children don’t sign in. Their parents see everything for them.', aspects: [], doors: ['pr_family'] },
+    pr_notices: { name: 'Notices', acc: 'par', status: P, purpose: 'What Primary families need to know this week.', aspects: ['Reminders and changes', 'Things to bring', 'Days out coming up'], doors: ['pr_family'] },
+    pr_week: { name: 'This week', acc: 'par', status: P, purpose: 'What the class is doing, day by day.', aspects: ['Themes and activities', 'Special days', 'Things to talk about at home'], doors: ['pr_family'] },
+    pr_gallery: { name: 'Class photos', acc: 'par', status: P, purpose: 'Every photo of the class, for its families only.', aspects: ['Field trips', 'Class days', 'Events'], photos: 'Primary class days', doors: ['pr_family', 'gallery'] },
+    pr_reports: { name: 'Progress notes', acc: 'par', status: P, purpose: 'How each child is growing, shared with their own parents.', aspects: ['Notes from facilitators', 'Milestones', 'Conference notes'], doors: ['pr_family'] },
+    pr_plan: { name: 'Weekly plan', acc: 'fac', status: P, purpose: 'Facilitators plan the Primary week.', aspects: ['Themes', 'Materials', 'Who leads what'], doors: ['fa_home', 'pr_week'] },
+    pr_obs: { name: 'Observations', acc: 'fac', status: P, purpose: 'What each child is doing and needs, noted by facilitators.', aspects: ['Notes on each child', 'Support offered', 'Feeds the progress notes'], doors: ['fa_home', 'pr_reports'] },
 
-    s_home: { name: 'Risers home', hub: true, who: ['student', 'staff'], shows: ['t:Hello, Riser', 'tiles:Quest|Check-in|Schedule|Assessments'], doors: ['s_quest', 's_checkin', 's_schedule', 's_assess', 's_skill', 's_passion', 'home'] },
-    s_elem: { name: 'Elementary home', status: 'planned', hub: true, who: ['student', 'staff'], shows: ['t:Hello!', 'tiles:This week|Reading|Projects'], doors: ['home'], note: 'Once Elementary has its own things to show.' },
-    s_primary: { name: 'Primary', status: 'ghost', who: [], shows: ['t:No sign-in', 'tiles:Parents see it for them'], doors: ['p_home'], note: 'Primary children don’t sign in. Their parents see everything.' },
-    s_quest: { name: 'Quest board', who: ['student', 'staff'], shows: ['t:Our quest', 'board'], doors: ['s_home'] },
-    s_checkin: { name: 'Weekly check-in', who: ['student', 'staff'], shows: ['t:Weekly check-in', 'list:4'], doors: ['s_home'] },
-    s_schedule: { name: 'My schedule', who: ['student', 'staff'], shows: ['t:My week', 'table'], doors: ['s_home'] },
-    s_assess: { name: 'Assessments', who: ['student', 'staff'], shows: ['t:My papers', 'list:3', 'form:2:Submit'], doors: ['s_home'] },
-    s_skill: { name: 'Skill Check', who: ['student', 'staff'], shows: ['t:Skill Check', 'tiles:Maths|Language|Writing'], doors: ['s_home'] },
-    s_passion: { name: 'Passion Finder', who: ['student', 'staff'], shows: ['t:What do you love?', 'form:3:Send'], doors: ['s_home'] },
+    // Elementary
+    el_intro: { name: 'About Elementary', acc: 'pub', status: P, hub: true, purpose: 'Introduces the Elementary class to families thinking of joining.',
+      aspects: ['Age group', 'Why Elementary at LifeHub', 'The classroom and its rhythm', 'Our focus', 'Facilitators'], photos: 'Class picture', doors: ['classes', 'join'] },
+    el_family: { name: 'Elementary family home', acc: 'par', status: P, hub: true, purpose: 'Where an Elementary parent lands after signing in.',
+      aspects: ['Their child’s week at a glance', 'New notices', 'Latest class photos', 'Progress notes when ready'], doors: ['el_notices', 'el_week', 'el_gallery', 'el_reports', 'home'] },
+    el_home: { name: 'Elementary home', acc: 'stu', status: P, hub: true, purpose: 'The children’s own page, once there’s enough for them to use.', aspects: ['This week', 'Reading log', 'Projects'], doors: ['home'] },
+    el_notices: { name: 'Notices', acc: 'par', status: P, purpose: 'What Elementary families need to know this week.', aspects: ['Reminders and changes', 'Things to bring', 'Days out coming up'], doors: ['el_family'] },
+    el_week: { name: 'This week', acc: 'par', status: P, purpose: 'What the class is doing, day by day.', aspects: ['Lessons and projects', 'Special days', 'Home learning'], doors: ['el_family'] },
+    el_gallery: { name: 'Class photos', acc: 'par', status: P, purpose: 'Every photo of the class, for its families only.', aspects: ['Field trips', 'Class days', 'Events'], photos: 'Elementary class days', doors: ['el_family', 'gallery'] },
+    el_reports: { name: 'Progress notes', acc: 'par', status: P, purpose: 'How each child is doing, shared with their own parents.', aspects: ['Notes from facilitators', 'Skills and reading', 'Conference notes'], doors: ['el_family'] },
+    el_plan: { name: 'Weekly plan', acc: 'fac', status: P, purpose: 'Facilitators plan the Elementary week.', aspects: ['Lessons', 'Projects', 'Who leads what'], doors: ['fa_home', 'el_week'] },
+    el_track: { name: 'Tracking', acc: 'fac', status: P, purpose: 'Skills and assessments for each child.', aspects: ['Maths and language', 'Reading levels', 'Feeds the progress notes'], doors: ['fa_home', 'el_reports'] },
 
-    t_home: { name: 'Facilitators’ home', hub: true, who: ['staff'], shows: ['t:Good morning', 'card:Assessments today: 3 to score', 'tiles:Term 3|Skill Check|Reports|Risers|Parents|Admin'], doors: ['t_boards', 't_checkins', 't_schedules', 't_tracking', 't_obs', 't_assess', 't_forms', 't_people', 't_pins', 't_admin', 'home'] },
-    t_boards: { name: 'Quest boards', who: ['staff'], shows: ['t:Every team’s quest', 'board'], doors: ['t_home', 's_quest'] },
-    t_checkins: { name: 'Check-ins', who: ['staff'], shows: ['t:Weekly check-ins', 'table'], doors: ['t_home', 'p_checkin'] },
-    t_schedules: { name: 'Schedules', who: ['staff'], shows: ['t:Every Riser’s week', 'table'], doors: ['t_home', 's_schedule'] },
-    t_tracking: { name: 'Assessment tracking', who: ['staff'], shows: ['t:Assessment tracking', 'table'], doors: ['t_home', 't_obs'] },
-    t_obs: { name: 'Observations', who: ['staff'], shows: ['t:Observations', 'list:4'], doors: ['t_home', 't_tracking'] },
-    t_assess: { name: 'Assessments', who: ['staff'], shows: ['t:Papers and marking', 'list:3', 'form:1:Upload paper'], doors: ['t_home', 's_assess'] },
-    t_forms: { name: 'Parents’ forms', who: ['staff'], shows: ['t:Who has sent them', 'table'], doors: ['t_home', 'p_forms'] },
-    t_people: { name: 'Grades & reports', who: ['staff'], shows: ['t:Risers’ grades', 'list:4'], doors: ['t_home', 'p_reports'] },
-    t_pins: { name: 'Sign-in & PINs', who: ['staff'], shows: ['t:Sign-in & PINs', 'list:4'], doors: ['t_home', 'signin'] },
-    t_admin: { name: 'Admin', status: 'planned', who: ['staff'], shows: ['t:Fees and payments', 'table'], doors: ['t_home', 'p_fees'], note: 'Only those who handle fees.' },
+    // Risers
+    ri_intro: { name: 'About Risers', acc: 'pub', status: P, hub: true, purpose: 'Introduces the Risers class to families thinking of joining.',
+      aspects: ['Age group', 'Why Risers', 'The classroom and its rhythm', 'Our focus', 'Facilitators'], photos: 'Class picture', doors: ['classes', 'join'] },
+    ri_home: { name: 'Risers home', acc: 'stu', hub: true, purpose: 'Where a Riser lands after signing in.',
+      aspects: ['Their quest and team', 'This week’s check-in', 'Schedule and assessments', 'Skill Check'], doors: ['ri_quest', 'ri_checkin', 'ri_schedule', 'ri_assess', 'ri_skill', 'ri_passion', 'home'] },
+    ri_family: { name: 'Risers family home', acc: 'par', hub: true, purpose: 'Where a Risers parent lands after signing in.',
+      aspects: ['The weekly check-in to tick', 'Their child’s week and quest', 'Reports and conference notes', 'Forms to fill in'], doors: ['ri_p_checkin', 'ri_p_week', 'ri_p_quest', 'ri_p_reports', 'ri_p_notes', 'ri_p_forms', 'home'] },
+    ri_quest: { name: 'Quest board', acc: 'stu', purpose: 'The team’s quest: plan, build, share.', aspects: ['Jobs and who does them', 'Photos of the build', 'Look back at the end'], photos: 'Their build', doors: ['ri_home'] },
+    ri_checkin: { name: 'Weekly check-in', acc: 'stu', purpose: 'The Riser ticks their part of the week’s agreement.', aspects: ['This week’s goals', 'Their own ticks', 'What parents and staff said'], doors: ['ri_home'] },
+    ri_schedule: { name: 'My schedule', acc: 'stu', purpose: 'Their week, from the school timetable.', aspects: ['Day by day', 'Who leads each session'], doors: ['ri_home'] },
+    ri_assess: { name: 'Assessments', acc: 'stu', purpose: 'Papers to answer, marks and corrections.', aspects: ['Answer and submit', 'Marked paper and results', 'What I’ve learnt', 'Rework'], doors: ['ri_home'] },
+    ri_skill: { name: 'Skill Check', acc: 'stu', purpose: 'Short checks in maths, language and writing.', aspects: ['Start a check', 'Their reports'], doors: ['ri_home'] },
+    ri_passion: { name: 'Passion Finder', acc: 'stu', purpose: 'Helps each Riser find the one thing they love doing.', aspects: ['What they do when nobody tells them', 'Quick either/or choices', 'Their ONE thing'], doors: ['ri_home'] },
+    ri_p_checkin: { name: 'Check-in (parents)', acc: 'par', purpose: 'Parents tick their part of the week’s agreement.', aspects: ['This week’s goals', 'The parents’ ticks', 'Comments'], doors: ['ri_family'] },
+    ri_p_week: { name: 'Child’s week', acc: 'par', purpose: 'Their child’s schedule.', aspects: ['Day by day', 'Who leads each session'], doors: ['ri_family'] },
+    ri_p_quest: { name: 'Quest (view)', acc: 'par', purpose: 'Their child’s team quest, to look at.', aspects: ['What the team is making', 'Jobs and progress', 'Photos'], photos: 'The team’s build', doors: ['ri_family'] },
+    ri_p_reports: { name: 'Reports', acc: 'par', purpose: 'Their child’s Skill Check reports.', aspects: ['What to work on', 'Strengths', 'Mistakes to learn from'], doors: ['ri_family'] },
+    ri_p_notes: { name: 'Conference notes', acc: 'par', purpose: 'Notes from each term’s conference.', aspects: ['Term 1', 'Term 2', 'Agreements'], doors: ['ri_family'] },
+    ri_p_forms: { name: 'Parents’ forms', acc: 'par', purpose: 'Forms for Risers families.', aspects: ['Next year at LifeHub', '10th Boards: before we meet'], doors: ['ri_family', 'fa_forms'] },
+    ri_t_boards: { name: 'Quest boards', acc: 'fac', purpose: 'Every team’s quest board, and approvals.', aspects: ['All teams', 'Own quest ideas to OK'], doors: ['fa_home', 'ri_quest'] },
+    ri_t_checkins: { name: 'Check-ins', acc: 'fac', purpose: 'Which families ticked off their week.', aspects: ['Week by week', 'Parents, Risers, staff'], doors: ['fa_home', 'ri_p_checkin'] },
+    ri_t_schedules: { name: 'Schedules', acc: 'fac', purpose: 'Every Riser’s week.', aspects: ['From the timetable', 'Only staff can change them'], doors: ['fa_home', 'ri_schedule'] },
+    ri_t_tracking: { name: 'Assessment tracking', acc: 'fac', purpose: 'Each Riser’s assessments, times tables, spelling and workbooks.', aspects: ['Scores and feedback', 'Assessments today reminder'], doors: ['fa_home', 'ri_t_obs'] },
+    ri_t_obs: { name: 'Observations', acc: 'fac', purpose: 'Core skills observations and support.', aspects: ['What was seen', 'Support needed and offered', 'What happened'], doors: ['fa_home', 'ri_t_tracking'] },
+    ri_t_assess: { name: 'Assessments', acc: 'fac', purpose: 'Set papers, check marks, return them.', aspects: ['Upload a paper', 'Automatic marks to check', 'Return and rework'], doors: ['fa_home', 'ri_assess'] },
 
-    store: { name: 'Store room', status: 'locked', who: [], shows: ['lock'], doors: [], note: 'Every saved record. Nobody walks in: each floor fetches only what that person may see.' }
+    // Facilitators' office
+    fa_home: { name: 'Facilitators’ home', acc: 'fac', hub: true, purpose: 'Where a facilitator lands: today’s reminders and every class.',
+      aspects: ['Assessments today, to score', 'A way into each class floor', 'Skill Check and reports', 'Admin, for those who handle fees'],
+      doors: ['ri_t_boards', 'ri_t_tracking', 'pr_plan', 'el_plan', 'fa_pins', 'fa_forms', 'fa_reports', 'fa_admin', 'home'] },
+    fa_pins: { name: 'Sign-in & PINs', acc: 'fac', purpose: 'Set and clear PINs; see refused sign-ins.', aspects: ['Students’ and facilitators’ PINs', 'Clear a parent PIN', 'Device codes'], doors: ['fa_home', 'signin'] },
+    fa_forms: { name: 'Parents’ forms', acc: 'fac', purpose: 'Who has sent each parents’ form, and their answers.', aspects: ['The one link for parents', 'Sent or not yet, per family', 'Read the answers'], doors: ['fa_home', 'ri_p_forms'] },
+    fa_reports: { name: 'Reports & grades', acc: 'fac', purpose: 'Every student’s Skill Check reports and working grades.', aspects: ['Reports per student', 'Grades in maths, language, writing'], doors: ['fa_home', 'ri_p_reports'] },
+    fa_admin: { name: 'Admin', acc: 'fac', status: P, purpose: 'Fees, payments and reminders.', aspects: ['Fees owing', 'Recording payments', 'Reminder emails'], doors: ['fa_home'] },
+
+    store: { name: 'Store room', acc: 'lock', status: 'locked', purpose: 'Every saved record. Nobody walks in: each floor fetches only what that person may see.', aspects: [], doors: [] }
   };
 
   /* ---------- geometry ---------- */
@@ -247,10 +320,10 @@
   FLOORS.forEach(function (f) {
     var y = PAD;
     f.rows.forEach(function (r) {
-      var cols = r.items.reduce(function (n, it) { return n + it[1]; }, 0);
-      var x = PAD + (6 - cols) * (CW + G) / 2;
+      var x = PAD;
       r.items.forEach(function (it) {
         var w = it[1] * CW + (it[1] - 1) * G, rm = ROOMS[it[0]];
+        if (it[0] === '_') { x += w + G; return; }
         rm.id = it[0]; rm.floor = f.id; rm.x = x; rm.y = y; rm.w = w; rm.d = r.d;
         rm.status = rm.status || 'live';
         x += w + G;
@@ -259,6 +332,7 @@
     });
     f.D = y - RG + PAD;
   });
+  function eachRoom(f, fn) { f.rows.forEach(function (r) { r.items.forEach(function (it) { if (it[0] !== '_') fn(ROOMS[it[0]]); }); }); }
   function floorOf(id) { return FLOORS.filter(function (f) { return f.id === id; })[0]; }
   function hOf(rm, small) {
     // Tall: a home page, where you arrive. Low and long: a hall opening onto the rooms behind it.
@@ -325,22 +399,19 @@
     var W = stage.clientWidth, H = stage.clientHeight;
     var rx = 56 * Math.PI / 180, rz = 38 * Math.PI / 180;
     var html = '', scale, lift = 0;
-    var projW = FW * Math.cos(rz) + 230 * Math.sin(rz);
+    var projW = FW * Math.cos(rz) + 300 * Math.sin(rz);
     if (!view.floor) {
       // The whole building: floors stacked apart, rooms low, a name on each floor.
-      var GAP = 140, n = FLOORS.length;
-      var projH = (FW * Math.sin(rz) + 230 * Math.cos(rz)) * Math.cos(rx) + (n - 1) * GAP * Math.sin(rx) + 80;
+      var GAP = 130, n = FLOORS.length;
+      var projH = (FW * Math.sin(rz) + 300 * Math.cos(rz)) * Math.cos(rx) + (n - 1) * GAP * Math.sin(rx) + 80;
       scale = Math.min(W / (projW + 300), H / projH, 1);
       lift = -(n - 1) * GAP / 2;
       FLOORS.forEach(function (f, i) {
         var t = 'translateZ(' + (i * GAP) + 'px)';
         // Low room blocks standing on the floor's slab.
         var rooms = '';
-        f.rows.forEach(function (r) { r.items.forEach(function (it) {
-          var rm = ROOMS[it[0]];
-          rooms += block(rm.x, rm.y, rm.w, rm.d, hOf(rm, true), 'room ' + rm.status);
-        }); });
-        html += '<div class="floor pick t-' + f.tone + '" data-floor="' + f.id + '" style="--ft:' + t + ';transform:' + t + ';width:' + FW + 'px;height:' + f.D + 'px">' +
+        eachRoom(f, function (rm) { rooms += block(rm.x, rm.y, rm.w, rm.d, hOf(rm, true), 'room a-' + rm.acc + ' ' + rm.status); });
+        html += '<div class="floor pick" data-floor="' + f.id + '" style="--ft:' + t + ';transform:' + t + ';width:' + FW + 'px;height:' + f.D + 'px">' +
           block(0, 0, FW, f.D, SLAB, 'slab') +
           '<div style="position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(' + SLAB + 'px)">' + rooms + '</div>' +
           label(esc(f.name) + '<small>' + esc(f.sub) + '</small>', SLAB + 4, 'big', 'data-floor="' + f.id + '"', -14, 10, '-100%,-50%') +
@@ -352,14 +423,14 @@
       scale = Math.min(W / (projW + 80), H / (projH1 + 120), 1.1);
       var sel = view.room ? ROOMS[view.room] : null;
       var rooms = '';
-      f.rows.forEach(function (r) { r.items.forEach(function (it) {
-        var rm = ROOMS[it[0]], cls = 'room ' + rm.status;
+      eachRoom(f, function (rm) {
+        var cls = 'room a-' + rm.acc + ' ' + rm.status;
         if (sel) cls += rm.id === sel.id ? ' sel' : sel.doors.indexOf(rm.id) !== -1 ? ' door' : ' dim';
         var h = hOf(rm);
         rooms += block(rm.x, rm.y, rm.w, rm.d, h, cls, 'data-room="' + rm.id + '" role="button" aria-label="' + esc(rm.name) + '"',
           label(esc(rm.name), h + (sel && rm.id === sel.id ? 8 : 4), sel && rm.id === sel.id ? 'sel' : ''));
-      }); });
-      html = '<div class="floor t-' + f.tone + '" style="width:' + FW + 'px;height:' + f.D + 'px">' +
+      });
+      html = '<div class="floor" style="width:' + FW + 'px;height:' + f.D + 'px">' +
         block(0, 0, FW, f.D, SLAB, 'slab') +
         '<div style="position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(' + SLAB + 'px)">' + rooms + '</div></div>';
     }
@@ -377,80 +448,63 @@
     }
   }
 
-  function whoHtml(list) {
-    if (list.indexOf('anyone') !== -1) return '<div class="who"><span class="on all">Everyone: students, parents, facilitators and visitors. No sign-in.</span></div>';
+  function whoHtml(acc) {
+    var list = ACC[acc].who;
+    if (acc === 'pub') return '<div class="who"><span class="on all">Everyone: ' + ACC.pub.long + '</span></div>';
+    if (acc === 'lock') return '<div class="who"><span class="all">Nobody walks in.</span></div>';
     return '<div class="who">' + ['student', 'parent', 'staff'].map(function (k) {
-      return '<span class="' + (list.indexOf(k) !== -1 ? 'on' : '') + '">' + WHO[k][0] + '</span>';
+      return '<span class="' + (list.indexOf(k) !== -1 ? 'on' : '') + '">' + WHO[k] + '</span>';
     }).join('') + '</div>';
   }
   function statusPill(s) {
     return s === 'live' ? '<span class="pill live">Live today</span>' : s === 'planned' ? '<span class="pill planned">Planned</span>'
       : s === 'ghost' ? '<span class="pill">No sign-in</span>' : '<span class="pill">Locked</span>';
   }
-  function preview(shows) {
-    return '<div class="pv"><div class="bar"><i></i><i></i><i></i></div>' + shows.map(function (s) {
-      var p = s.split(':'), k = p[0], a = p[1] || '', b = p[2] || '';
-      if (k === 't') return '<div class="t">' + esc(a) + '</div>';
-      if (k === 'hero') return '<div class="hero">' + esc(a) + '</div>';
-      if (k === 'tiles') { var t = a.split('|'); return '<div class="tiles" style="grid-template-columns:repeat(' + Math.min(t.length, 3) + ',1fr)">' + t.map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') + '</div>'; }
-      if (k === 'list') return '<div class="lst">' + new Array(+a + 1).join('<div></div>') + '</div>';
-      if (k === 'pic') return '<div class="pic">' + esc(a) + '</div>';
-      if (k === 'lh') return '<div class="lh">' + esc(a) + '</div>';
-      if (k === 'photos') return '<div class="ph">' + new Array(+a + 1).join('<div></div>') + '</div>';
-      if (k === 'chips') return '<div class="chips">' + a.split('|').map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') + '</div>';
-      if (k === 'form') return '<div class="fm">' + new Array(+a + 1).join('<div></div>') + '<b>' + esc(b) + '</b></div>';
-      if (k === 'table') return '<div class="tb">' + new Array(21).join('<div></div>') + '</div>';
-      if (k === 'board') return '<div class="bd"><div></div><div></div><div></div></div>';
-      if (k === 'card') return '<div class="cd">' + esc(a) + '</div>';
-      if (k === 'pin') return '<div class="pin"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
-      if (k === 'map') return '<div class="map"></div>';
-      if (k === 'lock') return '<div class="lock">Locked</div>';
-      return '';
-    }).join('') + '</div>';
-  }
+  function accPill(acc) { return '<span class="pill fl a-' + acc + '">' + ACC[acc].name + '</span>'; }
+  var KEY = '<div class="sub">How to read it</div><div class="key">' +
+    '<div><i class="k-hub"></i><span><b>Home page</b>Where you arrive. Wide and tall.</span></div>' +
+    '<div><i class="k-room"></i><span><b>Page</b>A page a home page leads to. All one size.</span></div>' +
+    '<div><i class="k-hall"></i><span><b>Hall</b>Only opens onto the rooms behind it.</span></div></div>' +
+    '<div class="legend">' + ['pub', 'par', 'stu', 'fac'].map(function (a) { return '<span class="a-' + a + '"><i class="ac"></i>' + ACC[a].name + '</span>'; }).join('') + '</div>' +
+    '<div class="legend" style="border:0;padding-top:0;margin-top:8px"><span><i class="lv"></i>Live today</span><span><i class="pl"></i>Planned</span><span><i class="gh"></i>No sign-in</span></div>';
 
   function drawPanel() {
     var h = '';
     if (!view.floor) {
       h = '<h2>LifeHub</h2>' +
-        '<p class="note" style="margin-top:6px">Each floor is who it’s for. Each room is a page. Tap a floor to walk in.</p>' +
+        '<p class="note" style="margin-top:6px">Each floor is a part of LifeHub. Each room is a page, coloured by who can open it. Tap a floor to walk in.</p>' +
         '<div class="sub">Floors</div><div class="flist">' + FLOORS.slice().reverse().map(function (f) {
-          return '<button type="button" class="t-' + f.tone + '" data-floor="' + f.id + '"><span class="sw"></span><span>' + esc(f.name) + '<small>' + esc(f.sub) + '</small></span><em>' +
-            (f.who.length ? whoText(f.who) : 'Locked') + '</em></button>';
-        }).join('') + '</div>' +
-        '<div class="sub">How to read the sizes</div><div class="key">' +
-          '<div><i class="k-hub"></i><span><b>Home page</b>Where you arrive on that floor. Wide and tall.</span></div>' +
-          '<div><i class="k-room"></i><span><b>Page</b>One page a home page leads to. All the same size.</span></div>' +
-          '<div><i class="k-hall"></i><span><b>Hall</b>A page that only opens onto the rooms behind it, as wide as they are.</span></div></div>' +
-        '<div class="legend"><span><i></i>Live today</span><span><i class="pl"></i>Planned</span><span><i class="gh"></i>No sign-in</span></div>';
+          return '<button type="button" data-floor="' + f.id + '"><span>' + esc(f.name) + '<small>' + esc(f.sub) + '</small></span><em>' + countOf(f) + '</em></button>';
+        }).join('') + '</div>' + KEY;
     } else if (!view.room) {
-      var f = floorOf(view.floor), list = [];
-      f.rows.forEach(function (r) { r.items.forEach(function (it) { list.push(ROOMS[it[0]]); }); });
-      h = '<h2>' + esc(f.name) + '</h2><div class="row t-' + f.tone + '"><span class="pill fl">' + esc(f.sub) + '</span></div>' +
-        (f.who.length ? whoHtml(f.who) : '') +
-        '<div class="sub">Rooms on this floor</div><div class="doors">' + list.map(function (rm) {
-          return '<button type="button" data-room="' + rm.id + '" class="t-' + f.tone + '"><span class="sw"></span>' + esc(rm.name) + (rm.status !== 'live' ? '<em>' + (rm.status === 'planned' ? 'Planned' : rm.status === 'ghost' ? 'No sign-in' : 'Locked') + '</em>' : '') + '</button>';
+      var f = floorOf(view.floor), by = {};
+      eachRoom(f, function (rm) { (by[rm.acc] = by[rm.acc] || []).push(rm); });
+      h = '<h2>' + esc(f.name) + '</h2><p class="lead">' + esc(f.purpose) + '</p>' +
+        '<div class="sub">Who can enter</div><div class="vis">' + ['pub', 'par', 'stu', 'fac', 'lock'].filter(function (a) { return by[a]; }).map(function (a) {
+          return '<div class="a-' + a + '"><i class="ac"></i><span><b>' + ACC[a].name + '</b>' + ACC[a].long + '</span><em>' + by[a].length + (by[a].length === 1 ? ' room' : ' rooms') + '</em></div>';
         }).join('') + '</div>' +
-        '<div class="sub">How to read the sizes</div><div class="key">' +
-          '<div><i class="k-hub"></i><span><b>Home page</b>Where you arrive on that floor. Wide and tall.</span></div>' +
-          '<div><i class="k-room"></i><span><b>Page</b>One page a home page leads to. All the same size.</span></div>' +
-          '<div><i class="k-hall"></i><span><b>Hall</b>A page that only opens onto the rooms behind it, as wide as they are.</span></div></div>' +
-        '<div class="legend"><span><i></i>Live today</span><span><i class="pl"></i>Planned</span><span><i class="gh"></i>No sign-in</span></div>';
+        '<div class="sub">Rooms</div><div class="doors">' + ['pub', 'par', 'stu', 'fac', 'lock'].filter(function (a) { return by[a]; }).map(function (a) {
+          return by[a].map(function (rm) {
+            return '<button type="button" data-room="' + rm.id + '" class="a-' + rm.acc + '"><span class="sw"></span>' + esc(rm.name) + (rm.status !== 'live' ? '<em>' + (rm.status === 'planned' ? 'Planned' : rm.status === 'ghost' ? 'No sign-in' : 'Locked') + '</em>' : '') + '</button>';
+          }).join('');
+        }).join('') + '</div>' + KEY;
     } else {
       var rm = ROOMS[view.room], fl = floorOf(rm.floor);
       h = '<h2>' + esc(rm.name) + '</h2>' +
-        '<div class="row t-' + fl.tone + '"><span class="pill fl">' + esc(fl.name) + '</span>' + statusPill(rm.status) + '</div>' +
-        '<div class="sub">What it shows</div>' + preview(rm.shows) +
-        '<div class="sub">Who can open it</div>' + whoHtml(rm.who).replace('class="who"', 'class="who" style="margin-top:0"') +
+        '<div class="row"><span class="pill">' + esc(fl.name) + '</span>' + accPill(rm.acc) + statusPill(rm.status) + '</div>' +
+        '<p class="lead">' + esc(rm.purpose) + '</p>' +
+        (rm.aspects.length ? '<div class="sub">What it covers</div><ul class="asp">' + rm.aspects.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
+        (rm.photos ? '<div class="sub">Photos</div><div class="photos">' + new Array(rm.hub || rm.photos === 'Class picture' ? 2 : 7).join('<div></div>') + '</div><p class="cap">' + esc(rm.photos) + '</p>' : '') +
+        '<div class="sub">Who can open it</div>' + whoHtml(rm.acc) +
         (rm.doors.length ? '<div class="sub">Where it leads</div><div class="doors">' + rm.doors.map(function (id) {
           var t = ROOMS[id], tf = floorOf(t.floor), same = t.floor === rm.floor;
-          return '<button type="button" data-room="' + id + '" class="t-' + tf.tone + '"><span class="sw"></span>' + esc(t.name) +
+          return '<button type="button" data-room="' + id + '" class="a-' + t.acc + '"><span class="sw"></span>' + esc(t.name) +
             '<em>' + (same ? 'this floor' : (FLOORS.indexOf(tf) > FLOORS.indexOf(fl) ? '↑ ' : '↓ ') + esc(tf.name)) + '</em></button>';
-        }).join('') + '</div>' : '') +
-        (rm.note ? '<p class="note">' + esc(rm.note) + '</p>' : '');
+        }).join('') + '</div>' : '');
     }
     panel.innerHTML = h;
   }
+  function countOf(f) { var n = 0; eachRoom(f, function () { n++; }); return f.id === 'store' ? 'Locked' : n + ' rooms'; }
 
   function drawCrumbs() {
     var parts = ['<button type="button" data-go="building">LifeHub</button>'];
