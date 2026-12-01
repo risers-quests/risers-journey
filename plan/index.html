@@ -265,6 +265,15 @@
   .wk-path li.now { background: rgba(255,255,255,.1); color: #fff; }
   .wk-path li.now b { font-weight: 700; }
   .wk-path li:hover { background: rgba(255,255,255,.07); }
+  .wk-mode { display: flex; gap: 2px; background: rgba(255,255,255,.08); border-radius: 99px; padding: 3px; margin-bottom: 12px; }
+  .wk-mode button { flex: 1; font: 600 .8rem 'Inter', sans-serif; border: 0; background: none; color: rgba(255,255,255,.7); padding: 7px 10px; border-radius: 99px; cursor: pointer; }
+  .wk-mode button.on { background: #f5efe6; color: #2b2420; }
+  .wk-item { border: 1px solid var(--ink); border-radius: 12px; padding: 12px; display: grid; gap: 4px; }
+  .wk-item b { font-weight: 600; font-size: .92rem; }
+  .wk-item small { font-size: .76rem; color: var(--ink3); }
+  .wk-item div { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .wk-item button { font: 600 .78rem 'Inter', sans-serif; border-radius: 99px; padding: 7px 12px; cursor: pointer; border: 1px solid var(--line2); background: var(--card); color: var(--ink); }
+  .wk-item button:first-child { background: var(--ink); border-color: var(--ink); color: #fff; }
   .wk-start { border-color: var(--ink) !important; }
   .wk-start em { color: var(--ink) !important; font-weight: 600 !important; }
   .hint { position: relative; outline: 2.5px solid #d9a441 !important; outline-offset: 3px; border-radius: 10px; animation: hint 1.4s ease-in-out infinite; }
@@ -1006,16 +1015,18 @@
     var w = curWalk(); if (!w) return '';
     var s = w.steps[walk.i], on = s.room === view.room;
     var floorName = function (r) { return floorOf(ROOMS[r].floor).name; };
-    return '<div class="walk">' + '<p class="wk-eb">Walk-through · step ' + (walk.i + 1) + ' of ' + w.steps.length + '</p>' +
+    return '<div class="walk">' +
+      '<div class="wk-mode"><button type="button" data-walkgo="anim" class="' + (walk.anim ? 'on' : '') + '">Walk</button><button type="button" data-walkgo="page" class="' + (walk.anim ? '' : 'on') + '">Pages</button></div>' +
+      '<p class="wk-eb">Walk-through · step ' + (walk.i + 1) + ' of ' + w.steps.length + '</p>' +
       '<h3>' + esc(w.title) + '</h3>' +
       (on ? '<p class="wk-t">' + esc(s.text) + '</p>' : '<p class="wk-t">You’ve stepped off the walk-through.</p>') +
       (walk.anim ? '<div class="wk-b"><button type="button" class="pri" data-walkgo="play">' + (walk.playing ? '❚❚ Pause' : walk.i >= w.steps.length - 1 ? '↺ Play again' : '▶ Play') + '</button>' +
         '<button type="button" data-walkgo="-1"' + (walk.i ? '' : ' disabled') + '>←</button><button type="button" data-walkgo="1"' + (walk.i < w.steps.length - 1 ? '' : ' disabled') + '>→</button>' +
-        '<button type="button" data-walkgo="page">Open this page</button><button type="button" data-walkgo="stop">Stop</button></div>' :
+        '<button type="button" data-walkgo="stop">Stop</button></div>' :
       '<div class="wk-b">' + (on ? '<button type="button" data-walkgo="-1"' + (walk.i ? '' : ' disabled') + '>← Back</button>' +
         (walk.i < w.steps.length - 1 ? '<button type="button" class="pri" data-walkgo="1">Next →</button>' : '<button type="button" class="pri" data-walkgo="stop">Finish</button>')
         : '<button type="button" class="pri" data-walkgo="0">Back to step ' + (walk.i + 1) + '</button>') +
-        '<button type="button" data-walkgo="anim">▶ Watch it walk</button><button type="button" data-walkgo="stop">Stop</button></div>') +
+        '<button type="button" data-walkgo="stop">Stop</button></div>') +
       '<ol class="wk-path">' + w.steps.map(function (st, i) {
         return '<li class="' + (i < walk.i ? 'done' : i === walk.i ? 'now' : '') + '" data-walkstep="' + i + '"><b>' + esc(ROOMS[st.room].name) + (st.view ? ' <small>as ' + vn(st.view).toLowerCase() + '</small>' : '') + '</b><span>' + esc(floorName(st.room)) + '</span></li>';
       }).join('') + '</ol></div>';
@@ -1362,7 +1373,8 @@
       h = '<h2>' + esc(B.name) + '</h2>' +
         '<p class="note" style="margin-top:6px">' + esc(B.intro) + '</p>' +
         (WALKS.some(function (w) { return w.bld === B.id; }) && !walk ? '<div class="sub">Walk-throughs</div><div class="flist">' + WALKS.filter(function (w) { return w.bld === B.id; }).map(function (w) {
-          return '<button type="button" data-walk="' + w.id + '" class="wk-start"><span>' + esc(w.title) + '<small>' + esc(w.sub) + '</small></span><em>' + w.steps.length + ' steps ▶</em></button>';
+          return '<div class="wk-item"><b>' + esc(w.title) + '</b><small>' + esc(w.sub) + ' · ' + w.steps.length + ' steps</small>' +
+            '<div><button type="button" data-walk="' + w.id + '" data-mode="anim">▶ Watch it walk</button><button type="button" data-walk="' + w.id + '" data-mode="page">Step through the pages</button></div></div>';
         }).join('') + '</div>' : '') +
         '<div class="sub">Floors</div><div class="flist">' + FLOORS.filter(function (f) { return f.bld === B.id; }).reverse().map(function (f) {
           return '<button type="button" data-floor="' + f.id + '"><span>' + esc(f.name) + '<small>' + esc(f.sub) + '</small></span><em>' + countOf(f) + '</em></button>';
@@ -1424,7 +1436,11 @@
     if (vb && view.room) { sampleView[view.room] = vb.dataset.view; var y = stage.firstChild ? stage.firstChild.scrollTop : 0; stage.innerHTML = SAMPLES[view.room](); stage.firstChild.scrollTop = y; setBar(); hintNext(); return; }
     var wb = e.target.closest('[data-walk],[data-walkgo],[data-walkstep]');
     if (wb) {
-      if (wb.dataset.walk) { stopAnim(); walk = { id: wb.dataset.walk, i: 0, anim: true, playing: true }; trail = []; lastKey = ''; draw(); schedule(); return; }
+      if (wb.dataset.walk) {
+        stopAnim(); trail = [];
+        if (wb.dataset.mode === 'page') { walk = { id: wb.dataset.walk, i: 0, anim: false, playing: false }; showStep(); return; }
+        walk = { id: wb.dataset.walk, i: 0, anim: true, playing: true }; lastKey = ''; draw(); schedule(); return;
+      }
       if (wb.dataset.walkstep) { if (walk.anim) { animStep(+wb.dataset.walkstep); return; } walk.i = +wb.dataset.walkstep; showStep(); return; }
       var g = wb.dataset.walkgo;
       if (g === 'stop') { stopAnim(); walk = null; lastKey = ''; draw(); return; }
@@ -1432,8 +1448,8 @@
         if (walk.i >= curWalk().steps.length - 1) { walk.playing = true; animStep(0); drawPanel(); return; }
         walk.playing = !walk.playing; drawPanel(); if (walk.playing) animStep(walk.i + 1); else stopAnim(); return;
       }
-      if (g === 'page') { stopAnim(); walk.anim = false; walk.playing = false; showStep(); return; }
-      if (g === 'anim') { walk.anim = true; walk.playing = false; lastKey = ''; draw(); return; }
+      if (g === 'page') { if (!walk.anim) return; stopAnim(); walk.anim = false; walk.playing = false; showStep(); return; }
+      if (g === 'anim') { if (walk.anim) return; walk.anim = true; walk.playing = false; lastKey = ''; draw(); return; }
       if (walk.anim) { walk.playing = false; stopAnim(); animStep(walk.i + (+g)); drawPanel(); return; }
       walk.i = Math.max(0, Math.min(curWalk().steps.length - 1, walk.i + (+g))); showStep(); return;
     }
