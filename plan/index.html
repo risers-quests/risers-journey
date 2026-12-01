@@ -4,137 +4,148 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="noindex" />
-<title>LifeHub Building</title>
+<title>LifeHub Website Map</title>
 <link rel="icon" href="../assets/lifehub-mark.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/lifehub.css" />
 <!-- The LifeHub website drawn as a building (open to anyone, like /parents;
      no names, data or security details). Each floor is who it's for, each
      room a page: click a floor to go in, a room to see what it shows and
      where its doors lead, Back to come out. Everything is in ROOMS and
      FLOORS below. -->
 <style>
-  :root { --rx: 56deg; --rz: -38deg; }
+  /* Warm architectural model: ivory ground, olive / clay / honey / walnut floors, hairlines, one ink colour. */
+  :root {
+    --rx: 56deg; --rz: -38deg;
+    --bg: #f6f0e7; --bg2: #ece2d3; --card: #fffdf9; --line: #e9e0d2; --line2: #d9ccb9;
+    --ink: #2b2420; --ink2: #6b5f56; --ink3: #9a8e83; --mark: #2b2420; --gold: #b4823f; --soft: #f7f0e6;
+  }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
-  body { background: radial-gradient(1200px 600px at 30% 0%, #ffffff 0%, var(--paper) 55%, #eef3e8 100%); color: var(--ink); font-family: var(--font-body); min-height: 100vh; }
-  .app { max-width: 1240px; margin: 0 auto; padding: 14px 16px 28px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto 1fr; gap: 12px 18px; min-height: 100vh; }
-  header { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  header img { height: 36px; }
-  .back { font: 600 .92rem var(--font-body); border: 1.5px solid var(--border); background: var(--card); color: var(--ink); border-radius: 99px; padding: 8px 14px; cursor: pointer; }
-  .back:disabled { opacity: .4; cursor: default; }
-  .back:not(:disabled):hover { border-color: var(--accent); color: var(--accent); }
-  .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: .92rem; min-width: 0; }
-  .crumbs button { font: 600 .92rem var(--font-body); background: none; border: 0; padding: 4px 6px; border-radius: 8px; color: var(--accent); cursor: pointer; }
-  .crumbs button:hover { background: var(--accent-soft); }
-  .crumbs span.sep { color: var(--ink-faint); }
-  .crumbs b { font-weight: 600; padding: 4px 6px; }
+  body { background: linear-gradient(180deg, #fcf9f4 0%, var(--bg) 45%, var(--bg2) 100%); color: var(--ink); font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+  .app { max-width: 1240px; margin: 0 auto; padding: 18px 16px 32px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto 1fr; gap: 14px 22px; min-height: 100vh; }
+  header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  header img { height: 32px; }
+  .back { font: 500 .88rem 'Inter', sans-serif; border: 1px solid var(--line2); background: var(--card); color: var(--ink); border-radius: 99px; padding: 7px 14px; cursor: pointer; transition: border-color .2s; }
+  .back:disabled { opacity: .35; cursor: default; }
+  .back:not(:disabled):hover { border-color: var(--ink); }
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; font-size: .88rem; min-width: 0; }
+  .crumbs button { font: 500 .88rem 'Inter', sans-serif; background: none; border: 0; padding: 4px 6px; border-radius: 6px; color: var(--ink2); cursor: pointer; }
+  .crumbs button:hover { color: var(--ink); background: var(--soft); }
+  .crumbs span.sep { color: var(--ink3); }
+  .crumbs b { font-weight: 600; padding: 4px 6px; color: var(--ink); }
 
-  .stage { position: relative; min-height: 520px; overflow: hidden; border-radius: 22px; touch-action: manipulation; }
-  .zoom { position: absolute; inset: 0; perspective: 2400px; perspective-origin: 50% 40%; animation: zin .55s cubic-bezier(.2,.8,.2,1); }
-  @keyframes zin { from { opacity: 0; transform: scale(.92) translateY(14px); } to { opacity: 1; transform: none; } }
+  .stage { position: sticky; top: 12px; align-self: start; height: calc(100vh - 110px); min-height: 480px; overflow: hidden; touch-action: manipulation; }
+  .zoom { position: absolute; inset: 0; perspective: 2400px; perspective-origin: 50% 40%; animation: zin .6s cubic-bezier(.2,.8,.2,1); }
+  @keyframes zin { from { opacity: 0; transform: scale(.95) translateY(10px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { .zoom { animation: none; } .floor, .blk { transition: none !important; } }
   .building { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
   .floor { position: absolute; left: 0; top: 0; transform-style: preserve-3d; transition: transform .35s ease; }
   .floor.pick { cursor: pointer; }
-  .floor.pick:hover { transform: var(--ft) translateZ(14px) !important; }
+  .floor.pick:hover { transform: var(--ft) translateZ(12px) !important; }
   .blk { position: absolute; transform-style: preserve-3d; transition: transform .3s ease; }
   .f { position: absolute; left: 0; top: 0; }
   .f.s, .f.n { transform-origin: top; transform: rotateX(90deg); }
   .f.e, .f.w { transform-origin: left; transform: rotateY(-90deg); }
-  .blk .top { inset: 0; background: var(--c); border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
-  .blk .s { background: var(--cs); } .blk .n { background: var(--cs); }
-  .blk .e { background: var(--ce); } .blk .w { background: var(--ce); }
+  .blk .top { inset: 0; background: var(--c); border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.55); }
+  .blk .s, .blk .n { background: var(--cs); }
+  .blk .e, .blk .w { background: var(--ce); }
   .room { cursor: pointer; }
-  .room:hover .top { filter: brightness(1.08); }
-  .room.planned .top { background: color-mix(in srgb, var(--c) 40%, #fff); outline: 2px dashed var(--ce); outline-offset: -2px; }
-  .room.planned .s, .room.planned .n, .room.planned .e, .room.planned .w { opacity: .45; }
-  .room.ghost .top { background: transparent; outline: 2px dashed var(--ce); outline-offset: -2px; }
-  .room.locked .top { background: repeating-linear-gradient(45deg, var(--c) 0 8px, var(--cs) 8px 16px); }
-  .room.sel { transform: translateZ(16px); }
-  .room.sel .top { box-shadow: inset 0 0 0 3px #fff, 0 0 0 3px var(--ink); }
-  .room.door .top { box-shadow: inset 0 0 0 3px #fff, 0 0 0 3px #e3a21a; }
-  .room.dim .f { opacity: .3; }
-  .slab .top { background: var(--sl); box-shadow: 0 0 0 1px rgba(30,42,51,.06); border-radius: 6px; }
+  .room:hover .top { background: var(--ch); }
+  .room.planned .top { background: rgba(255,255,255,.55); outline: 1px dashed var(--ce); outline-offset: -1px; }
+  .room.planned .s, .room.planned .n, .room.planned .e, .room.planned .w { opacity: .35; }
+  .room.ghost .top { background: transparent; outline: 1px dashed var(--ce); outline-offset: -1px; }
+  .room.locked .top { background: repeating-linear-gradient(45deg, var(--c) 0 6px, var(--cs) 6px 7px); }
+  .room.sel { transform: translateZ(14px); }
+  .room.sel .top { background: #fff; box-shadow: 0 0 0 2px var(--mark); }
+  .room.door .top { box-shadow: 0 0 0 2px var(--gold); }
+  .room.dim .f { opacity: .28; }
+  .slab .top { background: var(--sl); box-shadow: 0 0 0 1px rgba(34,40,45,.05); border-radius: 4px; }
   .slab .s, .slab .n { background: var(--sls); } .slab .e, .slab .w { background: var(--sle); }
 
   .lbl { position: absolute; left: 50%; top: 50%; transform-origin: 0 0; width: max-content; max-width: 150px; pointer-events: none; text-align: center;
-         font: 600 12px/1.15 var(--font-body); color: var(--ink); background: rgba(255,255,255,.92); padding: 4px 8px; border-radius: 8px; box-shadow: 0 2px 8px rgba(30,42,51,.12); }
-  .lbl.big { font: 600 15px/1.2 var(--font-head); padding: 7px 12px; max-width: 220px; pointer-events: auto; cursor: pointer; }
-  .lbl.big small { display: block; font: 500 11.5px var(--font-body); color: var(--ink-soft); margin-top: 1px; }
-  .lbl.sel { background: var(--ink); color: #fff; }
+         font: 500 11.5px/1.2 'Inter', sans-serif; letter-spacing: .01em; color: var(--ink); background: rgba(255,255,255,.94); padding: 4px 9px; border-radius: 99px; border: 1px solid var(--line); box-shadow: 0 1px 6px rgba(34,40,45,.06); }
+  .lbl.big { font: 500 14px/1.2 'Poppins', 'Inter', sans-serif; text-align: left; padding: 7px 14px; border-radius: 10px; max-width: 220px; pointer-events: auto; cursor: pointer; }
+  .lbl.big small { display: block; font: 400 11px 'Inter', sans-serif; color: var(--ink3); margin-top: 1px; letter-spacing: .02em; }
+  .lbl.sel { background: var(--ink); border-color: var(--ink); color: #fff; }
 
-  /* tones: top, south/north side, east/west side, slab */
-  .t-green  { --c:#c6e59a; --cs:#a5cf6b; --ce:#86b44c; --sl:#eaf4dc; --sls:#d3e6bb; --sle:#bfd8a0; --sw:#8fc63f; }
-  .t-violet { --c:#cfc7f2; --cs:#ad9fe5; --ce:#8c7dd2; --sl:#eeebfb; --sls:#dad4f5; --sle:#c6bdee; --sw:#8c7dd2; }
-  .t-amber  { --c:#f6d590; --cs:#ecbb56; --ce:#d49e33; --sl:#fcf2dc; --sls:#f3e1b6; --sle:#ead094; --sw:#e0a93c; }
-  .t-slate  { --c:#c2d0da; --cs:#9cb2c2; --ce:#7c95a8; --sl:#e9eff3; --sls:#d4dee5; --sle:#bfcdd7; --sw:#607a8e; }
-  .t-store  { --c:#d4d8db; --cs:#b6bcc1; --ce:#9aa1a7; --sl:#e6e8ea; --sls:#d3d7da; --sle:#c2c7cb; --sw:#9aa1a7; }
+  /* floor tones: top, top on hover, south/north side, east/west side, slab top/sides, swatch */
+  .t-green  { --c:#dcd8b0; --ch:#e8e5c8; --cs:#c3bd8b; --ce:#a8a06c; --sl:#f2efdf; --sls:#e3dfc6; --sle:#d3ceaf; --sw:#8f8850; }
+  .t-violet { --c:#ebc7b6; --ch:#f3d8cb; --cs:#d9a68f; --ce:#c38a71; --sl:#f9ece5; --sls:#efd7cb; --sle:#e5c6b7; --sw:#b4765d; }
+  .t-amber  { --c:#f0d39b; --ch:#f6e1b8; --cs:#e1b76a; --ce:#c99b4c; --sl:#fbf1dd; --sls:#f2e0bd; --sle:#e9d0a2; --sw:#c39046; }
+  .t-slate  { --c:#d8c3ad; --ch:#e4d3c1; --cs:#bfa286; --ce:#a5876a; --sl:#f4ece3; --sls:#e7d9ca; --sle:#dac7b4; --sw:#8a6b4f; }
+  .t-store  { --c:#ddd5ca; --ch:#e7e0d7; --cs:#c6bbad; --ce:#aea294; --sl:#f0ebe4; --sls:#e3dcd2; --sle:#d6cec2; --sw:#988c7d; }
 
   /* panel */
-  aside { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 18px; box-shadow: var(--shadow-sm); align-self: start; min-width: 0; }
-  aside h2 { font: 600 1.25rem/1.2 var(--font-head); margin: 0; text-wrap: balance; }
+  aside { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px; box-shadow: 0 1px 2px rgba(34,40,45,.03), 0 10px 30px rgba(34,40,45,.05); align-self: start; min-width: 0; }
+  aside h2 { font: 500 1.35rem/1.2 'Poppins', 'Inter', sans-serif; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
   .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0 0; }
-  .pill { font-size: .74rem; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: #eef1f4; color: var(--ink-soft); }
-  .pill.live { background: var(--good-soft); color: var(--good); }
-  .pill.planned { background: var(--warn-soft); color: var(--warn); }
-  .pill.fl { color: #fff; background: var(--sw); }
-  .who { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 14px; }
-  .who span { text-align: center; font-size: .72rem; font-weight: 700; padding: 8px 2px 6px; border-radius: 10px; background: var(--paper-soft); color: var(--ink-faint); }
-  .who span i { display: block; font-style: normal; font-size: 1.1rem; margin-bottom: 2px; filter: grayscale(1); opacity: .45; }
-  .who span.on { background: var(--accent-soft); color: var(--accent); }
-  .who span.on i { filter: none; opacity: 1; }
-  .sub { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); margin: 18px 0 8px; }
-  .doors { display: grid; gap: 6px; }
-  .doors button, .flist button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font: 600 .92rem var(--font-body); color: var(--ink); background: var(--paper); border: 1.5px solid var(--border); border-radius: 12px; padding: 9px 12px; cursor: pointer; }
-  .doors button:hover, .flist button:hover { border-color: var(--accent); }
-  .doors button em, .flist button em { font-style: normal; font-weight: 500; font-size: .78rem; color: var(--ink-soft); margin-left: auto; white-space: nowrap; }
-  .sw { width: 14px; height: 14px; border-radius: 4px; flex: none; background: var(--sw); }
-  .flist { display: grid; gap: 6px; }
-  .flist button small { display: block; font-weight: 500; font-size: .78rem; color: var(--ink-soft); }
-  .note { margin: 14px 0 0; font-size: .88rem; color: var(--ink-soft); line-height: 1.45; }
-  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; font-size: .8rem; color: var(--ink-soft); }
-  .legend i { display: inline-block; width: 16px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; background: #c6e59a; }
-  .legend i.pl { background: #eef6e2; outline: 2px dashed #86b44c; outline-offset: -2px; }
-  .legend i.gh { background: transparent; outline: 2px dashed #86b44c; outline-offset: -2px; }
+  .pill { font-size: .72rem; font-weight: 500; padding: 3px 10px; border-radius: 99px; background: var(--soft); color: var(--ink2); border: 1px solid var(--line); }
+  .pill.live::before, .pill.planned::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: #7d8a4a; }
+  .pill.planned::before { background: var(--gold); }
+  .pill.fl::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: 0; background: var(--sw); }
+  .who { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 16px; }
+  .who span { text-align: center; font-size: .74rem; font-weight: 500; padding: 9px 2px; border-radius: 10px; border: 1px dashed var(--line2); color: var(--ink3); }
+  .who span.on { border: 1px solid var(--ink); color: var(--ink); background: var(--soft); }
+  .sub { font-size: .68rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink3); margin: 22px 0 9px; }
+  .doors, .flist { display: grid; gap: 6px; }
+  .doors button, .flist button { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; font: 500 .9rem 'Inter', sans-serif; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; transition: border-color .2s, background .2s; }
+  .doors button:hover, .flist button:hover { border-color: var(--ink); background: var(--soft); }
+  .doors button em, .flist button em { font-style: normal; font-weight: 400; font-size: .76rem; color: var(--ink3); margin-left: auto; white-space: nowrap; }
+  .sw { width: 10px; height: 10px; border-radius: 2px; flex: none; background: var(--sw); }
+  .flist button small { display: block; font-weight: 400; font-size: .76rem; color: var(--ink3); }
+  .note { margin: 16px 0 0; font-size: .86rem; color: var(--ink2); line-height: 1.5; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: .76rem; color: var(--ink2); }
+  .legend i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; background: #d3ceaf; }
+  .legend i.pl { background: #fff; outline: 1px dashed #a8a06c; outline-offset: -1px; }
+  .legend i.gh { background: transparent; outline: 1px dashed #a8a06c; outline-offset: -1px; }
+  /* how to read the sizes */
+  .key { display: grid; gap: 10px; }
+  .key div { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: center; font-size: .82rem; color: var(--ink2); line-height: 1.35; }
+  .key b { display: block; font-weight: 600; color: var(--ink); font-size: .84rem; }
+  .key i { justify-self: center; display: block; background: #dcd8b0; border-radius: 2px; box-shadow: 3px 3px 0 #a8a06c; }
+  .key i.k-hub { width: 44px; height: 26px; box-shadow: 4px 5px 0 #a8a06c; }
+  .key i.k-room { width: 22px; height: 18px; }
+  .key i.k-hall { width: 46px; height: 9px; box-shadow: 2px 2px 0 #a8a06c; }
+  .who span.all { grid-column: 1 / -1; }
 
-  /* mini page preview */
-  .pv { margin-top: 2px; border: 1.5px solid var(--border); border-radius: 16px; background: var(--paper); padding: 10px; display: grid; gap: 7px; }
+  /* sketch of the page */
+  .pv { border: 1px solid var(--line); border-radius: 14px; background: #fbf6ef; padding: 12px; display: grid; gap: 7px; }
   .pv .bar { display: flex; gap: 4px; padding-bottom: 2px; }
-  .pv .bar i { width: 6px; height: 6px; border-radius: 50%; background: #d6dcd2; }
-  .pv .t { font: 600 .8rem var(--font-head); color: var(--ink); }
-  .pv .hero { height: 54px; border-radius: 10px; background: linear-gradient(135deg, #cfe8a8, #8fc63f); display: flex; align-items: flex-end; padding: 7px 9px; font: 600 .8rem var(--font-head); color: #24420b; }
+  .pv .bar i { width: 5px; height: 5px; border-radius: 50%; background: var(--line2); }
+  .pv .t { font: 500 .8rem 'Poppins', 'Inter', sans-serif; color: var(--ink); }
+  .pv .hero, .pv .pic { border-radius: 8px; background: linear-gradient(180deg, #efe4d2, #e2d2b8); display: flex; align-items: flex-end; padding: 8px 10px; font: 500 .74rem 'Inter', sans-serif; color: var(--ink2); }
+  .pv .hero { height: 54px; }
+  .pv .pic { height: 82px; background: linear-gradient(180deg, #f1e3cf 0 55%, #d9cfa6 55% 100%); }
   .pv .tiles { display: grid; gap: 5px; }
-  .pv .tiles div { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 9px 4px; font-size: .66rem; font-weight: 600; text-align: center; color: var(--ink-soft); }
-  .pv .lst { display: grid; gap: 4px; }
-  .pv .lst div { height: 9px; border-radius: 5px; background: #e1e6dd; }
-  .pv .lst div:nth-child(2n) { width: 78%; }
-  .pv .lh { font-size: .66rem; font-weight: 700; color: var(--ink-soft); }
-  .pv .pic { height: 78px; border-radius: 10px; background: linear-gradient(160deg, #d9ecf7 0 50%, #a8cf7a 50% 100%); display: flex; align-items: flex-end; padding: 7px 9px; font: 600 .74rem var(--font-body); color: #24420b; }
+  .pv .tiles div { background: var(--card); border: 1px solid var(--line); border-radius: 7px; padding: 9px 4px; font-size: .64rem; font-weight: 500; text-align: center; color: var(--ink2); }
+  .pv .lst { display: grid; gap: 5px; }
+  .pv .lst div { height: 6px; border-radius: 3px; background: #ece3d6; }
+  .pv .lst div:nth-child(2n) { width: 72%; }
+  .pv .lh { font-size: .64rem; font-weight: 600; letter-spacing: .04em; color: var(--ink2); margin-top: 2px; }
   .pv .ph { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
-  .pv .ph div { aspect-ratio: 1; border-radius: 6px; background: linear-gradient(160deg, #d9ecf7 0 45%, #a8cf7a 45% 100%); }
+  .pv .ph div { aspect-ratio: 1; border-radius: 5px; background: linear-gradient(180deg, #f1e3cf 0 50%, #d9cfa6 50% 100%); }
   .pv .chips { display: flex; flex-wrap: wrap; gap: 4px; }
-  .pv .chips div { font-size: .62rem; font-weight: 700; padding: 3px 7px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
-  .pv .fm div { height: 16px; border-radius: 6px; background: var(--card); border: 1px solid var(--border); margin-bottom: 4px; }
-  .pv .fm b { display: inline-block; font-size: .62rem; padding: 4px 10px; border-radius: 99px; background: var(--accent); color: #fff; }
+  .pv .chips div { font-size: .6rem; font-weight: 500; padding: 3px 8px; border-radius: 99px; border: 1px solid var(--line2); color: var(--ink2); background: var(--card); }
+  .pv .fm div { height: 15px; border-radius: 5px; background: var(--card); border: 1px solid var(--line); margin-bottom: 4px; }
+  .pv .fm b { display: inline-block; font-size: .6rem; font-weight: 500; padding: 4px 11px; border-radius: 99px; background: var(--ink); color: #fff; }
   .pv .tb { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
-  .pv .tb div { height: 14px; border-radius: 3px; background: #e1e6dd; }
-  .pv .tb div:nth-child(-n+5) { background: #c9d3c3; }
+  .pv .tb div { height: 12px; border-radius: 2px; background: #efe7db; }
+  .pv .tb div:nth-child(-n+5) { background: #e2d6c4; }
   .pv .bd { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
-  .pv .bd div { border-radius: 6px; background: #e8ece4; padding: 4px; display: grid; gap: 3px; }
-  .pv .bd div::before, .pv .bd div::after { content: ''; height: 12px; border-radius: 4px; background: var(--card); }
-  .pv .cd { border-radius: 10px; background: var(--card); border: 1.5px solid #e3a21a; padding: 7px 9px; font-size: .68rem; font-weight: 700; color: #8a5d08; }
+  .pv .bd div { border-radius: 5px; background: #f0e8dc; padding: 4px; display: grid; gap: 3px; }
+  .pv .bd div::before, .pv .bd div::after { content: ''; height: 12px; border-radius: 3px; background: var(--card); }
+  .pv .cd { border-radius: 8px; background: var(--card); border: 1px solid var(--gold); padding: 7px 10px; font-size: .66rem; font-weight: 500; color: #7d6236; }
   .pv .pin { display: flex; gap: 6px; justify-content: center; padding: 4px 0; }
-  .pv .pin i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink-faint); }
-  .pv .map { height: 46px; border-radius: 8px; background: repeating-linear-gradient(0deg, #e6ece0 0 11px, #d8e1d0 11px 12px), #e6ece0; position: relative; }
-  .pv .map::after { content: '📍'; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-60%); font-size: 1rem; }
-  .pv .lock { text-align: center; padding: 22px 0; font-size: 1.6rem; }
+  .pv .pin i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--ink3); }
+  .pv .map { height: 46px; border-radius: 7px; background: repeating-linear-gradient(0deg, #efe7db 0 11px, #e3d9ca 11px 12px), #efe7db; position: relative; }
+  .pv .map::after { content: ''; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px rgba(34,40,45,.12); transform: translate(-50%,-50%); }
+  .pv .lock { text-align: center; padding: 24px 0; font-size: .74rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink3); }
 
   @media (max-width: 900px) {
     .app { grid-template-columns: 1fr; grid-template-rows: auto auto auto; min-height: 0; }
-    .stage { min-height: 380px; height: 58vh; }
+    .stage { position: relative; top: 0; min-height: 380px; height: 58vh; }
   }
 </style>
 </head>
@@ -152,37 +163,42 @@
 <script>
 (function () {
   /* ---------- the building ---------- */
-  var WHO = { anyone: ['Anyone', '🌍'], student: ['Students', '🎒'], parent: ['Parents', '👪'], staff: ['Staff', '🧑‍🏫'] };
+  var WHO = { anyone: ['Everyone'], student: ['Students'], parent: ['Parents'], staff: ['Facilitators'] };
+  // Who a floor or room is for, in words: "Everyone" covers students, parents and facilitators too.
+  function whoText(list) {
+    if (list.indexOf('anyone') !== -1) return 'Everyone';
+    return list.length ? list.map(function (k) { return WHO[k][0]; }).join(' · ') : 'Nobody';
+  }
 
   // Floors, bottom to top. Each row: depth in px and rooms with their width in columns (6 a row).
   var FLOORS = [
     { id: 'store', name: 'Store room', sub: 'Everything saved', tone: 'store', who: [],
       rows: [{ d: 64, items: [['store', 6]] }] },
-    { id: 'public', name: 'Ground floor', sub: 'Open to everyone', tone: 'green', who: ['anyone', 'student', 'parent', 'staff'],
+    { id: 'public', name: 'Ground floor', sub: 'Open to everyone', tone: 'green', who: ['anyone'],
       rows: [{ d: 86, items: [['primary', 1], ['elementary', 1], ['risers', 1], ['badminton', 1], ['carpentry', 1], ['gallery', 1]] },
              { d: 46, items: [['classes', 3], ['activities', 3]] },
              { d: 86, items: [['about', 1], ['home', 2], ['join', 1], ['contact', 1], ['signin', 1]] }] },
     { id: 'parents', name: 'Parents', sub: 'After signing in', tone: 'violet', who: ['parent', 'staff'],
       rows: [{ d: 86, items: [['p_checkin', 1], ['p_week', 1], ['p_quest', 1], ['p_reports', 1], ['p_notes', 1], ['p_fees', 1]] },
-             { d: 96, items: [['p_home', 2], ['p_forms', 2], ['p_gallery', 2]] }] },
+             { d: 96, items: [['p_home', 2], ['p_forms', 1], ['p_gallery', 1]] }] },
     { id: 'students', name: 'Students', sub: 'After signing in', tone: 'amber', who: ['student', 'staff'],
       rows: [{ d: 86, items: [['s_quest', 1], ['s_checkin', 1], ['s_schedule', 1], ['s_assess', 1], ['s_skill', 1], ['s_passion', 1]] },
              { d: 96, items: [['s_home', 2], ['s_elem', 2], ['s_primary', 2]] }] },
-    { id: 'staff', name: 'Staff', sub: 'After signing in', tone: 'slate', who: ['staff'],
+    { id: 'staff', name: 'Facilitators', sub: 'After signing in', tone: 'slate', who: ['staff'],
       rows: [{ d: 86, items: [['t_boards', 1], ['t_checkins', 1], ['t_schedules', 1], ['t_tracking', 1], ['t_obs', 1], ['t_assess', 1]] },
              { d: 96, items: [['t_home', 2], ['t_forms', 1], ['t_people', 1], ['t_pins', 1], ['t_admin', 1]] }] }
   ];
 
   // Rooms: name, status (live | planned | ghost | locked), hub (taller), who, shows (the page, roughly), doors, note.
-  var A = ['anyone', 'student', 'parent', 'staff'];
+  var A = ['anyone'];
   var ROOMS = {
     home: { name: 'Home', hub: true, who: A, shows: ['hero:LifeHub', 'tiles:Primary|Elementary|Risers', 'photos:3', 'tiles:Join LifeHub|Sign in'], doors: ['about', 'classes', 'activities', 'join', 'contact', 'signin'] },
     about: { name: 'About & approach', who: A, shows: ['hero:How LifeHub works', 'list:4', 'photos:3'], doors: ['home', 'classes', 'join'] },
-    classes: { name: 'Classes', who: A, shows: ['t:Our classes', 'tiles:Primary|Elementary|Risers'], doors: ['primary', 'elementary', 'risers', 'home'] },
+    classes: { name: 'Classes', hall: true, who: A, shows: ['t:Our classes', 'tiles:Primary|Elementary|Risers'], doors: ['primary', 'elementary', 'risers', 'home'] },
     primary: { name: 'Primary', who: A, shows: ['pic:Primary class picture', 'chips:Age group|Facilitators', 'lh:Why Primary', 'list:2', 'lh:The classroom', 'list:2', 'lh:Our focus', 'list:2'], doors: ['classes', 'join'], note: 'About the class, for families thinking of joining. Its day-to-day pages are upstairs, after signing in.' },
     elementary: { name: 'Elementary', who: A, shows: ['pic:Elementary class picture', 'chips:Age group|Facilitators', 'lh:Why Elementary', 'list:2', 'lh:The classroom', 'list:2', 'lh:Our focus', 'list:2'], doors: ['classes', 'join'], note: 'About the class, for families thinking of joining. Its day-to-day pages are upstairs, after signing in.' },
     risers: { name: 'Risers', who: A, shows: ['pic:Risers class picture', 'chips:Age group|Facilitators', 'lh:Why Risers', 'list:2', 'lh:The classroom', 'list:2', 'lh:Our focus', 'list:2'], doors: ['classes', 'join'], note: 'About the class, for families thinking of joining. Its day-to-day pages are upstairs, after signing in.' },
-    activities: { name: 'Activities', who: A, shows: ['t:Activities', 'tiles:Badminton|Carpentry|Gallery'], doors: ['badminton', 'carpentry', 'gallery', 'home'] },
+    activities: { name: 'Activities', hall: true, who: A, shows: ['t:Activities', 'tiles:Badminton|Carpentry|Gallery'], doors: ['badminton', 'carpentry', 'gallery', 'home'] },
     badminton: { name: 'Badminton', who: A, shows: ['hero:Badminton', 'chips:Who|When|Where', 'photos:6'], doors: ['activities', 'gallery'] },
     carpentry: { name: 'Carpentry', who: A, shows: ['hero:Carpentry', 'chips:Who|When|What we make', 'photos:6'], doors: ['activities', 'gallery'] },
     gallery: { name: 'Gallery', who: A, shows: ['t:Gallery', 'chips:Field trips|Events at school', 'photos:9'], doors: ['activities', 'p_gallery'], note: 'Only photos families agreed to. The rest are in the family gallery.' },
@@ -210,7 +226,7 @@
     s_skill: { name: 'Skill Check', who: ['student', 'staff'], shows: ['t:Skill Check', 'tiles:Maths|Language|Writing'], doors: ['s_home'] },
     s_passion: { name: 'Passion Finder', who: ['student', 'staff'], shows: ['t:What do you love?', 'form:3:Send'], doors: ['s_home'] },
 
-    t_home: { name: 'Staff home', hub: true, who: ['staff'], shows: ['t:Good morning', 'card:Assessments today: 3 to score', 'tiles:Term 3|Skill Check|Reports|Risers|Parents|Admin'], doors: ['t_boards', 't_checkins', 't_schedules', 't_tracking', 't_obs', 't_assess', 't_forms', 't_people', 't_pins', 't_admin', 'home'] },
+    t_home: { name: 'Facilitators’ home', hub: true, who: ['staff'], shows: ['t:Good morning', 'card:Assessments today: 3 to score', 'tiles:Term 3|Skill Check|Reports|Risers|Parents|Admin'], doors: ['t_boards', 't_checkins', 't_schedules', 't_tracking', 't_obs', 't_assess', 't_forms', 't_people', 't_pins', 't_admin', 'home'] },
     t_boards: { name: 'Quest boards', who: ['staff'], shows: ['t:Every team’s quest', 'board'], doors: ['t_home', 's_quest'] },
     t_checkins: { name: 'Check-ins', who: ['staff'], shows: ['t:Weekly check-ins', 'table'], doors: ['t_home', 'p_checkin'] },
     t_schedules: { name: 'Schedules', who: ['staff'], shows: ['t:Every Riser’s week', 'table'], doors: ['t_home', 's_schedule'] },
@@ -231,7 +247,8 @@
   FLOORS.forEach(function (f) {
     var y = PAD;
     f.rows.forEach(function (r) {
-      var x = PAD;
+      var cols = r.items.reduce(function (n, it) { return n + it[1]; }, 0);
+      var x = PAD + (6 - cols) * (CW + G) / 2;
       r.items.forEach(function (it) {
         var w = it[1] * CW + (it[1] - 1) * G, rm = ROOMS[it[0]];
         rm.id = it[0]; rm.floor = f.id; rm.x = x; rm.y = y; rm.w = w; rm.d = r.d;
@@ -244,7 +261,8 @@
   });
   function floorOf(id) { return FLOORS.filter(function (f) { return f.id === id; })[0]; }
   function hOf(rm, small) {
-    var h = rm.status === 'ghost' ? 0 : rm.status === 'locked' ? 26 : rm.hub ? 56 : 38;
+    // Tall: a home page, where you arrive. Low and long: a hall opening onto the rooms behind it.
+    var h = rm.status === 'ghost' ? 0 : rm.status === 'locked' ? 26 : rm.hub ? 60 : rm.hall ? 16 : 34;
     return small ? Math.round(h * 0.55) : h;
   }
 
@@ -331,7 +349,7 @@
     } else {
       var f = floorOf(view.floor);
       var projH1 = (FW * Math.sin(rz) + f.D * Math.cos(rz)) * Math.cos(rx) + 90 * Math.sin(rx) + 60;
-      scale = Math.min(W / (projW + 40), H / projH1, 1.35);
+      scale = Math.min(W / (projW + 80), H / (projH1 + 120), 1.1);
       var sel = view.room ? ROOMS[view.room] : null;
       var rooms = '';
       f.rows.forEach(function (r) { r.items.forEach(function (it) {
@@ -360,8 +378,9 @@
   }
 
   function whoHtml(list) {
-    return '<div class="who">' + Object.keys(WHO).map(function (k) {
-      return '<span class="' + (list.indexOf(k) !== -1 ? 'on' : '') + '"><i>' + WHO[k][1] + '</i>' + WHO[k][0] + '</span>';
+    if (list.indexOf('anyone') !== -1) return '<div class="who"><span class="on all">Everyone: students, parents, facilitators and visitors. No sign-in.</span></div>';
+    return '<div class="who">' + ['student', 'parent', 'staff'].map(function (k) {
+      return '<span class="' + (list.indexOf(k) !== -1 ? 'on' : '') + '">' + WHO[k][0] + '</span>';
     }).join('') + '</div>';
   }
   function statusPill(s) {
@@ -375,7 +394,7 @@
       if (k === 'hero') return '<div class="hero">' + esc(a) + '</div>';
       if (k === 'tiles') { var t = a.split('|'); return '<div class="tiles" style="grid-template-columns:repeat(' + Math.min(t.length, 3) + ',1fr)">' + t.map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') + '</div>'; }
       if (k === 'list') return '<div class="lst">' + new Array(+a + 1).join('<div></div>') + '</div>';
-      if (k === 'pic') return '<div class="pic">📷 ' + esc(a) + '</div>';
+      if (k === 'pic') return '<div class="pic">' + esc(a) + '</div>';
       if (k === 'lh') return '<div class="lh">' + esc(a) + '</div>';
       if (k === 'photos') return '<div class="ph">' + new Array(+a + 1).join('<div></div>') + '</div>';
       if (k === 'chips') return '<div class="chips">' + a.split('|').map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') + '</div>';
@@ -385,7 +404,7 @@
       if (k === 'card') return '<div class="cd">' + esc(a) + '</div>';
       if (k === 'pin') return '<div class="pin"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
       if (k === 'map') return '<div class="map"></div>';
-      if (k === 'lock') return '<div class="lock">🔒</div>';
+      if (k === 'lock') return '<div class="lock">Locked</div>';
       return '';
     }).join('') + '</div>';
   }
@@ -393,12 +412,16 @@
   function drawPanel() {
     var h = '';
     if (!view.floor) {
-      h = '<h2>LifeHub, as a building</h2>' +
+      h = '<h2>LifeHub</h2>' +
         '<p class="note" style="margin-top:6px">Each floor is who it’s for. Each room is a page. Tap a floor to walk in.</p>' +
         '<div class="sub">Floors</div><div class="flist">' + FLOORS.slice().reverse().map(function (f) {
           return '<button type="button" class="t-' + f.tone + '" data-floor="' + f.id + '"><span class="sw"></span><span>' + esc(f.name) + '<small>' + esc(f.sub) + '</small></span><em>' +
-            (f.who.length ? f.who.map(function (k) { return WHO[k][1]; }).join(' ') : '🔒') + '</em></button>';
+            (f.who.length ? whoText(f.who) : 'Locked') + '</em></button>';
         }).join('') + '</div>' +
+        '<div class="sub">How to read the sizes</div><div class="key">' +
+          '<div><i class="k-hub"></i><span><b>Home page</b>Where you arrive on that floor. Wide and tall.</span></div>' +
+          '<div><i class="k-room"></i><span><b>Page</b>One page a home page leads to. All the same size.</span></div>' +
+          '<div><i class="k-hall"></i><span><b>Hall</b>A page that only opens onto the rooms behind it, as wide as they are.</span></div></div>' +
         '<div class="legend"><span><i></i>Live today</span><span><i class="pl"></i>Planned</span><span><i class="gh"></i>No sign-in</span></div>';
     } else if (!view.room) {
       var f = floorOf(view.floor), list = [];
@@ -407,7 +430,12 @@
         (f.who.length ? whoHtml(f.who) : '') +
         '<div class="sub">Rooms on this floor</div><div class="doors">' + list.map(function (rm) {
           return '<button type="button" data-room="' + rm.id + '" class="t-' + f.tone + '"><span class="sw"></span>' + esc(rm.name) + (rm.status !== 'live' ? '<em>' + (rm.status === 'planned' ? 'Planned' : rm.status === 'ghost' ? 'No sign-in' : 'Locked') + '</em>' : '') + '</button>';
-        }).join('') + '</div>';
+        }).join('') + '</div>' +
+        '<div class="sub">How to read the sizes</div><div class="key">' +
+          '<div><i class="k-hub"></i><span><b>Home page</b>Where you arrive on that floor. Wide and tall.</span></div>' +
+          '<div><i class="k-room"></i><span><b>Page</b>One page a home page leads to. All the same size.</span></div>' +
+          '<div><i class="k-hall"></i><span><b>Hall</b>A page that only opens onto the rooms behind it, as wide as they are.</span></div></div>' +
+        '<div class="legend"><span><i></i>Live today</span><span><i class="pl"></i>Planned</span><span><i class="gh"></i>No sign-in</span></div>';
     } else {
       var rm = ROOMS[view.room], fl = floorOf(rm.floor);
       h = '<h2>' + esc(rm.name) + '</h2>' +
@@ -425,14 +453,14 @@
   }
 
   function drawCrumbs() {
-    var parts = ['<button type="button" data-go="building">Building</button>'];
+    var parts = ['<button type="button" data-go="building">LifeHub</button>'];
     if (view.floor) {
       var f = floorOf(view.floor);
       parts.push('<span class="sep">›</span>');
       parts.push(view.room ? '<button type="button" data-floor="' + f.id + '">' + esc(f.name) + '</button>' : '<b>' + esc(f.name) + '</b>');
     }
     if (view.room) parts.push('<span class="sep">›</span><b>' + esc(ROOMS[view.room].name) + '</b>');
-    if (!view.floor) parts[0] = '<b>Building</b>';
+    if (!view.floor) parts[0] = '<b>LifeHub</b>';
     crumbs.innerHTML = parts.join('');
   }
 
