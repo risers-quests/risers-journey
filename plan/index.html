@@ -367,15 +367,15 @@
       aspects: ['Grouped by trip or event, newest first', 'Field trips', 'Events at school', 'Only photos families agreed to share'], photos: 'Field trips and school events',
       doors: ['activities', 'home', 'ri_gallery'] },
     signin: { name: 'Sign in', acc: 'pub', purpose: 'One door for students, parents, facilitators and the admin team.',
-      aspects: ['Choose who you are', 'Tap your name, type your PIN', 'Land on your own home, on your floor'],
+      aspects: ['Choose who you are', 'Tap your name, type your PIN', 'Land on your own page, on your class floor'],
       doors: ['ri_home', 'ri_family', 'pr_family', 'el_family', 'ri_fac', 'pr_fac', 'el_fac', 'ad_home'] },
 
     // Primary
     pr_intro: { name: 'About Primary', acc: 'pub', status: P, hub: true, purpose: 'Introduces the Primary class to families thinking of joining.',
       aspects: ['Age group', 'Why Primary at LifeHub', 'The classroom and its rhythm', 'Our focus', 'Facilitators'], photos: 'Class picture', doors: ['journey', 'admissions'] },
-    pr_family: { name: 'Primary family home', acc: 'par', status: P, hub: true, purpose: 'Where a Primary parent lands after signing in.',
+    pr_family: { name: 'Primary parents’ page', acc: 'par', status: P, hub: true, purpose: 'Where a Primary parent lands after signing in.',
       aspects: ['Latest photos from the class', 'Their child’s progress notes'], doors: ['pr_gallery', 'pr_reports', 'home'] },
-    pr_fac: { name: 'Primary facilitators', acc: 'fac', status: P, hub: true, purpose: 'Where a Primary facilitator lands after signing in.',
+    pr_fac: { name: 'Primary facilitators’ page', acc: 'fac', status: P, hub: true, purpose: 'Where a Primary facilitator lands after signing in.',
       aspects: ['Add photos to the gallery', 'Write progress notes', 'Observations'], doors: ['pr_gallery', 'pr_reports', 'pr_obs', 'home'] },
     pr_gallery: { name: 'Gallery', acc: 'par', status: P, purpose: 'Every photo of the Primary class, for its families only.', aspects: ['Field trips', 'Class days', 'Events'],
       views: { par: 'Photos of their child’s class', fac: 'Add and remove photos' }, photos: 'Primary class days', doors: ['pr_family', 'gallery'] },
@@ -386,9 +386,9 @@
     // Elementary
     el_intro: { name: 'About Elementary', acc: 'pub', status: P, hub: true, purpose: 'Introduces the Elementary class to families thinking of joining.',
       aspects: ['Age group', 'Why Elementary at LifeHub', 'The classroom and its rhythm', 'Our focus', 'Facilitators'], photos: 'Class picture', doors: ['journey', 'admissions'] },
-    el_family: { name: 'Elementary family home', acc: 'par', status: P, hub: true, purpose: 'Where an Elementary parent lands after signing in.',
+    el_family: { name: 'Elementary parents’ page', acc: 'par', status: P, hub: true, purpose: 'Where an Elementary parent lands after signing in.',
       aspects: ['Latest photos from the class', 'Their child’s progress notes'], doors: ['el_gallery', 'el_reports', 'home'] },
-    el_fac: { name: 'Elementary facilitators', acc: 'fac', status: P, hub: true, purpose: 'Where an Elementary facilitator lands after signing in.',
+    el_fac: { name: 'Elementary facilitators’ page', acc: 'fac', status: P, hub: true, purpose: 'Where an Elementary facilitator lands after signing in.',
       aspects: ['Add photos to the gallery', 'Write progress notes', 'Tracking'], doors: ['el_gallery', 'el_reports', 'el_track', 'home'] },
     el_gallery: { name: 'Gallery', acc: 'par', status: P, purpose: 'Every photo of the Elementary class, for its families only.', aspects: ['Field trips', 'Class days', 'Events'],
       views: { par: 'Photos of their child’s class', fac: 'Add and remove photos' }, photos: 'Elementary class days', doors: ['el_family', 'gallery'] },
@@ -401,11 +401,11 @@
       aspects: ['Age group', 'Why Risers', 'The classroom and its rhythm', 'Our focus', 'Facilitators'], photos: 'Class picture', doors: ['journey', 'admissions', 'ri_gallery'] },
     ri_gallery: { name: 'Risers gallery', acc: 'pub', status: P, purpose: 'Risers’ builds, quests and trips, for anyone to see.',
       aspects: ['Quest builds', 'Field trips', 'Events', 'Only photos families agreed to share'], photos: 'Risers at work', doors: ['ri_intro', 'gallery'] },
-    ri_home: { name: 'Risers home', acc: 'stu', hub: true, purpose: 'Where a Riser lands after signing in.',
+    ri_home: { name: 'Risers students’ page', acc: 'stu', hub: true, purpose: 'Where a Riser lands after signing in.',
       aspects: ['Their quest and team', 'This week’s check-in', 'Schedule and assessments', 'Skill Check'], doors: ['ri_checkin', 'ri_quest', 'ri_schedule', 'ri_skill', 'ri_assess', 'ri_passion', 'home'] },
-    ri_family: { name: 'Risers family home', acc: 'par', hub: true, purpose: 'Where a Risers parent lands after signing in.',
+    ri_family: { name: 'Risers parents’ page', acc: 'par', hub: true, purpose: 'Where a Risers parent lands after signing in.',
       aspects: ['The weekly check-in to tick', 'Their child’s week and quest', 'Reports and conference notes', 'Forms to fill in'], doors: ['ri_checkin', 'ri_quest', 'ri_schedule', 'ri_skill', 'ri_notes', 'ri_forms', 'home'] },
-    ri_fac: { name: 'Risers facilitators', acc: 'fac', hub: true, purpose: 'Where a Risers facilitator lands after signing in.',
+    ri_fac: { name: 'Risers facilitators’ page', acc: 'fac', hub: true, purpose: 'Where a Risers facilitator lands after signing in.',
       aspects: ['Assessments today, to score', 'Every quest board and check-in', 'Tracking and observations'], doors: ['ri_checkin', 'ri_quest', 'ri_schedule', 'ri_assess', 'ri_tracking', 'ri_obs', 'ri_notes', 'home'] },
     ri_checkin: { name: 'Weekly check-in', acc: ['stu', 'par'], purpose: 'The week’s agreement between the Riser, their parents and the facilitators.', aspects: ['This week’s goals', 'Three sets of ticks', 'Comments'],
       views: { stu: 'Tick their own part', par: 'Tick the parents’ part', fac: 'See every family, week by week' }, doors: ['ri_home', 'ri_family'] },
@@ -427,7 +427,7 @@
     ri_obs: { name: 'Observations', acc: 'fac', purpose: 'Core skills observations and support.', aspects: ['What was seen', 'Support needed and offered', 'What happened'], doors: ['ri_fac', 'ri_tracking'] },
 
     // Admin
-    ad_home: { name: 'Admin home', acc: 'adm', status: P, hub: true, purpose: 'Where the admin team lands: what needs doing today.',
+    ad_home: { name: 'Admin desk', acc: 'adm', status: P, hub: true, purpose: 'Where the admin team lands: what needs doing today.',
       aspects: ['Fees owing', 'New enquiries', 'Today’s attendance', 'Emails waiting for a reply'], doors: ['ad_attend', 'ad_fees', 'ad_admit', 'ad_forms', 'ad_pins', 'home'] },
     ad_attend: { name: 'Attendance', acc: 'adm', status: P, purpose: 'Who was in, each day, in every class.', aspects: ['Daily register per class', 'Absences and reasons', 'Monthly summary'], doors: ['ad_home'] },
     ad_fees: { name: 'Fees & payments', acc: 'adm', status: P, purpose: 'What each family owes and has paid.', aspects: ['Fees owing', 'Recording payments', 'Reminder emails', 'Receipts'], doors: ['ad_home'] },
@@ -716,8 +716,8 @@
   function swRoom(rm) { return '<span class="sw" style="' + roomStyle(rm) + 'background:var(--top)"></span>'; }
   var ORDER = ['pub', 'par', 'stu', 'fac', 'adm', 'lock'];
   var KEY = '<div class="sub">How to read it</div><div class="key">' +
-    '<div><i class="k-hub"></i><span><b>Home page</b>Where you arrive. Wide and tall.</span></div>' +
-    '<div><i class="k-room"></i><span><b>Page</b>A page a home page leads to. All one size.</span></div>' +
+    '<div><i class="k-hub"></i><span><b>Landing page</b>Where someone arrives on that floor. Wide and tall.</span></div>' +
+    '<div><i class="k-room"></i><span><b>Page</b>A page a landing page leads to. All one size.</span></div>' +
     '<div><i class="k-hall"></i><span><b>Hall</b>Only opens onto the rooms behind it.</span></div>' +
     '<div><i class="k-shared"></i><span><b>Shared room</b>Striped: open to more than one group, each seeing its own part.</span></div></div>' +
     '<div class="legend">' + ['pub', 'par', 'stu', 'fac', 'adm'].map(function (a) { return '<span>' + sw(a) + ACC[a].name + '</span>'; }).join('') + '</div>' +
