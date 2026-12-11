@@ -18,6 +18,9 @@
   function day(iso) { return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
 
   var NY = { week: 'term3-next-year', page: '/term-3/next-year/index.html', title: 'Next year at LifeHub' };
+  // Always get 10th Boards: the four oldest Risers' families (the same
+  // list as GRADE10_FAMILIES in api/auth.ts). More can be ticked here.
+  var G10_ALWAYS = ['benjamin', 'karis', 'michael', 'shalom'];
   var G10 = { week: 'term3-grade10', page: '/term-3/grade10/index.html', title: '10th Boards', approval: 'grade10-approval' };
 
   app.appendChild(el('header', 'hd-welcome', '<h1>Parents’ forms</h1><p>One link, now only for the 10th Boards form: the families ticked below pick their child (only those children are listed) and fill it in. No sign-in. Next year at LifeHub is no longer sent; answers already in still show.</p>'));
@@ -65,7 +68,7 @@
 
     function paint() {
       var nySent = rows.filter(function (x) { return x.ny._sent; }).length;
-      var g10Kids = rows.filter(function (x) { return ap.kids.indexOf(x.kid.slug) !== -1; });
+      var g10Kids = rows.filter(function (x) { return ap.kids.indexOf(x.kid.slug) !== -1 || G10_ALWAYS.indexOf(x.kid.slug) !== -1; });
       var g10Sent = g10Kids.filter(function (x) { return x.g10._sent; }).length;
       listSec.innerHTML = '<h2>Who has sent them</h2>' +
         '<p>' + NY.title + ': <strong>' + nySent + ' of ' + rows.length + '</strong> sent · ' + G10.title + ': <strong>' + g10Sent + ' of ' + g10Kids.length + '</strong> sent. ' +
@@ -74,11 +77,12 @@
         '<p class="pl-foot"><a href="' + NY.page + '?view=staff">Preview ' + NY.title + '</a> · <a href="' + G10.page + '?view=staff">Preview ' + G10.title + '</a> <span class="sg-msg" id="pl-save"></span></p>';
       var table = listSec.querySelector('.pl-table');
       rows.forEach(function (x) {
-        var gets = ap.kids.indexOf(x.kid.slug) !== -1;
+        var always = G10_ALWAYS.indexOf(x.kid.slug) !== -1;
+        var gets = always || ap.kids.indexOf(x.kid.slug) !== -1;
         var row = el('div', 'pl-row');
         row.innerHTML = '<span class="pl-name">' + esc(x.kid.name) + '</span>' +
           '<span><em class="pl-lab">' + NY.title + '</em>' + status(NY, x.kid, x.ny) + '</span>' +
-          '<span><em class="pl-lab">' + G10.title + '</em><label class="pl-gets"><input type="checkbox"' + (gets ? ' checked' : '') + ' aria-label="' + esc(x.kid.name) + ' gets ' + G10.title + '"></label>' +
+          '<span><em class="pl-lab">' + G10.title + '</em><label class="pl-gets"' + (always ? ' title="Always gets it (one of the four oldest)"' : '') + '><input type="checkbox"' + (gets ? ' checked' : '') + (always ? ' disabled' : '') + ' aria-label="' + esc(x.kid.name) + ' gets ' + G10.title + '"></label>' +
           (gets || x.g10._sent ? status(G10, x.kid, x.g10) : '<span class="pl-st is-off">Not for this family</span>') + '</span>';
         row.querySelector('input').addEventListener('change', function () { setGets(x.kid.slug, this.checked); });
         table.appendChild(row);

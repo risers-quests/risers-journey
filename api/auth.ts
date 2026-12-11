@@ -123,8 +123,12 @@ async function emailCode(code: string): Promise<boolean> {
    it in. Anyone with the link can send,
    so it only ever writes: it never shows saved answers, drafts aren't
    kept, and a second submission keeps the earlier one (in _earlier). */
-const PARENT_FORMS: { id: string; week: string; approval: string; title: string; desc: string; everyone?: boolean }[] = [
-  { id: 'grade10', week: 'term3-grade10', approval: 'grade10-approval', title: '10th Boards: Before We Meet', desc: 'Where you are now on the 10th boards, before our meeting.' }
+// The four oldest Risers' families always get 10th Boards (the same list
+// is in staff/parent-links/parent-links.js and term-3/grade10/grade10.js);
+// staff can tick more families on Staff → Parents' forms.
+const GRADE10_FAMILIES = ['benjamin', 'karis', 'michael', 'shalom'];
+const PARENT_FORMS: { id: string; week: string; approval: string; title: string; desc: string; everyone?: boolean; families?: string[] }[] = [
+  { id: 'grade10', families: GRADE10_FAMILIES, week: 'term3-grade10', approval: 'grade10-approval', title: '10th Boards: Before We Meet', desc: 'Where you are now on the 10th boards, before our meeting.' }
 ];
 
 async function storeGet(secret: string, group: string, kid: string, week: string): Promise<any> {
@@ -143,8 +147,8 @@ async function storePut(secret: string, group: string, kid: string, week: string
 }
 /* Does this family get this questionnaire? Every family, or the ones
    ticked for it (no separate "OK"/hide step any more). */
-async function formOpen(secret: string, form: { approval: string; everyone?: boolean }, kid: string): Promise<boolean> {
-  if (form.everyone) return true;
+async function formOpen(secret: string, form: { approval: string; everyone?: boolean; families?: string[] }, kid: string): Promise<boolean> {
+  if (form.everyone || (form.families || []).indexOf(kid) !== -1) return true;
   const r = await storeGet(secret, 'term-3', 'staff', form.approval);
   const ap = r && r.found && r.data && r.data.state;
   return !!(ap && (ap.kids || []).indexOf(kid) !== -1);

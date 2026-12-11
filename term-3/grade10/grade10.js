@@ -16,7 +16,7 @@
   // also runs other questionnaires (e.g. the Passion Finder); these
   // defaults are the 10th Grade ones.
   var T = Object.assign({
-    key: 'term3-grade10', approval: 'grade10-approval', defaultKids: ['benjamin'],
+    key: 'term3-grade10', approval: 'grade10-approval', defaultKids: ['benjamin', 'karis', 'michael', 'shalom'],
     sub: 'For {name}’s parents, before the meeting',
     send: 'Submit',
     doneTitle: 'Submitted!',
