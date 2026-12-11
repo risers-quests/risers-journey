@@ -1,9 +1,9 @@
 /* The parents' form: one open link for every Riser's parents, no sign-in.
    1. Pick your child.
-   2. Their questionnaires, one after another: "Next year at LifeHub" for
-      every family, and "10th Boards: Before We Meet" for the families staff
-      chose for it. Which ones a child gets comes from each questionnaire's
-      staff page (?view=staff there: OK it and pick the families).
+   2. "10th Boards: Before We Meet", for the families staff chose for it
+      (the only questionnaire sent now). Only those children are listed in
+      step 1. Which families get it comes from the questionnaire's staff
+      page (?view=staff there: OK it and pick the families).
    Runs the same questionnaire engine as the Term 3 pages
    (/term-3/grade10/grade10.js); it saves through /api/auth/parent, which
    only takes submitted forms and never shows saved answers. */
@@ -29,6 +29,7 @@
   if (!kidId) {
     get('').then(function (r) {
       if (!r.kids) return oops(r.error);
+      if (!r.kids.length) { box.innerHTML = '<div class="pf-card"><h1>Nothing to fill in right now</h1><p>There are no forms for parents at the moment. Thank you for checking!</p></div>'; return; }
       box.innerHTML = '<div class="pf-card"><h1>For Risers’ parents</h1><p>Which child are you filling this in for?</p>' +
         '<div class="si-names">' + r.kids.map(function (k) {
           return '<a class="si-name" href="?kid=' + encodeURIComponent(k.slug) + '"><span class="si-av">' + esc(k.name.charAt(0)) + '</span>' + esc(k.name) + '</a>';

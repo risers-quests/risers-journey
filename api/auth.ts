@@ -117,13 +117,12 @@ async function emailCode(code: string): Promise<boolean> {
 
 
 /* ---- The parents' form: one open link, no sign-in ----
-   /parents/ lists the Risers; a parent picks their child and gets the
-   questionnaires switched on for that child (the staff "OK" and family
-   list on each questionnaire's staff page). Anyone with the link can send,
+   Only the 10th Boards questionnaire goes out on it now. /parents/ lists
+   just the Risers it's switched on for (the staff "OK" and family list on
+   its staff page); a parent picks their child and fills it in. Anyone with the link can send,
    so it only ever writes: it never shows saved answers, drafts aren't
    kept, and a second submission keeps the earlier one (in _earlier). */
 const PARENT_FORMS: { id: string; week: string; approval: string; title: string; desc: string }[] = [
-  { id: 'next-year', week: 'term3-next-year', approval: 'next-year-approval', title: 'Next year at LifeHub', desc: 'Your plans for next academic year (2027–28). About 3 minutes.' },
   { id: 'grade10', week: 'term3-grade10', approval: 'grade10-approval', title: '10th Boards: Before We Meet', desc: 'Where you are now on the 10th boards, before our meeting.' }
 ];
 
@@ -278,7 +277,14 @@ export default async function handler(req: Req, res: Res) {
       const sp = new URL(req.url || '/', 'http://x').searchParams;
       const kidId = String((method === 'GET' ? sp.get('kid') : body.kid) || '').toLowerCase();
       if (method === 'GET' && path === 'parent' && !kidId) {
-        return send(res, 200, { ok: true, kids: KIDS.map((k) => ({ slug: k.id, name: k.name, group: k.group })) });
+        // Only the children whose parents have a form switched on.
+        const open = [];
+        for (const k of KIDS) {
+          let any = false;
+          for (const form of PARENT_FORMS) if (!any && await formOpen(secret, form, k.id)) any = true;
+          if (any) open.push({ slug: k.id, name: k.name, group: k.group });
+        }
+        return send(res, 200, { ok: true, kids: open });
       }
       const kid = KIDS.filter((k) => k.id === kidId)[0];
       if (!kid) return send(res, 404, { error: 'Unknown child.' });

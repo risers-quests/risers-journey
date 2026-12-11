@@ -10,19 +10,19 @@
   }
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
 
-  app.appendChild(el('header', 'hd-welcome', '<h1>Parents’ form</h1><p>One link for every Riser’s parents. They pick their child and answer that child’s questions. No sign-in.</p>'));
+  app.appendChild(el('header', 'hd-welcome', '<h1>Parents’ form</h1><p>One link for the parents chosen for the 10th Boards questionnaire. They pick their child (only those children are listed) and answer. No sign-in.</p>'));
   var wrap = el('div', 'sg');
   app.appendChild(wrap);
   var linkSec = el('section', 'sg-sec', '<h2>The link</h2><p>Loading…</p>');
-  var whoSec = el('section', 'sg-sec', '<h2>Who gets what</h2><p>To change this, open the questionnaire’s staff page, OK it and pick the families: ' +
-    '<a href="/term-3/next-year/index.html?view=staff">Next year at LifeHub</a> · <a href="/term-3/grade10/index.html?view=staff">10th Boards</a>. ' +
+  var whoSec = el('section', 'sg-sec', '<h2>Who gets it</h2><p>To change this, open the questionnaire’s staff page, OK it and pick the families: ' +
+    '<a href="/term-3/grade10/index.html?view=staff">10th Boards</a>. ' +
     'Answers show there, for staff only.</p><ul class="sg-list"></ul>');
   wrap.appendChild(linkSec);
   wrap.appendChild(whoSec);
 
   fetch('/api/auth/parent-form', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (r) {
     if (!r.ok) { linkSec.querySelector('p').textContent = r.error || 'Couldn’t load.'; return; }
-    var msg = 'Dear parents, please fill in this short form about your child’s plans for next year: ' + r.link;
+    var msg = 'Dear parents, before we meet about the 10th boards, please fill in this short form: ' + r.link;
     linkSec.innerHTML = '<h2>The link</h2><p class="sg-code" style="font-size:1.2rem;letter-spacing:0">' + esc(r.link) + '</p>' +
       '<p><button class="sg-btn" type="button" id="pl-copy">Copy link</button> ' +
       '<a class="sg-btn is-quiet" style="text-decoration:none;display:inline-block" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(msg) + '">Send on WhatsApp</a> ' +
