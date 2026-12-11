@@ -90,6 +90,11 @@
   function pickName(role, okMessage) {
     document.onkeydown = null;
     var list = role === 'staff' ? state.staff : state.kids;
+    // The pretend Riser (tester, "Aarav") is for staff trying things out:
+    // parents never see them, and Risers only after pressing and holding
+    // the "Who's using Risers Journey?" heading for 2 seconds (hidden option).
+    var showTester = role === 'kid' && pickName.tester;
+    if (!showTester) list = list.filter(function (p) { return p.id !== 'tester'; });
     show(
       (okMessage ? '<p class="si-ok">' + esc(okMessage) + '</p>' : '') +
       '<h1>' + (role === 'staff' ? 'Facilitators' : role === 'parent' ? 'Whose parent are you?' : 'Who’s using Risers Journey?') + '</h1>' +
@@ -106,6 +111,18 @@
       };
     });
     document.getElementById('si-switch').onclick = chooseRole;
+    if (role === 'kid' && !showTester) {
+      var h = app.querySelector('h1'), hold = null;
+      var stop = function () { clearTimeout(hold); };
+      h.addEventListener('pointerdown', function () {
+        stop();
+        hold = setTimeout(function () { pickName.tester = true; pickName(role, okMessage); }, 2000);
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { h.addEventListener(ev, stop); });
+      h.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      h.style.webkitUserSelect = h.style.userSelect = 'none';
+      h.style.webkitTouchCallout = 'none';
+    }
   }
 
   function enterPin(role, person) {

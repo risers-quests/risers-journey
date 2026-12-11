@@ -6,9 +6,9 @@
    "not sure": they pick the way they lean, and say why.
    Runs on the same engine as 10th Boards (../grade10/grade10.js); {name}
    is the child's name. Parents fill it in from the one parents' link
-   (/parents/), no sign-in. Answers save under week key term3-next-year and
-   are for staff only (?view=staff here). Families only get it once staff
-   OK it there. */
+   (/parents/), no sign-in; every family gets it. Answers save under week
+   key term3-next-year and are for staff only (?view=staff here; who has
+   sent it is on Staff → Parents' forms). */
 (function () {
   var STAY = 'We’re leaning towards {name} continuing at LifeHub';
   var LEAVE = 'We’re leaning towards {name} leaving LifeHub';
@@ -20,12 +20,12 @@
     previewName: 'your child',
     intro: 'We would like to hear your honest thoughts about {name}’s time at LifeHub: what is working, what is not, and what would suit {name} best next academic year (2027–28), wherever that is. There are no right or wrong answers, and nothing here is final. Only LifeHub staff see your answers.',
     text: {
-      key: 'term3-next-year', approval: 'next-year-approval',
+      key: 'term3-next-year', approval: 'next-year-approval', parentForm: true,
       defaultKids: (window.EOT2_KIDS || []).map(function (k) { return k.slug; }),
       sub: 'For {name}’s parents: your thoughts, and next year',
       hideOptional: true,
       thanks: 'Thank you! You sent this on {date}. We will read it carefully.',
-      staffIntro: 'Every Riser’s parents give their honest thoughts: what is working for their child at LifeHub, what is not, what would suit their child better, and which way they are leaning for next academic year (2027–28), with why. Every family answers the same questions whichever way they lean. They fill it in from the one parents’ link (Staff → Parents’ form), no sign-in. Only staff see the answers. Families only get it once it’s OK’d here.',
+      staffIntro: 'Every Riser’s parents give their honest thoughts: what is working for their child at LifeHub, what is not, what would suit their child better, and which way they are leaning for next academic year (2027–28), with why. Every family answers the same questions whichever way they lean. Every family gets it from the one parents’ link (Staff → Parents’ forms), no sign-in. Only staff see the answers. Pick a family below to read theirs.',
       previewNote: 'This is what parents see (with their child’s name).',
       who: 'which families it’s for', one: 'family', many: 'families'
     },
@@ -43,8 +43,6 @@
           options: ['A school', 'Another homeschool group', 'Homeschooling on our own', 'Something else'], why: 'Tell us a little more, if you like.' }
       ] },
       { title: 'Anything else', qs: [
-        { id: 'meet', text: 'Would you like a meeting with us about this?', kind: 'one',
-          options: ['Yes, please', 'No, not needed'] },
         { id: 'else', text: 'Anything else you would like us to know?', kind: 'text', optional: true }
       ] }
     ]

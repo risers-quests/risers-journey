@@ -22,3 +22,39 @@
 a.staff-ref-pill:hover { background: var(--accent-soft); border-color: #cfe3b3; color: var(--accent-dark); }
 .staff-ref-off, .staff-quest-link.staff-ref-off { color: var(--ink-soft); opacity: .6; cursor: not-allowed; }
 @media (max-width: 560px) { .staff-ref-label { min-width: 100%; } }
+
+/* "Your Risers’ assessments" — Blessy's and Jeran's reminder on the staff home (today-assessments.js). */
+.ta-card { margin: 0 0 32px; }
+.ta-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.ta-card h2 { font-family: var(--font-head); font-weight: 600; font-size: 1.25rem; margin: 0; color: var(--ink); }
+.ta-sub { margin: 4px 0 10px; color: var(--ink-soft); font-size: .92rem; }
+.ta-msg { font-size: .85rem; font-weight: 600; color: var(--ink-soft); }
+.ta-msg.is-ok { color: var(--good); }
+.ta-msg.is-bad { color: #a3432b; }
+.ta-list { list-style: none; margin: 0; padding: 0; }
+.ta-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+  padding: 12px 0; border-top: 1px solid var(--border);
+}
+.ta-who { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ta-who strong { color: var(--ink); }
+.ta-who span { color: var(--ink-soft); font-size: .9rem; }
+.ta-score { display: flex; align-items: center; gap: 8px; }
+.ta-label { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+.ta-score input {
+  width: 96px; font: 600 1rem var(--font-body); padding: 8px 10px; border-radius: 10px;
+  border: 1.5px solid var(--border); background: #fff; color: var(--ink);
+}
+.ta-score input:focus { outline: none; border-color: var(--accent); }
+.ta-undo {
+  margin-left: 4px; font: 600 .85rem var(--font-body); color: var(--accent); background: none;
+  border: 0; padding: 0; text-decoration: underline; cursor: pointer;
+}
+.ta-pct { min-width: 40px; font-weight: 600; color: var(--good); font-size: .9rem; }
+.ta-open { font-size: .88rem; font-weight: 600; color: var(--accent); text-decoration: none; }
+.ta-open:hover { text-decoration: underline; }
+.ta-when {
+  font-style: normal; font-size: .7rem; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  margin-left: 6px; background: var(--accent-soft); color: var(--accent); vertical-align: 2px;
+}
+.ta-when.is-late { background: var(--warn-soft); color: var(--warn); }
