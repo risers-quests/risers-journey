@@ -796,5 +796,215 @@
     mindmap: 'Middle: AVERAGES. Branches: mean, median, mode, range, when to use which, real data.'
   });
 
+  /* ---------- More topics: Singapore Maths bar models (Grades 3+) and Grades 7–8 ---------- */
+
+  T.push({ id: 'm-bar-models', subject: 'math', band: 'A', icon: '📊', name: 'Word Problems with Bar Models',
+    video: 'singapore math bar model word problems',
+    lesson: [
+      { t: 'Draw it before you solve it', b: 'Read the problem, then draw bars for the amounts: one bar for each thing. Longer bar, bigger amount. Mark what you know and put a ? on what you need.', ex: 'Riya has 45 stickers and Sam has 28. A long bar for 45, a shorter bar for 28, and a ? on the gap: 45 − 28 = 17 more.' },
+      { t: 'Part-whole bars', b: 'When parts make a whole, draw one bar split into parts. Whole = parts added. A missing part = whole − the parts you know.', ex: '120 children, 65 are girls: the bar is 120, one part is 65, the other part is 120 − 65 = 55 boys.' },
+      { t: 'Units: equal boxes', b: 'When one amount is “3 times” another, draw it as 3 equal boxes (units) next to 1 box. Find what 1 unit is worth, then everything else.', ex: 'Ali has 3 times as many marbles as Ben. Together they have 48. 4 units = 48, so 1 unit = 12. Ben has 12, Ali has 36.' }
+    ],
+    ideas: { yes: ['A bar model shows the amounts in a problem as bars you can compare.', 'In a part-whole model, the whole is all the parts added together.', 'If A is 3 times B, A is drawn as 3 units and B as 1 unit.', 'You find the value of 1 unit first, then the rest.'],
+      no: ['In a comparison bar model, the difference is found by adding the two bars.', 'If A has 3 times as many as B and together they have 40, then B has 10 and A has 30.'] },
+    flash: [['Whole = ?', 'All the parts added'], ['Missing part = ?', 'Whole − known parts'], ['“How many more?”', 'Bigger − smaller'], ['A is 4 times B, total 50: 1 unit?', '10'], ['5 units = 85, 1 unit = ?', '17'], ['First step in a word problem?', 'Draw the bars']],
+    gen: function () {
+      var t = ri(0, 3), names = pick([['Asha', 'Ben'], ['Ravi', 'Mia'], ['Kiran', 'Leo'], ['Zara', 'Om']]), things = pick(['stickers', 'marbles', 'beads', 'stamps', 'cards']);
+      if (t === 0) { var w = ri(120, 900), p1 = ri(20, w - 40);
+        return { kind: 'num', q: 'A box has ' + w + ' ' + things + '. ' + p1 + ' are red and the rest are blue. How many are blue?', a: String(w - p1),
+          steps: ['Part-whole bar: the whole is ' + w + ', one part (red) is ' + p1 + '.', 'Blue = whole − red = ' + w + ' − ' + p1 + '.', '= ' + (w - p1)],
+          trap: { i: 1, text: 'Blue = whole + red = ' + w + ' + ' + p1 + '.' } }; }
+      if (t === 1) { var a = ri(150, 800), d = ri(25, 140), b = a - d;
+        return { kind: 'num', q: names[0] + ' has ' + a + ' ' + things + '. ' + names[1] + ' has ' + d + ' fewer. How many do they have altogether?', a: String(a + b),
+          steps: ['Comparison bars: ' + names[0] + ' ' + a + ', ' + names[1] + ' is shorter by ' + d + '.', names[1] + ' has ' + a + ' − ' + d + ' = ' + b + '.', 'Altogether: ' + a + ' + ' + b + ' = ' + (a + b)],
+          trap: { i: 1, text: names[1] + ' has ' + a + ' + ' + d + ' = ' + (a + d) + '.' } }; }
+      if (t === 2) { var k = ri(2, 6), u = ri(6, 40), tot = (k + 1) * u;
+        return { kind: 'num', q: names[0] + ' has ' + k + ' times as many ' + things + ' as ' + names[1] + '. Together they have ' + tot + '. How many does ' + names[0] + ' have?', a: String(k * u),
+          steps: [names[0] + ' = ' + k + ' units, ' + names[1] + ' = 1 unit: ' + (k + 1) + ' units in all.', (k + 1) + ' units = ' + tot + ', so 1 unit = ' + tot + ' ÷ ' + (k + 1) + ' = ' + u + '.', names[0] + ' = ' + k + ' × ' + u + ' = ' + (k * u)],
+          trap: { i: 1, text: k + ' units = ' + tot + ', so 1 unit = ' + tot + ' ÷ ' + k + ' = ' + dec(tot / k, 2) + '.' } }; }
+      var u2 = ri(5, 30), more = ri(2, 4), big = u2 * more, diff = big - u2;
+      return { kind: 'num', q: names[0] + ' has ' + more + ' times as many ' + things + ' as ' + names[1] + '. ' + names[0] + ' has ' + diff + ' more than ' + names[1] + '. How many does ' + names[1] + ' have?', a: String(u2),
+        steps: [names[0] + ' = ' + more + ' units, ' + names[1] + ' = 1 unit: the difference is ' + (more - 1) + ' unit' + (more > 2 ? 's' : '') + '.', (more - 1) + ' unit' + (more > 2 ? 's' : '') + ' = ' + diff + ', so 1 unit = ' + diff + ' ÷ ' + (more - 1) + ' = ' + u2 + '.', names[1] + ' has ' + u2 + '.'],
+        trap: { i: 0, text: names[0] + ' = ' + more + ' units, ' + names[1] + ' = 1 unit: the difference is ' + more + ' units.' } };
+    },
+    mission: 'Find two real amounts at home to compare (rice and dal in the kitchen, pages in two books, ages in your family). Write a word problem about them, draw the bar model and solve it. Snap your page.',
+    create: 'Make a comic where Bar the Builder solves a tricky word problem by drawing bars, step by step.',
+    teach: 'Teach someone at home to solve “A has 3 times as many as B; together 48” with a bar model of equal units.',
+    mindmap: 'Middle: BAR MODELS. Branches: part-whole, comparison (more / fewer), units (times as many), finding 1 unit, checking the answer.'
+  });
+
+  T.push({ id: 'm-pythagoras', subject: 'math', band: 'B', icon: '📐', name: 'Pythagoras’ Theorem',
+    video: 'pythagoras theorem finding missing side',
+    lesson: [
+      { t: 'Only in right-angled triangles', b: 'The longest side, opposite the right angle, is the hypotenuse (c). The other two sides are a and b.', ex: 'In a triangle with sides 3, 4 and 5 cm and a right angle, 5 cm is the hypotenuse.' },
+      { t: 'a² + b² = c²', b: 'Square the two shorter sides and add: that equals the hypotenuse squared. Draw squares on each side and the two small squares fill the big one.', ex: '6² + 8² = 36 + 64 = 100, so c = √100 = 10.' },
+      { t: 'A shorter side', b: 'To find a shorter side, take away: a² = c² − b².', ex: 'c = 13, b = 5: a² = 169 − 25 = 144, so a = 12.' }
+    ],
+    ideas: { yes: ['Pythagoras’ theorem only works in right-angled triangles.', 'The hypotenuse is the longest side.', 'To find a shorter side, you subtract the squares.', 'A 5, 12, 13 triangle has a right angle.'],
+      no: ['If the shorter sides are 3 and 4, the hypotenuse is 7.', 'You add the squares when finding a shorter side.'] },
+    flash: [['a² + b² = ?', 'c²'], ['Hypotenuse?', 'Longest side, opposite the right angle'], ['3, 4, ?', '5'], ['5, ?, 13', '12'], ['√144', '12'], ['Shorter side formula', 'a² = c² − b²']],
+    gen: function () {
+      var tr = pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [6, 8, 10], [9, 12, 15], [20, 21, 29], [9, 40, 41]]), k = pick([1, 1, 2, 3]);
+      var a = tr[0] * k, b = tr[1] * k, c = tr[2] * k;
+      if (Math.random() < 0.5) return { kind: 'num', q: 'A right-angled triangle has shorter sides ' + a + ' cm and ' + b + ' cm. How long is the hypotenuse?', a: String(c),
+        steps: ['c² = ' + a + '² + ' + b + '²', '= ' + a * a + ' + ' + b * b + ' = ' + (a * a + b * b), 'c = √' + (a * a + b * b) + ' = ' + c + ' cm'],
+        trap: { i: 0, text: 'c = ' + a + ' + ' + b + ' = ' + (a + b) } };
+      return { kind: 'num', q: 'A right-angled triangle has hypotenuse ' + c + ' cm and one side ' + b + ' cm. How long is the other side?', a: String(a),
+        steps: ['a² = ' + c + '² − ' + b + '²', '= ' + c * c + ' − ' + b * b + ' = ' + (c * c - b * b), 'a = √' + (c * c - b * b) + ' = ' + a + ' cm'],
+        trap: { i: 0, text: 'a² = ' + c + '² + ' + b + '²' } };
+    },
+    mission: 'Measure a real right angle at home: a table corner, a door frame or a book. Measure the two sides and the diagonal. Check a² + b² = c² with your numbers (it’ll be close, not exact). Snap your page.',
+    create: 'Write a rap or song about the hypotenuse being the longest side, with the 3-4-5 triangle as the chorus.',
+    teach: 'Teach someone at home a² + b² = c² with a 6-8-10 triangle, then ask them to find the missing side of a 5-?-13 triangle.',
+    mindmap: 'Middle: PYTHAGORAS. Branches: right angle, hypotenuse, a² + b² = c², finding a shorter side, famous triples, real uses (ladders, screens).'
+  });
+
+  T.push({ id: 'm-speed', subject: 'math', band: 'B', icon: '🚗', name: 'Speed, Distance & Time',
+    video: 'speed distance time problems',
+    lesson: [
+      { t: 'The three formulas', b: 'Speed = distance ÷ time. Distance = speed × time. Time = distance ÷ speed.', ex: 'A car goes 180 km in 3 h: speed = 180 ÷ 3 = 60 km/h.' },
+      { t: 'Watch the units', b: 'km/h needs hours. Change minutes to hours first: divide by 60.', ex: '30 minutes = 0.5 h, so 40 km/h for 30 min is 40 × 0.5 = 20 km.' },
+      { t: 'Average speed', b: 'Average speed = total distance ÷ total time (not the average of the speeds).', ex: '100 km in 2 h, then 50 km in 1 h: 150 km ÷ 3 h = 50 km/h.' }
+    ],
+    ideas: { yes: ['Speed = distance ÷ time.', 'Distance = speed × time.', '45 minutes is 0.75 hours.', 'Average speed is total distance ÷ total time.'],
+      no: ['Time = speed ÷ distance.', 'Driving at 60 km/h for 1 hour, then 40 km/h for 2 hours, gives an average speed of 50 km/h.'] },
+    flash: [['Speed =', 'Distance ÷ time'], ['Distance =', 'Speed × time'], ['Time =', 'Distance ÷ speed'], ['20 minutes in hours', '{1/3} h'], ['90 km in 1.5 h', '60 km/h'], ['Average speed', 'Total distance ÷ total time']],
+    gen: function () {
+      var t = ri(0, 3), sp = pick([30, 40, 45, 48, 50, 60, 72, 80, 90]), hrs = pick([0.5, 1.5, 2, 2.5, 3, 4]);
+      if (t === 0) { var dist = sp * hrs; return { kind: 'num', q: 'A bus travels ' + dec(dist) + ' km in ' + dec(hrs) + ' hours. What is its speed in km/h?', a: String(sp),
+        steps: ['Speed = distance ÷ time', '= ' + dec(dist) + ' ÷ ' + dec(hrs), '= ' + sp + ' km/h'], trap: { i: 1, text: '= ' + dec(dist) + ' × ' + dec(hrs) } }; }
+      if (t === 1) { return { kind: 'num', q: 'A train goes at ' + sp + ' km/h for ' + dec(hrs) + ' hours. How far does it go (km)?', a: dec(sp * hrs),
+        steps: ['Distance = speed × time', '= ' + sp + ' × ' + dec(hrs), '= ' + dec(sp * hrs) + ' km'], trap: { i: 1, text: '= ' + sp + ' ÷ ' + dec(hrs) } }; }
+      if (t === 2) { var mins = pick([15, 20, 30, 45, 90]); if (mins === 20) sp = pick([30, 45, 48, 60, 72, 90]); var d2 = sp * mins / 60;
+        return { kind: 'num', q: 'A cyclist rides at ' + sp + ' km/h for ' + mins + ' minutes. How far do they ride (km)?', a: dec(d2),
+          steps: [mins + ' minutes = ' + mins + ' ÷ 60 = ' + dec(mins / 60, 4).replace(/(\.\d{2})\d+/, '$1') + ' h' + (mins === 20 ? ' (that’s {1/3} h)' : ''), 'Distance = ' + sp + ' × ' + (mins === 20 ? '{1/3}' : dec(mins / 60)), '= ' + dec(d2) + ' km'],
+          trap: { i: 1, text: 'Distance = ' + sp + ' × ' + mins } }; }
+      var d3 = sp * hrs; return { kind: 'num', q: 'How many hours does it take to drive ' + dec(d3) + ' km at ' + sp + ' km/h?', a: dec(hrs),
+        steps: ['Time = distance ÷ speed', '= ' + dec(d3) + ' ÷ ' + sp, '= ' + dec(hrs) + ' h'], trap: { i: 1, text: '= ' + sp + ' ÷ ' + dec(d3) } };
+    },
+    mission: 'Time a real journey: a walk round the block, a car or bus trip (ask an adult for the distance, or use a map app). Work out the average speed in km/h. Snap your working.',
+    create: 'Write a story about a race between a tortoise and a cheetah that uses all three formulas to decide the winner.',
+    teach: 'Teach someone at home the speed-distance-time triangle and how to change 30 minutes into hours.',
+    mindmap: 'Middle: SPEED. Branches: the 3 formulas, units (km/h, m/s), minutes to hours, average speed, real journeys.'
+  });
+
+  T.push({ id: 'm-probability', subject: 'math', band: 'B', icon: '🎲', name: 'Probability',
+    video: 'probability basics fractions for kids',
+    lesson: [
+      { t: 'How likely?', b: 'Probability is between 0 (impossible) and 1 (certain). An even chance is {1/2}.', ex: 'Rolling a 7 on a normal dice: probability 0.' },
+      { t: 'Count the outcomes', b: 'Probability = number of ways it can happen ÷ total number of outcomes (all equally likely).', ex: 'A bag has 3 red and 5 blue beads. P(red) = {3/8}.' },
+      { t: 'Not happening', b: 'P(not A) = 1 − P(A). The two always add up to 1.', ex: 'P(red) = {3/8}, so P(not red) = {5/8}.' }
+    ],
+    ideas: { yes: ['A probability of 0 means it is impossible.', 'P(not A) = 1 − P(A).', 'Rolling a 4 on a normal dice has probability {1/6}.', 'Probabilities are never more than 1.'],
+      no: ['A bag with 3 red and 5 blue beads gives P(red) = {3/5}.', 'A probability can be 1.5 if it is very likely.'] },
+    flash: [['Impossible', '0'], ['Certain', '1'], ['P(head) on a coin', '{1/2}'], ['P(not A)', '1 − P(A)'], ['P(even) on a dice', '{1/2}'], ['2 red, 6 blue: P(blue)', '{3/4}']],
+    gen: function () {
+      var t = ri(0, 2), c1 = pick(['red', 'green', 'yellow']), c2 = pick(['blue', 'white', 'black']);
+      if (t === 0) { var r = ri(1, 9), b = ri(1, 9), ans = fr(r, r + b);
+        return { kind: 'num', simplest: true, q: 'A bag has ' + r + ' ' + c1 + ' and ' + b + ' ' + c2 + ' marbles. One is taken without looking. What is the probability it is ' + c1 + '? (Simplest form.)', a: fs(ans),
+          steps: ['Total marbles: ' + r + ' + ' + b + ' = ' + (r + b) + '.', 'P(' + c1 + ') = {' + r + '/' + (r + b) + '}' + (ans.q !== r + b ? ' = ' + fm(ans) : '')],
+          trap: { i: 1, text: 'P(' + c1 + ') = {' + r + '/' + b + '}' } }; }
+      if (t === 1) { var q = pick([5, 6, 8, 10, 12, 20]), p = ri(1, q - 1), pa = fr(p, q), na = fr(q - p, q);
+        return { kind: 'num', simplest: true, q: 'The probability that it rains tomorrow is ' + fm(pa) + '. What is the probability that it does not rain? (Simplest form.)', a: fs(na),
+          steps: ['P(not rain) = 1 − P(rain)', '= 1 − ' + fm(pa) + ' = ' + fm(na)],
+          trap: { i: 1, text: '= 1 + ' + fm(pa) } }; }
+      var kinds = [['an even number', 3], ['a number greater than 4', 2], ['a multiple of 3', 2], ['a prime number', 3], ['a 6', 1], ['a number less than 3', 2]], kk = pick(kinds), a6 = fr(kk[1], 6);
+      return { kind: 'num', simplest: true, q: 'A normal dice is rolled. What is the probability of getting ' + kk[0] + '? (Simplest form.)', a: fs(a6),
+        steps: ['There are 6 equally likely outcomes: 1, 2, 3, 4, 5, 6.', 'Count the ones that fit: ' + kk[1] + ' of the 6.', 'P = {' + kk[1] + '/6}' + (a6.q !== 6 ? ' = ' + fm(a6) : '')],
+        trap: { i: 2, text: 'P = {' + kk[1] + '/' + (6 - kk[1]) + '}' } };
+    },
+    mission: 'Toss a coin 30 times (or roll a dice 30 times) and record the results. Compare what happened with the probability. Work out the fraction of heads (or sixes) you really got. Snap your tally.',
+    create: 'Write a game-show story where the contestant uses probability to choose which bag to pick from.',
+    teach: 'Teach someone at home how to find the probability of picking a red sweet from a bag, and what “1 − P” means.',
+    mindmap: 'Middle: PROBABILITY. Branches: the 0 to 1 scale, counting outcomes, coins and dice, P(not A), experiments vs theory.'
+  });
+
+  T.push({ id: 'm-simultaneous', subject: 'math', band: 'B', icon: '⚖️', name: 'Simultaneous Equations',
+    video: 'simultaneous equations elimination method',
+    lesson: [
+      { t: 'Two clues, two unknowns', b: 'Simultaneous equations are two equations that are both true at the same time. The answer is a pair: x and y.', ex: 'x + y = 10 and x − y = 4 are both true when x = 7 and y = 3.' },
+      { t: 'Eliminate one letter', b: 'Add or subtract the equations so one letter disappears. Then solve for the other.', ex: '(x + y) + (x − y) = 10 + 4 → 2x = 14 → x = 7.' },
+      { t: 'Find the other, then check', b: 'Put the value back into one equation to find the other letter. Check it in the other equation.', ex: '7 + y = 10 → y = 3. Check: 7 − 3 = 4 ✓' }
+    ],
+    ideas: { yes: ['Simultaneous equations have a pair of answers that fit both equations.', 'Adding x + y = 10 and x − y = 4 gives 2x = 14.', 'You can check the answer by putting it in both equations.', 'Subtracting equations can eliminate a letter.'],
+      no: ['If x + y = 10 and x − y = 4, then y = 7.', 'You only need one equation to find two unknowns.'] },
+    flash: [['x + y = 9, x − y = 1: x?', '5'], ['Same as above: y?', '4'], ['Aim of elimination', 'Make one letter disappear'], ['How do you check?', 'Put both values in both equations'], ['2x + y = 11, x + y = 7: x?', '4'], ['How many answers?', 'A pair: x and y']],
+    gen: function () {
+      var x = ri(1, 12), y = ri(1, 12);
+      if (Math.random() < 0.5) { if (x <= y) { var tmp = x; x = y + ri(1, 3); y = tmp; } var s = x + y, d = x - y;
+        var right = 'x = ' + x + ', y = ' + y;
+        return { kind: 'choice', q: 'Solve: x + y = ' + s + ' and x − y = ' + d, opts: opts(right, ['x = ' + y + ', y = ' + x, 'x = ' + s + ', y = ' + d, 'x = ' + (x + 1) + ', y = ' + (y - 1)]), a: right,
+          steps: ['Add the equations: 2x = ' + s + ' + ' + d + ' = ' + (s + d) + '.', 'x = ' + (s + d) + ' ÷ 2 = ' + x + '.', 'y = ' + s + ' − ' + x + ' = ' + y + '. Check: ' + x + ' − ' + y + ' = ' + d + ' ✓'],
+          trap: { i: 0, text: 'Add the equations: 2x = ' + s + ' − ' + d + ' = ' + (s - d) + '.' } }; }
+      var a = ri(2, 4), c1 = a * x + y, c2 = x + y, right2 = 'x = ' + x + ', y = ' + y;
+      return { kind: 'choice', q: 'Solve: ' + a + 'x + y = ' + c1 + ' and x + y = ' + c2, opts: opts(right2, ['x = ' + y + ', y = ' + x, 'x = ' + (c1 - c2) + ', y = ' + (c2 - (c1 - c2)), 'x = ' + (x + 1) + ', y = ' + (y - 1)]), a: right2,
+        steps: ['Subtract the second from the first: ' + (a - 1) + 'x = ' + c1 + ' − ' + c2 + ' = ' + (c1 - c2) + '.', 'x = ' + (c1 - c2) + ' ÷ ' + (a - 1) + ' = ' + x + '.', 'y = ' + c2 + ' − ' + x + ' = ' + y + '. Check: ' + a + ' × ' + x + ' + ' + y + ' = ' + c1 + ' ✓'],
+        trap: { i: 0, text: 'Subtract the second from the first: ' + a + 'x = ' + c1 + ' − ' + c2 + ' = ' + (c1 - c2) + '.' } };
+    },
+    mission: 'Make a real puzzle: 2 pens and 1 notebook cost one total, 1 pen and 1 notebook cost another (use real prices from a shop or bill). Write the two equations and solve them. Snap your working.',
+    create: 'Write a detective story where two clues (two equations) are needed to unmask the two suspects x and y.',
+    teach: 'Teach someone at home to solve x + y = 12 and x − y = 2 by adding the equations, and then check the answer.',
+    mindmap: 'Middle: SIMULTANEOUS EQUATIONS. Branches: two unknowns, adding to eliminate, subtracting to eliminate, finding the second letter, checking, word problems.'
+  });
+
+  T.push({ id: 'm-linear-graphs', subject: 'math', band: 'B', icon: '📈', name: 'Linear Graphs & Gradient',
+    video: 'gradient of a line y = mx + c',
+    lesson: [
+      { t: 'y = mx + c', b: 'A straight-line graph has the equation y = mx + c. m is the gradient (how steep), c is where it crosses the y-axis.', ex: 'y = 2x + 3: gradient 2, crosses the y-axis at 3.' },
+      { t: 'Gradient from two points', b: 'Gradient = rise ÷ run = (change in y) ÷ (change in x).', ex: 'From (1, 4) to (3, 10): rise 6, run 2, gradient 3.' },
+      { t: 'Using the equation', b: 'Put a value of x in to find y. A negative gradient slopes down.', ex: 'y = −2x + 5 when x = 4: y = −8 + 5 = −3.' }
+    ],
+    ideas: { yes: ['In y = mx + c, m is the gradient.', 'In y = 3x − 2 the line crosses the y-axis at −2.', 'Gradient = change in y ÷ change in x.', 'A negative gradient means the line goes down from left to right.'],
+      no: ['Gradient = change in x ÷ change in y.', 'y = 4x + 1 crosses the y-axis at 4.'] },
+    flash: [['Gradient =', 'Rise ÷ run (change in y ÷ change in x)'], ['y = 5x − 1: gradient?', '5'], ['y = 5x − 1: y-intercept?', '−1'], ['(0,2) to (2,8): gradient?', '3'], ['Slopes down?', 'Negative gradient'], ['y = 2x + 1 at x = 3', '7']],
+    gen: function () {
+      var t = ri(0, 2);
+      if (t === 0) { var x1 = ri(-3, 4), y1 = ri(-5, 8), run = ri(2, 5), m = ri(-4, 5) || 2; if (m === 1 || m === -1) m *= 2; var y2 = y1 + m * run, x2 = x1 + run;
+        return { kind: 'num', q: 'Find the gradient of the line through (' + x1 + ', ' + y1 + ') and (' + x2 + ', ' + y2 + ').', a: String(m),
+          steps: ['Rise (change in y) = ' + neg(y2) + ' − ' + neg(y1) + ' = ' + (y2 - y1) + '.', 'Run (change in x) = ' + neg(x2) + ' − ' + neg(x1) + ' = ' + run + '.', 'Gradient = ' + (y2 - y1) + ' ÷ ' + run + ' = ' + m],
+          trap: { i: 2, text: 'Gradient = ' + run + ' ÷ ' + (y2 - y1) + ' = ' + fs(fr(run, y2 - y1)) } }; }
+      if (t === 1) { var mm = ri(-5, 6) || 3, c = ri(-9, 9) || 4, x = ri(-4, 6), y = mm * x + c;
+        return { kind: 'num', q: 'y = ' + mm + 'x ' + (c < 0 ? '− ' + (-c) : '+ ' + c) + '. Find y when x = ' + x + '.', a: String(y),
+          steps: ['Put ' + x + ' in for x: y = ' + mm + ' × ' + neg(x) + (c < 0 ? ' − ' + (-c) : ' + ' + c) + '.', '= ' + mm * x + (c < 0 ? ' − ' + (-c) : ' + ' + c), '= ' + y],
+          trap: { i: 1, text: mm * x !== mm + x ? '= ' + (mm + x) + (c < 0 ? ' − ' + (-c) : ' + ' + c) : '= ' + mm * x + (c < 0 ? ' + ' + (-c) : ' − ' + c) } }; }
+      var m3 = ri(-6, 7) || 4, c3 = ri(-9, 9) || -2; if (c3 === m3) c3 = m3 + 3; var eq = 'y = ' + m3 + 'x ' + (c3 < 0 ? '− ' + (-c3) : '+ ' + c3), askG = Math.random() < 0.5;
+      return { kind: 'num', q: 'For the line ' + eq + ', what is the ' + (askG ? 'gradient' : 'y-intercept (where it crosses the y-axis)') + '?', a: String(askG ? m3 : c3),
+        steps: ['Compare with y = mx + c.', 'm = ' + m3 + ' and c = ' + c3 + '.', 'The ' + (askG ? 'gradient' : 'y-intercept') + ' is ' + (askG ? m3 : c3) + '.'],
+        trap: { i: 2, text: 'The ' + (askG ? 'gradient' : 'y-intercept') + ' is ' + (askG ? c3 : m3) + '.' } };
+    },
+    mission: 'Make a real straight-line graph: a taxi or phone plan with a fixed charge plus a cost per km or per GB. Write y = mx + c for it, plot 4 points and find the gradient. Snap your graph.',
+    create: 'Write a story where the gradient is a skier choosing slopes: positive, negative, zero and very steep.',
+    teach: 'Teach someone at home to find the gradient between two points as rise ÷ run, using squared paper.',
+    mindmap: 'Middle: LINEAR GRAPHS. Branches: y = mx + c, gradient, y-intercept, rise ÷ run, positive and negative slopes, real-life lines.'
+  });
+
+  T.push({ id: 'm-factorise', subject: 'math', band: 'B', icon: '🧩', name: 'Expanding & Factorising',
+    video: 'expanding double brackets factorising common factor',
+    lesson: [
+      { t: 'Factorising is expanding backwards', b: 'Find the highest common factor of every term and put it outside a bracket.', ex: '6x + 9 = 3(2x + 3), because 3 goes into both 6x and 9.' },
+      { t: 'Letters can be common factors too', b: 'If every term has x, x can come outside.', ex: '4x² + 10x = 2x(2x + 5)' },
+      { t: 'Double brackets', b: 'Multiply each term in the first bracket by each term in the second (FOIL: firsts, outers, inners, lasts), then collect like terms.', ex: '(x + 3)(x + 5) = x² + 5x + 3x + 15 = x² + 8x + 15' }
+    ],
+    ideas: { yes: ['Factorising is the reverse of expanding.', '8x + 12 = 4(2x + 3).', '(x + 2)(x + 4) = x² + 6x + 8.', 'You can check a factorisation by expanding it again.'],
+      no: ['(x + 3)(x + 5) = x² + 15.', '6x + 9 fully factorised is 2(3x + 4.5).'] },
+    flash: [['Factorise 5x + 15', '5(x + 3)'], ['Factorise x² + 7x', 'x(x + 7)'], ['(x + 1)(x + 2)', 'x² + 3x + 2'], ['FOIL', 'Firsts, Outers, Inners, Lasts'], ['HCF of 12x and 18', '6'], ['How to check', 'Expand it back']],
+    gen: function () {
+      var t = ri(0, 1);
+      if (t === 0) { var h = ri(2, 9), p = ri(1, 7), q = ri(1, 9); while (gcd(p, q) !== 1) q++;
+        var right = h + '(' + (p === 1 ? '' : p) + 'x + ' + q + ')';
+        return { kind: 'choice', q: 'Factorise fully: ' + h * p + 'x + ' + h * q, opts: opts(right, [(h * p) + '(x + ' + q + ')', h + '(' + (p === 1 ? '' : p) + 'x + ' + h * q + ')', (h > 3 && h % 2 === 0 ? (h / 2) + '(' + 2 * p + 'x + ' + 2 * q + ')' : 'x(' + h * p + ' + ' + h * q + ')')]), a: right,
+          steps: ['The highest common factor of ' + h * p + 'x and ' + h * q + ' is ' + h + '.', h * p + 'x ÷ ' + h + ' = ' + (p === 1 ? '' : p) + 'x, ' + h * q + ' ÷ ' + h + ' = ' + q + '.', '= ' + right],
+          trap: { i: 1, text: h * p + 'x ÷ ' + h + ' = ' + (p === 1 ? '' : p) + 'x, and ' + h * q + ' stays as ' + h * q + '.' } }; }
+      var a = ri(1, 9), b = ri(1, 9), sum = a + b, prod = a * b, right2 = 'x² + ' + sum + 'x + ' + prod;
+      return { kind: 'choice', q: 'Expand and simplify: (x + ' + a + ')(x + ' + b + ')', opts: opts(right2, ['x² + ' + prod, 'x² + ' + prod + 'x + ' + sum, '2x + ' + sum]), a: right2,
+        steps: ['Firsts: x × x = x². Outers: x × ' + b + ' = ' + b + 'x. Inners: ' + a + ' × x = ' + a + 'x. Lasts: ' + a + ' × ' + b + ' = ' + prod + '.', 'x² + ' + b + 'x + ' + a + 'x + ' + prod, '= ' + right2],
+        trap: { i: 0, text: 'Firsts: x × x = x². Lasts: ' + a + ' × ' + b + ' = ' + prod + '. (Nothing else.)' } };
+    },
+    mission: 'Use a real rectangle (a door, a rug, a garden bed): call one side x + a and the other x + b with real numbers for a and b. Expand to find the area formula, then check it with the real measurements. Snap your working.',
+    create: 'Make a comic where the Factor Fairy pulls the common factor out of a bracket, and the Expand Monster puts it back.',
+    teach: 'Teach someone at home to factorise 6x + 9 and to expand (x + 3)(x + 5) with a grid.',
+    mindmap: 'Middle: EXPAND & FACTORISE. Branches: single brackets, common factors, letters as factors, double brackets (FOIL or grid), checking.'
+  });
+
   window.HL_MATH = T;
 })();

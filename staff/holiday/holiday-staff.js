@@ -273,13 +273,16 @@
   function words(s) { return String(s).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(function (w) { return w.length > 1 && !STOP[w]; }); }
   var ALIASES = { 'm-frac-addsub': 'adding subtracting fractions unlike denominators', 'm-frac-equiv': 'equivalent fractions simplifying comparing', 'm-frac-multiply': 'multiplying fractions whole number',
     'm-frac-ops': 'fraction operations dividing fractions mixed numbers', 'm-decimal-ops': 'decimal operations multiplying dividing decimals', 'm-percent': 'percentage percent',
-    'm-integers': 'integers negative numbers', 'm-exponents': 'exponents powers indices square roots', 'm-algebra': 'algebraic expressions variables', 'm-equations': 'linear equations solving',
+    'm-integers': 'integers negative numbers', 'm-exponents': 'exponents powers indices square roots', 'm-algebra': 'algebraic expressions variables simplifying substitution substitute like terms', 'm-equations': 'linear equations solving',
     'm-ratio': 'ratio proportion rate unitary', 'm-angles': 'angles lines triangles geometry', 'm-area-volume': 'area volume surface circle', 'm-data': 'data handling statistics mean median mode graphs',
     'm-place-value': 'place value large numbers rounding', 'm-add-sub': 'addition subtraction', 'm-multiply': 'multiplication times tables', 'm-divide': 'division long division',
     'm-decimals': 'decimals place value', 'm-measure-time': 'measurement time units conversion', 'm-perimeter-area': 'perimeter area', 'm-factors': 'factors multiples hcf lcm prime',
     'l-parts-of-speech': 'parts speech nouns verbs adjectives adverbs grammar', 'l-tenses': 'tenses verb tense', 'l-agreement': 'subject verb agreement', 'l-punctuation': 'punctuation commas apostrophes capital',
     'l-sentences': 'sentence types simple compound complex fragments run', 'l-voice-speech': 'active passive voice direct indirect reported speech', 'l-vocabulary': 'vocabulary synonyms antonyms prefixes suffixes',
     'l-homophones': 'homophones spelling confusing words', 'l-figurative': 'figurative language simile metaphor', 'l-reading-main': 'reading comprehension main idea inference',
+    'm-bar-models': 'bar model word problems model method part whole units comparison problem solving', 'm-pythagoras': 'pythagoras theorem hypotenuse right triangle',
+    'm-speed': 'speed distance time rate km', 'm-probability': 'probability chance likely outcomes', 'm-simultaneous': 'simultaneous equations elimination two unknowns',
+    'm-linear-graphs': 'linear graphs gradient slope straight line coordinates intercept', 'm-factorise': 'factorising factorise factorisation expanding expansion brackets expressions algebraic manipulation',
     'w-paragraphs': 'paragraph structure topic sentence', 'w-narrative': 'narrative story writing', 'w-descriptive': 'descriptive writing', 'w-persuasive': 'persuasive argument opinion writing',
     'w-letters': 'letter email formal informal writing', 'w-summary': 'summary summarising', 'w-sentence-craft': 'sentence variety craft openers', 'w-editing': 'editing proofreading revising' };
   var LEVEL_WORDS = /\b(gap|gaps|weak|not yet|red|struggl\w*|missing|needs?|work|poor|low|fragile|nearly|partial|partly|amber|yellow|developing|almost|emerging|shaky|some|errors|secure|strong|strength|mastered|excellent|green|confident|good|ok|topic)\b/gi;
@@ -288,7 +291,11 @@
     if (!have.length) return null;
     E.all().forEach(function (t) {
       var keys = words(t.name + ' ' + (ALIASES[t.id] || ''));
-      var hit = have.filter(function (w) { return keys.some(function (k) { return k === w || (w.length > 4 && k.indexOf(w.slice(0, -1)) === 0) || (k.length > 4 && w.indexOf(k.slice(0, -1)) === 0); }); }).length;
+      // An exact word counts a little more than one that only starts the same.
+      var hit = have.reduce(function (n, w) {
+        if (keys.indexOf(w) !== -1) return n + 1;
+        return n + (keys.some(function (k) { return (w.length > 4 && k.indexOf(w.slice(0, -1)) === 0) || (k.length > 4 && w.indexOf(k.slice(0, -1)) === 0); }) ? 0.9 : 0);
+      }, 0);
       var s = hit / Math.max(2, Math.min(have.length, 5));
       if (s > bestS) { bestS = s; best = t; }
     });

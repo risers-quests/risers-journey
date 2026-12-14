@@ -437,20 +437,22 @@
       .replace(/(\d)\s*[xX]\s*(?=[\d(])/g, '$1×').replace(/\bof\b/gi, '×').replace(/π|\bpi\b/gi, 'π').trim();
   }
   function tokens(side) {
-    var s = clean(side), out = [], m, re = /\s*(?:(\d+)\s+(\d+)\/(\d+)(?!\d)|(\d+\.\d+|\.\d+|\d+)|(π)|([+\-×÷\/()^%]))/y;
+    var s = clean(side), out = [], m, re = /\s*(?:(\d+)\s+(\d+)\/(\d+)(?!\d)|(\d+)\/(\d+)(?![\d.])|(\d+\.\d+|\.\d+|\d+)|(π)|([+\-×÷\/()^%]))/y;
     re.lastIndex = 0;
     while (re.lastIndex < s.length) {
       var at = re.lastIndex; m = re.exec(s);
       if (!m) { if (/^\s*$/.test(s.slice(at))) break; throw new Error('Not sure what “' + s.slice(at).trim().split(/\s/)[0] + '” means'); }
-      if (m[1]) out.push({ n: radd(R(+m[1], 1), R(+m[2], +m[3])) });
-      else if (m[4]) out.push({ n: m[4].indexOf('.') >= 0 ? fromDec(m[4].charAt(0) === '.' ? '0' + m[4] : m[4]) : R(+m[4], 1), dec: m[4].indexOf('.') >= 0 ? m[4].split('.')[1].length : 0 });
-      else if (m[5]) out.push({ n: R(355, 113), pi: true });
-      else out.push({ op: m[6] });
+      // A typed fraction (3/4, with no spaces) is one number, so 1 1/2 ÷ 3/4 = 2.
+      if (m[1]) { if (+m[3] === 0) throw new Error('A fraction can’t have 0 at the bottom'); out.push({ n: radd(R(+m[1], 1), R(+m[2], +m[3])) }); }
+      else if (m[4]) { if (+m[5] === 0) throw new Error('A fraction can’t have 0 at the bottom'); out.push({ n: R(+m[4], +m[5]), frac: true }); }
+      else if (m[6]) out.push({ n: m[6].indexOf('.') >= 0 ? fromDec(m[6].charAt(0) === '.' ? '0' + m[6] : m[6]) : R(+m[6], 1), dec: m[6].indexOf('.') >= 0 ? m[6].split('.')[1].length : 0 });
+      else if (m[7]) out.push({ n: R(355, 113), pi: true });
+      else out.push({ op: m[8] });
     }
     return out;
   }
   function evalSide(side) {
-    var t = tokens(side), i = 0, ops = 0, pi = false;
+    var t = tokens(side), i = 0, ops = t.filter(function (x) { return x.frac; }).length, pi = false;
     function peek() { return t[i] && t[i].op; }
     function expr() { var v = term(); while (peek() === '+' || peek() === '-') { var o = t[i++].op; ops++; var r = term(); v = o === '+' ? radd(v, r) : radd(v, R(-r.p, r.q)); } return v; }
     function term() { var v = unary(); while (peek() === '×' || peek() === '÷' || peek() === '/') { var o = t[i++].op; ops++; var r = unary(); v = o === '×' ? rmul(v, r) : rdiv(v, r); } return v; }
@@ -505,21 +507,37 @@
   };
   // What a Maths topic's working must show, so the sums are about the topic.
   E.CALC_NEED = {
-    'm-place-value': { re: /\d{4}/, hint: 'Use a number with at least 4 digits (this topic is about big numbers).' },
-    'm-add-sub': { re: /[+\-−–]/, hint: 'Use adding or taking away (+ or −).' },
-    'm-multiply': { re: /[×xX*]/, hint: 'Use multiplying (×).' },
-    'm-divide': { re: /÷/, hint: 'Use dividing (÷).' },
-    'm-frac-equiv': { re: /\d\s*\/\s*\d/, hint: 'Use a fraction, like 3/4.' },
-    'm-frac-addsub': { re: /\d\s*\/\s*\d.*[+\-−–]|[+\-−–].*\d\s*\/\s*\d/, hint: 'Add or take away fractions, like 2/3 + 1/4.' },
-    'm-frac-multiply': { re: /\d\s*\/\s*\d.*[×xX*]|[×xX*].*\d\s*\/\s*\d/, hint: 'Multiply with a fraction, like 3/5 × 20.' },
-    'm-frac-ops': { re: /\d\s*\/\s*\d/, hint: 'Use fractions, like 1 1/2 ÷ 3/4.' },
-    'm-decimals': { re: /\d\.\d/, hint: 'Use a decimal, like 2.75.' },
-    'm-decimal-ops': { re: /\d\.\d/, hint: 'Use a decimal, like 0.6 × 4.5.' },
-    'm-percent': { re: /%/, hint: 'Use a percentage, like 15% of 240.' },
-    'm-integers': { re: /(^|[^\d\s)]\s*|\(\s*)-\s*\d|^\s*-/, hint: 'Use a negative number, like −8 + 5.' },
-    'm-exponents': { re: /\^/, hint: 'Use a power, like 2^5 (type ^ for “to the power of”).' },
-    'm-factors': { re: /[×÷]|[xX*]/, hint: 'Show a multiplication or division, like 36 ÷ 4 = 9.' }
+    'm-place-value': { re: /\d{4}|\d{1,3}(,\d{3})+/, hint: 'Use a number with at least 4 digits (this topic is about big numbers).', ex: '45,000 + 3,200 = 48,200' },
+    'm-add-sub': { re: /[+\-−–]/, hint: 'Use adding or taking away (+ or −).', ex: '1,250 - 475 = 775' },
+    'm-multiply': { re: /[×xX*]/, hint: 'Use multiplying (×).', ex: '24 × 15 = 360' },
+    'm-divide': { re: /÷/, hint: 'Use dividing (÷).', ex: '144 ÷ 12 = 12' },
+    'm-frac-equiv': { re: /\d\s*\/\s*\d/, hint: 'Use a fraction, like 3/4.', ex: '3/4 = 6/8' },
+    'm-frac-addsub': { re: /\d\s*\/\s*\d.*[+\-−–]|[+\-−–].*\d\s*\/\s*\d/, hint: 'Add or take away fractions, like 2/3 + 1/4.', ex: '2/3 + 1/4 = 11/12' },
+    'm-frac-multiply': { re: /\d\s*\/\s*\d.*[×xX*]|[×xX*].*\d\s*\/\s*\d/, hint: 'Multiply with a fraction, like 3/5 × 20.', ex: '3/5 × 20 = 12' },
+    'm-frac-ops': { re: /\d\s*\/\s*\d/, hint: 'Use fractions, like 1 1/2 ÷ 3/4.', ex: '1 1/2 ÷ 3/4 = 2' },
+    'm-decimals': { re: /\d\.\d/, hint: 'Use a decimal, like 2.75.', ex: '2.75 + 1.5 = 4.25' },
+    'm-decimal-ops': { re: /\d\.\d/, hint: 'Use a decimal, like 0.6 × 4.5.', ex: '0.6 × 4.5 = 2.7' },
+    'm-percent': { re: /%/, hint: 'Use a percentage, like 15% of 240.', ex: '15% of 240 = 36' },
+    'm-integers': { re: /(^|[^\d\s)]\s*|\(\s*)-\s*\d|^\s*-/, hint: 'Use a negative number, like −8 + 5.', ex: '-8 + 5 = -3' },
+    'm-exponents': { re: /\^/, hint: 'Use a power, like 2^5 (type ^ for “to the power of”).', ex: '2^5 = 32' },
+    'm-factors': { re: /[×÷]|[xX*]/, hint: 'Show a multiplication or division, like 36 ÷ 4 = 9.', ex: '36 ÷ 4 = 9' },
+    'm-measure-time': { re: /[×÷]|[xX*]/, hint: 'Show a conversion with × or ÷, like 2.5 × 60 = 150 (hours to minutes).', ex: '2.5 × 60 = 150' },
+    'm-perimeter-area': { re: /[×xX*+]/, hint: 'Show the area or perimeter sum, like 8 × 5 = 40.', ex: '2 × (8 + 5) = 26' },
+    'm-ratio': { re: /[×÷\/]|[xX*]/, hint: 'Share or scale with the ratio, like 60 ÷ 5 × 2 = 24.', ex: '60 ÷ 5 × 2 = 24' },
+    'm-algebra': { re: /[×xX*]/, hint: 'Put a number in place of the letter, like 3 × 4 + 5 = 17.', ex: '3 × 4 + 5 = 17' },
+    'm-equations': { re: /[×xX*÷]/, hint: 'Check a solution by putting it back in, like 3 × 5 - 4 = 11.', ex: '3 × 5 - 4 = 11' },
+    'm-angles': { re: /\b(180|360|90)\b/, hint: 'Start from an angle fact (180, 360 or 90), like 180 - 65 - 40 = 75.', ex: '180 - 65 - 40 = 75' },
+    'm-area-volume': { re: /[×xX*π]/, hint: 'Show the area or volume sum, like 3.14 × 5^2 = 78.5.', ex: '3.14 × 5^2 = 78.5' },
+    'm-data': { re: /\+.*[÷\/]|[-−–]/, hint: 'Show a mean or range sum, like (4 + 6 + 8) ÷ 3 = 6.', ex: '(4 + 6 + 8) ÷ 3 = 6' },
+    'm-bar-models': { re: /[+\-−–×÷]|[xX*]/, hint: 'Write the sum from your bar model, like 240 - 85 = 155.', ex: '48 ÷ 4 × 3 = 36' },
+    'm-pythagoras': { re: /\^\s*2/, hint: 'Use squares (type ^2), like 6^2 + 8^2 = 100.', ex: '6^2 + 8^2 = 100' },
+    'm-speed': { re: /[×÷\/]|[xX*]/, hint: 'Use speed, distance and time, like 150 ÷ 2.5 = 60.', ex: '150 ÷ 2.5 = 60' },
+    'm-probability': { re: /\d\s*\/\s*\d/, hint: 'Write a probability as a fraction sum, like 1 - 3/8 = 5/8.', ex: '1 - 3/8 = 5/8' },
+    'm-simultaneous': { re: /[×xX*]/, hint: 'Check your x and y in an equation, like 2 × 4 + 3 = 11.', ex: '2 × 4 + 3 = 11' },
+    'm-linear-graphs': { re: /[÷\/]|[×xX*]/, hint: 'Work out a gradient or a y value, like (10 - 4) ÷ (3 - 1) = 3.', ex: '(10 - 4) ÷ (3 - 1) = 3' },
+    'm-factorise': { re: /\(/, hint: 'Check it with a number in place of x, like 3 × (2 × 4 + 3) = 33.', ex: '3 × (2 × 4 + 3) = 33' }
   };
+
 
   window.HL = E;
 })();

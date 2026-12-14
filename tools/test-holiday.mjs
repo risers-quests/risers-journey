@@ -42,6 +42,13 @@ for (const t of HL.all()) {
   if (HL.questions(t.id, 10).length !== 10) fail(t.id, 'questions(10)');
   if (HL.statements(t.id, 6).length !== 6) fail(t.id, 'statements', HL.statements(t.id, 6).length);
 }
+// Every Maths topic says what its typed working must show, with an example that passes.
+for (const t of HL.all().filter((x) => x.subject === 'math' && x.gen)) {
+  const n = HL.CALC_NEED[t.id];
+  if (!n || !n.ex) { fail(t.id, 'no CALC_NEED'); continue; }
+  if (!HL.calc(n.ex, n).ok) fail(t.id, 'CALC_NEED example fails', n.ex, HL.calc(n.ex, n).note);
+  if (HL.calc('2 + 2 = 4', n).ok && !/[+]/.test(n.ex.split('=')[0]) && !['m-add-sub', 'm-bar-models'].includes(t.id)) fail(t.id, 'need too loose');
+}
 // Marking
 const c = (a, inp, extra = {}) => HL.check({ kind: 'num', a, ...extra }, inp);
 const exp = [[c('3/4', '0.75').ok, true], [c('3/4', '6/8').ok, true], [c('3/4', '6/8', { simplest: true }).ok, false], [c('7/3', '2 1/3', { simplest: true }).ok, true],

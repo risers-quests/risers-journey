@@ -1213,7 +1213,7 @@
     // Typed working, checked exactly by E.calc.
     function two() {
       body.innerHTML = '';
-      var need = E.CALC_NEED[t.id] || null, ex = need && /like (.+?)\.?\)?$/.exec(need.hint);
+      var need = E.CALC_NEED[t.id] || null, ex = need && need.ex ? [0, need.ex.split('=')[0].trim()] : null;
       var box = el('section', 'hl-lesson');
       box.appendChild(el('ol', 'hl-steps is-small', '<li class="is-done"><span>1</span>Do it</li><li class="is-on"><span>2</span>Check your working</li><li><span>3</span>Report</li>'));
       box.appendChild(el('h2', '', '🧮 ' + U.calcTitle));
