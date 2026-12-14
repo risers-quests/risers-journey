@@ -283,6 +283,9 @@
     'm-bar-models': 'bar model word problems model method part whole units comparison problem solving', 'm-pythagoras': 'pythagoras theorem hypotenuse right triangle',
     'm-speed': 'speed distance time rate km', 'm-probability': 'probability chance likely outcomes', 'm-simultaneous': 'simultaneous equations elimination two unknowns',
     'm-linear-graphs': 'linear graphs gradient slope straight line coordinates intercept', 'm-factorise': 'factorising factorise factorisation expanding expansion brackets expressions algebraic manipulation',
+    'l-pronouns': 'pronouns subject object possessive who whom', 'l-articles': 'articles determiners a an the much many few little quantifiers', 'l-comparatives': 'comparative superlative adjectives degrees comparison',
+    'l-spelling': 'spelling rules plurals suffixes ing ed endings', 'l-clauses': 'clauses complex sentences relative subordinate main clause', 'l-conditionals': 'conditionals if clauses conditional sentences',
+    'w-informational': 'information writing report non chronological explanation expository informative factual',
     'w-paragraphs': 'paragraph structure topic sentence', 'w-narrative': 'narrative story writing', 'w-descriptive': 'descriptive writing', 'w-persuasive': 'persuasive argument opinion writing',
     'w-letters': 'letter email formal informal writing', 'w-summary': 'summary summarising', 'w-sentence-craft': 'sentence variety craft openers', 'w-editing': 'editing proofreading revising' };
   var LEVEL_WORDS = /\b(gap|gaps|weak|not yet|red|struggl\w*|missing|needs?|work|poor|low|fragile|nearly|partial|partly|amber|yellow|developing|almost|emerging|shaky|some|errors|secure|strong|strength|mastered|excellent|green|confident|good|ok|topic)\b/gi;

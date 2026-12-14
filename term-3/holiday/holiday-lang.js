@@ -668,5 +668,260 @@
     mindmap: 'Middle: EDITING. Branches: editing vs proofreading, C, U, P, S, read aloud, common spelling rules.'
   });
 
+  /* ---------- More topics (Grades 3–8) ---------- */
+
+  T.push({ id: 'l-pronouns', subject: 'lang', band: 'A', icon: '👥', name: 'Pronouns: I or Me, Who or Whom',
+    video: 'subject and object pronouns I or me',
+    lesson: [
+      { t: 'Pronouns stand in for nouns', b: 'Instead of repeating a name, use a pronoun: I, you, he, she, it, we, they (doing the action) or me, you, him, her, it, us, them (receiving it).', ex: 'Riya called Sam. She asked him to come.' },
+      { t: 'I or me? Take the other person out', b: 'Say the sentence with just you in it. The pronoun that sounds right is the one to keep.', ex: '“Mum and (I / me) went out” → “I went out”, so “Mum and I went out”.' },
+      { t: 'Possessives have no apostrophe', b: 'Its, yours, hers, ours, theirs show ownership and never have an apostrophe.', ex: 'The book is hers. The dog wagged its tail.' }
+    ],
+    ideas: { yes: ['“Me” is used when the person receives the action.', '“Between you and me” is correct.', '“Its” (owning) has no apostrophe.', 'To choose I or me, try the sentence with just you in it.'],
+      no: ['“Him and me went to the shop” is correct.', '“The bag is her’s” is correct.'] },
+    flash: [['Riya and ___ played (I / me)', 'I'], ['She gave it to Sam and ___ (I / me)', 'me'], ['___ are late (They / Them)', 'They'], ['Belongs to her', 'hers (no apostrophe)'], ['Tell ___ the news (we / us)', 'us'], ['The quick test', 'Take the other person out']],
+    bank: [
+      { q: 'Choose: “Dad and ___ cleaned the car.”', opts: ['I', 'me'], a: 'I', why: '“I cleaned the car”, so “Dad and I”.' },
+      { q: 'Choose: “The teacher praised Arjun and ___.”', opts: ['me', 'I'], a: 'me', why: '“The teacher praised me”.' },
+      { q: 'Choose: “___ and his sister are twins.”', opts: ['He', 'Him'], a: 'He', why: '“He is a twin”: the subject needs “he”.' },
+      { q: 'Choose: “This secret is between you and ___.”', opts: ['me', 'I'], a: 'me', why: 'After “between”, use the object pronoun “me”.' },
+      { q: 'Choose: “The cat licked ___ paw.”', opts: ['its', 'it’s'], a: 'its', why: '“Its” shows ownership; “it’s” means “it is”.' },
+      { q: 'Choose: “Is this umbrella ___?”', opts: ['yours', 'your’s'], a: 'yours', why: 'Possessive pronouns never take an apostrophe.' },
+      { q: 'Choose: “Grandma gave ___ some sweets.”', opts: ['us', 'we'], a: 'us', why: 'We receive the sweets, so “us”.' },
+      { q: 'Choose: “___ is knocking at the door?”', opts: ['Who', 'Whom'], a: 'Who', why: '“Who” does the action (knocking).' },
+      { q: 'Choose: “To ___ did you send the card?”', opts: ['whom', 'who'], a: 'whom', why: 'After “to”, use “whom” (you sent it to him).' },
+      { q: 'Choose: “Meena and ___ are in the same class.”', opts: ['she', 'her'], a: 'she', why: '“She is in the class.”' }
+    ],
+    detective: [
+      { s: 'Ravi and me went to the park.', bad: 'me', good: 'I', why: '“I went to the park”, so “Ravi and I”.' },
+      { s: 'The coach chose Priya and I for the team.', bad: 'I', good: 'me', why: '“The coach chose me”.' },
+      { s: 'The dog chased it’s tail.', bad: 'it’s', good: 'its', why: '“Its” shows ownership.' },
+      { s: 'Him and his brother play cricket.', bad: 'Him', good: 'He', why: '“He plays cricket”.' },
+      { s: 'That decision is their’s to make.', bad: 'their’s', good: 'theirs', why: 'Possessive pronouns have no apostrophe.' },
+      { s: 'Mum gave Asha and I a hug.', bad: 'I', good: 'me', why: '“Mum gave me a hug”.' }
+    ],
+    mission: 'Listen to people talking at home or on TV for 15 minutes. Write down 5 sentences with pronouns, and check each one with the “take the other person out” test. Snap your list.',
+    create: 'Write a comic where I and Me are two superheroes who keep getting sent to the wrong jobs, until someone uses the test.',
+    teach: 'Teach someone at home the “take the other person out” test for I and me, with three examples.',
+    mindmap: 'Middle: PRONOUNS. Branches: subject pronouns, object pronouns, I or me, possessives (no apostrophe), who or whom.'
+  });
+
+  T.push({ id: 'l-articles', subject: 'lang', band: 'A', icon: '🅰️', name: 'Articles & Determiners: a, an, the, some, many',
+    video: 'articles a an the determiners much many',
+    lesson: [
+      { t: 'A or an? Listen to the sound', b: 'Use “an” before a vowel sound and “a” before a consonant sound. It is the sound that counts, not the letter.', ex: 'an apple, an hour (silent h), a uniform (sounds like “you”), a dog' },
+      { t: 'A or the?', b: '“A/an” is for any one thing, or mentioning it for the first time. “The” is for a particular thing everyone knows about.', ex: 'I saw a cat. The cat was black.' },
+      { t: 'Much or many? Few or little?', b: '“Many” and “few” go with things you can count; “much” and “little” with things you can’t.', ex: 'many books, few chairs; much water, little time' }
+    ],
+    ideas: { yes: ['“An hour” is correct because the h is silent.', '“A university” is correct because it starts with a “you” sound.', '“Many” is used with things you can count.', '“The” is used for a particular thing.'],
+      no: ['“An uniform” is correct because u is a vowel.', '“How much chairs are there?” is correct.'] },
+    flash: [['___ orange (a / an)', 'an'], ['___ hour (a / an)', 'an'], ['___ one-rupee coin (a / an)', 'a'], ['___ water (much / many)', 'much'], ['___ pencils (much / many)', 'many'], ['First mention or particular?', 'a = first/any, the = particular']],
+    bank: [
+      { q: 'Choose: “She is ___ honest girl.”', opts: ['an', 'a'], a: 'an', why: 'The h in “honest” is silent, so it starts with a vowel sound.' },
+      { q: 'Choose: “He wore ___ uniform.”', opts: ['a', 'an'], a: 'a', why: '“Uniform” starts with a “you” sound (a consonant sound).' },
+      { q: 'Choose: “We waited for ___ hour.”', opts: ['an', 'a'], a: 'an', why: 'Silent h: “an hour”.' },
+      { q: 'Choose: “How ___ sugar do you need?”', opts: ['much', 'many'], a: 'much', why: 'Sugar can’t be counted one by one.' },
+      { q: 'Choose: “How ___ eggs are left?”', opts: ['many', 'much'], a: 'many', why: 'Eggs can be counted.' },
+      { q: 'Choose: “There is very ___ milk in the jug.”', opts: ['little', 'few'], a: 'little', why: 'Milk is uncountable, so “little”.' },
+      { q: 'Choose: “Only a ___ children came.”', opts: ['few', 'little'], a: 'few', why: 'Children can be counted.' },
+      { q: 'Choose: “I bought a pen. ___ pen is blue.”', opts: ['The', 'A'], a: 'The', why: 'It is now a particular pen we already know about.' },
+      { q: 'Choose: “___ sun rises in the east.”', opts: ['The', 'A'], a: 'The', why: 'There is only one sun.' },
+      { q: 'Choose: “She wants to be ___ engineer.”', opts: ['an', 'a'], a: 'an', why: '“Engineer” starts with a vowel sound.' }
+    ],
+    detective: [
+      { s: 'I ate a apple after lunch.', bad: 'a', good: 'an', why: '“Apple” starts with a vowel sound.' },
+      { s: 'She goes to an university in Pune.', bad: 'an', good: 'a', why: '“University” starts with a “you” sound.' },
+      { s: 'How much books did you read?', bad: 'much', good: 'many', why: 'Books can be counted.' },
+      { s: 'There are less people here today.', bad: 'less', good: 'fewer', why: 'People can be counted, so “fewer”.' },
+      { s: 'We waited for a hour.', bad: 'a', good: 'an', why: 'Silent h: “an hour”.' },
+      { s: 'Moon looks bright tonight.', bad: 'Moon', good: 'The moon', why: 'There is only one moon, so “the moon”.' }
+    ],
+    mission: 'Look at 10 things in your kitchen. Sort them into “can count” (many, few) and “can’t count” (much, little), and write a sentence for 4 of them. Snap your list.',
+    create: 'Write a short story about a dinosaur called A who is jealous of his cousin An, using a and an correctly every time.',
+    teach: 'Teach someone at home why we say “an hour” but “a uniform”, using the sound rule.',
+    mindmap: 'Middle: ARTICLES & DETERMINERS. Branches: a or an (sounds), a or the, much/many, few/little, less/fewer.'
+  });
+
+  T.push({ id: 'l-comparatives', subject: 'lang', band: 'A', icon: '📏', name: 'Comparatives & Superlatives',
+    video: 'comparative and superlative adjectives',
+    lesson: [
+      { t: 'Comparing two', b: 'Short adjectives add -er; longer ones use “more”. Use “than” after them.', ex: 'taller than, more beautiful than' },
+      { t: 'The most of all', b: 'Short adjectives add -est; longer ones use “most”. Use “the” before them.', ex: 'the tallest, the most beautiful' },
+      { t: 'Irregular ones, and never both', b: 'good → better → best, bad → worse → worst, far → farther → farthest. Never use “more” and -er together.', ex: 'This is better (not “more better”).' }
+    ],
+    ideas: { yes: ['“Better” is the comparative of “good”.', 'We say “more careful”, not “carefuller”.', 'Superlatives usually have “the” before them.', '“Worse” compares two bad things.'],
+      no: ['“More taller” is correct.', '“She is the most fast runner” is correct.'] },
+    flash: [['good → ? → ?', 'better, best'], ['bad → ? → ?', 'worse, worst'], ['big → ? → ?', 'bigger, biggest'], ['happy → ? → ?', 'happier, happiest'], ['beautiful → ? → ?', 'more beautiful, most beautiful'], ['Comparing two: use…', 'than']],
+    bank: [
+      { q: 'Choose: “An elephant is ___ than a horse.”', opts: ['bigger', 'more big'], a: 'bigger', why: 'Short adjective: add -er (and double the g).' },
+      { q: 'Choose: “This is the ___ film I have ever seen.”', opts: ['best', 'goodest'], a: 'best', why: 'good → better → best.' },
+      { q: 'Choose: “Today’s test was ___ than yesterday’s.”', opts: ['easier', 'more easy'], a: 'easier', why: 'easy → easier (y changes to i).' },
+      { q: 'Choose: “She is the ___ person in our class.”', opts: ['most patient', 'patientest'], a: 'most patient', why: 'Longer adjectives use “most”.' },
+      { q: 'Choose: “My cold is ___ today.”', opts: ['worse', 'badder'], a: 'worse', why: 'bad → worse → worst.' },
+      { q: 'Choose: “Which is the ___ planet from the sun?”', opts: ['farthest', 'most far'], a: 'farthest', why: 'far → farther → farthest.' },
+      { q: 'Choose: “This puzzle is ___ than that one.”', opts: ['more difficult', 'difficulter'], a: 'more difficult', why: 'Long adjective: “more”.' },
+      { q: 'Choose: “He is ___ than his brother.”', opts: ['taller', 'more taller'], a: 'taller', why: 'Never use “more” with -er.' },
+      { q: 'Choose: “Of the three, Riya is the ___.”', opts: ['youngest', 'younger'], a: 'youngest', why: 'Three or more: superlative.' },
+      { q: 'Choose: “Of the two bags, this one is ___.”', opts: ['heavier', 'heaviest'], a: 'heavier', why: 'Two things: comparative.' }
+    ],
+    detective: [
+      { s: 'My brother is more taller than me.', bad: 'more taller', good: 'taller', why: 'Use -er or “more”, never both.' },
+      { s: 'This is the most cheapest shop in town.', bad: 'most cheapest', good: 'cheapest', why: 'Use -est or “most”, never both.' },
+      { s: 'Her drawing is gooder than mine.', bad: 'gooder', good: 'better', why: 'good → better.' },
+      { s: 'Of all the rivers, the Ganga is longer.', bad: 'longer', good: 'the longest', why: 'Comparing many: superlative.' },
+      { s: 'The weather got badder in the evening.', bad: 'badder', good: 'worse', why: 'bad → worse.' },
+      { s: 'This box is heavyer than that one.', bad: 'heavyer', good: 'heavier', why: 'y changes to i: heavier.' }
+    ],
+    mission: 'Compare real things at home: three family members’ heights, three fruits’ weights, three shoes’ sizes. Write 6 sentences with comparatives and superlatives. Snap your page.',
+    create: 'Write a boastful song by three animals, each claiming to be bigger, faster and the most amazing of all.',
+    teach: 'Teach someone at home when to use -er/-est and when to use more/most, and the irregular good/bad/far.',
+    mindmap: 'Middle: COMPARING. Branches: -er/-est, more/most, spelling changes (big → bigger, happy → happier), irregulars, than, the.'
+  });
+
+  T.push({ id: 'l-spelling', subject: 'lang', band: 'A', icon: '🔤', name: 'Spelling Rules: Plurals & Endings',
+    video: 'spelling rules plurals adding ing ed',
+    lesson: [
+      { t: 'Plurals', b: 'Most add -s. Words ending s, x, ch, sh add -es. Consonant + y: change y to i and add -es. Some change: knife → knives, child → children.', ex: 'boxes, churches, babies, leaves, mice' },
+      { t: 'Adding -ing and -ed', b: 'Drop a silent e (make → making). Double the last letter after a short vowel in short words (run → running, stop → stopped).', ex: 'hope → hoping, hop → hopping' },
+      { t: 'Words ending in y', b: 'Consonant + y: change to i (cry → cried, happy → happiness), but keep y before -ing (crying).', ex: 'carry → carried, carrying' }
+    ],
+    ideas: { yes: ['The plural of “baby” is “babies”.', '“Hop” becomes “hopping”, but “hope” becomes “hoping”.', 'Words ending in -ch add -es in the plural.', '“Cry” becomes “cried” but “crying”.'],
+      no: ['The plural of “knife” is “knifes”.', '“Make” becomes “makeing”.'] },
+    flash: [['Plural of box', 'boxes'], ['Plural of city', 'cities'], ['Plural of leaf', 'leaves'], ['run + ing', 'running'], ['write + ing', 'writing'], ['study + ed', 'studied']],
+    bank: [
+      { q: 'Which is spelt correctly?', opts: ['babies', 'babys'], a: 'babies', why: 'Consonant + y: change y to i and add -es.' },
+      { q: 'Which is spelt correctly?', opts: ['running', 'runing'], a: 'running', why: 'Short vowel, one consonant: double it.' },
+      { q: 'Which is spelt correctly?', opts: ['writing', 'writeing'], a: 'writing', why: 'Drop the silent e before -ing.' },
+      { q: 'Which is spelt correctly?', opts: ['churches', 'churchs'], a: 'churches', why: 'Words ending in -ch add -es.' },
+      { q: 'Which is spelt correctly?', opts: ['leaves', 'leafs'], a: 'leaves', why: 'leaf → leaves (f becomes v).' },
+      { q: 'Which is spelt correctly?', opts: ['studied', 'studyed'], a: 'studied', why: 'Consonant + y: change y to i before -ed.' },
+      { q: 'Which is spelt correctly?', opts: ['playing', 'plaiing'], a: 'playing', why: 'Vowel + y (ay): keep the y.' },
+      { q: 'Which is spelt correctly?', opts: ['stopped', 'stoped'], a: 'stopped', why: 'Short vowel, one consonant: double it.' },
+      { q: 'Which is spelt correctly?', opts: ['children', 'childs'], a: 'children', why: 'An irregular plural.' },
+      { q: 'Which is spelt correctly?', opts: ['potatoes', 'potatos'], a: 'potatoes', why: 'potato → potatoes (like tomato → tomatoes).' }
+    ],
+    detective: [
+      { s: 'We saw three foxs at the zoo.', bad: 'foxs', good: 'foxes', why: 'Words ending in x add -es.' },
+      { s: 'The ladys waited for the bus.', bad: 'ladys', good: 'ladies', why: 'Consonant + y: change y to i, add -es.' },
+      { s: 'He is makeing a kite.', bad: 'makeing', good: 'making', why: 'Drop the silent e before -ing.' },
+      { s: 'She hoped the bus had stoped.', bad: 'stoped', good: 'stopped', why: 'Double the p after a short vowel.' },
+      { s: 'The wolfs howled at night.', bad: 'wolfs', good: 'wolves', why: 'wolf → wolves.' },
+      { s: 'The baby cryed all night.', bad: 'cryed', good: 'cried', why: 'cry → cried.' }
+    ],
+    mission: 'Find 10 plural words or -ing/-ed words in a newspaper or book. Sort them by which rule they follow. Snap your table.',
+    create: 'Write a short poem about a city full of babies, foxes, wolves and potatoes, using as many tricky plurals as you can.',
+    teach: 'Teach someone at home the “drop the e” and “double the letter” rules with hope/hop and write/run.',
+    mindmap: 'Middle: SPELLING RULES. Branches: -s/-es plurals, y → ies, f → ves, irregular plurals, drop the e, double the letter.'
+  });
+
+  T.push({ id: 'l-clauses', subject: 'lang', band: 'B', icon: '🔗', name: 'Clauses & Complex Sentences',
+    video: 'main clause subordinate clause relative clause',
+    lesson: [
+      { t: 'Main and subordinate clauses', b: 'A main clause makes sense on its own. A subordinate clause starts with a word like because, although, when, if, while and needs a main clause.', ex: 'Although it rained (subordinate), we played outside (main).' },
+      { t: 'Relative clauses', b: 'Who (people), which (things) and that (either) add information about a noun.', ex: 'The boy who won the race is my cousin. The book, which was old, fell apart.' },
+      { t: 'The comma rule', b: 'When the subordinate clause comes first, put a comma after it.', ex: 'When the bell rang, everyone ran out. / Everyone ran out when the bell rang.' }
+    ],
+    ideas: { yes: ['A main clause can stand on its own.', '“Because it was late” is a subordinate clause.', '“Who” is used in relative clauses about people.', 'If a subordinate clause starts the sentence, a comma follows it.'],
+      no: ['“Although she was tired.” is a complete sentence.', '“The dog who barked” is the best way to write about a dog.'] },
+    flash: [['Main clause', 'Makes sense on its own'], ['Subordinate clause', 'Needs a main clause'], ['Relative pronoun for people', 'who'], ['Relative pronoun for things', 'which (or that)'], ['Comma rule', 'After a subordinate clause that comes first'], ['Some subordinating words', 'because, although, when, if, while, since']],
+    bank: [
+      { q: 'Which is the main clause in “When the rain stopped, we went out”?', opts: ['we went out', 'When the rain stopped'], a: 'we went out', why: 'It makes sense on its own.' },
+      { q: 'Choose: “The girl ___ sings in the choir is my sister.”', opts: ['who', 'which'], a: 'who', why: '“Who” is for people.' },
+      { q: 'Choose: “The bike, ___ was rusty, squeaked.”', opts: ['which', 'who'], a: 'which', why: '“Which” is for things.' },
+      { q: 'Which sentence is punctuated correctly?', opts: ['Although he was tired, he finished.', 'Although he was tired he, finished.'], a: 'Although he was tired, he finished.', why: 'The comma goes after the opening subordinate clause.' },
+      { q: 'Which is a complete sentence?', opts: ['Because we missed the bus, we walked.', 'Because we missed the bus.'], a: 'Because we missed the bus, we walked.', why: 'A subordinate clause alone is a fragment.' },
+      { q: 'Which word starts a subordinate clause?', opts: ['although', 'and'], a: 'although', why: '“And” joins two main clauses; “although” starts a subordinate one.' },
+      { q: 'Join them: “I was hungry. I ate a mango.”', opts: ['Because I was hungry, I ate a mango.', 'Because I was hungry I, ate a mango.'], a: 'Because I was hungry, I ate a mango.', why: 'Subordinate clause first, then a comma.' },
+      { q: 'Choose: “This is the house ___ Jack built.”', opts: ['that', 'who'], a: 'that', why: '“That” works for things.' },
+      { q: 'Which sentence has a relative clause?', opts: ['The man who fixed the fan left.', 'The man fixed the fan and left.'], a: 'The man who fixed the fan left.', why: '“Who fixed the fan” tells us which man.' },
+      { q: 'Which needs no comma?', opts: ['We stayed in because it rained.', 'Because it rained we stayed in.'], a: 'We stayed in because it rained.', why: 'When the main clause comes first, no comma is needed.' }
+    ],
+    detective: [
+      { s: 'Although I studied hard. I found the test tricky.', bad: 'hard.', good: 'hard,', why: '“Although I studied hard” can’t stand alone: join it with a comma.' },
+      { s: 'The teacher which helped me was kind.', bad: 'which', good: 'who', why: '“Who” is for people.' },
+      { s: 'The phone who I bought is broken.', bad: 'who', good: 'that', why: 'A phone is a thing: “that” or “which”.' },
+      { s: 'When the film ended we clapped loudly.', bad: 'ended', good: 'ended,', why: 'A comma follows an opening subordinate clause.' },
+      { s: 'Because it was raining.', bad: 'raining.', good: 'raining, we stayed in.', why: 'A subordinate clause needs a main clause.' },
+      { s: 'My friend which lives next door is ill.', bad: 'which', good: 'who', why: 'People take “who”.' }
+    ],
+    mission: 'Find 6 complex sentences in a book you are reading. Underline the main clause and circle the subordinate or relative clause in each. Snap your page.',
+    create: 'Write a story where every sentence is complex: each one has a main clause and a “because/although/when/who/which” clause.',
+    teach: 'Teach someone at home the difference between a main and a subordinate clause, and the comma rule, with two examples.',
+    mindmap: 'Middle: CLAUSES. Branches: main clause, subordinate clause, linking words, relative clauses (who, which, that), the comma rule, fragments.'
+  });
+
+  T.push({ id: 'l-conditionals', subject: 'lang', band: 'B', icon: '🔀', name: 'If Sentences (Conditionals)',
+    video: 'first second conditional if sentences',
+    lesson: [
+      { t: 'Real possibilities (first conditional)', b: 'If + present, will + verb: for things that might really happen.', ex: 'If it rains, we will stay in.' },
+      { t: 'Imaginary situations (second conditional)', b: 'If + past, would + verb: for things that are unlikely or imagined.', ex: 'If I had wings, I would fly to school.' },
+      { t: 'Never “will” after “if”', b: 'The “if” part never has will or would in it.', ex: 'If you study (not “will study”), you will pass.' }
+    ],
+    ideas: { yes: ['“If it rains, we will stay in” is a first conditional.', 'Second conditionals talk about imagined situations.', '“If I were you” is correct.', 'The “if” part does not use “will”.'],
+      no: ['“If you will come, I will be happy” is correct.', '“If I would have money, I would buy a car” is correct.'] },
+    flash: [['First conditional', 'If + present, will + verb'], ['Second conditional', 'If + past, would + verb'], ['If I ___ you (was / were)', 'were'], ['If she runs, she ___ catch the bus', 'will'], ['If I won, I ___ travel', 'would'], ['Never in the “if” part', 'will / would']],
+    bank: [
+      { q: 'Choose: “If it ___ tomorrow, the match will stop.”', opts: ['rains', 'will rain'], a: 'rains', why: 'No “will” in the if part.' },
+      { q: 'Choose: “If I had a lot of money, I ___ a big house.”', opts: ['would buy', 'will buy'], a: 'would buy', why: 'Imagined situation: “would”.' },
+      { q: 'Choose: “If I ___ you, I would apologise.”', opts: ['were', 'am'], a: 'were', why: 'Second conditional: “If I were you”.' },
+      { q: 'Choose: “If you heat ice, it ___.”', opts: ['melts', 'would melt'], a: 'melts', why: 'A fact that is always true: present + present.' },
+      { q: 'Choose: “If she studies, she ___ pass.”', opts: ['will', 'would'], a: 'will', why: 'A real possibility: “will”.' },
+      { q: 'Choose: “If dogs could talk, they ___ ask for more food.”', opts: ['would', 'will'], a: 'would', why: 'Imaginary: “would”.' },
+      { q: 'Which is correct?', opts: ['If you hurry, you will catch it.', 'If you will hurry, you will catch it.'], a: 'If you hurry, you will catch it.', why: 'No “will” after “if”.' },
+      { q: 'Which is an imagined situation?', opts: ['If I lived on Mars, I would be lonely.', 'If I finish early, I will help you.'], a: 'If I lived on Mars, I would be lonely.', why: 'Second conditional: past + would.' },
+      { q: 'Choose: “We ___ go out if the rain stops.”', opts: ['will', 'would'], a: 'will', why: 'A real possibility: “will”.' },
+      { q: 'Choose: “If I ___ the answer, I would tell you.”', opts: ['knew', 'know'], a: 'knew', why: 'Second conditional uses the past: “knew”.' }
+    ],
+    detective: [
+      { s: 'If it will rain, we will stay home.', bad: 'will rain', good: 'rains', why: 'No “will” in the if part.' },
+      { s: 'If I would have a pet, I would call it Tiger.', bad: 'would have', good: 'had', why: 'Second conditional: if + past.' },
+      { s: 'If I was you, I would rest.', bad: 'was', good: 'were', why: '“If I were you” is the correct form.' },
+      { s: 'If you study hard, you would pass easily.', bad: 'would', good: 'will', why: 'A real possibility: “will”.' },
+      { s: 'If I won the lottery, I will buy a boat.', bad: 'will', good: 'would', why: 'Imaginary: “would”.' },
+      { s: 'If she will call, tell her I am out.', bad: 'will call', good: 'calls', why: 'No “will” after “if”.' }
+    ],
+    mission: 'Interview two family members: “What will you do if…?” (something likely) and “What would you do if…?” (something imaginary). Write 6 if sentences from their answers. Snap your page.',
+    create: 'Write a poem called “If I Were…” with 8 lines, each one a correct second conditional.',
+    teach: 'Teach someone at home the difference between “If it rains, we will…” and “If I had wings, I would…”.',
+    mindmap: 'Middle: IF SENTENCES. Branches: facts (zero), real chances (first), imagined (second), “if I were”, no will after if.'
+  });
+
+  T.push({ id: 'w-informational', subject: 'write', band: 'AB', icon: '📰', name: 'Information Writing (Reports & Explanations)',
+    video: 'how to write a non chronological report for kids',
+    lesson: [
+      { t: 'Facts, clearly organised', b: 'An information text teaches the reader about a topic. It has a title, an introduction that says what it is about, sections (often with subheadings) and a conclusion.', ex: 'Title: Monsoons. Intro: what a monsoon is. Sections: Causes, Effects, Staying Safe. Conclusion.' },
+      { t: 'Formal and factual', b: 'Use the present tense, technical words, and facts, not opinions. Write “Tigers hunt at night”, not “I think tigers are cool”.', ex: 'The heart pumps blood around the body.' },
+      { t: 'Explanations use cause and effect', b: 'Words like because, so, therefore, as a result and this causes show how one thing leads to another.', ex: 'Warm air rises, so cooler air rushes in. As a result, wind blows.' }
+    ],
+    ideas: { yes: ['An information text gives facts, not opinions.', 'Subheadings help the reader find information.', '“As a result” shows cause and effect.', 'Information texts usually use the present tense.'],
+      no: ['An information report should be full of the writer’s opinions.', 'A report should not have a conclusion.'] },
+    flash: [['Purpose', 'To inform the reader'], ['Tense', 'Mostly present'], ['Organised with…', 'Subheadings and paragraphs'], ['Cause and effect words', 'because, so, as a result, therefore'], ['Fact or opinion: “Lions are the best”', 'Opinion'], ['Ends with…', 'A conclusion that sums up']],
+    bank: [
+      { q: 'Which sentence belongs in an information report?', opts: ['Camels can go for days without drinking.', 'Camels are the funniest animals ever!'], a: 'Camels can go for days without drinking.', why: 'Reports use facts, not opinions.' },
+      { q: 'What does a subheading do?', opts: ['Tells the reader what the next section is about', 'Ends the report'], a: 'Tells the reader what the next section is about', why: 'Subheadings organise the information.' },
+      { q: 'Which word shows cause and effect?', opts: ['therefore', 'suddenly'], a: 'therefore', why: '“Therefore” shows a result.' },
+      { q: 'Which is the best title for a report?', opts: ['How Volcanoes Erupt', 'My Trip and Stuff'], a: 'How Volcanoes Erupt', why: 'It tells the reader exactly what they will learn.' },
+      { q: 'Which tense do reports usually use?', opts: ['Present (Bees make honey.)', 'Future (Bees will make honey.)'], a: 'Present (Bees make honey.)', why: 'Facts are written in the present tense.' },
+      { q: 'Which is a fact?', opts: ['Water boils at 100 °C at sea level.', 'Hot water is nicer than cold water.'], a: 'Water boils at 100 °C at sea level.', why: 'It can be checked and proved.' },
+      { q: 'What does the introduction of a report do?', opts: ['Says what the report is about', 'Tells a funny story'], a: 'Says what the report is about', why: 'It introduces the topic.' },
+      { q: 'Which is more formal?', opts: ['The plant needs sunlight to grow.', 'The plant totally needs loads of sun.'], a: 'The plant needs sunlight to grow.', why: 'Reports use formal, precise language.' },
+      { q: 'Which joins a cause and its effect?', opts: ['The ice melted, so the river rose.', 'The ice melted and the bird sang.'], a: 'The ice melted, so the river rose.', why: '“So” shows the result of the ice melting.' },
+      { q: 'What should a conclusion do?', opts: ['Sum up the main points', 'Introduce a brand-new topic'], a: 'Sum up the main points', why: 'A conclusion wraps the report up.' }
+    ],
+    detective: [
+      { s: 'Elephants are the coolest animals and everyone should love them.', bad: 'the coolest animals and everyone should love them', good: 'the largest land animals', why: 'Information writing gives facts, not opinions.' },
+      { s: 'The sun will be a star at the centre of our solar system.', bad: 'will be', good: 'is', why: 'Facts use the present tense.' },
+      { s: 'Plants need water and they also kinda need sunlight.', bad: 'kinda', good: 'also', why: 'Use formal language in reports.' },
+      { s: 'The ground got too dry. So the crops failed.', bad: 'dry. So', good: 'dry, so', why: 'Join the cause and effect into one sentence.' },
+      { s: 'I think the heart pumps blood around the body.', bad: 'I think the', good: 'The', why: 'State facts directly.' },
+      { s: 'Bees makes honey from nectar.', bad: 'makes', good: 'make', why: '“Bees” is plural: “make”.' }
+    ],
+    task: { prompt: 'Write a short information report (at least 120 words) about an animal, a place in India or how something works (for example, how a pressure cooker works). Use a title, an introduction, at least two sections with subheadings and a conclusion.', checklist: ['A clear title', 'An introduction', 'At least two subheadings', 'Facts, not opinions', 'Present tense', 'At least one cause-and-effect word', 'A conclusion'], min: 120 },
+    mission: 'Choose something at home that works in an interesting way (a fan, a pressure cooker, a plant on the windowsill). Observe it, ask an adult about it, and note 6 facts with one cause and effect. Snap your notes.',
+    create: 'Make an information poster or mini-book about your favourite animal, with subheadings and at least 6 facts.',
+    teach: 'Teach someone at home the difference between a fact and an opinion, and how subheadings organise a report.',
+    mindmap: 'Middle: INFORMATION WRITING. Branches: title, introduction, subheadings, facts not opinions, present tense, cause and effect, conclusion.'
+  });
+
   window.HL_LANG = T;
 })();

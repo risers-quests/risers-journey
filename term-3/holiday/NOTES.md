@@ -105,3 +105,14 @@ commas in numbers. Right value but not simplified gets a nudge, not a cross.
   without a person.
 - The 🐞 button shows for Risers only; the Bugs page is in Nishitha's side
   panel (any facilitator can open staff/bugs/ by its address).
+
+## Overnight log
+
+| Pass | What changed |
+|---|---|
+| 02:50 IST | +7 Maths topics: Bar Models (Singapore model method: part-whole, comparison, units), Pythagoras, Speed-Distance-Time, Probability, Simultaneous Equations, Linear Graphs & Gradient, Expanding & Factorising |
+| 02:50 IST | +7 Language/Writing topics: Pronouns, Articles & Determiners, Comparatives & Superlatives, Spelling Rules, Clauses & Complex Sentences, If Sentences, Information Writing. Catalogue: 54 topics |
+| 02:50 IST | Every Maths topic now says what its typed working must show (`CALC_NEED`, with a tested example); angles must start from 180/360/90 |
+| 02:50 IST | Checker fixes: a typed fraction is one number (1 1/2 ÷ 3/4 = 2, was 0.125); numbers with commas count as big numbers; 0 at the bottom of a fraction is refused |
+| 02:50 IST | Report import: exact words beat partial ones (“Factorisation” → Expanding & Factorising); names for every new topic |
+| Next | Prepositions, conjunctions; any gaps from the Drive folder if it's connected |
