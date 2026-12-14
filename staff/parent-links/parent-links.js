@@ -61,7 +61,8 @@
     function status(form, k, rec) {
       if (rec._sent) {
         return '<a class="pl-st is-sent" href="' + form.page + '?view=staff&kid=' + encodeURIComponent(k.slug) + '">✓ Sent ' + esc(day(rec._sent)) +
-          (rec._earlier && rec._earlier.length ? ' (again)' : '') + '</a>';
+          (rec._earlier && rec._earlier.length ? ' (again)' : '') + '</a>' +
+          (form === G10 ? ' <a class="pl-pdf" href="' + form.page + '?view=staff&kid=' + encodeURIComponent(k.slug) + '&pdf=1">PDF</a>' : '');
       }
       return '<span class="pl-st">Not yet</span>';
     }
@@ -72,7 +73,7 @@
       var g10Sent = g10Kids.filter(function (x) { return x.g10._sent; }).length;
       listSec.innerHTML = '<h2>Who has sent them</h2>' +
         '<p>' + NY.title + ': <strong>' + nySent + ' of ' + rows.length + '</strong> sent · ' + G10.title + ': <strong>' + g10Sent + ' of ' + g10Kids.length + '</strong> sent. ' +
-        'Only ' + G10.title + ' is sent now: tick the families who get it. ' + NY.title + ' is no longer sent. Tap a ✓ to read the answers.</p>' +
+        'Only ' + G10.title + ' is sent now: tick the families who get it. ' + NY.title + ' is no longer sent. Tap a ✓ to read the answers, or PDF to save them as a PDF to share.</p>' +
         '<div class="pl-table"><div class="pl-row pl-headrow"><span>Riser</span><span>' + NY.title + '</span><span>' + G10.title + '</span></div></div>' +
         '<p class="pl-foot"><a href="' + NY.page + '?view=staff">Preview ' + NY.title + '</a> · <a href="' + G10.page + '?view=staff">Preview ' + G10.title + '</a> <span class="sg-msg" id="pl-save"></span></p>';
       var table = listSec.querySelector('.pl-table');

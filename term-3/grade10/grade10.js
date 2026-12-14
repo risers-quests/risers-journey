@@ -457,10 +457,58 @@
         NAME = kids[i].name;
         if (a._earlier && a._earlier.length) view.appendChild(el('p', 'g10-cond', 'Sent more than once. Showing the latest; earlier: ' + a._earlier.map(function (e) { return day(e._sent); }).join(', ') + '.'));
         view.appendChild(el('p', '', a._sent ? '<span class="g10-pill is-ok">Submitted ' + day(a._sent) + (a._via ? ' (' + esc(a._via) + ')' : '') + '</span>' : a.answers && Object.keys(a.answers).length ? '<span class="g10-pill">Started, not submitted yet</span>' : '<span class="g10-pill">Not started</span>'));
+        if (a._sent || (a.answers && Object.keys(a.answers).length)) {
+          var pdfBar = el('div', 'g10-bar g10-pdf-bar');
+          var pdf = el('button', 'eot2-btn eot2-btn-secondary', 'Download PDF');
+          pdf.type = 'button';
+          pdf.addEventListener('click', function () { printKid(kids[i], a); });
+          pdfBar.appendChild(pdf);
+          pdfBar.appendChild(el('span', 'g10-prog', 'Opens your browser’s print window: choose “Save as PDF”.'));
+          view.appendChild(pdfBar);
+        }
         view.appendChild(formEl(a, 'read'));
+        // From Staff → Parents' forms "PDF": open straight into it, once.
+        if (params.get('pdf') && shown === asked) { params.delete('pdf'); setTimeout(function () { printKid(kids[i], a); }, 300); }
       }
       paintTabs();
     });
+  }
+
+  // One family's answers as a clean page to save as PDF (the browser's
+  // print window, "Save as PDF"): any language prints as typed and the
+  // text stays crisp. The file name comes from the page title.
+  function printKid(kid, a) {
+    NAME = kid.name;
+    var old = document.getElementById('g10-print');
+    if (old) old.remove();
+    var sheet = el('div', 'g10-print');
+    sheet.id = 'g10-print';
+    var meta = [nm(T.sub)];
+    if (a._sent) meta.push('Submitted ' + day(a._sent) + (a._via ? ' (' + a._via + ')' : ''));
+    else meta.push('Started, not submitted yet');
+    sheet.appendChild(el('div', 'g10-print-head',
+      '<img src="/assets/lifehub-logo.png" alt="LifeHub">' +
+      '<h1>' + esc(G.title) + '</h1>' +
+      '<p class="g10-print-kid">' + esc(kid.name) + '</p>' +
+      '<p class="g10-print-meta">' + meta.map(esc).join(' · ') + '</p>'));
+    if (a._earlier && a._earlier.length) sheet.appendChild(el('p', 'g10-cond', 'Sent more than once. These are the latest answers; earlier: ' + a._earlier.map(function (e) { return day(e._sent); }).join(', ') + '.'));
+    sheet.appendChild(formEl(a, 'read'));
+    sheet.appendChild(el('p', 'g10-print-foot', 'LifeHub · Risers · Confidential: shared for this family’s 10th boards meeting.'));
+    document.body.appendChild(sheet);
+    document.body.classList.add('g10-printing');
+    var title = document.title;
+    document.title = kid.name + ' – ' + G.title.replace(/:/g, ' –');
+    var done = function () {
+      document.title = title;
+      document.body.classList.remove('g10-printing');
+      sheet.remove();
+      window.removeEventListener('afterprint', done);
+    };
+    window.addEventListener('afterprint', done);
+    // Wait for the logo so it isn't missing from the PDF.
+    var img = sheet.querySelector('img');
+    var go = function () { window.print(); };
+    if (img.complete) go(); else { img.onload = img.onerror = go; }
   }
 
   if (params.get('view') === 'staff') {

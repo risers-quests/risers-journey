@@ -58,3 +58,23 @@
 .g10-from-idea { color: var(--ink-faint); }
 .g10-typed { color: var(--good); }
 .g10-q.is-missing .g10-add input { border-color: #e8b4a4; }
+/* Download PDF: one family's answers on a clean page (printKid). */
+.g10-pdf-bar { margin: 0 0 14px; }
+.g10-print { display: none; }
+@media print {
+  @page { margin: 16mm 14mm; }
+  body.g10-printing > *:not(#g10-print) { display: none !important; }
+  body.g10-printing { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+  body.g10-printing .g10-print { display: block; color: #1c2430; font-size: 10.5pt; }
+  .g10-print-head { border-bottom: 2px solid var(--accent, #e0742c); padding-bottom: 10px; margin-bottom: 16px; }
+  .g10-print-head img { height: 34px; display: block; margin-bottom: 10px; }
+  .g10-print-head h1 { font-family: var(--font-head); font-size: 18pt; margin: 0 0 2px; }
+  .g10-print-kid { font-size: 13pt; font-weight: 700; margin: 0 0 2px; }
+  .g10-print-meta { margin: 0; color: #555; font-size: 9.5pt; }
+  .g10-print .g10-sec { border: 0; border-radius: 0; padding: 0; margin: 0 0 14px; }
+  .g10-print .g10-sec h2 { font-size: 12.5pt; border-bottom: 1px solid #ccc; padding-bottom: 3px; break-after: avoid; }
+  .g10-print .g10-q { padding: 7px 0; border-top: 0; break-inside: avoid; }
+  .g10-print .g10-q > p { font-size: 10.5pt; margin-bottom: 4px; }
+  .g10-print .g10-ans { background: #f4f5f7; font-size: 10.5pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; margin-bottom: 4px; }
+  .g10-print-foot { margin-top: 18px; padding-top: 8px; border-top: 1px solid #ccc; color: #777; font-size: 8.5pt; }
+}
