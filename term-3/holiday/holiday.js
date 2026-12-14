@@ -15,11 +15,11 @@
 (function () {
   var E = window.HL, app = document.getElementById('app');
   var params = new URLSearchParams(location.search);
-  var PREVIEW = params.get('preview') === '1';
+  var PREVIEW = params.get('view') === 'staff' || params.get('preview') === '1';
   var SAMPLE = { topics: [{ id: 'm-frac-addsub', level: 'gap', must: true }, { id: 'm-decimals', level: 'nearly' }, { id: 'l-punctuation', level: 'gap' }, { id: 'w-paragraphs', level: 'gap' }, { id: 'l-tenses', level: 'nearly' }],
     strengths: ['Place value', 'Reading for the main idea', 'Times tables'], note: 'Sample topics, to try it out.' };
   var kid = window.EOT2_signedInKid && window.EOT2_signedInKid();
-  if (!kid && !PREVIEW) { window.EOT2_leaveWithoutKid('index.html?preview=1', '../../index.html'); return; }
+  if (!kid && !PREVIEW) { window.EOT2_leaveWithoutKid('index.html?view=staff', '../../index.html'); return; }
   if (!kid) kid = { slug: 'preview', name: 'Riser', group: 'group-00' };
 
   var S = { gaps: null, assigned: null, plan: null, work: null, review: null, saving: 0, failed: false };
@@ -126,12 +126,19 @@
   function route() {
     var h = location.hash.replace(/^#/, '');
     window.scrollTo(0, 0);
-    if (!S.gaps.open && !PREVIEW) return closedView();
-    if (!S.assigned || !(S.assigned.topics || []).length) return waitingView();
-    var m = /^do\/(.+)$/.exec(h);
-    if (m && S.plan._submitted) return activity(m[1]);
-    if (S.plan._submitted && h !== 'plan') return mapView();
-    return planView();
+    if (!S.gaps.open && !PREVIEW) closedView();
+    else if (!S.assigned || !(S.assigned.topics || []).length) waitingView();
+    else {
+      var m = /^do\/(.+)$/.exec(h);
+      if (m && S.plan._submitted) activity(m[1]);
+      else if (S.plan._submitted && h !== 'plan') mapView();
+      else planView();
+    }
+    if (!PREVIEW) {
+      var line = el('p', 'hl-bugline', 'Something not working? ');
+      line.appendChild(btn('', '🐞 Tell us', function () { if (window.RJ_reportBug) window.RJ_reportBug(); }));
+      app.appendChild(line);
+    }
   }
 
   function closedView() {
@@ -286,9 +293,11 @@
       panel.appendChild(tl);
       if (!pick) return;
       var t = E.topic(pick), st = E.topicStatus(S.plan, S.assigned, pick);
-      var missing = {}; st.todo.forEach(function (x) { missing[x.stage] = 1; });
+      var missing = {}; st.todo.forEach(function (x) { if (!x.move) missing[x.stage] = 1; });
+      // Opened from a "+ Add …" suggestion: suggest just that kind.
+      if (stage && missing[stage]) { missing = {}; missing[stage] = 1; }
       // Only short on time (or days): more practice and making are what help most.
-      if (!missing.learn && !missing.practise && !missing.make && (missing.time || missing.days)) { missing.practise = 1; missing.make = 1; }
+      if (!missing.learn && !missing.practise && !missing.make && !missing.check && (missing.time || missing.days)) { missing.practise = 1; missing.make = 1; }
       panel.appendChild(el('p', 'hl-sheet-step', '<b>2</b> How will you learn it?'));
       var ways = E.waysFor(t);
       ['learn', 'practise', 'make', 'check'].forEach(function (sg) {
@@ -345,7 +354,12 @@
         st.todo.forEach(function (x) {
           var b = btn('hl-todo', '+ ' + esc(x.text), function () {
             if (x.stage === 'time' || x.stage === 'days') addSheet(suggestDay(st.id, x.stage), st.id, null);
-            else if (x.move) { toast('Tap ⋯ on the Mastery Check to move it to a later day.'); }
+            else if (x.move) {
+              // Put the Mastery Check on the last day this topic is worked on.
+              var to = st.lastDay, moved = null;
+              S.plan.days.forEach(function (d) { d.items = d.items.filter(function (y) { if (y.topic === st.id && y.way === 'check' && !moved) { moved = y; return false; } return true; }); });
+              if (moved) { S.plan.days[to].items.push(moved); savePlan(); planView(); toast('Moved the Mastery Check to Day ' + (to + 1), 'ok'); }
+            }
             else addSheet(suggestDay(st.id, x.stage), st.id, x.stage);
           });
           todo.appendChild(b);
@@ -398,7 +412,7 @@
     var mastered = S.plan.topics.filter(function (id) { return E.mastered(S.plan, S.work, id); });
     hero.innerHTML = ring(p.pct, 120, 'is-ready') + '<div><h2>' + (p.done === p.total ? 'You did it! 🎉' : p.done ? 'Keep going!' : 'Ready when you are') + '</h2>' +
       '<p><b>' + p.done + '</b> of ' + p.total + ' activities done · ' + E.fmtMins(p.mins) + ' of ' + E.fmtMins(p.totalMins) + '</p>' +
-      '<div class="hl-badges">' + S.plan.topics.map(function (id) { var t = E.topic(id), ok = mastered.indexOf(id) !== -1; return '<span class="hl-badge' + (ok ? ' is-on' : '') + '" title="' + esc(t.name) + (ok ? ': mastered!' : '') + '">' + (ok ? '🏆' : t.icon) + '<small>' + esc(t.name.split(/[:&(,]/)[0].trim()) + '</small></span>'; }).join('') + '</div></div>';
+      '<div class="hl-badges">' + S.plan.topics.map(function (id) { var t = E.topic(id), ok = mastered.indexOf(id) !== -1; return '<span class="hl-badge' + (ok ? ' is-on' : '') + '" title="' + esc(t.name) + (ok ? ': mastered!' : '') + '">' + (ok ? '🏆' : t.icon) + '<small>' + esc(t.name.split(/[:(]/)[0].trim()) + '</small></span>'; }).join('') + '</div></div>';
     app.appendChild(hero);
     var nextUp = null;
     var grid = el('div', 'hl-mapdays');
@@ -417,7 +431,7 @@
         var a = el('a', 'hl-mapitem hl-stage-' + w.stage + ' is-' + state);
         a.href = locked ? '#map' : '#do/' + it.id;
         a.innerHTML = '<span class="hl-item-ico">' + w.icon + '</span><span class="hl-item-text"><b>' + esc(w.name) + '</b><small>' + esc(t.name) + ' · ' + E.mins(it.way, it.topic) + ' min</small>' +
-          (wk.done && wk.total ? '<small class="hl-score">' + (it.way === 'check' ? 'Best ' + wk.best + '/' + wk.total : wk.score + '/' + wk.total + ' first try') + '</small>' : '') +
+          (wk.done && wk.total && (it.way === 'check' || it.way === 'practice') ? '<small class="hl-score">' + (it.way === 'check' ? 'Best ' + wk.best + '/' + wk.total : wk.score + '/' + wk.total + ' first try') + '</small>' : '') +
           (rv && rv.note ? '<small class="hl-fb">💬 ' + esc(rv.note) + '</small>' : '') +
           (state === 'review' ? '<small class="hl-fb">Waiting for your facilitator to check it</small>' : '') + '</span><span class="hl-state">' + label + '</span>';
         if (locked) a.addEventListener('click', function (e) { e.preventDefault(); toast('Finish this topic’s other activities first, then the Mastery Check opens.'); });
@@ -486,7 +500,7 @@
     var box = el('div', 'hl-finish');
     var mastered = w.id === 'check' && rec.best >= E.MASTERY.pass;
     box.innerHTML = '<div class="hl-finish-art">' + (mastered ? '🏆' : '🌟') + '</div><h2>' + (mastered ? 'Topic mastered!' : 'Activity done!') + '</h2>' +
-      (result.total !== undefined ? '<p class="hl-finish-score">' + (w.id === 'check' ? result.score + ' / ' + result.total : result.score + ' / ' + result.total + ' right first time') + '</p>' : '') +
+      (result.total !== undefined && (w.id === 'check' || w.id === 'practice') ? '<p class="hl-finish-score">' + (w.id === 'check' ? result.score + ' / ' + result.total : result.score + ' / ' + result.total + ' right first time') + '</p>' : '') +
       '<p>How did it feel?</p>';
     var feels = el('div', 'hl-feels');
     [['easy', '😎', 'Easy'], ['ok', '🙂', 'Just right'], ['hard', '😅', 'Hard']].forEach(function (f) {
@@ -584,6 +598,7 @@
       if (!queue.length) return done({ score: firstTry, total: list.length });
       body.appendChild(progressBar(list.length - queue.length, list.length));
       var s = queue[0];
+      window.__hlTF = s; // the statement on screen (used by the automated tests)
       var box = el('section', 'hl-q', '<p class="hl-eyebrow">' + (kind === 'watch' ? 'Catch the key ideas' : 'Quick check') + ': true or false?</p><p class="hl-q-text">' + mt(s.s) + '</p>');
       var o = el('div', 'hl-opts is-two');
       var msg = el('p', 'hl-q-msg');
@@ -815,6 +830,10 @@
     });
     return { el: wrap, id: function () { return id; }, data: function () { return dataUrl; } };
   }
+  // The data store keeps at most 200,000 characters a record, so the photo
+  // steps down in size and quality until it fits (handwriting stays readable
+  // at about 1000px).
+  var PHOTO_MAX = 185000;
   function shrink(file) {
     return new Promise(function (resolve, reject) {
       var r = new FileReader();
@@ -823,12 +842,16 @@
         var im = new Image();
         im.onerror = reject;
         im.onload = function () {
-          var max = 1500, s = Math.min(1, max / Math.max(im.width, im.height));
-          var c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
-          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-          var q = 0.78, url = c.toDataURL('image/jpeg', q);
-          while (url.length > 800000 && q > 0.35) { q -= 0.1; url = c.toDataURL('image/jpeg', q); }
-          resolve(url);
+          var steps = [[1400, 0.72], [1200, 0.66], [1100, 0.58], [1000, 0.52], [900, 0.48], [800, 0.45], [700, 0.42], [600, 0.4], [500, 0.4]];
+          for (var i = 0; i < steps.length; i++) {
+            var s = Math.min(1, steps[i][0] / Math.max(im.width, im.height));
+            var c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+            var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+            ctx.drawImage(im, 0, 0, c.width, c.height);
+            var url = c.toDataURL('image/jpeg', steps[i][1]);
+            if (url.length <= PHOTO_MAX) return resolve(url);
+          }
+          reject(new Error('too big'));
         };
         im.src = r.result;
       };

@@ -5,6 +5,7 @@
   --err: #b2475e; --err-soft: #fcebee; }
 .hl-app { max-width: 1120px; }
 .hl-app button { font-family: inherit; }
+.hl-app [hidden], .hl-sheet [hidden] { display: none !important; }
 .hl-app h1, .hl-app h2, .hl-app h3, .hl-app h4 { font-family: var(--font-head); font-weight: 600; color: var(--ink); }
 
 /* ---------- header ---------- */
@@ -53,7 +54,7 @@
 .hl-chip.is-good { background: var(--good-soft); color: var(--good); }
 .hl-subject { font-size: .95rem; margin: 18px 0 10px; display: flex; align-items: center; gap: 8px; }
 .hl-subject span { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; }
-.hl-topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.hl-topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 10px; }
 .hl-topic { display: flex; align-items: center; gap: 12px; text-align: left; background: #fff; border: 1.5px solid var(--border); border-radius: 14px; padding: 12px; cursor: pointer; position: relative; transition: border-color .15s, background .15s, transform .1s; color: var(--ink); }
 .hl-topic:hover { border-color: #b9d39a; }
 .hl-topic:active { transform: scale(.99); }
@@ -68,8 +69,8 @@
 .hl-must { position: absolute; top: -8px; right: 10px; font-style: normal; font-size: .66rem; font-weight: 700; background: var(--ink); color: #fff; padding: 2px 8px; border-radius: 99px; letter-spacing: .03em; }
 
 /* days */
-.hl-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
-.hl-day { border: 1.5px solid var(--border); border-radius: 16px; padding: 14px; background: var(--paper); display: flex; flex-direction: column; }
+.hl-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 14px; }
+.hl-day { min-width: 0; border: 1.5px solid var(--border); border-radius: 16px; padding: 14px; background: var(--paper); display: flex; flex-direction: column; }
 .hl-day.is-big { border-color: #ecd29c; }
 .hl-day.is-over { border-color: var(--err); background: var(--err-soft); }
 .hl-day-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
@@ -191,15 +192,15 @@
 .hl-hero h2 { margin: 0 0 4px; font-size: 1.4rem; }
 .hl-hero p { margin: 0; color: var(--ink-soft); }
 .hl-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.hl-badge { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 78px; padding: 8px 4px; border-radius: 12px; background: var(--paper-soft); font-size: 1.3rem; filter: grayscale(.7); opacity: .75; text-align: center; }
-.hl-badge small { font-size: .62rem; line-height: 1.2; color: var(--ink-soft); font-weight: 600; }
+.hl-badge { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 92px; padding: 8px 4px; border-radius: 12px; background: var(--paper-soft); font-size: 1.3rem; filter: grayscale(.7); opacity: .75; text-align: center; }
+.hl-badge small { font-size: .62rem; line-height: 1.2; color: var(--ink-soft); font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .hl-badge.is-on { filter: none; opacity: 1; background: var(--gold-soft); box-shadow: 0 0 0 2px #f1d38c inset; }
 .hl-next { display: flex; align-items: center; gap: 14px; background: var(--ink); color: #fff; text-decoration: none; border-radius: 16px; padding: 14px 20px; margin-bottom: 18px; box-shadow: var(--shadow-md); }
 .hl-next span { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; opacity: .7; font-weight: 700; }
 .hl-next b { flex: 1; font-family: var(--font-head); font-weight: 600; }
 .hl-next em { font-style: normal; font-weight: 700; background: var(--brand-green); color: var(--ink); padding: 6px 14px; border-radius: 99px; }
 .hl-next:hover em { background: #a4d65b; }
-.hl-mapdays { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+.hl-mapdays { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 16px; }
 .hl-mapday { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow-sm); }
 .hl-mapday.is-done { background: var(--good-soft); border-color: #cfe7d6; }
 .hl-mapday-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
@@ -218,6 +219,8 @@
 .hl-score { color: var(--good) !important; font-weight: 600; }
 .hl-fb { color: var(--warn) !important; }
 .hl-foot { text-align: center; margin-top: 24px; }
+.hl-bugline { text-align: center; margin: 28px 0 0; font-size: .85rem; color: var(--ink-faint); }
+.hl-bugline button { border: 0; background: none; color: var(--ink-soft); text-decoration: underline; cursor: pointer; font: inherit; }
 .hl-link { border: 0; background: none; color: var(--accent); font-weight: 600; cursor: pointer; text-decoration: underline; font-size: .9rem; padding: 6px; }
 
 /* ---------- activities ---------- */
@@ -355,7 +358,8 @@
 
 /* ---------- phones ---------- */
 @media (max-width: 960px) {
-  .hl-plan { grid-template-columns: 1fr; }
+  .hl-plan { grid-template-columns: minmax(0, 1fr); }
+  .rjb-fab { display: none !important; }
   .hl-plan-side { display: none; }
   .hl-dock { display: block; position: fixed; left: 12px; right: 12px; bottom: calc(74px + env(safe-area-inset-bottom)); z-index: 40; }
   .hl-dock-bar { width: 100%; display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 8px 14px 8px 8px; box-shadow: 0 8px 28px rgba(30, 42, 51, .18); cursor: pointer; text-align: left; color: var(--ink); }
@@ -371,7 +375,7 @@
 @media (max-width: 560px) {
   .hl-head { flex-direction: column; gap: 8px; }
   .hl-card { padding: 16px; }
-  .hl-topics, .hl-days, .hl-mapdays { grid-template-columns: 1fr; }
+  .hl-topics, .hl-days, .hl-mapdays { grid-template-columns: minmax(0, 1fr); }
   .hl-wrow { grid-template-columns: 1fr 1fr; }
   .hl-way small { display: none; }
   .hl-hero { flex-direction: column; text-align: center; padding: 20px 16px; }

@@ -55,6 +55,8 @@
   });
 
   var ICONS = {
+    bug: '<path d="M8 8a4 4 0 0 1 8 0"/><rect x="7" y="8" width="10" height="12" rx="5"/><path d="M12 12v8M3 13h4M17 13h4M4 7l3 2M20 7l-3 2M4 19l3-2M20 19l-3-2"/>',
+    map: '<path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4Z"/><path d="M9 4v13.5M15 6.5V20"/>',
     home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>',
     quests: '<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2.5Z"/><path d="M8 7h7M8 11h5"/>',
     conf: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h8A2.5 2.5 0 0 1 17 5.5v5a2.5 2.5 0 0 1-2.5 2.5H9l-4 3v-3.2A2.5 2.5 0 0 1 4 10.5v-5Z"/><path d="M20 9.5v5a2.5 2.5 0 0 1-1 2V20l-3-2.5h-4.5"/>',
@@ -110,17 +112,19 @@
       ['Assessments', 'term-3/assessments/index.html?view=staff'],
       ['Passion Finder', 'term-3/passion/index.html?view=staff'],
       ['Beyond the Classroom', 'staff/term-3/opportunities.html'], ['Passions', 'staff/term-3/passions.html'],
-      ['Try-out data', 'staff/term-3/try-out.html']],
+      ['Try-out data', 'staff/term-3/try-out.html'], ['Holiday Plans', 'staff/holiday/index.html']],
     'Term 2': [['Term 2 Conference', 'end-of-term-2/staff/index.html'], ['Term 2 Quests', 'staff/quests/index.html']],
     'Term 1': [['Term 1 Conference', 'term-1-conference/index.html?view=staff']],
     'Skill Check': [['Start a Skill Check', 'diagnostic/index.html'], ['Grade 4 questions', 'diagnostic/index.html?preview=more-large-numbers&grade=4'],
       ['Grade 5 questions', 'diagnostic/index.html?preview=more-large-numbers'], ['Grade 8 questions', 'diagnostic/index.html?preview=g8-rational-numbers&grade=8']]
   } : {
     'Term 3': [['Term 3 Quest', 'term-3/quest/index.html'],
-      ['Weekly Check-in', 'term-3/check-in/index.html'], ['My Schedule', 'term-3/schedule/index.html'], ['Assessments', 'term-3/assessments/index.html']],
+      ['Weekly Check-in', 'term-3/check-in/index.html'], ['My Schedule', 'term-3/schedule/index.html'], ['Assessments', 'term-3/assessments/index.html'],
+      ['Holiday Learning Map', 'term-3/holiday/index.html']],
     'Term 2': [['Term 2 Conference', 'end-of-term-2/index.html'], ['Term 2 Quests', 'dashboard/index.html']],
     'Term 1': [['Term 1 Conference', 'term-1-conference/index.html']]
   };
+  var staffName = (function () { try { return localStorage.getItem(STAFF_KEY) || ''; } catch (e) { return ''; } })();
   var kidKey = (function () { try { return localStorage.getItem(KID_KEY) || ''; } catch (e) { return ''; } })();
 
   // Tools added for one Riser only (match home.js OWN_TILES).
@@ -147,7 +151,7 @@
     // Only the staff Home itself (not end-of-term-2/staff/ and the like).
     { label: 'Home', href: root + 'staff/index.html', icon: 'home', match: new RegExp('^' + new URL(root, location.href).pathname + 'staff/(index\\.html)?$') },
     { section: 'This term' },
-    { label: 'Term 3', href: root + 'staff/term-3/index.html', icon: 'skills', short: 'Term 3', match: /\/term-3\/(?!grade10\/|next-year\/)/ },
+    { label: 'Term 3', href: root + 'staff/term-3/index.html', icon: 'skills', short: 'Term 3', match: /\/term-3\/(?!grade10\/|next-year\/)|\/staff\/holiday\// },
     { section: 'Skill Check' },
     { label: 'Skill Check', href: root + 'diagnostic/index.html', icon: 'check', short: 'Skill Check', match: /\/diagnostic\// },
     { label: 'Reports', href: root + 'staff/reports/index.html', icon: 'paper', short: 'Reports', match: /\/staff\/reports\// },
@@ -155,10 +159,14 @@
     { label: 'Risers’ grades', href: root + 'staff/risers/index.html', icon: 'sel', short: 'Grades', match: /\/staff\/risers\// },
     { label: 'Parents’ forms', href: root + 'staff/parent-links/index.html', icon: 'link', short: 'Parents', match: /\/staff\/parent-links\/|\/term-3\/(grade10|next-year)\//, noTab: true },
     { label: 'Sign-in & PINs', href: root + 'staff/sign-in/index.html', icon: 'lock', short: 'Sign-in', match: /\/staff\/sign-in\//, noTab: true },
+  ].concat(staffName === 'nishitha' ? [
+    // Problems Risers report (assets/bug-report.js), for Nishitha.
+    { label: 'Bugs', href: root + 'staff/bugs/index.html', icon: 'bug', short: 'Bugs', match: /\/staff\/bugs\//, noTab: true }
+  ] : []).concat([
     { section: 'Past terms' },
     { label: 'Term 2', href: root + 'staff/term-2/index.html', icon: 'term', short: 'Term 2', match: /\/(staff\/term-2|end-of-term-2|staff\/quests)\// },
     { label: 'Term 1', href: root + 'staff/term-1/index.html', icon: 'conf', short: 'Term 1', match: /\/(staff\/term-1|term-1-conference)\// }
-  ] : [
+  ]) : [
     { label: 'Home', href: root + 'index.html', icon: 'home', match: /\/(index\.html)?$/, exact: true },
     { section: 'This term' },
     { label: 'Term 3', href: root + 'term-3/index.html', icon: 'skills', short: 'Term 3', match: /\/term-3\// },
@@ -169,7 +177,10 @@
   ].concat(OWN_NAV[kidKey] ? [{ section: 'My tools' }].concat(OWN_NAV[kidKey]) : []).concat([
     { section: 'Past terms' },
     { label: 'Term 2', href: root + 'term-2/index.html', icon: 'term', short: 'Term 2', match: /\/(term-2|end-of-term-2|dashboard)\// },
-    { label: 'Term 1', href: root + 'term-1/index.html', icon: 'conf', short: 'Term 1', match: /\/(term-1|term-1-conference)\// }
+    { label: 'Term 1', href: root + 'term-1/index.html', icon: 'conf', short: 'Term 1', match: /\/(term-1|term-1-conference)\// },
+    { section: 'Help' },
+    // Opens the report form (assets/bug-report.js), on any page.
+    { label: 'Report a problem', href: '#report-a-problem', icon: 'bug', noTab: true }
   ]);
 
 
@@ -229,6 +240,18 @@
     if (!u.searchParams.has('own') && have.has('own')) ok = false;
     return ok && (!u.hash || u.hash === location.hash);
   }
+
+  // "Report a problem" (side panel, phone menu): the form in assets/bug-report.js.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href="#report-a-problem"]');
+    if (!a) return;
+    e.preventDefault();
+    var sh = document.querySelector('.lh-sheet'); if (sh) sh.hidden = true;
+    if (window.RJ_reportBug) return window.RJ_reportBug();
+    var s = document.createElement('script'); s.src = root + 'assets/bug-report.js';
+    s.onload = function () { if (window.RJ_reportBug) window.RJ_reportBug(); };
+    document.head.appendChild(s);
+  });
 
   function logout(e) {
     e.preventDefault();
@@ -340,6 +363,8 @@
       '<div class="lh-sheet-grab"></div>' +
       '<div class="lh-sheet-who"><span class="lh-avatar">' + name.charAt(0) + '</span><span><b>' + name + '</b><small>' + (isStaff ? 'Facilitator' : isParent ? 'Parent' : 'Riser') + ' · LifeHub</small></span></div>' +
       '<div class="lh-sheet-list"><a class="lh-sheet-row" href="' + root + (isStaff ? 'staff/index.html' : 'index.html') + '">' + svg('home') + 'Home</a>' +
+      (isStaff || isParent ? '' : '<a class="lh-sheet-row" href="#report-a-problem">' + svg('bug') + 'Report a problem</a>') +
+      (isStaff && staffName === 'nishitha' ? '<a class="lh-sheet-row" href="' + root + 'staff/bugs/index.html">' + svg('bug') + 'Bugs</a>' : '') +
       '<a class="lh-sheet-row is-danger lh-sheet-out" href="#">' + svg('logout') + 'Log out</a></div>' +
       '<button type="button" class="lh-sheet-row lh-sheet-close">Close</button></div>';
     document.body.appendChild(sheet);

@@ -10,6 +10,10 @@
     {
       "source": "/api/auth/:path*",
       "destination": "/api/auth"
+    },
+    {
+      "source": "/api/holiday/:path*",
+      "destination": "/api/holiday"
     }
   ]
 }

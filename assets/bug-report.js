@@ -55,10 +55,16 @@
       r.onload = function () {
         var im = new Image(); im.onerror = reject;
         im.onload = function () {
-          var s = Math.min(1, 1000 / Math.max(im.width, im.height)), c = document.createElement('canvas');
-          c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
-          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-          resolve(c.toDataURL('image/jpeg', 0.6));
+          // Under the data store's 200,000 characters a record.
+          var steps = [[1000, 0.6], [900, 0.5], [800, 0.45], [650, 0.4], [500, 0.4]];
+          for (var i = 0; i < steps.length; i++) {
+            var s = Math.min(1, steps[i][0] / Math.max(im.width, im.height)), c = document.createElement('canvas');
+            c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+            c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+            var u = c.toDataURL('image/jpeg', steps[i][1]);
+            if (u.length < 185000) return resolve(u);
+          }
+          reject(new Error('too big'));
         };
         im.src = r.result;
       };

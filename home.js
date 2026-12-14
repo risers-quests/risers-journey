@@ -46,7 +46,8 @@
       '<p>Where would you like to go today?</p>'));
     app.appendChild(el('div', 'hd-groups', window.LH_tileGroups([
       { title: 'This term', tiles: [
-        { title: 'Term 3', desc: 'Your weekly check-in and everything else for this term.', href: 'term-3/index.html', icon: 'skills', tone: 'amber' }] },
+        { title: 'Term 3', desc: 'Your weekly check-in and everything else for this term.', href: 'term-3/index.html', icon: 'skills', tone: 'amber' },
+        { title: 'My Holiday Learning Map', desc: 'Plan how you’ll close your learning gaps over the December break, your way.', href: 'term-3/holiday/index.html', icon: 'map', tone: 'green' }] },
       { title: 'Skill Check', tiles: [
         { title: 'Skill Check', desc: 'Show what you know in a subject, one topic at a time.', href: 'diagnostic/', icon: 'check', tone: 'green' },
         { title: 'My Reports', desc: 'Your Skill Check results: what to work on and what you’ve got.', href: 'diagnostic/?child=' + encodeURIComponent(kidKey), icon: 'paper', tone: 'rose' }] },
