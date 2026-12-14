@@ -59,6 +59,9 @@ add(0, 'm-decimals', 'read'); add(0, 'm-decimals', 'practice'); add(1, 'm-decima
 add(0, 'l-tenses', 'watch'); add(1, 'l-tenses', 'practice'); add(1, 'l-tenses', 'create'); add(1, 'l-tenses', 'check');
 add(0, 'w-paragraphs', 'read'); add(1, 'w-paragraphs', 'detective'); add(2, 'w-paragraphs', 'flash'); add(2, 'w-paragraphs', 'write'); add(2, 'w-paragraphs', 'practice'); add(2, 'w-paragraphs', 'check');
 m = HL.meter(plan, assigned);
+if (m.ready) fail('plan without dates accepted');
+plan.days[0].date = '2026-12-20'; plan.days[1].date = '2026-12-23'; plan.days[2].date = '2027-01-02';
+m = HL.meter(plan, assigned);
 if (!m.ready) fail('good plan not ready', JSON.stringify(m.topics.map(t => [t.id, t.mins, t.todo]).concat(m.issues)));
 m.topics.forEach(t => { if (t.ready && !HL.praise(t)) fail('praise'); });
 // Mastery check on the wrong day
@@ -68,5 +71,28 @@ if (HL.meter(p2, assigned).ready) fail('check before practice accepted');
 // Over-long day
 const p3 = JSON.parse(JSON.stringify(plan)); for (let i = 0; i < 9; i++) p3.days[0].items.push({ id: 'x' + i, topic: 'm-decimals', way: 'mission' });
 if (HL.meter(p3, assigned).ready) fail('5h day accepted');
+// Typed working (exact)
+const calcs = [['3/4 + 1/2 = 5/4', true], ['3/4 + 1/2 = 4/6', false], ['35% of 80 = 28', true], ['1 1/2 × 4 = 6', true], ['(12 + 8) ÷ 4 = 5', true],
+  ['2^5 = 32', true], ['₹1,200 - 15% of 1200 = ₹1,020', true], ['3/4+1/2=6/8+4/8=10/6', false], ['10 ÷ 3 = 3.33', true], ['10 ÷ 3 = 3.4', false],
+  ['-8 + 5 = -3', true], ['-8 + 5 = 3', false], ['3x4=12', true], ['5 = 5', false], ['hello = 2', false], ['2 1/4 - 3/4 = 1 1/2', true], ['7 ÷ 0 = 0', false], ['0.6 × 4.5 = 2.7', true], ['0.6 × 4.5 = 27', false]];
+calcs.forEach(([l, want]) => { if (HL.calc(l).ok !== want) fail('calc', l, JSON.stringify(HL.calc(l))); });
+if (HL.calc('2 + 3 = 5', HL.CALC_NEED['m-frac-addsub']).ok) fail('calc ignores topic');
+// Random generated sums: the checker agrees with plain arithmetic
+for (let i = 0; i < 2000; i++) {
+  const a = 1 + Math.floor(Math.random() * 50), b = 1 + Math.floor(Math.random() * 12), q = 2 + Math.floor(Math.random() * 9);
+  if (!HL.calc(`${a}/${q} + ${b}/${q} = ${a + b}/${q}`).ok) fail('calc random add', a, b, q);
+  if (!HL.calc(`${a} × ${b} = ${a * b}`).ok || HL.calc(`${a} × ${b} = ${a * b + 1}`).ok) fail('calc random mul', a, b);
+  if (!HL.calc(`${a * 4}% of ${b * 25} = ${a * b}`).ok) fail('calc random %', a, b);
+}
+// Plan vs progress
+const work = { items: {} };
+plan.days[0].items.forEach(it => { work.items[it.id] = { done: true }; });
+let tr = HL.track(plan, work, '2026-12-24');
+if (tr.overall.key !== 'behind' && tr.overall.key !== 'slightly') fail('track: missed day not flagged', tr.overall.key);
+plan.days[1].items.forEach(it => { work.items[it.id] = { done: true }; });
+tr = HL.track(plan, work, '2026-12-24');
+if (tr.overall.key !== 'ontrack') fail('track: on track', tr.overall.key);
+plan.days[2].items.slice(0, 1).forEach(it => { work.items[it.id] = { done: true }; });
+if (HL.track(plan, work, '2026-12-24').overall.key !== 'ahead') fail('track: ahead');
 console.log(bad ? bad + ' problem(s)' : 'All holiday checks passed', '·', HL.all().length, 'topics');
 process.exit(bad ? 1 : 0);

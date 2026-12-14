@@ -85,3 +85,4 @@
   .hs-imp-row { grid-template-columns: 1fr 1fr; }
   .hs-add { grid-template-columns: 1fr; }
 }
+.hs-rep { margin-top: 8px; border-top: 1px solid var(--border); padding-top: 8px; font-size: .9rem; }

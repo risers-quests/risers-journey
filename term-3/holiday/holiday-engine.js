@@ -14,8 +14,10 @@
                                         { done, at, score, total, best, feel,
                                           photo, text, who, ai, tries } } }
      <group> / <kid> / holiday-photo-<id>  one photo: { img (JPEG data URL), at }
-     <group> / <kid> / holiday-staff   staff only write it: { reviews: { <itemId>:
-                                        { ok, note, by, at } }, reopened }
+     Each day may carry date: 'YYYY-MM-DD' (the day the Riser plans to do it;
+     they can change it any time). Work items keep attempts: [{ at, score,
+     total, qs: [{ q, a, given, ok }] }] (last 5), and work.log lists every
+     finished activity: [{ at, item, topic, way, score, total }].
 */
 (function () {
   var E = {};
@@ -50,7 +52,7 @@
     if (!topic) return [];
     return window.HL_waysFor(topic.subject).filter(function (w) {
       if (!topic.custom) return true;
-      return ['watch', 'worksheet', 'teach', 'create', 'mission', 'mindmap', 'write'].indexOf(w.id) !== -1;
+      return ['watch', 'teach', 'create', 'mission', 'mindmap', 'write'].indexOf(w.id) !== -1;
     });
   };
   E.mins = function (wayId, topicId) {
@@ -192,8 +194,8 @@
   /* ---------- the plan & the meter ---------- */
   // How much a topic needs, by how big the gap is.
   E.NEEDS = {
-    gap: { mins: 105, learn: 1, practise: 2, make: 1, check: 1, days: 2, label: 'Gap to close' },
-    nearly: { mins: 70, learn: 1, practise: 1, make: 1, check: 1, days: 1, label: 'Nearly there' }
+    gap: { mins: 105, learn: 1, practise: 2, make: 1, check: 1, days: 2, label: 'Build it', icon: '🧱', line: 'A gap to build from the ground up' },
+    nearly: { mins: 70, learn: 1, practise: 1, make: 1, check: 1, days: 1, label: 'Polish it', icon: '✨', line: 'Nearly there: make it rock solid' }
   };
   E.LIMITS = { minDays: 3, maxDays: 14, dayMin: 20, dayBig: 150, dayMax: 240, minTopics: 3 };
 
@@ -256,7 +258,7 @@
   E.praise = function (st) {
     var bits = [], w = st.ways, n = function (id) { return w[id] > 1 ? ' ×' + w[id] : ''; };
     var learn = ['read', 'watch'].filter(function (id) { return w[id]; }).map(function (id) { return window.HL_way(id).name + n(id); });
-    var prac = ['practice', 'game', 'detective', 'flash', 'worksheet'].filter(function (id) { return w[id]; }).map(function (id) { return window.HL_way(id).name + n(id); });
+    var prac = ['practice', 'game', 'detective', 'flash'].filter(function (id) { return w[id]; }).map(function (id) { return window.HL_way(id).name + n(id); });
     var make = ['teach', 'create', 'mission', 'mindmap', 'write'].filter(function (id) { return w[id]; }).map(function (id) { return window.HL_way(id).name + n(id); });
     if (learn.length) bits.push('understand how it works (' + list(learn) + ')');
     if (prac.length) bits.push('get accurate and quick (' + list(prac) + ')');
@@ -288,6 +290,7 @@
     (plan.days || []).forEach(function (d, i) {
       var m = E.dayMins(d);
       if (m && m < L.dayMin) issues.push({ day: i, text: 'Day ' + (i + 1) + ' is only ' + m + ' min: add something, or move it to another day.' });
+      if (m && !d.date) issues.push({ day: i, text: 'Choose a date for Day ' + (i + 1) + '.' });
       if (m > L.dayMax) issues.push({ day: i, text: 'Day ' + (i + 1) + ' is ' + E.fmtMins(m) + ': too long for one day. Move something to another day.' });
       else if (m > L.dayBig) big.push(i);
       (d.items || []).forEach(function (it) {
@@ -334,6 +337,182 @@
   E.mastered = function (plan, work, topicId) {
     var w = (work && work.items) || {};
     return E.items(plan).some(function (x) { return x.item.topic === topicId && x.item.way === 'check' && w[x.item.id] && w[x.item.id].best >= E.MASTERY.pass; });
+  };
+
+  /* ---------- dates: Learning Days happen on days the Riser chooses ---------- */
+  // The break: staff can set start/end on holiday-gaps; otherwise these.
+  E.WINDOW = { start: '2026-12-19', end: '2027-01-04' };
+  E.window = function (gaps) {
+    return { start: (gaps && gaps.start) || E.WINDOW.start, end: (gaps && gaps.end) || E.WINDOW.end };
+  };
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  E.iso = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  E.today = function () { return E.iso(new Date()); };
+  E.parseDate = function (iso) { var p = String(iso).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); };
+  // Every date of the break, as 'YYYY-MM-DD'.
+  E.dates = function (win) {
+    var out = [], d = E.parseDate(win.start), end = E.parseDate(win.end);
+    for (var k = 0; d <= end && k < 60; k++) { out.push(E.iso(d)); d.setDate(d.getDate() + 1); }
+    return out;
+  };
+  E.fmtDate = function (iso, long) {
+    if (!iso) return '';
+    return E.parseDate(iso).toLocaleDateString('en-GB', long ? { weekday: 'long', day: 'numeric', month: 'long' } : { weekday: 'short', day: 'numeric', month: 'short' });
+  };
+
+  /* ---------- how well a topic is going (from the work, not the plan) ---------- */
+  // Levels for a topic. Mastered only ever comes from the Mastery Check.
+  E.LEVELS = {
+    mastered: { icon: '🏆', name: 'Mastered', line: 'Passed the Mastery Check: right on your own, every time.', color: '#c58a12' },
+    confident: { icon: '⭐', name: 'Confident', line: '80% or more right first time. Ready for the Mastery Check.', color: '#2e7d46' },
+    practising: { icon: '🔧', name: 'Practising', line: 'You can do it, but mistakes still slip in (50–79%).', color: '#2f7d9a' },
+    starting: { icon: '🌱', name: 'Starting', line: 'Still learning the idea: under half right first time.', color: '#9a6a1c' },
+    none: { icon: '⚪', name: 'Not started', line: 'No marked work on this topic yet.', color: '#7d8c99' }
+  };
+  // One activity's result, from its score.
+  E.result = function (score, total) {
+    if (!total) return null;
+    var p = score / total;
+    if (p >= 0.9) return { key: 'excellent', icon: '🌟', name: 'Excellent', line: 'Nearly everything right first time.' };
+    if (p >= 0.75) return { key: 'strong', icon: '💪', name: 'Strong', line: 'Most right first time: just a few slips.' };
+    if (p >= 0.5) return { key: 'getting', icon: '🔧', name: 'Getting there', line: 'About half right first time: look at the ones you missed.' };
+    return { key: 'more', icon: '🌱', name: 'Needs more practice', line: 'Go back over the lesson, then try another practice.' };
+  };
+  E.topicLevel = function (plan, work, topicId) {
+    if (E.mastered(plan, work, topicId)) return 'mastered';
+    var w = (work && work.items) || {}, got = 0, tot = 0;
+    E.items(plan).forEach(function (x) {
+      if (x.item.topic !== topicId) return;
+      var r = w[x.item.id];
+      if (!r || !r.attempts || !r.attempts.length) return;
+      var last = r.attempts[r.attempts.length - 1];
+      if (last.total) { got += last.score; tot += last.total; }
+    });
+    if (!tot) return 'none';
+    var p = got / tot;
+    return p >= 0.8 ? 'confident' : p >= 0.5 ? 'practising' : 'starting';
+  };
+
+  /* ---------- plan vs progress ---------- */
+  // Each dated day: done / partly / missed (date gone, not finished) / today / planned.
+  E.track = function (plan, work, today) {
+    today = today || E.today();
+    var w = (work && work.items) || {}, days = [], planned = 0, doneBy = 0, ahead = 0, missedDays = 0;
+    (plan.days || []).forEach(function (d, i) {
+      if (!(d.items || []).length) return;
+      var done = d.items.filter(function (it) { return w[it.id] && w[it.id].done; }).length, total = d.items.length;
+      var state = done === total ? 'done' : !d.date ? 'nodate' : d.date < today ? 'missed' : d.date === today ? 'today' : 'planned';
+      if (d.date && d.date < today) { planned += total; doneBy += done; if (done < total) missedDays++; }
+      else if (d.date && d.date >= today) ahead += done;
+      days.push({ i: i, date: d.date || '', done: done, total: total, mins: E.dayMins(d), state: state });
+    });
+    var behind = planned - doneBy, all = E.progress(plan, work);
+    var overall = all.done === all.total && all.total ? { key: 'finished', icon: '🏁', name: 'Finished!', line: 'Every activity on the map is done.' }
+      : behind > 0 ? (behind <= 2 && missedDays <= 1
+        ? { key: 'slightly', icon: '🟡', name: 'A little behind', line: behind + ' activit' + (behind > 1 ? 'ies' : 'y') + ' from earlier days still to do. Catch up, or move that day to a new date.' }
+        : { key: 'behind', icon: '🔴', name: 'Behind', line: behind + ' activities from ' + missedDays + ' earlier day' + (missedDays > 1 ? 's' : '') + ' still to do. Move those days to new dates so the plan still fits the break.' })
+      : ahead > 0 ? { key: 'ahead', icon: '🚀', name: 'Ahead of plan', line: 'You’ve done ' + ahead + ' activit' + (ahead > 1 ? 'ies' : 'y') + ' before their planned day.' }
+      : { key: 'ontrack', icon: '🟢', name: 'On track', line: 'Everything planned up to today is done.' };
+    return { days: days, overall: overall, behind: Math.max(0, behind), ahead: ahead };
+  };
+
+  /* ---------- checking a typed calculation, exactly ---------- */
+  // Risers type the real working from a mission, a lesson they taught or
+  // their mind map: "3/4 + 1/2 = 5/4", "35% of 80 = 28", "1 1/2 × 4 = 6",
+  // "(12 + 8) ÷ 4 = 5", "2^5 = 32". Every "=" part must equal the first.
+  function R(p, q) { if (q < 0) { p = -p; q = -q; } var g = gcd(p, q); return { p: p / g, q: q / g }; }
+  function radd(a, b) { return R(a.p * b.q + b.p * a.q, a.q * b.q); }
+  function rmul(a, b) { return R(a.p * b.p, a.q * b.q); }
+  function rdiv(a, b) { if (!b.p) throw new Error('÷0'); return R(a.p * b.q, a.q * b.p); }
+  function fromDec(str) { var parts = str.split('.'), dp = parts[1] ? parts[1].length : 0, q = Math.pow(10, dp); return R(Math.round(parseFloat(str) * q), q); }
+  function clean(side) {
+    return String(side).replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/[−–—]/g, '-').replace(/[×✕✖·*]/g, '×').replace(/[÷]/g, '÷')
+      .replace(/\b(rs\.?|inr|cm2|cm²|m²|cm3|cm³|km|cm|mm|ml|kg|g|m|l|min|mins|hrs?|h|s|°)(?![a-z])/gi, ' ').replace(/[₹$°]/g, ' ')
+      .replace(/(\d)\s*[xX]\s*(?=[\d(])/g, '$1×').replace(/\bof\b/gi, '×').replace(/π|\bpi\b/gi, 'π').trim();
+  }
+  function tokens(side) {
+    var s = clean(side), out = [], m, re = /\s*(?:(\d+)\s+(\d+)\/(\d+)(?!\d)|(\d+\.\d+|\.\d+|\d+)|(π)|([+\-×÷\/()^%]))/y;
+    re.lastIndex = 0;
+    while (re.lastIndex < s.length) {
+      var at = re.lastIndex; m = re.exec(s);
+      if (!m) { if (/^\s*$/.test(s.slice(at))) break; throw new Error('Not sure what “' + s.slice(at).trim().split(/\s/)[0] + '” means'); }
+      if (m[1]) out.push({ n: radd(R(+m[1], 1), R(+m[2], +m[3])) });
+      else if (m[4]) out.push({ n: m[4].indexOf('.') >= 0 ? fromDec(m[4].charAt(0) === '.' ? '0' + m[4] : m[4]) : R(+m[4], 1), dec: m[4].indexOf('.') >= 0 ? m[4].split('.')[1].length : 0 });
+      else if (m[5]) out.push({ n: R(355, 113), pi: true });
+      else out.push({ op: m[6] });
+    }
+    return out;
+  }
+  function evalSide(side) {
+    var t = tokens(side), i = 0, ops = 0, pi = false;
+    function peek() { return t[i] && t[i].op; }
+    function expr() { var v = term(); while (peek() === '+' || peek() === '-') { var o = t[i++].op; ops++; var r = term(); v = o === '+' ? radd(v, r) : radd(v, R(-r.p, r.q)); } return v; }
+    function term() { var v = unary(); while (peek() === '×' || peek() === '÷' || peek() === '/') { var o = t[i++].op; ops++; var r = unary(); v = o === '×' ? rmul(v, r) : rdiv(v, r); } return v; }
+    function unary() { if (peek() === '-') { i++; var v = unary(); return R(-v.p, v.q); } if (peek() === '+') { i++; return unary(); } return power(); }
+    function power() {
+      var v = post();
+      if (peek() === '^') { i++; ops++; var e = post(); if (e.q !== 1 || Math.abs(e.p) > 12) throw new Error('Powers up to 12 only'); var r = R(1, 1); for (var k = 0; k < Math.abs(e.p); k++) r = rmul(r, v); v = e.p < 0 ? rdiv(R(1, 1), r) : r; }
+      return v;
+    }
+    function post() { var v = atom(); while (peek() === '%') { i++; ops++; v = rmul(v, R(1, 100)); } return v; }
+    function atom() {
+      var x = t[i++];
+      if (!x) throw new Error('Something is missing');
+      if (x.op === '(') { var v = expr(); if (peek() !== ')') throw new Error('A bracket isn’t closed'); i++; return v; }
+      if (x.n) { if (x.pi) pi = true; return x.n; }
+      throw new Error('“' + x.op + '” is in the wrong place');
+    }
+    var v = expr();
+    if (i < t.length) throw new Error('Something after the end doesn’t fit');
+    var dec = t.reduce(function (m2, x) { return Math.max(m2, x.dec || 0); }, 0);
+    return { v: v, ops: ops, pi: pi, dec: dec, simple: t.length === 1 };
+  }
+  function show(r) {
+    if (r.q === 1) return String(r.p);
+    var d = r.p / r.q, txt = Math.abs(d - Math.round(d * 1000) / 1000) < 1e-12 ? String(Math.round(d * 1000) / 1000) : '';
+    var whole = Math.trunc(r.p / r.q), rem = Math.abs(r.p % r.q);
+    var frac = whole ? whole + ' ' + rem + '/' + r.q : r.p + '/' + r.q;
+    return txt && r.q !== 2 && r.q !== 4 && r.q !== 3 ? txt : frac + (txt ? ' (= ' + txt + ')' : '');
+  }
+  // → { ok, near, note, value, parts } ; need: a RegExp the working must match (the topic's own idea)
+  E.calc = function (line, need) {
+    var raw = String(line || '').trim();
+    if (!raw) return { ok: false, empty: true };
+    var parts = raw.split('=').map(function (x) { return x.trim(); });
+    if (parts.length < 2 || !parts[0] || !parts[parts.length - 1]) return { ok: false, note: 'Write the whole sum with its answer, like 3/4 + 1/2 = 5/4.' };
+    var vals = [];
+    try { parts.forEach(function (x) { vals.push(evalSide(x)); }); } catch (e) { return { ok: false, note: e.message + '. Use numbers and + − × ÷, like 35% of 80 = 28.' }; }
+    if (!vals[0].ops) return { ok: false, note: 'Start with the calculation itself (with + − × ÷ or %), then = the answer.' };
+    if (need && !need.re.test(parts[0])) return { ok: false, note: need.hint };
+    for (var k = 1; k < vals.length; k++) {
+      var a = vals[0].v, b = vals[k].v, same = a.p * b.q === b.p * a.q;
+      if (!same) {
+        // A rounded decimal answer, or π used as 3.14: close enough counts.
+        var da = a.p / a.q, db = b.p / b.q, dp = vals[k].dec;
+        var tol = vals[0].pi || vals[k].pi ? Math.abs(da) * 0.01 : dp ? 0.5 * Math.pow(10, -dp) + 1e-9 : 0;
+        if (tol && Math.abs(da - db) <= tol) continue;
+        var shown = vals[0].pi ? 'about ' + (Math.round(da * 100) / 100) : show(a);
+        return { ok: false, wrongAt: k, value: shown, note: (k === 1 ? 'Not quite: ' : 'Step ' + k + ' doesn’t match: ') + parts[0] + ' = ' + shown + ', not ' + parts[k] + '.' };
+      }
+    }
+    return { ok: true, value: vals[0].pi ? 'about ' + (Math.round(vals[0].v.p / vals[0].v.q * 100) / 100) : show(vals[0].v) };
+  };
+  // What a Maths topic's working must show, so the sums are about the topic.
+  E.CALC_NEED = {
+    'm-place-value': { re: /\d{4}/, hint: 'Use a number with at least 4 digits (this topic is about big numbers).' },
+    'm-add-sub': { re: /[+\-−–]/, hint: 'Use adding or taking away (+ or −).' },
+    'm-multiply': { re: /[×xX*]/, hint: 'Use multiplying (×).' },
+    'm-divide': { re: /÷/, hint: 'Use dividing (÷).' },
+    'm-frac-equiv': { re: /\d\s*\/\s*\d/, hint: 'Use a fraction, like 3/4.' },
+    'm-frac-addsub': { re: /\d\s*\/\s*\d.*[+\-−–]|[+\-−–].*\d\s*\/\s*\d/, hint: 'Add or take away fractions, like 2/3 + 1/4.' },
+    'm-frac-multiply': { re: /\d\s*\/\s*\d.*[×xX*]|[×xX*].*\d\s*\/\s*\d/, hint: 'Multiply with a fraction, like 3/5 × 20.' },
+    'm-frac-ops': { re: /\d\s*\/\s*\d/, hint: 'Use fractions, like 1 1/2 ÷ 3/4.' },
+    'm-decimals': { re: /\d\.\d/, hint: 'Use a decimal, like 2.75.' },
+    'm-decimal-ops': { re: /\d\.\d/, hint: 'Use a decimal, like 0.6 × 4.5.' },
+    'm-percent': { re: /%/, hint: 'Use a percentage, like 15% of 240.' },
+    'm-integers': { re: /(^|[^\d\s)]\s*|\(\s*)-\s*\d|^\s*-/, hint: 'Use a negative number, like −8 + 5.' },
+    'm-exponents': { re: /\^/, hint: 'Use a power, like 2^5 (type ^ for “to the power of”).' },
+    'm-factors': { re: /[×÷]|[xX*]/, hint: 'Show a multiplication or division, like 36 ÷ 4 = 9.' }
   };
 
   window.HL = E;

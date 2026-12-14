@@ -62,7 +62,7 @@ const OWN_TOOLS: [RegExp, string][] = [[/^\/tools\/sound-desk(\/|$)/, 'karis']];
 // Riser's rules, for their child). Anything else takes them home.
 const PARENT_PAGES = [
   /^\/(index\.html)?$/,
-  /^\/term-3\/(check-in|quest|schedule)\/(index\.html)?$/,
+  /^\/term-3\/(check-in|quest|schedule|holiday)\/(index\.html)?$/,
   /^\/term-1-conference\/(index\.html)?$/,
   /^\/end-of-term-2\/mom\/(index\.html)?$/
 ];
@@ -72,6 +72,8 @@ function parentBlocked(user: Claims, path: string, url: URL, request: Request): 
   if (kidBlocked(user, path, url)) return true;
   // Skill Check: their child's reports only, never taking a test.
   if (path.startsWith('/api/diagnostic/')) return request.method !== 'GET';
+  // Holiday Learning Map: they read it; only the Riser's own work is checked.
+  if (path.startsWith('/api/holiday')) return true;
   if (/^\/diagnostic\/(index\.html)?$/.test(path) && isPage(request, path)) {
     return (url.searchParams.get('child') || '').toLowerCase() !== child && !url.searchParams.has('report');
   }

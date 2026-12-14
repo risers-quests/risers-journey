@@ -143,6 +143,7 @@
     { section: 'Term 3' },
     { label: 'Quest board', href: root + 'term-3/quest/index.html', icon: 'skills', short: 'Quest', match: /\/term-3\/quest\// },
     { label: 'Schedule', href: root + 'term-3/schedule/index.html', icon: 'clock', short: 'Schedule', match: /\/term-3\/schedule\//, noTab: true },
+    { label: 'Holiday Learning Map', href: root + 'term-3/holiday/index.html', icon: 'map', short: 'Holiday', match: /\/term-3\/holiday\// },
     { label: 'Skill Check reports', href: root + 'diagnostic/index.html?child=' + encodeURIComponent(kidKey), icon: 'paper', short: 'Reports', match: /\/diagnostic\// },
     { section: 'Conferences' },
     { label: 'Term 2', href: root + 'end-of-term-2/mom/index.html', icon: 'term', short: 'Term 2', match: /\/end-of-term-2\//, noTab: true },

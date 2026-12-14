@@ -96,3 +96,23 @@ a.hd-tile:hover .hd-tile-go { color: var(--accent); transform: translateX(3px); 
 
 /* Parents home: a quiet line under the tiles. */
 .hd-note { color: var(--ink-faint, #6b7680); font-size: .92rem; margin: 18px 0 0; }
+
+/* Parents' Home: the Holiday Learning Map card (home.js holidayCard). */
+.hd-holiday { background: #fff; border: 1px solid var(--border, #e3e8e0); border-radius: 20px; box-shadow: 0 2px 10px rgba(30, 42, 51, .06); padding: 20px 22px; margin: 0 0 28px; }
+.hd-hol-top { display: flex; gap: 14px; align-items: flex-start; }
+.hd-hol-ico { font-size: 2rem; line-height: 1; }
+.hd-hol-top h2 { margin: 2px 0 4px; font-size: 1.25rem; }
+.hd-hol-top p { margin: 0; color: var(--ink-soft, #4a5862); }
+.hd-new { font-style: normal; background: #b2475e; color: #fff; border-radius: 99px; padding: 1px 8px; font-size: .68rem; margin-left: 6px; letter-spacing: 0; text-transform: none; }
+.hd-hol-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 16px 0 6px; }
+.hd-hol-stats > div { background: var(--paper, #f7f9f4); border-radius: 12px; padding: 10px 12px; }
+.hd-hol-stats b { display: block; font-size: 1.02rem; }
+.hd-hol-stats span { font-size: .78rem; color: var(--ink-soft, #4a5862); }
+.hd-hol-sub { font-size: .8rem; font-weight: 700; color: var(--ink-faint, #6b7680); text-transform: uppercase; letter-spacing: .06em; margin: 14px 0 6px; }
+.hd-hol-list { list-style: none; padding: 0; margin: 0; }
+.hd-hol-list li { display: flex; gap: 8px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--border, #e3e8e0); font-size: .9rem; flex-wrap: wrap; }
+.hd-hol-list li span { color: var(--ink-soft, #4a5862); flex: 1; min-width: 120px; }
+.hd-hol-list li b { font-size: .82rem; }
+.hd-hol-go { display: inline-block; margin-top: 14px; font-weight: 700; color: var(--accent, #3f7718); text-decoration: none; }
+.hd-hol-go:hover { text-decoration: underline; }
+@media (max-width: 560px) { .hd-hol-stats { grid-template-columns: 1fr 1fr; } .hd-holiday { padding: 16px; } }

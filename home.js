@@ -80,6 +80,49 @@
         { title: 'Term 1 Conference', desc: 'What we talked about at the Term 1 conference.', href: 'term-1-conference/index.html', icon: 'conf', tone: 'violet' }] }
     ])));
     app.appendChild(el('p', 'hd-note', 'The Term 3 Conference notes will be here after the conference in January.'));
+    holidayCard(app, name);
+  }
+
+  // The December break: how the child's Holiday Learning Map is going, from
+  // the same records the map uses. A "New" badge until the family opens it.
+  function load(src) {
+    return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  }
+  function holidayCard(app, name) {
+    var box = el('section', 'hd-holiday');
+    box.hidden = true;
+    app.insertBefore(box, app.querySelector('.hd-groups'));
+    var files = ['end-of-term-2/shared/eot2-data.js', 'end-of-term-2/shared/eot2-sync.js', 'term-3/holiday/holiday-ways.js', 'term-3/holiday/holiday-math.js', 'term-3/holiday/holiday-lang.js', 'term-3/holiday/holiday-engine.js'];
+    files.reduce(function (p, f) { return p.then(function () { return load(f); }); }, Promise.resolve()).then(function () {
+      var kid = window.EOT2_signedInKid && window.EOT2_signedInKid(), E = window.HL;
+      if (!kid || !E) return;
+      return Promise.all([window.eot2Fetch('term-3', 'staff', 'holiday-gaps'), window.eot2Fetch(kid.group, kid.slug, 'holiday-plan'), window.eot2Fetch(kid.group, kid.slug, 'holiday-work')]).then(function (r) {
+        var gaps = (r[0] && r[0].state) || {}, plan = r[1] && r[1].state, work = (r[2] && r[2].state) || { items: {} };
+        if (!gaps.open && !plan) return;
+        var assigned = (gaps.kids || {})[kid.slug];
+        E.addCustom((assigned && assigned.custom) || []);
+        work.items = work.items || {}; work.log = work.log || [];
+        var html, link = 'term-3/holiday/index.html';
+        if (!plan || !plan._submitted) {
+          html = '<div class="hd-hol-top"><span class="hd-hol-ico">🗺️</span><div><p class="hd-eyebrow">December break</p><h2>Holiday Learning Map</h2><p>' + name + ' is still planning: which topics, how, and on which days. You’ll see the plan and a report for every activity here once it’s sent.</p></div></div>';
+        } else {
+          var tr = E.track(plan, work), p = E.progress(plan, work), seen = '';
+          try { seen = localStorage.getItem('hl-parent-seen-' + kid.slug) || ''; } catch (e) {}
+          var last = work.log[work.log.length - 1], fresh = work.log.filter(function (e) { return e.at > seen; }).length;
+          var lastDay = last ? last.at.slice(0, 10) : '', sameDay = work.log.filter(function (e) { return e.at.slice(0, 10) === lastDay; });
+          var next = tr.days.filter(function (d) { return d.state === 'today' || d.state === 'planned'; })[0];
+          var rows = sameDay.slice(-6).map(function (e) {
+            var w = window.HL_way(e.way), t = E.topic(e.topic), res = E.result(e.score, e.total);
+            return '<li>' + (w ? w.icon + ' ' + escapeHtml(w.name) : '') + ' <span>' + (t ? escapeHtml(t.name) : '') + '</span><b>' + (res ? res.icon + ' ' + res.name + ' · ' + e.score + '/' + e.total : '✓ Done') + '</b></li>';
+          }).join('');
+          html = '<div class="hd-hol-top"><span class="hd-hol-ico">' + tr.overall.icon + '</span><div><p class="hd-eyebrow">December break · Holiday Learning Map' + (fresh && last && seen ? ' <em class="hd-new">' + fresh + ' new</em>' : fresh && !seen ? ' <em class="hd-new">New</em>' : '') + '</p><h2>' + name + ' is ' + tr.overall.name.charAt(0).toLowerCase() + tr.overall.name.slice(1).replace(/!$/, '') + '</h2><p>' + escapeHtml(tr.overall.line.replace(/^You’ve/, name + ' has').replace(/^Every activity/, 'Every activity')) + '</p></div></div>' +
+            '<div class="hd-hol-stats"><div><b>' + p.done + ' / ' + p.total + '</b><span>activities done</span></div><div><b>' + (lastDay ? E.fmtDate(lastDay) : '—') + '</b><span>last worked</span></div><div><b>' + (next ? (next.date ? E.fmtDate(next.date) : 'No date') : '—') + '</b><span>next Learning Day</span></div></div>' +
+            (rows ? '<p class="hd-hol-sub">On ' + E.fmtDate(lastDay, true) + '</p><ul class="hd-hol-list">' + rows + '</ul>' : '');
+        }
+        box.innerHTML = html + '<a class="hd-hol-go" href="' + link + '">Open the map and every report →</a>';
+        box.hidden = false;
+      });
+    }).catch(function () {});
   }
 
   function init() {

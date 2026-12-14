@@ -16,6 +16,8 @@
   var E = window.HL, app = document.getElementById('app');
   var params = new URLSearchParams(location.search);
   var PREVIEW = params.get('view') === 'staff';
+  // A Riser's parent (signed in as the family): everything to read, nothing to change.
+  var PARENT = !PREVIEW && (!!(window.RJ_SESSION && window.RJ_SESSION.role === 'parent') || (function () { try { return localStorage.getItem('rj-parent') === '1'; } catch (e) { return false; } })());
   var SAMPLE = { topics: [{ id: 'm-frac-addsub', level: 'gap', must: true }, { id: 'm-decimals', level: 'nearly' }, { id: 'l-punctuation', level: 'gap' }, { id: 'w-paragraphs', level: 'gap' }, { id: 'l-tenses', level: 'nearly' }],
     strengths: ['Place value', 'Reading for the main idea', 'Times tables'], note: 'Sample topics, to try it out.' };
   var kid = window.EOT2_signedInKid && window.EOT2_signedInKid();
@@ -64,12 +66,13 @@
   var status = el('span', 'hl-save is-ok', 'Saved');
   function setStatus() {
     if (PREVIEW) { status.className = 'hl-save is-preview'; status.textContent = 'Preview: nothing is saved'; return; }
+    if (PARENT) { status.className = 'hl-save is-preview'; status.textContent = 'Parent view: read only'; return; }
     status.className = 'hl-save ' + (S.failed ? 'is-err' : S.saving ? 'is-busy' : 'is-ok');
     status.textContent = S.failed ? 'Not saved: check your internet' : S.saving ? 'Saving…' : 'Saved';
   }
   var timers = {};
   function save(key, state, now) {
-    if (PREVIEW) return Promise.resolve(true);
+    if (PREVIEW || PARENT) return Promise.resolve(true);
     clearTimeout(timers[key]);
     S.saving++; setStatus();
     return new Promise(function (resolve) {
@@ -82,17 +85,20 @@
       }, now ? 0 : 600);
     });
   }
-  function savePlan(now) { S.plan._u = new Date().toISOString(); return save('holiday-plan', S.plan, now); }
+  // While a sent plan is being changed, nothing is saved until "Save my changes".
+  function savePlan(now) {
+    if (S.editing) { status.className = 'hl-save is-busy'; status.textContent = 'Not saved yet'; return Promise.resolve(true); }
+    S.plan._u = new Date().toISOString(); return save('holiday-plan', S.plan, now);
+  }
   function saveWork(now) { return save('holiday-work', S.work, now); }
   window.addEventListener('beforeunload', function (e) { if (S.saving) { e.preventDefault(); e.returnValue = ''; } });
 
   /* ---------- load ---------- */
   app.innerHTML = '<div class="hl-loading"><div class="hl-spin"></div><p>Opening your Learning Map…</p></div>';
-  var loads = PREVIEW ? [Promise.resolve(null), Promise.resolve(null), Promise.resolve(null), Promise.resolve(null)] : [
+  var loads = PREVIEW ? [Promise.resolve(null), Promise.resolve(null), Promise.resolve(null)] : [
     window.eot2Fetch('term-3', 'staff', 'holiday-gaps'),
     window.eot2Fetch(kid.group, kid.slug, 'holiday-plan'),
-    window.eot2Fetch(kid.group, kid.slug, 'holiday-work'),
-    window.eot2Fetch(kid.group, kid.slug, 'holiday-staff')
+    window.eot2Fetch(kid.group, kid.slug, 'holiday-work')
   ];
   Promise.all(loads).then(function (r) {
     S.gaps = (r[0] && r[0].state) || {};
@@ -102,11 +108,8 @@
     S.plan = (r[1] && r[1].state) || (!PREVIEW && window.eot2LoadLocal('holiday-plan', kid.slug)) || E.blankPlan();
     S.work = (r[2] && r[2].state) || { items: {} };
     S.work.items = S.work.items || {};
-    S.review = (r[3] && r[3].state) || { reviews: {} };
-    // Staff reopened a sent plan: it can be changed and sent again.
-    if (S.review.reopened && S.plan._submitted && (!S.plan._reopenSeen || S.plan._reopenSeen !== S.review.reopened)) {
-      S.plan._reopenSeen = S.review.reopened; S.plan._submitted = null; savePlan(true);
-    }
+    S.work.log = S.work.log || [];
+    S.win = E.window(S.gaps);
     // Topics staff took away since the plan was made.
     var have = ((S.assigned && S.assigned.topics) || []).map(function (t) { return t.id; });
     if (!S.plan._submitted) S.plan.topics = (S.plan.topics || []).filter(function (id) { return have.indexOf(id) !== -1 && E.topic(id); });
@@ -124,13 +127,27 @@
   }
 
   function route() {
-    var h = location.hash.replace(/^#/, '');
+    var h = location.hash.replace(/^#/, ''), m;
     window.scrollTo(0, 0);
+    document.body.classList.remove('hl-printing');
+    if (h === 'plan' && S.plan && S.plan._submitted && !S.editing && !PARENT) { S.saved = JSON.parse(JSON.stringify(S.plan)); S.editing = true; }
+    else if (h !== 'plan' && S.editing) { S.plan = S.saved; S.editing = false; }
+    if (PARENT) {
+      if (!S.plan._submitted) parentWaiting();
+      else if ((m = /^report\/(.+)$/.exec(h))) reportView(m[1]);
+      else if (h === 'reports') reportsView();
+      else if (h === 'print') printView();
+      else mapView();
+      return;
+    }
     if (!S.gaps.open && !PREVIEW) closedView();
     else if (!S.assigned || !(S.assigned.topics || []).length) waitingView();
     else {
-      var m = /^do\/(.+)$/.exec(h);
+      m = /^do\/(.+)$/.exec(h);
       if (m && S.plan._submitted) activity(m[1]);
+      else if ((m = /^report\/(.+)$/.exec(h))) reportView(m[1]);
+      else if (h === 'reports') reportsView();
+      else if (h === 'print') return printView();
       else if (S.plan._submitted && h !== 'plan') mapView();
       else planView();
     }
@@ -141,6 +158,10 @@
     }
   }
 
+  function parentWaiting() {
+    shell(esc(kid.name) + '’s Holiday Learning Map', '', '<a href="../../index.html">&larr; Home</a>');
+    app.appendChild(el('section', 'hl-empty', '<div class="hl-empty-art">🗺️</div><h2>' + esc(kid.name) + ' hasn’t sent a plan yet</h2><p>Over the December break, ' + esc(kid.name) + ' plans how to close their learning gaps: which topics, how they’ll learn them, and on which days. Once the plan is sent, you’ll see it here, with a report every day they work.</p>'));
+  }
   function closedView() {
     shell('My Holiday Learning Map', '', '<a href="../index.html">&larr; Term 3</a>');
     app.appendChild(el('section', 'hl-empty', '<div class="hl-empty-art">🗺️</div><h2>Your map opens soon</h2><p>Over the December break you’ll plan how to close your learning gaps your way: which topics, how you learn them, and on which days. Your facilitators will open it when your report is ready.</p>'));
@@ -152,10 +173,10 @@
 
   /* =================== 1. PLAN =================== */
   function planView() {
-    var reopened = S.review && S.review.reopened;
-    shell('My Holiday Learning Map', 'You choose what to work on, how you learn it, and when. The meter tells you when your plan is strong enough to master every topic.',
-      '<a href="../index.html">&larr; Term 3</a>');
-    if (reopened && !S.plan._submitted) app.appendChild(el('p', 'hl-banner', '✏️ Your facilitator opened your plan again so you can change it. Send it again when you’re done.' + (S.review.note ? ' <b>Note:</b> ' + esc(S.review.note) : '')));
+    shell(S.plan._submitted ? 'Change my plan' : 'My Holiday Learning Map', S.plan._submitted
+      ? 'Move a Learning Day to a new date, add days, or change activities. Activities you’ve finished stay as they are (🔒). Save when the meter is full again.'
+      : 'You choose what to work on, how you learn it, and on which days. The meter tells you when your plan is strong enough to master every topic.',
+      S.plan._submitted ? '<a href="#map">&larr; My Map</a>' : '<a href="../index.html">&larr; Term 3</a>');
     var grid = el('div', 'hl-plan');
     var main = el('div', 'hl-plan-main'), side = el('aside', 'hl-plan-side');
     grid.appendChild(main); grid.appendChild(side);
@@ -195,11 +216,12 @@
         var used = E.items(S.plan).some(function (y) { return y.item.topic === x.id; });
         var card = btn('hl-topic' + (on ? ' is-on' : '') + (must ? ' is-must' : ''),
           '<span class="hl-topic-ico">' + t.icon + '</span><span class="hl-topic-text"><b>' + esc(t.name) + '</b><small>' +
-          (x.level === 'nearly' ? '🟡 Nearly there' : '🔴 Gap to close') + ' · <span class="hl-nw">about ' + E.fmtMins(E.NEEDS[x.level === 'nearly' ? 'nearly' : 'gap'].mins) + '</span></small></span>' +
+          E.NEEDS[x.level === 'nearly' ? 'nearly' : 'gap'].icon + ' ' + E.NEEDS[x.level === 'nearly' ? 'nearly' : 'gap'].label + ' · <span class="hl-nw">about ' + E.fmtMins(E.NEEDS[x.level === 'nearly' ? 'nearly' : 'gap'].mins) + '</span></small></span>' +
           (must ? '<em class="hl-must">Must do</em>' : '') + '<span class="hl-tick">' + (on ? '✓' : '+') + '</span>');
         card.setAttribute('aria-pressed', on);
         card.addEventListener('click', function () {
           if (must) { toast('This one is a must-do from your report.'); return; }
+          if (on && E.items(S.plan).some(function (y) { return y.item.topic === x.id && isDone(y.item); })) { toast('You’ve already done work on this topic, so it stays on your map.'); return; }
           if (on && used && !confirm('Take “' + t.name + '” off your map? Its activities on your Learning Days will be removed too.')) return;
           if (on) {
             S.plan.topics = S.plan.topics.filter(function (id) { return id !== x.id; });
@@ -214,30 +236,40 @@
     return sec;
   }
 
+  function isDone(it) { return !!(S.work.items[it.id] && S.work.items[it.id].done); }
+  // Days stay in date order, so Day 1 is always the first one you'll do.
+  function sortDays() {
+    S.plan.days.sort(function (a, b) { return (a.date || '9999') < (b.date || '9999') ? -1 : (a.date || '9999') > (b.date || '9999') ? 1 : 0; });
+  }
   function daysCard() {
     var sec = el('section', 'hl-card');
-    sec.appendChild(el('div', 'hl-card-head', '<h2><span class="hl-num">2</span> My Learning Days</h2><p>A Learning Day is <b>any</b> day you choose during the break. Day 2 doesn’t have to come straight after Day 1: just finish them all before school starts. Fill each day with activities: you choose the topic and how you learn it. The time adds up for you.</p>'));
+    sec.appendChild(el('div', 'hl-card-head', '<h2><span class="hl-num">2</span> My Learning Days</h2><p>Pick <b>any</b> days of the break, like 23 Dec, then 1, 2 and 3 Jan. Give each Learning Day a date and fill it with activities: you choose the topic and how you learn it. The time adds up for you. Plans change? Move a day to a new date any time.</p>'));
     if (!S.plan.topics.length) { sec.appendChild(el('p', 'hl-hint', '👆 Choose your topics first.')); return sec; }
     var m = E.meter(S.plan, S.assigned);
     var grid = el('div', 'hl-days');
     S.plan.days.forEach(function (d, di) {
       var mins = E.dayMins(d), card = el('div', 'hl-day' + (mins > E.LIMITS.dayMax ? ' is-over' : m.big.indexOf(di) !== -1 ? ' is-big' : ''));
+      var lockedDay = d.items.some(isDone);
       var head = el('div', 'hl-day-head', '<h3>Day ' + (di + 1) + '</h3><span class="hl-pill">' + (mins ? '⏱ ' + E.fmtMins(mins) : 'Empty') + '</span>');
-      if (S.plan.days.length > 1) head.appendChild(btn('hl-x', '✕', function () {
+      if (S.plan.days.length > 1 && !lockedDay) head.appendChild(btn('hl-x', '✕', function () {
         if (d.items.length && !confirm('Remove Day ' + (di + 1) + ' and its ' + d.items.length + ' activit' + (d.items.length > 1 ? 'ies' : 'y') + '?')) return;
         S.plan.days.splice(di, 1); savePlan(); planView();
       })).setAttribute('aria-label', 'Remove Day ' + (di + 1));
       card.appendChild(head);
+      card.appendChild(btn('hl-date' + (d.date ? '' : ' is-empty'), d.date ? '📅 ' + E.fmtDate(d.date, true) + ' <em>Change</em>' : '📅 Choose a date', function () { datePicker(di); }));
       if (mins > E.LIMITS.dayMax) card.appendChild(el('p', 'hl-day-warn', 'Too long for one day: move something to another day.'));
       else if (m.big.indexOf(di) !== -1) card.appendChild(el('p', 'hl-day-warn is-soft', 'A big day! Fine if you’re sure. Take breaks.'));
       var list = el('ul', 'hl-items');
       d.items.forEach(function (it, ii) {
         var w = window.HL_way(it.way), t = E.topic(it.topic); if (!w || !t) return;
-        var li = el('li', 'hl-item hl-stage-' + w.stage);
+        var li = el('li', 'hl-item hl-stage-' + w.stage + (isDone(it) ? ' is-locked' : ''));
         li.innerHTML = '<span class="hl-item-ico">' + w.icon + '</span><span class="hl-item-text"><b>' + esc(w.name) + '</b><small>' + esc(t.name) + '</small></span><span class="hl-item-mins">' + E.mins(it.way, it.topic) + 'm</span>';
-        var more = btn('hl-item-more', '⋯', function (ev) { ev.stopPropagation(); itemMenu(di, ii, more); });
-        more.setAttribute('aria-label', 'Move or remove');
-        li.appendChild(more);
+        if (isDone(it)) li.appendChild(el('span', 'hl-item-lock', '🔒'));
+        else {
+          var more = btn('hl-item-more', '⋯', function (ev) { ev.stopPropagation(); itemMenu(di, ii, more); });
+          more.setAttribute('aria-label', 'Move or remove');
+          li.appendChild(more);
+        }
         list.appendChild(li);
       });
       card.appendChild(list);
@@ -246,10 +278,45 @@
     });
     sec.appendChild(grid);
     if (S.plan.days.length < E.LIMITS.maxDays) sec.appendChild(btn('hl-add-day', '＋ Add a Learning Day', function () {
-      S.plan.days.push({ id: E.uid(), items: [] }); savePlan(); planView();
+      S.plan.days.push({ id: E.uid(), items: [] }); sortDays(); savePlan(); planView();
       var days = document.querySelectorAll('.hl-day'); if (days.length) days[days.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
     }));
     return sec;
+  }
+
+  // Choose (or change) a Learning Day's date: any day of the break not used by another day.
+  function datePicker(di, after) {
+    var d = S.plan.days[di], used = {};
+    S.plan.days.forEach(function (x, j) { if (j !== di && x.date) used[x.date] = j + 1; });
+    var today = E.today();
+    var sheet = el('div', 'hl-sheet'), panel = el('div', 'hl-sheet-panel');
+    sheet.appendChild(el('div', 'hl-sheet-bg')); sheet.appendChild(panel);
+    function close() { sheet.remove(); }
+    var top = el('div', 'hl-sheet-top', '<div class="hl-sheet-grab"></div><h2>When will you do Day ' + (di + 1) + '?</h2>');
+    top.appendChild(btn('hl-x', '✕', close));
+    panel.appendChild(top);
+    panel.appendChild(el('p', 'hl-hint', 'Any day of the break. Days don’t have to be next to each other.'));
+    var cal = el('div', 'hl-cal');
+    ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach(function (w) { cal.appendChild(el('span', 'hl-cal-w', w)); });
+    var dates = E.dates(S.win), first = E.parseDate(dates[0]), lead = (first.getDay() + 6) % 7;
+    for (var k = 0; k < lead; k++) cal.appendChild(el('span'));
+    dates.forEach(function (iso) {
+      var dt = E.parseDate(iso), past = iso < today, taken = used[iso];
+      var b = btn('hl-cal-d' + (iso === d.date ? ' is-on' : '') + (taken ? ' is-taken' : '') + (past ? ' is-past' : '') + (iso === today ? ' is-today' : ''),
+        '<b>' + dt.getDate() + '</b><small>' + (taken ? 'Day ' + taken : dt.getDate() === 1 || iso === dates[0] ? dt.toLocaleDateString('en-GB', { month: 'short' }) : '') + '</small>', function () {
+          if (taken) { toast('Day ' + taken + ' is on that date already.'); return; }
+          if (past) { toast('That day has passed: choose today or later.'); return; }
+          var id = d.id; d.date = iso; sortDays(); savePlan(true); close();
+          var ni = S.plan.days.map(function (x) { return x.id; }).indexOf(id);
+          toast('Day ' + (ni + 1) + ' is on ' + E.fmtDate(iso, true), 'ok');
+          (after || planView)();
+        });
+      if (past || taken) b.setAttribute('aria-disabled', 'true');
+      cal.appendChild(b);
+    });
+    panel.appendChild(cal);
+    sheet.firstChild.addEventListener('click', close);
+    document.body.appendChild(sheet); setTimeout(function () { sheet.classList.add('is-in'); }, 10);
   }
 
   function itemMenu(di, ii, anchor) {
@@ -371,9 +438,16 @@
     if (!m.topics.length) list.appendChild(el('p', 'hl-hint', 'Choose topics to see what each one needs.'));
     box.appendChild(list);
     if (m.issues.length) box.appendChild(el('ul', 'hl-issues', m.issues.map(function (x) { return '<li>' + esc(x.text) + '</li>'; }).join('')));
-    var send = btn('hl-send' + (m.ready ? ' is-ready' : ''), m.ready ? '🚀 Send my plan' : '🔒 Send my plan', function () {
+    var editing = !!S.editing;
+    var send = btn('hl-send' + (m.ready ? ' is-ready' : ''), (m.ready ? (editing ? '💾 ' : '🚀 ') : '🔒 ') + (editing ? 'Save my changes' : 'Send my plan'), function () {
       if (!m.ready) { toast('Not yet: follow the + suggestions until the meter is full.'); return; }
-      if (!confirm('Send your plan? After this you start the activities. (Your facilitator can open it again if you need to change it.)')) return;
+      if (editing) {
+        S.editing = false; S.saved = null;
+        S.plan.history = (S.plan.history || []).concat([{ at: new Date().toISOString(), mins: m.total, topics: S.plan.topics.slice(), changed: true }]);
+        savePlan(true).then(function (ok) { toast(ok ? 'Plan saved' : 'Not saved: check your internet and try again.', ok ? 'ok' : 'err'); location.hash = 'map'; });
+        return;
+      }
+      if (!confirm('Send your plan? Then you can start your activities. (You can still change dates and activities later.)')) return;
       S.plan._submitted = new Date().toISOString();
       S.plan.history = (S.plan.history || []).concat([{ at: S.plan._submitted, mins: m.total, topics: S.plan.topics.slice() }]);
       savePlan(true).then(function (ok) {
@@ -383,7 +457,8 @@
     });
     if (!m.ready) send.setAttribute('aria-disabled', 'true');
     box.appendChild(send);
-    box.appendChild(el('p', 'hl-send-why', m.ready ? 'Your facilitators will see your plan as soon as you send it.' : 'The button unlocks when every topic is ready.'));
+    box.appendChild(el('p', 'hl-send-why', m.ready ? (editing ? 'Your map updates as soon as you save.' : 'Your family and facilitators will see your plan as soon as you send it.') : 'The button unlocks when every topic is ready.'));
+    if (editing) box.appendChild(btn('hl-link', 'Cancel: keep my plan as it was', function () { location.hash = 'map'; }));
     return box;
   }
   function meterCard() { return meterBody(E.meter(S.plan, S.assigned)); }
@@ -405,64 +480,209 @@
   }
 
   /* =================== 2. MY MAP =================== */
+  function who() { return PARENT ? esc(kid.name) + '’s' : 'My'; }
+  // A parent has now seen every report so far (the "New" badge on their Home).
+  function markSeen() {
+    var last = S.work.log[S.work.log.length - 1];
+    if (PARENT && last) try { localStorage.setItem('hl-parent-seen-' + kid.slug, last.at); } catch (e) {}
+  }
   function mapView() {
-    var p = E.progress(S.plan, S.work);
-    shell('My Holiday Learning Map', 'Do your Learning Days in any order, on any day you like. Just finish them all before school starts.', '<a href="../index.html">&larr; Term 3</a>');
+    markSeen();
+    var p = E.progress(S.plan, S.work), tr = E.track(S.plan, S.work);
+    shell(who() + ' Holiday Learning Map', PARENT ? 'Everything ' + esc(kid.name) + ' has planned and done over the break, with a report for every activity.' : 'Do your Learning Days on the dates you chose. Plans changed? Move a day to a new date.',
+      PARENT ? '<a href="../../index.html">&larr; Home</a>' : '<a href="../index.html">&larr; Term 3</a>');
     var hero = el('section', 'hl-hero');
-    var mastered = S.plan.topics.filter(function (id) { return E.mastered(S.plan, S.work, id); });
-    hero.innerHTML = ring(p.pct, 120, 'is-ready') + '<div><h2>' + (p.done === p.total ? 'You did it! 🎉' : p.done ? 'Keep going!' : 'Ready when you are') + '</h2>' +
-      '<p><b>' + p.done + '</b> of ' + p.total + ' activities done · ' + E.fmtMins(p.mins) + ' of ' + E.fmtMins(p.totalMins) + '</p>' +
-      '<div class="hl-badges">' + S.plan.topics.map(function (id) { var t = E.topic(id), ok = mastered.indexOf(id) !== -1; return '<span class="hl-badge' + (ok ? ' is-on' : '') + '" title="' + esc(t.name) + (ok ? ': mastered!' : '') + '">' + (ok ? '🏆' : t.icon) + '<small>' + esc(t.name.split(/[:(]/)[0].trim()) + '</small></span>'; }).join('') + '</div></div>';
+    hero.innerHTML = ring(p.pct, 120, 'is-ready') + '<div><h2>' + tr.overall.icon + ' ' + tr.overall.name + '</h2><p>' + esc(tr.overall.line) + '</p>' +
+      '<p class="hl-hero-sub"><b>' + p.done + '</b> of ' + p.total + ' activities done · ' + E.fmtMins(p.mins) + ' of ' + E.fmtMins(p.totalMins) + '</p></div>';
+    var acts = el('div', 'hl-hero-acts');
+    var rp = el('a', 'hl-btn is-quiet', '📄 Reports' + (S.work.log.length ? ' (' + S.work.log.length + ')' : '')); rp.href = '#reports'; acts.appendChild(rp);
+    var pdf = el('a', 'hl-btn is-quiet', '⬇️ PDF'); pdf.href = '#print'; acts.appendChild(pdf);
+    if (!PARENT) { var ch = el('a', 'hl-btn is-quiet', '✏️ Change my plan'); ch.href = '#plan'; acts.appendChild(ch); }
+    hero.appendChild(acts);
     app.appendChild(hero);
+    app.appendChild(topicsBoard());
+    app.appendChild(trackBoard(tr));
     var nextUp = null;
     var grid = el('div', 'hl-mapdays');
-    S.plan.days.forEach(function (d, di) {
-      if (!d.items.length) return;
-      var doneN = d.items.filter(function (it) { return (S.work.items[it.id] || {}).done; }).length;
-      var card = el('section', 'hl-mapday' + (doneN === d.items.length ? ' is-done' : doneN ? ' is-going' : ''));
-      card.appendChild(el('div', 'hl-mapday-head', '<h3>Day ' + (di + 1) + '</h3><span class="hl-pill">' + (doneN === d.items.length ? '✓ Done' : doneN + ' / ' + d.items.length) + ' · ' + E.fmtMins(E.dayMins(d)) + '</span>'));
+    S.plan.days.forEach(function (day, di) {
+      if (!day.items.length) return;
+      var t0 = tr.days.filter(function (x) { return x.i === di; })[0] || {};
+      var doneN = day.items.filter(isDone).length;
+      var card = el('section', 'hl-mapday is-' + t0.state);
+      card.id = 'day-' + di;
+      card.appendChild(el('div', 'hl-mapday-head', '<h3>Day ' + (di + 1) + '<small>' + (day.date ? E.fmtDate(day.date, true) : 'No date yet') + '</small></h3><span class="hl-pill">' + (doneN === day.items.length ? '✓ Done' : doneN + ' / ' + day.items.length) + ' · ' + E.fmtMins(E.dayMins(day)) + '</span>'));
+      if (!PARENT && doneN < day.items.length) card.appendChild(btn('hl-move' + (t0.state === 'missed' ? ' is-urgent' : ''), t0.state === 'missed' ? '📅 This day has passed: move it to a new date' : '📅 Move to another date', function () { reschedule(di); }));
       var list = el('div', 'hl-mapitems');
-      d.items.forEach(function (it) {
-        var w = window.HL_way(it.way), t = E.topic(it.topic), wk = S.work.items[it.id] || {}, rv = (S.review.reviews || {})[it.id];
+      day.items.forEach(function (it) {
+        var w = window.HL_way(it.way), t = E.topic(it.topic), wk = S.work.items[it.id] || {};
         if (!w || !t) return;
         var locked = it.way === 'check' && !wk.done && !E.checkOpen(S.plan, S.work, it.topic);
-        var state = wk.done ? (rv && rv.ok === false ? 'redo' : wk.status === 'review' && !rv ? 'review' : 'done') : locked ? 'locked' : 'todo';
-        var label = { done: '✓', review: '⏳', redo: '↺', locked: '🔒', todo: '▶' }[state];
+        var retry = it.way === 'check' && wk.done && !(wk.best >= E.MASTERY.pass);
+        var state = retry ? 'retry' : wk.done ? 'done' : locked ? 'locked' : 'todo';
+        var res = wk.done && wk.attempts && wk.attempts.length ? E.result(wk.attempts[wk.attempts.length - 1].score, wk.attempts[wk.attempts.length - 1].total) : null;
         var a = el('a', 'hl-mapitem hl-stage-' + w.stage + ' is-' + state);
-        a.href = locked ? '#map' : '#do/' + it.id;
+        a.href = wk.done && (PARENT || !retry) ? '#report/' + it.id : PARENT || locked ? '#map' : '#do/' + it.id;
         a.innerHTML = '<span class="hl-item-ico">' + w.icon + '</span><span class="hl-item-text"><b>' + esc(w.name) + '</b><small>' + esc(t.name) + ' · ' + E.mins(it.way, it.topic) + ' min</small>' +
-          (wk.done && wk.total && (it.way === 'check' || it.way === 'practice') ? '<small class="hl-score">' + (it.way === 'check' ? 'Best ' + wk.best + '/' + wk.total : wk.score + '/' + wk.total + ' first try') + '</small>' : '') +
-          (rv && rv.note ? '<small class="hl-fb">💬 ' + esc(rv.note) + '</small>' : '') +
-          (state === 'review' ? '<small class="hl-fb">Waiting for your facilitator to check it</small>' : '') + '</span><span class="hl-state">' + label + '</span>';
-        if (locked) a.addEventListener('click', function (e) { e.preventDefault(); toast('Finish this topic’s other activities first, then the Mastery Check opens.'); });
-        if (!nextUp && (state === 'todo' || state === 'redo')) nextUp = it;
+          (res ? '<small class="hl-res is-' + res.key + '">' + res.icon + ' ' + res.name + (it.way === 'check' ? ' · best ' + wk.best + '/' + wk.total : '') + '</small>' : '') + '</span>' +
+          '<span class="hl-state">' + { done: '✓', retry: PARENT ? '↻' : '↻ Try again', locked: '🔒', todo: PARENT ? '·' : '▶' }[state] + '</span>';
+        if (locked && !PARENT) a.addEventListener('click', function (e) { e.preventDefault(); toast('Finish this topic’s other activities first, then the Mastery Check opens.'); });
+        if (PARENT && !wk.done) a.addEventListener('click', function (e) { e.preventDefault(); });
+        if (!nextUp && (state === 'todo' || state === 'retry')) nextUp = it;
         list.appendChild(a);
       });
       card.appendChild(list);
       grid.appendChild(card);
     });
-    if (nextUp) {
+    if (nextUp && !PARENT) {
       var w0 = window.HL_way(nextUp.way), t0 = E.topic(nextUp.topic);
       var go = el('a', 'hl-next', '<span>Up next</span><b>' + w0.icon + ' ' + esc(w0.name) + ': ' + esc(t0.name) + '</b><em>Start →</em>');
       go.href = '#do/' + nextUp.id;
-      app.appendChild(go);
+      app.insertBefore(go, app.querySelector('.hl-topicsboard'));
     }
+    app.appendChild(el('h2', 'hl-section', 'Learning Days'));
     app.appendChild(grid);
-    var foot = el('p', 'hl-foot');
-    foot.appendChild(btn('hl-link', 'See how I planned it', function () { showPlanReadOnly(); }));
-    app.appendChild(foot);
   }
-  function showPlanReadOnly() {
-    var sheet = el('div', 'hl-sheet'), panel = el('div', 'hl-sheet-panel');
-    sheet.appendChild(el('div', 'hl-sheet-bg')); sheet.appendChild(panel);
-    function close() { sheet.remove(); }
-    var top = el('div', 'hl-sheet-top', '<div class="hl-sheet-grab"></div><h2>My plan, sent ' + day(S.plan._submitted) + '</h2>');
-    top.appendChild(btn('hl-x', '✕', close)); panel.appendChild(top);
-    var m = E.meter(S.plan, S.assigned);
-    m.topics.forEach(function (st) { var t = E.topic(st.id); panel.appendChild(el('div', 'hl-mtopic is-ready', '<div class="hl-mtopic-head"><span>' + t.icon + ' ' + esc(t.name) + '</span><b>' + E.fmtMins(st.mins) + '</b></div><p class="hl-praise">' + esc(E.praise(st)) + '</p>')); });
-    panel.appendChild(el('p', 'hl-hint', 'Need to change it? Ask your facilitator to open it again.'));
-    sheet.firstChild.addEventListener('click', close);
-    document.body.appendChild(sheet); setTimeout(function () { sheet.classList.add('is-in'); }, 10);
+
+  // How each topic is going: its level, from the marked work.
+  function topicsBoard() {
+    var box = el('section', 'hl-card hl-topicsboard');
+    box.appendChild(el('h2', 'hl-section', 'Topics'));
+    var list = el('div', 'hl-levels');
+    S.plan.topics.forEach(function (id) {
+      var t = E.topic(id); if (!t) return;
+      var lv = E.topicLevel(S.plan, S.work, id), L = E.LEVELS[lv];
+      var items = E.items(S.plan).filter(function (x) { return x.item.topic === id; });
+      var done = items.filter(function (x) { return isDone(x.item); }).length;
+      list.appendChild(el('div', 'hl-level is-' + lv, '<span class="hl-level-ico">' + L.icon + '</span><div><b>' + esc(t.name) + '</b><small>' + L.name + ' · ' + done + ' of ' + items.length + ' activities</small></div>'));
+    });
+    box.appendChild(list);
+    var key = el('details', 'hl-key', '<summary>What the levels mean</summary>' + ['mastered', 'confident', 'practising', 'starting', 'none'].map(function (k) { var L = E.LEVELS[k]; return '<p>' + L.icon + ' <b>' + L.name + '</b>: ' + L.line + '</p>'; }).join(''));
+    box.appendChild(key);
+    return box;
+  }
+
+  // Plan vs Progress: each Learning Day's planned date against what's done.
+  function trackBoard(tr) {
+    var box = el('section', 'hl-card hl-track');
+    box.appendChild(el('h2', 'hl-section', 'Plan vs Progress'));
+    var LBL = { done: ['✅', 'Done'], missed: ['🔴', 'Date passed'], today: ['🟡', 'Today'], planned: ['⏳', 'Coming up'], nodate: ['⚪', 'No date'] };
+    var rows = tr.days.map(function (d) {
+      var l = LBL[d.state], doneEarly = d.state === 'done' && d.date && d.date > E.today();
+      return '<tr class="is-' + d.state + '"><td>Day ' + (d.i + 1) + '</td><td>' + (d.date ? E.fmtDate(d.date) : '—') + '</td><td>' + d.done + ' / ' + d.total + '</td><td>' + E.fmtMins(d.mins) + '</td><td>' + l[0] + ' ' + (doneEarly ? 'Done early' : l[1]) + '</td></tr>';
+    }).join('');
+    box.appendChild(el('div', 'hl-table-wrap', '<table class="hl-table"><thead><tr><th>Day</th><th>Planned for</th><th>Activities</th><th>Time</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table>'));
+    return box;
+  }
+
+  function reschedule(di) {
+    var before = JSON.stringify(S.plan.days), id = S.plan.days[di].id;
+    datePicker(di, function () {
+      // A new date mustn't put a Mastery Check before that topic's practice.
+      var m = E.meter(S.plan, S.assigned);
+      var broken = m.topics.filter(function (t) { return t.todo.some(function (x) { return x.move; }); });
+      if (broken.length) {
+        S.plan.days = JSON.parse(before); savePlan(true);
+        toast('That date would put the Mastery Check for ' + E.topic(broken[0].id).name + ' before its practice. Choose a later date, or use “Change my plan”.', 'err');
+      }
+      mapView();
+      var ni = S.plan.days.map(function (x) { return x.id; }).indexOf(id), c = document.getElementById('day-' + ni);
+      if (c) c.scrollIntoView({ block: 'center' });
+    });
+  }
+
+  /* ----- reports ----- */
+  function reportsView() {
+    markSeen();
+    shell(PARENT ? esc(kid.name) + '’s reports' : 'My reports', 'Every activity, newest first. Tap one to see each question: what was right, what was wrong, and the right working.', '<a href="#map">&larr; ' + (PARENT ? 'Learning Map' : 'My Map') + '</a>');
+    var bar = el('div', 'hl-hero-acts'); var pdf = el('a', 'hl-btn', '⬇️ Download the full report (PDF)'); pdf.href = '#print'; bar.appendChild(pdf); app.appendChild(bar);
+    var log = S.work.log.slice().reverse();
+    if (!log.length) { app.appendChild(el('section', 'hl-empty', '<div class="hl-empty-art">📄</div><h2>No reports yet</h2><p>A report appears here as soon as an activity is finished.</p>')); return; }
+    var lastDay = '', list;
+    log.forEach(function (e, n) {
+      var dayIso = E.iso(new Date(e.at));
+      if (dayIso !== lastDay) { lastDay = dayIso; app.appendChild(el('h3', 'hl-section is-small', E.fmtDate(dayIso, true))); list = el('div', 'hl-replist'); app.appendChild(list); }
+      var w = window.HL_way(e.way), t = E.topic(e.topic), res = E.result(e.score, e.total);
+      var a = el('a', 'hl-rep', '<span class="hl-item-ico">' + (w ? w.icon : '•') + '</span><span class="hl-item-text"><b>' + (w ? esc(w.name) : '') + '</b><small>' + (t ? esc(t.name) : '') + ' · ' + new Date(e.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '</small></span>' +
+        (res ? '<span class="hl-res is-' + res.key + '">' + res.icon + ' ' + res.name + '<small>' + e.score + '/' + e.total + '</small></span>' : '<span class="hl-res">✓ Done</span>'));
+      a.href = '#report/' + e.item + '/' + (e.id || '');
+      list.appendChild(a);
+    });
+  }
+  function attemptOf(rep, id) {
+    var list = (rep && rep.attempts) || [];
+    return list.filter(function (x) { return x.id === id; })[0] || list[list.length - 1] || null;
+  }
+  function reportBody(it, at, compact) {
+    var w = window.HL_way(it.way), t = E.topic(it.topic), res = E.result(at.score, at.total);
+    var box = el('section', 'hl-report');
+    box.innerHTML = '<div class="hl-report-top"><span class="hl-report-ico">' + w.icon + '</span><div><p class="hl-eyebrow">' + new Date(at.at).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + new Date(at.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '</p><h2>' + esc(w.name) + '</h2><p class="hl-sub">' + t.icon + ' ' + esc(t.name) + '</p></div>' +
+      (res ? '<div class="hl-report-res is-' + res.key + '"><b>' + res.icon + ' ' + res.name + '</b><span>' + at.score + ' / ' + at.total + ' right first time</span></div>' : '<div class="hl-report-res"><b>✓ Done</b></div>') + '</div>' +
+      (res ? '<p class="hl-report-line">' + esc(res.line) + '</p>' : '') +
+      (at.note ? '<p class="hl-report-line">' + esc(at.note) + '</p>' : '');
+    if ((at.qs || []).length) {
+      var ol = el('ol', 'hl-review');
+      at.qs.forEach(function (q) {
+        ol.appendChild(el('li', q.ok ? 'is-ok' : 'is-no', '<p>' + mt(q.q) + '</p><p class="hl-review-a">' + (q.ok ? '✓ ' + mt(q.given || '') : '✗ ' + (q.given ? 'First answer: ' + mt(q.given) + '. ' : '') + 'Right answer: <b>' + mt(q.a) + '</b>' + (q.fixed ? ' <em class="hl-fixed">fixed it ✓</em>' : '')) + '</p>' +
+          (!q.ok && q.how ? '<p class="hl-review-steps">' + mt(q.how) + '</p>' : '')));
+      });
+      box.appendChild(ol);
+    }
+    if (at.photo && !PREVIEW) {
+      var pic = el('img', 'hl-report-photo'); pic.alt = 'Photo of the work'; pic.hidden = true; box.appendChild(pic);
+      window.eot2Fetch(kid.group, kid.slug, 'holiday-photo-' + at.photo).then(function (r) { if (r && r.state && r.state.img) { pic.src = r.state.img; pic.hidden = false; } });
+    }
+    if (at.text) box.appendChild(el('div', 'hl-report-text', '<p class="hl-label">What was written</p><p>' + esc(at.text).replace(/\n/g, '<br>') + '</p>'));
+    if (at.ai) box.appendChild(aiBox(at.ai));
+    return box;
+  }
+  function reportView(arg) {
+    var parts = arg.split('/'), x = findItem(parts[0]);
+    if (!x) { location.hash = 'map'; return; }
+    shell('Activity report', '', '<a href="#reports">&larr; ' + (PARENT ? 'Reports' : 'My reports') + '</a>');
+    var hold = el('div', 'hl-loading', '<div class="hl-spin"></div>'); app.appendChild(hold);
+    fetchRep(x.item.id).then(function (rep) {
+      hold.remove();
+      var at = attemptOf(rep, parts[1]), wk = S.work.items[x.item.id] || {};
+      if (!at) { app.appendChild(el('p', 'hl-hint', 'This report isn’t available.')); return; }
+      app.appendChild(reportBody(x.item, at));
+      if ((wk.attempts || []).length > 1) app.appendChild(el('p', 'hl-hint', 'Done ' + wk.attempts.length + ' times: ' + wk.attempts.map(function (a2) { return a2.total ? a2.score + '/' + a2.total : '✓'; }).join(' → ')));
+      if (!PARENT) { var again = el('a', 'hl-btn is-quiet', '↻ Do it again'); again.href = '#do/' + x.item.id; app.appendChild(again); }
+    });
+  }
+
+  /* ----- the full report, to print or save as PDF ----- */
+  function printView() {
+    var p = E.progress(S.plan, S.work), tr = E.track(S.plan, S.work);
+    app.innerHTML = '';
+    var bar = el('div', 'hl-printbar no-print');
+    bar.appendChild(el('a', 'hl-btn is-quiet', '&larr; Back')).href = '#map';
+    bar.appendChild(btn('hl-btn', '⬇️ Save as PDF / Print', function () { window.print(); }));
+    bar.appendChild(el('span', 'hl-hint', 'In the print window, choose “Save as PDF”.'));
+    app.appendChild(bar);
+    var doc = el('article', 'hl-print');
+    doc.innerHTML = '<header class="hl-print-head"><img src="../../assets/lifehub-logo.png" alt="LifeHub"><div><h1>Holiday Learning Report</h1><p><b>' + esc(kid.name) + '</b> · December break ' + E.parseDate(S.win.start).getFullYear() + '–' + String(E.parseDate(S.win.end).getFullYear()).slice(2) + ' · made ' + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + '</p></div></header>' +
+      '<section class="hl-print-sum"><div><b>' + tr.overall.icon + ' ' + tr.overall.name + '</b><span>' + esc(tr.overall.line) + '</span></div><div><b>' + p.done + ' / ' + p.total + '</b><span>activities done</span></div><div><b>' + E.fmtMins(p.mins) + '</b><span>of ' + E.fmtMins(p.totalMins) + ' planned</span></div></section>';
+    doc.appendChild(topicsBoard());
+    doc.appendChild(trackBoard(tr));
+    doc.appendChild(el('h2', 'hl-section', 'Every activity'));
+    app.appendChild(doc);
+    var hold = el('div', 'hl-loading', '<div class="hl-spin"></div><p>Gathering every report…</p>'); doc.appendChild(hold);
+    var ids = [];
+    S.work.log.forEach(function (e) { if (ids.indexOf(e.item) === -1 && findItem(e.item)) ids.push(e.item); });
+    Promise.all(ids.map(fetchRep)).then(function () {
+      hold.remove();
+      var shown = 0;
+      S.work.log.forEach(function (e) {
+        var x = findItem(e.item), rep = S.reps[e.item];
+        var at = rep && (rep.attempts || []).filter(function (a2) { return a2.id === e.id; })[0];
+        if (x && at) { doc.appendChild(reportBody(x.item, at, true)); shown++; }
+      });
+      if (!shown) doc.appendChild(el('p', 'hl-hint', 'No activities finished yet.'));
+      var older = S.work.log.length - shown;
+      if (older > 0) doc.appendChild(el('p', 'hl-hint', older + ' older attempt' + (older > 1 ? 's are' : ' is') + ' summarised in the table above (each activity keeps its last 5 full reports).'));
+    });
+    document.title = kid.name + ' – Holiday Learning Report';
+    document.body.classList.add('hl-printing');
   }
 
   /* =================== 3. ACTIVITIES =================== */
@@ -481,39 +701,87 @@
     var body = el('div', 'hl-act');
     app.appendChild(body);
     var prev = S.work.items[id] || {};
-    var rv = (S.review.reviews || {})[id];
-    if (rv && rv.note) body.appendChild(el('p', 'hl-banner' + (rv.ok === false ? ' is-redo' : ''), (rv.ok === false ? '↺ Your facilitator asked you to have another go: ' : '💬 From your facilitator: ') + esc(rv.note)));
-    if (prev.done && !(rv && rv.ok === false)) body.appendChild(el('p', 'hl-banner is-done', '✓ You finished this on ' + day(prev.at) + '. You can do it again for extra practice: your best result is kept.'));
+    REC = { qs: [] };
     var done = function (result) { finish(it, w, t, result); };
     var R = { read: runRead, watch: runWatch, practice: runPractice, game: runGame, detective: runDetective, flash: runFlash,
-      worksheet: runEvidence, teach: runEvidence, mission: runEvidence, mindmap: runEvidence, create: runCreate, write: runWrite, check: runCheck }[w.id];
+      teach: runUse, mission: runUse, mindmap: runUse, create: runUse, write: runWrite, check: runCheck }[w.id];
     R(body, t, w, it, done, prev);
+    if (prev.done && !(w.id === 'check' && prev.fixup)) body.insertBefore(el('p', 'hl-banner is-done', '✓ You did this on ' + day(prev.at) + '. Doing it again makes a new report: your best is kept.'), body.firstChild);
   }
 
-  // Saves the result, asks how it felt, and goes back to the map.
+  /* ----- what each activity records, for its report ----- */
+  // Every question asked: the question, the right answer, what the Riser
+  // gave first, right first time or not, how it works, and whether they
+  // fixed it in the correction round.
+  var REC = null;
+  function short(s, n) { s = String(s == null ? '' : s).replace(/<[^>]+>/g, '').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+  function note(q, a, given, ok, how) {
+    if (!REC) return -1;
+    REC.qs.push({ q: short(q, 200), a: short(a, 90), given: short(given, 90), ok: !!ok, how: how ? short(how, 260) : '' });
+    return REC.qs.length - 1;
+  }
+  function fixed(i) { if (REC && REC.qs[i]) REC.qs[i].fixed = true; }
+
+  // Full reports live one record per activity (holiday-rep-<item id>), so
+  // holiday-work stays small; holiday-work keeps a one-line summary.
+  S.reps = {};
+  function fetchRep(itemId) {
+    if (S.reps[itemId]) return Promise.resolve(S.reps[itemId]);
+    if (PREVIEW) return Promise.resolve(S.reps[itemId] = { attempts: [] });
+    return window.eot2Fetch(kid.group, kid.slug, 'holiday-rep-' + itemId).then(function (r) {
+      return (S.reps[itemId] = (r && r.state) || { attempts: [] });
+    }, function () { return { attempts: [] }; });
+  }
+
+  // Saves the result, then shows the report straight away.
   function finish(it, w, t, result) {
-    var prev = S.work.items[it.id] || {};
-    var rec = Object.assign({}, prev, result, { done: true, at: new Date().toISOString(), tries: (prev.tries || 0) + 1 });
-    if (result.total !== undefined) rec.best = Math.max(prev.best || 0, result.score || 0);
+    var now = new Date().toISOString(), prev = S.work.items[it.id] || {};
+    var at = { id: E.uid(), at: now, way: w.id, topic: t.id };
+    ['score', 'total', 'note', 'rounds', 'kind', 'who', 'ai', 'photo'].forEach(function (k) { if (result[k] !== undefined && result[k] !== null) at[k] = result[k]; });
+    if (result.text) at.text = short(result.text, 3000);
+    at.qs = (REC ? REC.qs : []).slice(0, 18);
+    var sum = { id: at.id, at: now };
+    if (at.total) { sum.score = at.score; sum.total = at.total; }
+    var rec = Object.assign({}, prev, { done: true, at: now, tries: (prev.tries || 0) + 1, attempts: (prev.attempts || []).concat([sum]).slice(-10) });
+    if (at.total) { rec.score = at.score; rec.total = at.total; rec.best = Math.max(prev.best || 0, at.score); }
+    if (result.bestRound) rec.bestRound = result.bestRound;
+    if (w.id === 'check') rec.fixup = at.score < E.MASTERY.pass && !(prev.best >= E.MASTERY.pass);
+    delete rec.feel;
     S.work.items[it.id] = rec;
+    S.work.log = S.work.log.concat([{ at: now, item: it.id, way: w.id, topic: t.id, score: at.score, total: at.total, id: at.id }]).slice(-400);
+    fetchRep(it.id).then(function (rep) {
+      rep.attempts = (rep.attempts || []).concat([at]).slice(-5);
+      save('holiday-rep-' + it.id, rep, true);
+    });
     saveWork(true);
-    var box = el('div', 'hl-finish');
-    var mastered = w.id === 'check' && rec.best >= E.MASTERY.pass;
-    box.innerHTML = '<div class="hl-finish-art">' + (mastered ? '🏆' : '🌟') + '</div><h2>' + (mastered ? 'Topic mastered!' : 'Activity done!') + '</h2>' +
-      (result.total !== undefined && (w.id === 'check' || w.id === 'practice') ? '<p class="hl-finish-score">' + (w.id === 'check' ? result.score + ' / ' + result.total : result.score + ' / ' + result.total + ' right first time') + '</p>' : '') +
+    var mastered = w.id === 'check' && at.score >= E.MASTERY.pass;
+    var bodyEl = document.querySelector('.hl-act');
+    bodyEl.innerHTML = '';
+    var res = E.result(at.score, at.total), L = E.LEVELS[E.topicLevel(S.plan, S.work, t.id)];
+    var top = el('section', 'hl-finish');
+    top.innerHTML = '<div class="hl-finish-art">' + (mastered ? '🏆' : res ? res.icon : '🌟') + '</div><h2>' + (mastered ? 'Topic mastered!' : w.id === 'check' ? 'Not mastered yet' : 'Activity done!') + '</h2>' +
+      (res ? '<p class="hl-finish-score">' + res.name + ' · ' + at.score + ' / ' + at.total + ' right first time</p>' : at.note ? '<p class="hl-finish-score">' + esc(at.note) + '</p>' : '') +
+      '<p class="hl-finish-level">' + esc(t.name) + ' is now: <b>' + L.icon + ' ' + L.name + '</b></p>' +
+      (w.id === 'check' && !mastered ? '<p class="hl-hint">Look at the ones you missed below. Next time you open the Mastery Check, a short Fix-up Practice comes first, then a fresh check. As many goes as you need.</p>' : '') +
       '<p>How did it feel?</p>';
     var feels = el('div', 'hl-feels');
     [['easy', '😎', 'Easy'], ['ok', '🙂', 'Just right'], ['hard', '😅', 'Hard']].forEach(function (f) {
-      feels.appendChild(btn('hl-feel', '<span>' + f[1] + '</span>' + f[2], function () {
-        rec.feel = f[0]; saveWork(true).then(function () { location.hash = 'map'; });
-        if (PREVIEW) location.hash = 'map';
+      feels.appendChild(btn('hl-feel', '<span>' + f[1] + '</span>' + f[2], function (e) {
+        rec.feel = f[0]; saveWork(true);
+        Array.prototype.forEach.call(feels.children, function (b) { b.classList.remove('is-on'); });
+        e.currentTarget.classList.add('is-on');
       }));
     });
-    box.appendChild(feels);
-    var bodyEl = document.querySelector('.hl-act');
-    bodyEl.innerHTML = ''; bodyEl.appendChild(box);
+    top.appendChild(feels);
+    var nav = el('div', 'hl-navrow');
+    var back = el('a', 'hl-btn', 'Back to my map →'); back.href = '#map'; nav.appendChild(back);
+    top.appendChild(nav);
+    bodyEl.appendChild(top);
+    bodyEl.appendChild(el('h2', 'hl-section', 'Your report'));
+    bodyEl.appendChild(reportBody(it, at));
     if (mastered || E.progress(S.plan, S.work).done === E.items(S.plan).length) confetti();
     window.scrollTo(0, 0);
+    REC = null;
   }
 
   /* ----- answering one question (shared by Practice, Beat the Clock, Mastery Check) ----- */
@@ -591,15 +859,15 @@
     card();
   }
   // True or false for each statement; wrong ones come back until right.
-  function trueFalse(body, t, done, kind) {
+  function trueFalse(body, t, done, kind, label, onEnd) {
     var list = E.statements(t.id, 6), queue = list.slice(), firstTry = 0, seen = {};
     function next() {
       body.innerHTML = '';
-      if (!queue.length) return done({ score: firstTry, total: list.length });
+      if (!queue.length) return onEnd ? onEnd(firstTry, list.length) : done({ score: firstTry, total: list.length });
       body.appendChild(progressBar(list.length - queue.length, list.length));
       var s = queue[0];
       window.__hlTF = s; // the statement on screen (used by the automated tests)
-      var box = el('section', 'hl-q', '<p class="hl-eyebrow">' + (kind === 'watch' ? 'Catch the key ideas' : 'Quick check') + ': true or false?</p><p class="hl-q-text">' + mt(s.s) + '</p>');
+      var box = el('section', 'hl-q', '<p class="hl-eyebrow">' + (label || (kind === 'watch' ? 'Catch the key ideas' : 'Quick check')) + ': true or false?</p><p class="hl-q-text">' + mt(s.s) + '</p>');
       var o = el('div', 'hl-opts is-two');
       var msg = el('p', 'hl-q-msg');
       [['True', true], ['False', false]].forEach(function (v) {
@@ -607,8 +875,8 @@
           var ok = v[1] === s.ok;
           Array.prototype.forEach.call(o.children, function (b) { b.disabled = true; });
           box.classList.add(ok ? 'is-right' : 'is-wrong');
-          if (ok && !seen[s.s]) firstTry++;
-          seen[s.s] = 1;
+          if (seen[s.s] === undefined) { if (ok) firstTry++; seen[s.s] = note(s.s, s.ok ? 'True' : 'False', v[0], ok, ''); }
+          else if (ok) fixed(seen[s.s]);
           msg.className = 'hl-q-msg ' + (ok ? 'is-ok' : 'is-no');
           msg.innerHTML = ok ? 'Right! ' + (s.ok ? 'That’s true.' : 'That’s false.') : 'Not quite: it’s actually <b>' + (s.ok ? 'true' : 'false') + '</b>. It’ll come back once more.';
           queue.shift(); if (!ok) queue.push(s);
@@ -648,46 +916,38 @@
     box.appendChild(btn('hl-btn', 'Done', function () {
       var v = ins.map(function (x) { return x.value.trim(); });
       if (v.some(function (s) { return s.length < 4; })) { toast('Write all three (a few words each).'); return; }
-      done({ text: v.join('\n') });
+      done({ text: v.join('\n'), note: '3 things learnt, in their own words' });
     }));
     body.appendChild(box);
   }
 
-  /* ----- Practice Set: 10 questions, correction loop ----- */
-  function runPractice(body, t, w, it, done) {
-    var N = 10, qs = E.questions(t.id, N), queue = qs.map(function (q, i) { return { q: q, i: i, retry: false }; });
-    var firstTry = 0, solved = 0;
+  /* ----- a set of questions with the correction loop ----- */
+  // A wrong answer shows how it works, then a fresh one like it comes back
+  // at the end until it's right. onEnd(rightFirstTime, total).
+  function drill(body, qs, topicId, label, onEnd) {
+    var N = qs.length, queue = qs.map(function (q) { return { q: q, retry: false, rec: -1 }; }), first = 0, solved = 0;
     function next() {
       body.innerHTML = '';
-      if (!queue.length) return wrapUp();
+      if (!queue.length) return onEnd(first, N);
       body.appendChild(progressBar(solved, N));
       var cur = queue[0];
       if (cur.retry) body.appendChild(el('p', 'hl-retry', '↺ Fix-it round: one like the one you missed'));
-      var qe = questionEl(cur.q, { onAnswer: function (ok) {
+      else if (label) body.appendChild(el('p', 'hl-eyebrow', label));
+      var qe = questionEl(cur.q, { onAnswer: function (ok, given) {
         queue.shift();
-        if (ok) { solved++; if (!cur.retry) firstTry++; }
-        else queue.push({ q: E.another(t.id, cur.q), i: cur.i, retry: true });
+        if (!cur.retry) cur.rec = note(cur.q.q, cur.q.a, given, ok, (cur.q.steps || []).join('  '));
+        if (ok) { solved++; if (!cur.retry) first++; else fixed(cur.rec); }
+        else queue.push({ q: E.another(topicId, cur.q), retry: true, rec: cur.rec });
         qe.appendChild(btn('hl-btn', queue.length ? 'Next →' : 'Finish →', next));
       } });
       body.appendChild(qe); qe.focusInput();
     }
-    function wrapUp() {
-      body.innerHTML = '';
-      var box = el('section', 'hl-lesson', '<h2>' + (firstTry >= 8 ? 'Brilliant! 🌟' : firstTry >= 5 ? 'Good work! 💪' : 'You fixed every one! 🛠️') + '</h2><p><b>' + firstTry + ' / ' + N + '</b> right first time, and you fixed all the rest.</p>');
-      if (t.subject === 'math') {
-        box.appendChild(el('p', '', 'Did you write your working on paper? Snap it and we’ll check your method too (optional).'));
-        var ph = photoPicker(function () {});
-        box.appendChild(ph.el);
-        box.appendChild(btn('hl-btn', 'Finish', function () {
-          if (!ph.id()) return done({ score: firstTry, total: N });
-          aiCheck(t, w, { image: ph.data(), task: 'A Practice Set of 10 questions on ' + t.name + '. Check the working is correct and clear.' }).then(function (ai) {
-            done({ score: firstTry, total: N, photo: ph.id(), ai: ai, status: ai ? 'done' : 'review' });
-          });
-        }));
-      } else box.appendChild(btn('hl-btn', 'Finish', function () { done({ score: firstTry, total: N }); }));
-      body.appendChild(box);
-    }
     next();
+  }
+
+  /* ----- Practice Set: 10 questions, correction loop ----- */
+  function runPractice(body, t, w, it, done) {
+    drill(body, E.questions(t.id, 10), t.id, '', function (first, N) { done({ score: first, total: N }); });
   }
 
   /* ----- Beat the Clock: 3 rounds of 60 seconds ----- */
@@ -728,7 +988,7 @@
       body.innerHTML = '';
       var box = el('section', 'hl-lesson', '<h2>' + (newBest ? '🎉 New best: ' : 'Round score: ') + score + '</h2><p>Rounds: ' + scores.join(' · ') + '</p>');
       box.appendChild(btn('hl-btn', round < 3 ? 'Next round →' : 'Finish', function () {
-        if (round < 3) intro(); else done({ score: Math.max.apply(null, scores), total: undefined, rounds: scores, bestRound: best });
+        if (round < 3) intro(); else done({ rounds: scores, bestRound: best, note: 'Rounds: ' + scores.join(' · ') + ' right answers in 60 seconds' + (newBest ? ' (a new personal best!)' : '') });
       }));
       body.appendChild(box);
     }
@@ -742,38 +1002,40 @@
       body.innerHTML = '';
       if (i >= cases.length) return done({ score: firstTry, total: cases.length });
       body.appendChild(progressBar(i, cases.length));
-      var c = cases[i], wrongTaps = 0;
+      var c = cases[i], wrongTaps = 0, firstPick = '';
       var box = el('section', 'hl-q hl-det', '<p class="hl-eyebrow">Case ' + (i + 1) + ' of ' + cases.length + '</p>');
       if (c.kind === 'steps') {
         box.appendChild(el('p', 'hl-q-text', mt(c.q)));
         box.appendChild(el('p', 'hl-det-ask', '🔍 Someone solved it like this. <b>Tap the line with the mistake.</b>'));
         var ol = el('ol', 'hl-det-steps');
         c.steps.forEach(function (s, si) {
-          var li = btn('hl-det-step', mt(s), function () { tap(si === c.wrong, li); });
+          var li = btn('hl-det-step', mt(s), function () { tap(si === c.wrong, li, s); });
           ol.appendChild(el('li')).appendChild(li);
         });
         box.appendChild(ol);
       } else {
         box.appendChild(el('p', 'hl-det-ask', '🔍 <b>Tap the part that’s wrong.</b>'));
         var line = el('p', 'hl-det-words');
-        c.parts.forEach(function (p, pi) { line.appendChild(btn('hl-det-word', esc(p.t), function (e) { tap(pi === c.wrong, e.currentTarget); })); line.appendChild(document.createTextNode(' ')); });
+        c.parts.forEach(function (p, pi) { line.appendChild(btn('hl-det-word', esc(p.t), function (e) { tap(pi === c.wrong, e.currentTarget, p.t); })); line.appendChild(document.createTextNode(' ')); });
         box.appendChild(line);
       }
       var msg = el('p', 'hl-q-msg'); box.appendChild(msg);
       body.appendChild(box);
-      function tap(ok, elx) {
+      function tap(ok, elx, txt) {
         if (box.classList.contains('is-found')) return;
-        if (!ok) { wrongTaps++; elx.classList.add('is-miss'); msg.className = 'hl-q-msg is-near'; msg.textContent = wrongTaps > 1 ? 'Look closely at each one. Check it yourself.' : 'That one’s fine. Keep looking!'; return; }
+        if (!ok) { if (!firstPick) firstPick = 'Picked “' + txt + '” first'; wrongTaps++; elx.classList.add('is-miss'); msg.className = 'hl-q-msg is-near'; msg.textContent = wrongTaps > 1 ? 'Look closely at each one. Check it yourself.' : 'That one’s fine. Keep looking!'; return; }
         box.classList.add('is-found'); elx.classList.add('is-hit');
         msg.className = 'hl-q-msg is-ok'; msg.textContent = 'Found it! Now, what should it be?';
         var o = el('div', 'hl-opts');
         c.opts.forEach(function (v) {
           o.appendChild(btn('hl-opt', mt(v), function (e) {
             var right = v === c.fix;
-            if (!right) { e.currentTarget.classList.add('is-picked'); e.currentTarget.disabled = true; wrongTaps++; msg.className = 'hl-q-msg is-near'; msg.textContent = 'Not that one. Have another look.'; return; }
+            if (!right) { if (!firstPick) firstPick = 'Chose “' + v + '” as the fix'; e.currentTarget.classList.add('is-picked'); e.currentTarget.disabled = true; wrongTaps++; msg.className = 'hl-q-msg is-near'; msg.textContent = 'Not that one. Have another look.'; return; }
             Array.prototype.forEach.call(o.children, function (b) { b.disabled = true; });
             e.currentTarget.classList.add('is-answer');
             if (!wrongTaps) firstTry++;
+            var r = note((c.kind === 'steps' ? c.q + ' — find the wrong line' : 'Find the mistake: ' + c.s), c.fix, wrongTaps ? firstPick : c.fix, !wrongTaps, c.why || '');
+            if (wrongTaps) fixed(r);
             msg.className = 'hl-q-msg is-ok'; msg.innerHTML = 'Case closed! 🕵️' + (c.why ? ' ' + esc(c.why) : '');
             box.appendChild(btn('hl-btn', i < cases.length - 1 ? 'Next case →' : 'Finish →', function () { i++; next(); }));
           }));
@@ -786,7 +1048,7 @@
 
   /* ----- Flashcard Flip ----- */
   function runFlash(body, t, w, it, done) {
-    var deck = E.shuffle(t.flash || []).map(function (f) { return { f: f, n: 0 }; }), total = deck.length, got = 0, firstGo = 0;
+    var deck = E.shuffle(t.flash || []).map(function (f) { return { f: f, n: 0, rec: -1 }; }), total = deck.length, got = 0, firstGo = 0;
     function next() {
       body.innerHTML = '';
       if (!deck.length) return done({ score: firstGo, total: total });
@@ -797,8 +1059,8 @@
       card.innerHTML = '<span class="hl-flash-inner"><span class="hl-flash-front">' + mt(c.f[0]) + '<small>Say the answer in your head, then tap to flip</small></span><span class="hl-flash-back">' + mt(c.f[1]) + '</span></span>';
       body.appendChild(card);
       var rate = el('div', 'hl-navrow'); rate.hidden = true;
-      rate.appendChild(btn('hl-btn is-quiet', '😕 Not yet', function () { c.n++; deck.push(deck.shift()); next(); }));
-      rate.appendChild(btn('hl-btn', '✓ Got it', function () { if (!c.n) firstGo++; got++; deck.shift(); next(); }));
+      rate.appendChild(btn('hl-btn is-quiet', '😕 Didn’t know it', function () { if (c.rec < 0) c.rec = note(c.f[0], c.f[1], 'Didn’t know it', false, ''); c.n++; deck.push(deck.shift()); next(); }));
+      rate.appendChild(btn('hl-btn', '✓ Knew it', function () { if (!c.n) { firstGo++; note(c.f[0], c.f[1], c.f[1], true, ''); } else fixed(c.rec); got++; deck.shift(); next(); }));
       card.addEventListener('click', function () { card.classList.toggle('is-flipped'); rate.hidden = false; });
       body.appendChild(rate);
     }
@@ -806,7 +1068,7 @@
   }
 
   /* ----- photos ----- */
-  // Shrinks a photo to a JPEG under ~600 KB and saves it as its own record.
+  // Shrinks a photo to a JPEG that fits one record and saves it as its own record.
   function photoPicker(onChange, existing) {
     var wrap = el('div', 'hl-photo'), id = existing || null, dataUrl = null;
     var input = el('input'); input.type = 'file'; input.accept = 'image/*'; input.hidden = true;
@@ -873,68 +1135,146 @@
   }
   function checking(box) { var c = el('p', 'hl-checking', '<span class="hl-spin"></span> Checking your work…'); box.appendChild(c); return c; }
 
-  /* ----- Textbook Practice, Teach It Back, Mission, Mind Map: a photo of the work ----- */
-  function runEvidence(body, t, w, it, done, prev) {
-    var prompts = { worksheet: 'Do one exercise from your textbook or a worksheet on ' + t.name + ' (at least 10 questions). Mark it with the answers at the back if there are some, and correct your mistakes in a different colour.',
-      teach: t.teach, mission: t.mission, mindmap: t.mindmap };
-    var steps = { worksheet: ['Pick an exercise on this topic', 'Do at least 10 questions, showing working', 'Mark it and correct mistakes in another colour', 'Snap your page'],
-      teach: ['Explain the big idea in your own words', 'Work through an example together', 'Let them try one on their own', 'Ask them a question to check', 'Snap the paper you used'],
-      mission: ['Read the mission', 'Do it for real', 'Write what you did and found out', 'Snap your page (and the real thing!)'],
-      mindmap: ['Topic in the middle', 'A branch for each big idea', 'An example on every branch', 'Colours and little drawings', 'Snap it'] }[w.id];
-    body.innerHTML = '';
-    var box = el('section', 'hl-lesson');
-    box.appendChild(el('h2', '', w.icon + ' Your task'));
-    box.appendChild(el('p', 'hl-task', mt(prompts[w.id])));
-    var tick = el('div', 'hl-checks');
-    steps.forEach(function (s) { tick.appendChild(el('label', 'hl-check', '<input type="checkbox"> ' + esc(s))); });
-    box.appendChild(tick);
-    var extra = {};
-    if (w.id === 'teach') {
-      box.appendChild(el('p', 'hl-label', 'Who did you teach?'));
-      box.appendChild(chips(['Mum', 'Dad', 'Brother', 'Sister', 'Grandparent', 'Cousin', 'Friend', 'Someone else'], prev.who, function (v) { extra.who = v; }));
-      box.appendChild(el('p', 'hl-label', 'Did they get it?'));
-      box.appendChild(chips(['Yes, easily', 'Yes, after a few tries', 'Not quite yet'], prev.gotIt, function (v) { extra.gotIt = v; }));
+  // The AI coach, when it's set up: a comment for the report, never a mark.
+  function coach(t, w, p) {
+    return Promise.race([aiCheck(t, w, p), new Promise(function (r) { setTimeout(function () { r(null); }, 25000); })]);
+  }
+
+  /* ----- Teach It Back, Real-World Mission, Mind Map, Story/Song/Comic ----- */
+  // 1. Do the real thing (away from the screen).  2. Maths: type the real
+  // calculations; each is checked exactly, wrong ones must be fixed.
+  // 3. Questions on the topic, framed by the activity, with the correction
+  // loop. The photo is an optional extra for the report.
+  var USE = {
+    teach: { calcs: 2, calcTitle: 'Type the examples you taught, with their answers', qs: 3, qLabel: '🙋 Your learner asks you…',
+      steps: ['Explain the big idea in your own words', 'Work through an example together', 'Let them try one on their own', 'Check their answer with them'] },
+    mission: { calcs: 3, calcTitle: 'Type each calculation you did for real, with its answer', qs: 2, qLabel: '🌍 One more like your mission',
+      steps: ['Read the mission', 'Do it for real', 'Write down your working as you go'] },
+    mindmap: { calcs: 3, calcTitle: 'Type one worked example from 3 different branches', qs: 0, tf: true, qLabel: '🗺️ Check your branches',
+      steps: ['Topic in the middle', 'A branch for each big idea', 'An example on every branch', 'Colours and little drawings'] },
+    create: { calcs: 2, calcTitle: 'Type the worked examples that are in your piece', qs: 2, qLabel: '🎵 Check the idea behind it',
+      steps: ['Choose what you’ll make', 'Put the real idea (and real examples) inside it', 'Read it or perform it to someone'] }
+  };
+  function runUse(body, t, w, it, done, prev) {
+    var U = USE[w.id], calcs = t.subject === 'math' && t.gen, hasQs = E.questions(t.id, 1).length > 0;
+    var data = { text: '', kind: '', who: '', photo: null, img: null }, score = 0, total = 0;
+    function one() {
+      body.innerHTML = '';
+      var box = el('section', 'hl-lesson');
+      box.appendChild(el('ol', 'hl-steps is-small', '<li class="is-on"><span>1</span>Do it</li><li><span>2</span>' + (calcs ? 'Check your working' : 'Show what you know') + '</li><li><span>3</span>Report</li>'));
+      box.appendChild(el('h2', '', w.icon + ' Your task'));
+      var task = t[w.id] || ('Use ' + t.name + ' in a ' + w.name.toLowerCase() + '.');
+      if (w.id === 'mindmap') {
+        box.appendChild(el('p', 'hl-task', 'Make a mind map of <b>' + esc(t.name) + '</b> on paper, <b>from memory</b>. Put the topic in the middle, a branch for each big idea, and an example on every branch.'));
+        var peek = el('details', 'hl-peek', '<summary>Stuck? Peek at the branches</summary><p>' + mt(task) + '</p>');
+        box.appendChild(peek);
+      } else box.appendChild(el('p', 'hl-task', mt(task)));
+      box.appendChild(el('ol', 'hl-todo', U.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('')));
+      if (w.id === 'teach') {
+        box.appendChild(el('p', 'hl-label', 'Who are you teaching?'));
+        box.appendChild(chips(['Mum', 'Dad', 'Brother', 'Sister', 'Grandparent', 'Cousin', 'Friend', 'Someone else'], prev.who || data.who, function (v) { data.who = v; }));
+      }
+      var ta = null;
+      if (w.id === 'create') {
+        box.appendChild(el('p', 'hl-label', 'What will you make?'));
+        var area = el('div');
+        box.appendChild(chips(['Story', 'Song or rap', 'Poem', 'Comic (draw it)'], data.kind, function (v) { data.kind = v; paintCreate(); }));
+        box.appendChild(area);
+        var paintCreate = function () {
+          area.innerHTML = '';
+          if (!data.kind || data.kind === 'Comic (draw it)') { ta = null; if (data.kind) area.appendChild(el('p', 'hl-hint', 'Draw 4–6 panels on paper. A photo of it goes in your report (optional, below).')); return; }
+          ta = el('textarea', 'hl-input hl-writing'); ta.rows = 8; ta.placeholder = 'Write it here…'; ta.value = data.text;
+          var wc = el('p', 'hl-wc'), count = function () { var n = (ta.value.match(/\S+/g) || []).length; wc.textContent = n + ' words' + (n < 40 ? ' (at least 40)' : ' ✓'); wc.classList.toggle('is-ok', n >= 40); };
+          ta.addEventListener('input', function () { data.text = ta.value; count(); }); count();
+          area.appendChild(ta); area.appendChild(wc);
+        };
+        paintCreate();
+      }
+      if (w.id === 'mission') {
+        box.appendChild(el('p', 'hl-label', 'What did you do, and what did you find out? (a sentence or two)'));
+        ta = el('textarea', 'hl-input'); ta.rows = 2; ta.value = data.text; ta.addEventListener('input', function () { data.text = ta.value; });
+        box.appendChild(ta);
+      }
+      box.appendChild(el('p', 'hl-label', 'A photo for your report <span class="hl-opt-tag">optional</span>'));
+      var ph = photoPicker(function (id) { data.photo = id; data.img = ph.data(); }, data.photo);
+      box.appendChild(ph.el);
+      var msg = el('p', 'hl-q-msg'); box.appendChild(msg);
+      box.appendChild(btn('hl-btn', 'I’ve done it: next →', function () {
+        var why = '';
+        if (w.id === 'teach' && !(data.who || prev.who)) why = 'Choose who you taught.';
+        if (w.id === 'create' && !data.kind) why = 'Choose what you made.';
+        if (w.id === 'create' && ta && (data.text.match(/\S+/g) || []).length < 40) why = 'Write at least 40 words.';
+        if (w.id === 'mission' && data.text.trim().length < 15) why = 'Write a sentence about what you did and found out.';
+        if (why) { msg.className = 'hl-q-msg is-near'; msg.textContent = why; return; }
+        data.who = data.who || prev.who || '';
+        if (calcs) two(); else three();
+      }));
+      body.appendChild(box);
     }
-    if (w.id === 'worksheet') {
-      box.appendChild(el('p', 'hl-label', 'Which exercise? (e.g. “Ex 4.2, Q1–12”)'));
-      var ex = el('input', 'hl-input'); ex.value = prev.text || ''; box.appendChild(ex);
-      box.appendChild(el('p', 'hl-label', 'How many did you get right before correcting?'));
-      box.appendChild(chips(['All of them', 'Most', 'About half', 'Less than half'], prev.selfMark, function (v) { extra.selfMark = v; }));
+    // Typed working, checked exactly by E.calc.
+    function two() {
+      body.innerHTML = '';
+      var need = E.CALC_NEED[t.id] || null, ex = need && /like (.+?)\.?\)?$/.exec(need.hint);
+      var box = el('section', 'hl-lesson');
+      box.appendChild(el('ol', 'hl-steps is-small', '<li class="is-done"><span>1</span>Do it</li><li class="is-on"><span>2</span>Check your working</li><li><span>3</span>Report</li>'));
+      box.appendChild(el('h2', '', '🧮 ' + U.calcTitle));
+      box.appendChild(el('p', 'hl-sub', 'Type the whole sum and its answer, like <b>' + esc(ex ? ex[1] : '3/4 + 1/2') + ' = …</b>. Each one is checked straight away. Show steps with more = signs if you like.'));
+      var rows = [], seen = [];
+      for (var k = 0; k < U.calcs; k++) (function (k) {
+        var row = el('div', 'hl-calc'), inp = el('input', 'hl-input'), m = el('p', 'hl-q-msg');
+        inp.type = 'text'; inp.autocomplete = 'off'; inp.setAttribute('aria-label', 'Calculation ' + (k + 1)); inp.placeholder = (k + 1) + '.  ' + (ex ? ex[1] : '3/4 + 1/2') + ' = …';
+        var r = { tries: 0, ok: false, first: null, rec: -1 };
+        var go = btn('hl-q-go', 'Check', function () {
+          var v = inp.value.trim(), c = E.calc(v, need);
+          if (c.empty) { m.className = 'hl-q-msg is-near'; m.textContent = 'Type your calculation first.'; return; }
+          var lhs = v.split('=')[0].replace(/\s+/g, '');
+          if (c.ok && seen.some(function (x, j) { return j !== k && x === lhs; })) { m.className = 'hl-q-msg is-near'; m.textContent = 'You’ve used that one already: type a different example.'; return; }
+          r.tries++;
+          if (r.first === null) { r.first = c.ok; r.rec = note('Your working: ' + v, c.ok ? v : (c.value ? v.split('=')[0].trim() + ' = ' + c.value : 'a complete sum with its answer'), v, c.ok, c.ok ? '' : c.note); }
+          if (c.ok) {
+            seen[k] = lhs; r.ok = true; if (r.first === false) { fixed(r.rec); if (REC && REC.qs[r.rec]) REC.qs[r.rec].a = v; }
+            row.classList.add('is-right'); inp.disabled = true; go.disabled = true;
+            m.className = 'hl-q-msg is-ok'; m.textContent = '✓ Correct' + (r.first ? '' : ': fixed!');
+          } else { m.className = 'hl-q-msg is-no'; m.textContent = c.note + ' Fix it and check again.'; }
+        });
+        inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go.click(); } });
+        var line = el('div', 'hl-ans'); line.appendChild(inp); line.appendChild(go);
+        row.appendChild(line);
+        var keys = el('div', 'hl-keys');
+        ['+', '−', '×', '÷', '/', '=', '%', '^', '(', ')'].forEach(function (s) { keys.appendChild(btn('', s, function () { inp.value += s === '−' ? '-' : s; inp.focus(); })); });
+        row.appendChild(keys); row.appendChild(m);
+        box.appendChild(row); rows.push(r);
+      })(k);
+      var msg = el('p', 'hl-q-msg'); box.appendChild(msg);
+      box.appendChild(btn('hl-btn', 'Next →', function () {
+        if (rows.some(function (r) { return !r.ok; })) { msg.className = 'hl-q-msg is-near'; msg.textContent = 'Get every calculation checked ✓ first (fix any that aren’t right).'; return; }
+        score += rows.filter(function (r) { return r.first; }).length; total += rows.length;
+        three();
+      }));
+      body.appendChild(box);
     }
-    if (w.id === 'mission') {
-      box.appendChild(el('p', 'hl-label', 'What did you find out? (one or two sentences)'));
-      var found = el('textarea', 'hl-input'); found.rows = 2; found.value = prev.text || ''; box.appendChild(found);
+    // Questions on the topic, with the correction loop.
+    function three() {
+      var n = calcs ? U.qs : Math.max(U.qs, 4);
+      var after = function (f, N) { score += f; total += N; end(); };
+      if (U.tf && E.statements(t.id, 6).length) return trueFalse(body, t, done, 'mindmap', U.qLabel, after);
+      if (!n || !hasQs) return end();
+      drill(body, E.questions(t.id, n), t.id, U.qLabel, after);
     }
-    box.appendChild(el('p', 'hl-label', 'Your photo'));
-    var ph = photoPicker(function () {}, prev.photo);
-    box.appendChild(ph.el);
-    var msg = el('p', 'hl-q-msg');
-    box.appendChild(msg);
-    box.appendChild(btn('hl-btn', 'Send it', function (e) {
-      var unticked = tick.querySelectorAll('input:not(:checked)').length;
-      if (unticked) { msg.className = 'hl-q-msg is-near'; msg.textContent = 'Tick each step once you’ve done it.'; return; }
-      if (w.id === 'teach' && (!(extra.who || prev.who) || !(extra.gotIt || prev.gotIt))) { msg.className = 'hl-q-msg is-near'; msg.textContent = 'Tell us who you taught and how it went.'; return; }
-      if (w.id === 'worksheet' && ex.value.trim().length < 3) { msg.className = 'hl-q-msg is-near'; msg.textContent = 'Write which exercise you did.'; return; }
-      if (w.id === 'mission' && found.value.trim().length < 15) { msg.className = 'hl-q-msg is-near'; msg.textContent = 'Write a sentence about what you found out.'; return; }
-      if (!ph.id()) { msg.className = 'hl-q-msg is-near'; msg.textContent = 'Add a photo of your work.'; return; }
-      e.currentTarget.disabled = true;
-      var c = checking(box);
-      var text = w.id === 'worksheet' ? ex.value.trim() : w.id === 'mission' ? found.value.trim() : '';
-      aiCheck(t, w, { image: ph.data(), text: text, task: prompts[w.id], checklist: steps }).then(function (ai) {
+    function end() {
+      body.innerHTML = '';
+      var c = checking(body);
+      var p = { task: t[w.id] || '', text: data.text, image: data.img || '' };
+      (data.text || data.img ? coach(t, w, p) : Promise.resolve(null)).then(function (ai) {
         c.remove();
-        var res = Object.assign({ photo: ph.id(), text: text, ai: ai, status: ai ? 'done' : 'review' }, extra);
-        if (!ai) return done(res);
-        box.appendChild(aiBox(ai));
-        if (ai.verdict === 'try-again') {
-          box.appendChild(el('p', 'hl-hint', 'Fix it on your page and snap a new photo, then send it again.'));
-          e.currentTarget.disabled = false;
-          S.work.items[it.id] = Object.assign({}, S.work.items[it.id], { lastAi: ai }); saveWork();
-          return;
-        }
-        box.appendChild(btn('hl-btn', 'Finish →', function () { done(res); }));
+        var bits = [];
+        if (w.id === 'teach' && data.who) bits.push('Taught: ' + data.who);
+        if (w.id === 'create' && data.kind) bits.push('Made: ' + data.kind.replace(' (draw it)', ''));
+        if (!total) bits.push(t.custom ? 'Your own topic: not auto-marked' : 'Done');
+        done({ score: total ? score : undefined, total: total || undefined, text: data.text, photo: data.photo, who: data.who || undefined, kind: data.kind || undefined, ai: ai, note: bits.join(' · ') });
       });
-    }));
-    body.appendChild(box);
+    }
+    one();
   }
   function chips(list, current, on) {
     var row = el('div', 'hl-chips');
@@ -948,148 +1288,127 @@
     return row;
   }
 
-  /* ----- Story, Song or Comic ----- */
-  function runCreate(body, t, w, it, done, prev) {
-    body.innerHTML = '';
-    var box = el('section', 'hl-lesson');
-    box.appendChild(el('h2', '', '🎵 Make something'));
-    box.appendChild(el('p', 'hl-task', mt(t.create)));
-    box.appendChild(el('p', 'hl-label', 'What will you make?'));
-    var kind = prev.kind || '';
-    box.appendChild(chips(['Story', 'Song or rap', 'Poem', 'Comic (draw it)'], kind, function (v) { kind = v; paintInput(); }));
-    var area = el('div'); box.appendChild(area);
-    var ta, ph;
-    function paintInput() {
-      area.innerHTML = '';
-      if (!kind) return;
-      if (kind === 'Comic (draw it)') {
-        area.appendChild(el('p', 'hl-hint', 'Draw it on paper (4–6 panels) and snap it. Make sure the maths or language idea is correct in it!'));
-        ph = photoPicker(function () {}, prev.photo); area.appendChild(ph.el); ta = null;
-      } else {
-        ta = el('textarea', 'hl-input hl-writing'); ta.rows = 9; ta.placeholder = 'Write it here…'; ta.value = prev.text || '';
-        var wc = el('p', 'hl-wc');
-        var count = function () { var n = (ta.value.match(/\S+/g) || []).length; wc.textContent = n + ' words' + (n < 50 ? ' (aim for 50+)' : ' ✓'); };
-        ta.addEventListener('input', count); count();
-        area.appendChild(ta); area.appendChild(wc); ph = null;
-      }
-    }
-    paintInput();
-    var msg = el('p', 'hl-q-msg'); box.appendChild(msg);
-    box.appendChild(btn('hl-btn', 'Send it', function (e) {
-      if (!kind) { msg.className = 'hl-q-msg is-near'; msg.textContent = 'Choose what you’ll make.'; return; }
-      if (ta && (ta.value.match(/\S+/g) || []).length < 40) { msg.className = 'hl-q-msg is-near'; msg.textContent = 'Write at least 40 words.'; return; }
-      if (ph && !ph.id()) { msg.className = 'hl-q-msg is-near'; msg.textContent = 'Add a photo of your comic.'; return; }
-      e.currentTarget.disabled = true;
-      var c = checking(box);
-      aiCheck(t, w, { text: ta ? ta.value : '', image: ph ? ph.data() : '', task: 'Create a ' + kind.toLowerCase() + ' that explains: ' + t.create }).then(function (ai) {
-        c.remove();
-        var res = { kind: kind, text: ta ? ta.value : '', photo: ph ? ph.id() : null, ai: ai, status: ai ? 'done' : 'review' };
-        if (!ai) return done(res);
-        box.appendChild(aiBox(ai));
-        if (ai.verdict === 'try-again') { e.currentTarget.disabled = false; box.appendChild(el('p', 'hl-hint', 'Improve it and send it again.')); return; }
-        box.appendChild(btn('hl-btn', 'Finish →', function () { done(res); }));
-      });
-    }));
-    body.appendChild(box);
+  /* ----- Write & Improve: write, rule checks, questions, coach ----- */
+  // The app checks the rules it can check exactly (length, sentences,
+  // capitals, end marks, “i”, run-ons) and must-fix them; the AI coach,
+  // when set up, adds comments and a chance to improve. It never marks.
+  function writeChecks(text, min) {
+    var words = (text.match(/\S+/g) || []).length;
+    var sents = (text.replace(/\s+/g, ' ').trim().match(/[^.!?]+[.!?]+["”’)]*|[^.!?]+$/g) || []).map(function (x) { return x.trim(); }).filter(function (x) { return /[a-z0-9]/i.test(x); });
+    var out = [];
+    out.push({ label: 'At least ' + min + ' words', ok: words >= min, note: 'You have ' + words + '.' });
+    out.push({ label: 'At least 4 sentences', ok: sents.length >= 4, note: 'You have ' + sents.length + '.' });
+    var low = sents.filter(function (x) { return /^["“‘(]?[a-z]/.test(x.trim()); })[0];
+    out.push({ label: 'Every sentence starts with a capital letter', ok: !low, note: low ? 'Look at: “' + short(low, 40) + '”' : '' });
+    var lastCh = text.trim().slice(-1);
+    out.push({ label: 'Ends with a full stop, ? or !', ok: /[.!?"”’)]/.test(lastCh), note: 'Check the very end.' });
+    var i = /(^|[\s"“(])i([\s,.'’!?]|$)/.exec(text);
+    out.push({ label: 'The word “I” is a capital', ok: !i, note: 'You wrote a small “i”.' });
+    var long = sents.filter(function (x) { return (x.match(/\S+/g) || []).length > 40; })[0];
+    out.push({ label: 'No run-on sentences (over 40 words)', ok: !long, note: long ? 'Split: “' + short(long, 40) + '”' : '' });
+    return out;
   }
-
-  /* ----- Write & Improve: write, self-check, feedback, redraft ----- */
   function runWrite(body, t, w, it, done, prev) {
     var task = t.task || { prompt: 'Write a short piece (at least 100 words) that shows you can use ' + t.name + ' well.', checklist: ['Uses ' + t.name + ' correctly', 'Clear beginning, middle and end', 'Capitals and full stops', 'Checked it by reading aloud'], min: 100 };
-    var draft = prev.text || '', round = prev.round || 1, lastAi = prev.lastAi || null;
+    var draft = prev.draft || '', firstChecks = null, ai = null, firstText = '', rounds = 0, score = 0, total = 0;
     function paint() {
       body.innerHTML = '';
       var box = el('section', 'hl-lesson');
-      box.appendChild(el('ol', 'hl-steps is-small', '<li class="is-done"><span>1</span>Write</li><li class="' + (round > 1 ? 'is-done' : '') + '"><span>2</span>Feedback</li><li class="' + (round > 1 ? 'is-done' : '') + '"><span>3</span>Improve</li>'));
-      box.appendChild(el('h2', '', round > 1 ? '✏️ Improve your draft' : '📝 Write'));
+      box.appendChild(el('ol', 'hl-steps is-small', '<li class="is-on"><span>1</span>Write</li><li><span>2</span>Check</li><li><span>3</span>Questions</li><li><span>4</span>Report</li>'));
+      box.appendChild(el('h2', '', ai ? '✏️ Improve your writing' : '📝 Write'));
       box.appendChild(el('p', 'hl-task', esc(task.prompt)));
-      if (lastAi) box.appendChild(aiBox(lastAi));
+      box.appendChild(el('details', 'hl-peek', '<summary>What makes it good</summary><ul>' + task.checklist.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>'));
+      if (ai) box.appendChild(aiBox(ai));
       var ta = el('textarea', 'hl-input hl-writing'); ta.rows = 12; ta.value = draft; ta.placeholder = 'Start writing here…';
       var wc = el('p', 'hl-wc');
       var count = function () { var n = (ta.value.match(/\S+/g) || []).length; wc.textContent = n + ' words' + (n < task.min ? ' (at least ' + task.min + ')' : ' ✓'); wc.classList.toggle('is-ok', n >= task.min); };
-      ta.addEventListener('input', function () { draft = ta.value; count(); S.work.items[it.id] = Object.assign({}, S.work.items[it.id], { text: draft, round: round, lastAi: lastAi }); saveWork(); });
+      ta.addEventListener('input', function () { draft = ta.value; count(); if (!PARENT) { S.work.items[it.id] = Object.assign({}, S.work.items[it.id], { draft: draft }); saveWork(); } });
       count();
       box.appendChild(ta); box.appendChild(wc);
-      box.appendChild(el('p', 'hl-label', 'Check your own writing first. Tick each one you’ve done:'));
-      var tick = el('div', 'hl-checks');
-      task.checklist.forEach(function (s) { tick.appendChild(el('label', 'hl-check', '<input type="checkbox"> ' + esc(s))); });
-      box.appendChild(tick);
+      var list = el('ul', 'hl-rules'); box.appendChild(list);
       var msg = el('p', 'hl-q-msg'); box.appendChild(msg);
-      box.appendChild(btn('hl-btn', round > 1 ? 'Send my improved version' : 'Get feedback', function (e) {
-        var n = (ta.value.match(/\S+/g) || []).length;
-        if (n < task.min) { msg.className = 'hl-q-msg is-near'; msg.textContent = 'Write at least ' + task.min + ' words (you have ' + n + ').'; return; }
-        if (tick.querySelectorAll('input:not(:checked)').length) { msg.className = 'hl-q-msg is-near'; msg.textContent = 'Check your writing against every point, and tick them.'; return; }
-        if (round > 1 && prev.firstDraft && ta.value.trim() === prev.firstDraft.trim()) { msg.className = 'hl-q-msg is-near'; msg.textContent = 'Make at least one improvement from the feedback first.'; return; }
+      box.appendChild(btn('hl-btn', 'Check my writing', function (e) {
+        var cks = writeChecks(ta.value, task.min);
+        if (!firstChecks) { firstChecks = cks; firstText = ta.value; cks.forEach(function (c) { note(c.label, '✓', c.ok ? '✓' : c.note || '✗', c.ok, ''); }); }
+        else cks.forEach(function (c, k) { if (c.ok && !firstChecks[k].ok) fixed(k); });
+        list.innerHTML = cks.map(function (c) { return '<li class="' + (c.ok ? 'is-ok' : 'is-no') + '">' + (c.ok ? '✓ ' : '✗ ') + esc(c.label) + (c.ok ? '' : ' <small>' + esc(c.note) + '</small>') + '</li>'; }).join('');
+        if (cks.some(function (c) { return !c.ok; })) { msg.className = 'hl-q-msg is-near'; msg.textContent = 'Fix the ones marked ✗, then check again.'; return; }
+        msg.className = 'hl-q-msg is-ok'; msg.textContent = 'All the rule checks pass!';
         e.currentTarget.disabled = true;
+        rounds++;
         var c = checking(box);
-        aiCheck(t, w, { text: ta.value, task: task.prompt, checklist: task.checklist }).then(function (ai) {
+        coach(t, w, { text: ta.value, task: task.prompt, checklist: task.checklist }).then(function (a2) {
           c.remove();
-          if (!ai) return done({ text: ta.value, firstDraft: prev.firstDraft || ta.value, round: round, status: 'review' });
-          if (round === 1) {
-            prev.firstDraft = ta.value; lastAi = ai; round = 2;
-            S.work.items[it.id] = Object.assign({}, S.work.items[it.id], { text: ta.value, firstDraft: ta.value, round: 2, lastAi: ai, firstAi: ai }); saveWork(true);
-            if (ai.verdict === 'great') {
-              box.appendChild(aiBox(ai));
-              box.appendChild(el('p', 'hl-hint', 'Excellent! You can still polish it, or finish now.'));
-              box.appendChild(btn('hl-btn', 'Finish →', function () { done({ text: ta.value, firstDraft: ta.value, ai: ai, round: 1, status: 'done' }); }));
-              box.appendChild(btn('hl-btn is-quiet', 'Improve it anyway', function () { paint(); }));
-              return;
-            }
-            return paint();
+          if (a2 && rounds < 2) {
+            ai = a2;
+            box.appendChild(aiBox(a2));
+            var nav = el('div', 'hl-navrow');
+            nav.appendChild(btn('hl-btn is-quiet', '✏️ Improve it first', function () { paint(); }));
+            nav.appendChild(btn('hl-btn', 'Next →', questions));
+            box.appendChild(nav);
+            return;
           }
-          lastAi = ai;
-          if (ai.verdict === 'try-again') { paint(); toast('Nearly! Read the feedback and have one more go.'); return; }
-          done({ text: ta.value, firstDraft: prev.firstDraft, ai: ai, round: round, status: 'done' });
+          if (a2) ai = a2;
+          questions();
         });
       }));
       body.appendChild(box);
+    }
+    function questions() {
+      score = firstChecks.filter(function (c) { return c.ok; }).length; total = firstChecks.length;
+      var qs = E.questions(t.id, 4);
+      if (!qs.length) return end();
+      drill(body, qs, t.id, '🧠 Four quick questions on ' + t.name, function (f, N) { score += f; total += N; end(); });
+    }
+    function end() {
+      S.work.items[it.id] = Object.assign({}, S.work.items[it.id], { draft: '' });
+      done({ score: score, total: total, text: draft, ai: ai, note: rounds > 1 ? 'Improved after feedback' : (firstText !== draft ? 'Fixed after the rule checks' : '') });
     }
     paint();
   }
 
   /* ----- Mastery Check: 8 questions, results at the end ----- */
+  // Not passed? A 5-question Fix-up Practice comes first next time, then a
+  // fresh check. As many goes as it takes; no one has to step in.
   function runCheck(body, t, w, it, done, prev) {
-    var tries = prev.checkTries || 0;
-    body.innerHTML = '';
-    var intro = el('section', 'hl-lesson hl-game-intro', '<h2>🏆 Mastery Check</h2><p>' + E.MASTERY.n + ' questions on ' + esc(t.name) + '. No hints this time: you see how you did at the end. Get <b>' + E.MASTERY.pass + ' or more</b> to master the topic.' +
-      (prev.best ? ' Your best so far: <b>' + prev.best + ' / ' + E.MASTERY.n + '</b>.' : '') + '</p>');
-    intro.appendChild(btn('hl-btn is-big', 'Start', start));
-    body.appendChild(intro);
+    var fixNote = '';
+    function intro() {
+      body.innerHTML = '';
+      var box = el('section', 'hl-lesson hl-game-intro', '<h2>🏆 Mastery Check</h2><p>' + E.MASTERY.n + ' questions on ' + esc(t.name) + '. No hints this time: you see how you did at the end. Get <b>' + E.MASTERY.pass + ' or more</b> to master the topic.' +
+        (prev.best ? ' Your best so far: <b>' + prev.best + ' / ' + E.MASTERY.n + '</b>.' : '') + '</p>');
+      box.appendChild(btn('hl-btn is-big', 'Start', start));
+      body.appendChild(box);
+    }
+    function fixup() {
+      body.innerHTML = '';
+      var box = el('section', 'hl-lesson hl-game-intro', '<h2>🛠️ Fix-up Practice first</h2><p>Last time you got <b>' + (prev.score || 0) + ' / ' + E.MASTERY.n + '</b>. Five practice questions with help first, then a fresh Mastery Check.</p>');
+      box.appendChild(btn('hl-btn is-big', 'Start the Fix-up', function () {
+        drill(body, E.questions(t.id, 5), t.id, '🛠️ Fix-up Practice', function (f, N) {
+          REC = { qs: [] };
+          fixNote = 'Fix-up Practice first: ' + f + '/' + N + ' right first time';
+          prev.fixup = false;
+          S.work.items[it.id] = Object.assign({}, S.work.items[it.id], { fixup: false }); saveWork(true);
+          intro();
+        });
+      }));
+      body.appendChild(box);
+    }
     function start() {
       var qs = E.mastery(t.id), i = 0, answers = [];
+      REC = { qs: [] };
       function next() {
         body.innerHTML = '';
-        if (i >= qs.length) return results();
+        if (i >= qs.length) {
+          var score = answers.filter(function (a) { return a.ok; }).length;
+          qs.forEach(function (q, k) { note(q.q, q.a, answers[k].given, answers[k].ok, (q.steps || []).join('  ')); });
+          return done({ score: score, total: qs.length, note: fixNote });
+        }
         body.appendChild(progressBar(i, qs.length));
         var qe = questionEl(qs[i], { feedback: false, onAnswer: function (ok, given) { answers.push({ ok: ok, given: given }); i++; setTimeout(next, 150); } });
         body.appendChild(qe); qe.focusInput();
       }
-      function results() {
-        tries++;
-        var score = answers.filter(function (a) { return a.ok; }).length, pass = score >= E.MASTERY.pass;
-        body.innerHTML = '';
-        var box = el('section', 'hl-lesson', '<h2>' + (pass ? '🏆 ' + score + ' / ' + qs.length + ': mastered!' : score + ' / ' + qs.length + ': so close!') + '</h2>' +
-          (pass ? '<p>You’ve shown you really know this. Well done!</p>' : '<p>Look at how each missed one works, then try a fresh Mastery Check whenever you’re ready.</p>'));
-        var list = el('ol', 'hl-review');
-        qs.forEach(function (q, k) {
-          var a = answers[k];
-          list.appendChild(el('li', a.ok ? 'is-ok' : 'is-no', '<p>' + mt(q.q) + '</p><p class="hl-review-a">' + (a.ok ? '✓ ' + mt(a.given) : '✗ You put ' + mt(a.given || '—') + '. Answer: <b>' + mt(q.a) + '</b>') + '</p>' +
-            (!a.ok && q.steps ? '<ol class="hl-review-steps">' + q.steps.map(function (s) { return '<li>' + mt(s) + '</li>'; }).join('') + '</ol>' : '')));
-        });
-        box.appendChild(list);
-        S.work.items[it.id] = Object.assign({}, S.work.items[it.id], { checkTries: tries, best: Math.max(prev.best || 0, score), total: qs.length });
-        if (pass || tries >= 3) {
-          if (!pass) box.appendChild(el('p', 'hl-hint', 'You’ve had 3 goes. That’s fine: your facilitator will help you with the last bit.'));
-          box.appendChild(btn('hl-btn', 'Finish', function () { done({ score: score, total: qs.length, checkTries: tries, needsHelp: !pass }); }));
-          if (!pass) box.appendChild(btn('hl-btn is-quiet', 'Try once more', function () { start(); }));
-        } else {
-          saveWork(true);
-          box.appendChild(btn('hl-btn', 'Try a fresh Mastery Check', start));
-          box.appendChild(btn('hl-btn is-quiet', 'Go back and practise first', function () { location.hash = 'map'; }));
-        }
-        body.appendChild(box);
-      }
       next();
     }
+    if (prev.fixup) fixup(); else intro();
   }
 })();
