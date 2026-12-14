@@ -241,7 +241,7 @@
     var row = el('div', 'hs-work' + (wk && wk.done ? ' is-done' : ''));
     if (!w) return row;
     var feel = wk && wk.feel ? { easy: '😎', ok: '🙂', hard: '😅' }[wk.feel] : '';
-    var res = wk && wk.total ? E.result(wk.score, wk.total) : null;
+    var res = wk && wk.total ? E.resultFor(it.way, wk.score, wk.total) : null;
     var score = res ? res.icon + ' ' + res.name + ' · ' + wk.score + '/' + wk.total + (it.way === 'check' ? ' (best ' + wk.best + ')' : '') : '';
     row.innerHTML = '<div class="hs-work-top"><span>' + w.icon + '</span><div><b>' + esc(w.name) + '</b><small>' + esc(t ? t.name : it.topic) + '</small></div><em>' +
       (wk && wk.done ? '✓ ' + when(wk.at) : 'Not yet') + '</em></div>' +

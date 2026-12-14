@@ -112,7 +112,7 @@
           var lastDay = last ? last.at.slice(0, 10) : '', sameDay = work.log.filter(function (e) { return e.at.slice(0, 10) === lastDay; });
           var next = tr.days.filter(function (d) { return d.state === 'today' || d.state === 'planned'; })[0];
           var rows = sameDay.slice(-6).map(function (e) {
-            var w = window.HL_way(e.way), t = E.topic(e.topic), res = E.result(e.score, e.total);
+            var w = window.HL_way(e.way), t = E.topic(e.topic), res = E.resultFor(e.way, e.score, e.total);
             return '<li>' + (w ? w.icon + ' ' + escapeHtml(w.name) : '') + ' <span>' + (t ? escapeHtml(t.name) : '') + '</span><b>' + (res ? res.icon + ' ' + res.name + ' · ' + e.score + '/' + e.total : '✓ Done') + '</b></li>';
           }).join('');
           html = '<div class="hd-hol-top"><span class="hd-hol-ico">' + tr.overall.icon + '</span><div><p class="hd-eyebrow">December break · Holiday Learning Map' + (fresh && last && seen ? ' <em class="hd-new">' + fresh + ' new</em>' : fresh && !seen ? ' <em class="hd-new">New</em>' : '') + '</p><h2>' + name + ' is ' + tr.overall.name.charAt(0).toLowerCase() + tr.overall.name.slice(1).replace(/!$/, '') + '</h2><p>' + escapeHtml(tr.overall.line.replace(/^You’ve/, name + ' has').replace(/^Every activity/, 'Every activity')) + '</p></div></div>' +

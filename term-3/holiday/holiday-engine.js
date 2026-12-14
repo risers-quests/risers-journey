@@ -378,6 +378,12 @@
     if (p >= 0.5) return { key: 'getting', icon: '🔧', name: 'Getting there', line: 'About half right first time: look at the ones you missed.' };
     return { key: 'more', icon: '🌱', name: 'Needs more practice', line: 'Go back over the lesson, then try another practice.' };
   };
+  // The Mastery Check is pass or not: its own names.
+  E.resultFor = function (way, score, total) {
+    if (way !== 'check' || !total) return E.result(score, total);
+    return score >= E.MASTERY.pass ? { key: 'excellent', icon: '🏆', name: 'Mastered', line: 'Passed the Mastery Check.' }
+      : { key: 'getting', icon: '🔁', name: 'Another go needed', line: 'A Fix-up Practice, then a fresh Mastery Check.' };
+  };
   E.topicLevel = function (plan, work, topicId) {
     if (E.mastered(plan, work, topicId)) return 'mastered';
     var w = (work && work.items) || {}, got = 0, tot = 0;

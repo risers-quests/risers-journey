@@ -130,6 +130,7 @@
     var h = location.hash.replace(/^#/, ''), m;
     window.scrollTo(0, 0);
     document.body.classList.remove('hl-printing');
+    Array.prototype.forEach.call(document.querySelectorAll('.hl-confetti'), function (c) { c.remove(); });
     if (h === 'plan' && S.plan && S.plan._submitted && !S.editing && !PARENT) { S.saved = JSON.parse(JSON.stringify(S.plan)); S.editing = true; }
     else if (h !== 'plan' && S.editing) { S.plan = S.saved; S.editing = false; }
     if (PARENT) {
@@ -519,7 +520,7 @@
         var locked = it.way === 'check' && !wk.done && !E.checkOpen(S.plan, S.work, it.topic);
         var retry = it.way === 'check' && wk.done && !(wk.best >= E.MASTERY.pass);
         var state = retry ? 'retry' : wk.done ? 'done' : locked ? 'locked' : 'todo';
-        var res = wk.done && wk.attempts && wk.attempts.length ? E.result(wk.attempts[wk.attempts.length - 1].score, wk.attempts[wk.attempts.length - 1].total) : null;
+        var res = wk.done && wk.attempts && wk.attempts.length ? E.resultFor(it.way, wk.attempts[wk.attempts.length - 1].score, wk.attempts[wk.attempts.length - 1].total) : null;
         var a = el('a', 'hl-mapitem hl-stage-' + w.stage + ' is-' + state);
         a.href = wk.done && (PARENT || !retry) ? '#report/' + it.id : PARENT || locked ? '#map' : '#do/' + it.id;
         a.innerHTML = '<span class="hl-item-ico">' + w.icon + '</span><span class="hl-item-text"><b>' + esc(w.name) + '</b><small>' + esc(t.name) + ' · ' + E.mins(it.way, it.topic) + ' min</small>' +
@@ -575,15 +576,13 @@
   }
 
   function reschedule(di) {
-    var before = JSON.stringify(S.plan.days), id = S.plan.days[di].id;
+    var id = S.plan.days[di].id;
     datePicker(di, function () {
-      // A new date mustn't put a Mastery Check before that topic's practice.
+      // A Mastery Check now dated before its practice still only opens once
+      // the practice is done, so the move is fine: just say so.
       var m = E.meter(S.plan, S.assigned);
       var broken = m.topics.filter(function (t) { return t.todo.some(function (x) { return x.move; }); });
-      if (broken.length) {
-        S.plan.days = JSON.parse(before); savePlan(true);
-        toast('That date would put the Mastery Check for ' + E.topic(broken[0].id).name + ' before its practice. Choose a later date, or use “Change my plan”.', 'err');
-      }
+      if (broken.length) toast('Moved. The Mastery Check for ' + E.topic(broken[0].id).name + ' opens once its practice is done.', 'ok');
       mapView();
       var ni = S.plan.days.map(function (x) { return x.id; }).indexOf(id), c = document.getElementById('day-' + ni);
       if (c) c.scrollIntoView({ block: 'center' });
@@ -601,7 +600,7 @@
     log.forEach(function (e, n) {
       var dayIso = E.iso(new Date(e.at));
       if (dayIso !== lastDay) { lastDay = dayIso; app.appendChild(el('h3', 'hl-section is-small', E.fmtDate(dayIso, true))); list = el('div', 'hl-replist'); app.appendChild(list); }
-      var w = window.HL_way(e.way), t = E.topic(e.topic), res = E.result(e.score, e.total);
+      var w = window.HL_way(e.way), t = E.topic(e.topic), res = E.resultFor(e.way, e.score, e.total);
       var a = el('a', 'hl-rep', '<span class="hl-item-ico">' + (w ? w.icon : '•') + '</span><span class="hl-item-text"><b>' + (w ? esc(w.name) : '') + '</b><small>' + (t ? esc(t.name) : '') + ' · ' + new Date(e.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '</small></span>' +
         (res ? '<span class="hl-res is-' + res.key + '">' + res.icon + ' ' + res.name + '<small>' + e.score + '/' + e.total + '</small></span>' : '<span class="hl-res">✓ Done</span>'));
       a.href = '#report/' + e.item + '/' + (e.id || '');
@@ -613,7 +612,7 @@
     return list.filter(function (x) { return x.id === id; })[0] || list[list.length - 1] || null;
   }
   function reportBody(it, at, compact) {
-    var w = window.HL_way(it.way), t = E.topic(it.topic), res = E.result(at.score, at.total);
+    var w = window.HL_way(it.way), t = E.topic(it.topic), res = E.resultFor(it.way, at.score, at.total);
     var box = el('section', 'hl-report');
     box.innerHTML = '<div class="hl-report-top"><span class="hl-report-ico">' + w.icon + '</span><div><p class="hl-eyebrow">' + new Date(at.at).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + new Date(at.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '</p><h2>' + esc(w.name) + '</h2><p class="hl-sub">' + t.icon + ' ' + esc(t.name) + '</p></div>' +
       (res ? '<div class="hl-report-res is-' + res.key + '"><b>' + res.icon + ' ' + res.name + '</b><span>' + at.score + ' / ' + at.total + ' right first time</span></div>' : '<div class="hl-report-res"><b>✓ Done</b></div>') + '</div>' +
@@ -757,9 +756,9 @@
     var mastered = w.id === 'check' && at.score >= E.MASTERY.pass;
     var bodyEl = document.querySelector('.hl-act');
     bodyEl.innerHTML = '';
-    var res = E.result(at.score, at.total), L = E.LEVELS[E.topicLevel(S.plan, S.work, t.id)];
+    var res = E.resultFor(w.id, at.score, at.total), L = E.LEVELS[E.topicLevel(S.plan, S.work, t.id)];
     var top = el('section', 'hl-finish');
-    top.innerHTML = '<div class="hl-finish-art">' + (mastered ? '🏆' : res ? res.icon : '🌟') + '</div><h2>' + (mastered ? 'Topic mastered!' : w.id === 'check' ? 'Not mastered yet' : 'Activity done!') + '</h2>' +
+    top.innerHTML = '<div class="hl-finish-art">' + (mastered ? '🏆' : res ? res.icon : '🌟') + '</div><h2>' + (mastered ? 'Topic mastered!' : w.id === 'check' ? 'So close: another go needed' : 'Activity done!') + '</h2>' +
       (res ? '<p class="hl-finish-score">' + res.name + ' · ' + at.score + ' / ' + at.total + ' right first time</p>' : at.note ? '<p class="hl-finish-score">' + esc(at.note) + '</p>' : '') +
       '<p class="hl-finish-level">' + esc(t.name) + ' is now: <b>' + L.icon + ' ' + L.name + '</b></p>' +
       (w.id === 'check' && !mastered ? '<p class="hl-hint">Look at the ones you missed below. Next time you open the Mastery Check, a short Fix-up Practice comes first, then a fresh check. As many goes as you need.</p>' : '') +
@@ -1227,7 +1226,8 @@
         var go = btn('hl-q-go', 'Check', function () {
           var v = inp.value.trim(), c = E.calc(v, need);
           if (c.empty) { m.className = 'hl-q-msg is-near'; m.textContent = 'Type your calculation first.'; return; }
-          var lhs = v.split('=')[0].replace(/\s+/g, '');
+          // The same sum written the other way round (1/4 + 1/2) counts as the same one.
+          var lhs = (v.split('=')[0].match(/\d+(?:[.\/]\d+)?|[+\-×÷*x%^]/gi) || []).sort().join(' ');
           if (c.ok && seen.some(function (x, j) { return j !== k && x === lhs; })) { m.className = 'hl-q-msg is-near'; m.textContent = 'You’ve used that one already: type a different example.'; return; }
           r.tries++;
           if (r.first === null) { r.first = c.ok; r.rec = note('Your working: ' + v, c.ok ? v : (c.value ? v.split('=')[0].trim() + ' = ' + c.value : 'a complete sum with its answer'), v, c.ok, c.ok ? '' : c.note); }
