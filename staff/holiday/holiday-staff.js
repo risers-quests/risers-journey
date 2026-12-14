@@ -73,6 +73,8 @@
   /* ---------- per-Riser summary ---------- */
   function summary(slug) {
     var a = G.kids[slug], d = D[slug] || {}, plan = d.plan;
+    // The pretend Riser plans with sample topics when staff haven't set any.
+    if (!(a && (a.topics || []).length) && plan && (plan.topics || []).length) a = { topics: plan.topics.map(function (id) { return { id: id, level: 'gap' }; }) };
     var s = { topics: (a && a.topics || []).length, state: 'none', label: 'No topics yet', pct: 0, waiting: 0 };
     if (!s.topics) return s;
     if (!plan || !E.items(plan).length) { s.state = 'set'; s.label = 'Topics set · not started'; return s; }
@@ -267,7 +269,7 @@
       (wk && wk.done ? '<p class="hs-meta">' + [score, feel ? 'Felt ' + feel : '', wk.who ? 'Taught: ' + esc(wk.who) + (wk.gotIt ? ' (' + esc(wk.gotIt) + ')' : '') : '', wk.selfMark ? 'Self-marked: ' + esc(wk.selfMark) : '', wk.kind ? esc(wk.kind) : '', wk.needsHelp ? '<b class="hs-help">Needs your help: 3 tries</b>' : ''].filter(Boolean).join(' · ') + '</p>' : '');
     if (wk && wk.done) {
       if (wk.text) {
-        var tx = el('details', 'hs-text', '<summary>Their writing (' + (wk.text.match(/\S+/g) || []).length + ' words)</summary><p>' + esc(wk.text).replace(/\n/g, '<br>') + '</p>' +
+        var tx = el('details', 'hs-text', '<summary>' + (it.way === 'write' || it.way === 'create' ? 'Their writing (' + (wk.text.match(/\S+/g) || []).length + ' words)' : 'What they wrote') + '</summary><p>' + esc(wk.text).replace(/\n/g, '<br>') + '</p>' +
           (wk.firstDraft && wk.firstDraft !== wk.text ? '<p class="hl-hint"><b>First draft:</b><br>' + esc(wk.firstDraft).replace(/\n/g, '<br>') + '</p>' : ''));
         row.appendChild(tx);
       }

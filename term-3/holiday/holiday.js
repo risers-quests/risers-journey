@@ -9,13 +9,13 @@
    3. An activity (#do/<itemId>): runs that way of learning for that topic
       and marks it, with corrections, then saves it to holiday-work.
 
-   ?preview=1 (staff): the Riser's view with sample topics; nothing saved.
+   ?view=staff (facilitators): the Riser's view with sample topics; nothing saved.
    The pretend Riser (tester / Aarav) gets the sample topics too if staff
    haven't set any, so the whole thing can be tried end to end. */
 (function () {
   var E = window.HL, app = document.getElementById('app');
   var params = new URLSearchParams(location.search);
-  var PREVIEW = params.get('view') === 'staff' || params.get('preview') === '1';
+  var PREVIEW = params.get('view') === 'staff';
   var SAMPLE = { topics: [{ id: 'm-frac-addsub', level: 'gap', must: true }, { id: 'm-decimals', level: 'nearly' }, { id: 'l-punctuation', level: 'gap' }, { id: 'w-paragraphs', level: 'gap' }, { id: 'l-tenses', level: 'nearly' }],
     strengths: ['Place value', 'Reading for the main idea', 'Times tables'], note: 'Sample topics, to try it out.' };
   var kid = window.EOT2_signedInKid && window.EOT2_signedInKid();

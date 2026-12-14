@@ -1,5 +1,6 @@
 /* Holiday Plans (staff) — on top of term-3/holiday/holiday.css. */
-.hs { max-width: 1120px; }
+.hs { max-width: 1120px; box-sizing: border-box; }
+.hs *, .hs *::before, .hs *::after { box-sizing: border-box; }
 .hs-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 12px; margin-bottom: 18px; }
 .hs-open, .hs-tile { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; box-shadow: var(--shadow-sm); }
 .hs-open { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
