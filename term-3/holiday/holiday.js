@@ -937,19 +937,77 @@
   }
 
   /* ----- Watch & Catch ----- */
+  // The lesson video plays right here. When it reaches the end the box
+  // ticks itself; the box can be ticked by hand too (if the player can't
+  // report back).
+  var CHANNEL = { mathantics: 'Math Antics', corbettmaths: 'Corbettmaths' };
+  var ytReady = null;
+  function loadYT() {
+    if (ytReady) return ytReady;
+    ytReady = new Promise(function (res) {
+      if (window.YT && window.YT.Player) return res(window.YT);
+      var prevCb = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () { if (prevCb) prevCb(); res(window.YT); };
+      var sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; sc.async = true;
+      sc.onerror = function () { res(null); };
+      document.head.appendChild(sc);
+      setTimeout(function () { res(window.YT && window.YT.Player ? window.YT : null); }, 8000);
+    });
+    return ytReady;
+  }
+  // “Math Antics - Multi-Digit Addition” → “Multi-Digit Addition”.
+  function shortTitle(v) {
+    var x = v.title.replace(/^(Math Antics|Algebra Basics|GCSE Maths)\s*[-:]\s*/i, '').split(/\s+[|–]\s+|\s+-\s+(?=[A-Z][a-z]+ ?[A-Za-z]*$)/)[0].replace(/[^\w\s'’&,:()%-]+/g, '').trim();
+    return x.length > 46 ? x.slice(0, 45).trim() + '…' : x;
+  }
   function runWatch(body, t, w, it, done) {
-    var q = encodeURIComponent(t.video || t.name);
+    var vids = (window.HL_VIDEOS || {})[t.id] || [];
     body.innerHTML = '';
-    var box = el('section', 'hl-lesson', '<h2>1. Watch a short lesson</h2><p>Pick one video (8–15 minutes is perfect). Watch it properly: pause and try the examples yourself. Then come back here.</p>');
-    var links = el('div', 'hl-links');
-    links.innerHTML = '<a class="hl-link-card" target="_blank" rel="noopener" href="https://www.khanacademy.org/search?page_search_query=' + q + '"><b>Khan Academy</b><small>Free, clear lessons</small></a>' +
-      '<a class="hl-link-card" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=' + q + '"><b>YouTube</b><small>Search: “' + esc(t.video || t.name) + '”</small></a>';
-    box.appendChild(links);
-    var watched = el('label', 'hl-check', '<input type="checkbox"> I watched a video about ' + esc(t.name));
+    var box = el('section', 'hl-lesson');
+    var watched = el('label', 'hl-check', '<input type="checkbox"> I watched the whole video');
+    if (vids.length) {
+      box.appendChild(el('h2', '', '1. Watch the video'));
+      box.appendChild(el('p', 'hl-sub', 'Watch it right here. Pause and try the examples yourself.' + (vids.length > 1 ? ' Two videos to choose from: watch either one.' : '')));
+      var tabs = el('div', 'hl-vtabs'), frame = el('div', 'hl-video'), cur = -1, player = null;
+      var show = function (i) {
+        if (i === cur) return; cur = i;
+        Array.prototype.forEach.call(tabs.children, function (b, j) { b.classList.toggle('is-on', j === i); });
+        frame.innerHTML = '<div id="hl-yt"></div>';
+        var v = vids[i];
+        loadYT().then(function (YT) {
+          if (cur !== i) return;
+          if (!YT) { frame.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.id) + '?rel=0&modestbranding=1" title="' + esc(v.title) + '" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>'; return; }
+          player = new YT.Player('hl-yt', { videoId: v.id, host: 'https://www.youtube-nocookie.com',
+            playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
+            events: { onStateChange: function (e) {
+              if (e.data === 0) { var cb = watched.querySelector('input'); cb.checked = true; watched.classList.add('is-auto'); toast('Video finished. Now catch the key ideas!', 'ok'); }
+            } } });
+        });
+      };
+      if (vids.length > 1) {
+        vids.forEach(function (v, i) { tabs.appendChild(btn('hl-vtab', '<b>' + esc(shortTitle(v)) + '</b><small>' + esc(CHANNEL[v.ch] || v.ch) + '</small>', function () { show(i); })); });
+        box.appendChild(tabs);
+      }
+      box.appendChild(frame);
+      box.appendChild(el('p', 'hl-vtitle', '')); 
+      var title = box.lastChild;
+      var paintTitle = function () { var v = vids[Math.max(0, cur)]; title.textContent = v.title + ' · ' + (CHANNEL[v.ch] || v.ch); };
+      tabs.addEventListener('click', paintTitle);
+      show(0); paintTitle();
+    } else {
+      // Your own topics: no video chosen for them yet, so a search.
+      var q = encodeURIComponent(t.video || t.name);
+      box.appendChild(el('h2', '', '1. Watch a short lesson'));
+      box.appendChild(el('p', 'hl-sub', 'Pick one video (8–15 minutes is perfect). Watch it properly, then come back here.'));
+      var links = el('div', 'hl-links');
+      links.innerHTML = '<a class="hl-link-card" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=' + q + '"><b>YouTube</b><small>Search: “' + esc(t.video || t.name) + '”</small></a>';
+      box.appendChild(links);
+      watched = el('label', 'hl-check', '<input type="checkbox"> I watched a video about ' + esc(t.name));
+    }
     box.appendChild(watched);
     body.appendChild(box);
-    var go = btn('hl-btn', 'Catch the key ideas →', function () {
-      if (!watched.querySelector('input').checked) { toast('Tick the box once you’ve watched a video.'); return; }
+    var go = btn('hl-btn', '2. Catch the key ideas →', function () {
+      if (!watched.querySelector('input').checked) { toast('Watch the video to the end first (or tick the box once you have).'); return; }
       if (t.ideas && t.ideas.yes.length) trueFalse(body, t, done, 'watch');
       else noteThree(body, t, done);
     });
@@ -1115,10 +1173,17 @@
       var c = deck[0];
       var card = el('button', 'hl-flash');
       card.type = 'button';
-      card.innerHTML = '<span class="hl-flash-inner"><span class="hl-flash-front">' + mt(c.f[0]) + '<small>Say the answer in your head, then tap to flip</small></span><span class="hl-flash-back">' + mt(c.f[1]) + '</span></span>';
+      card.innerHTML = '<span class="hl-flash-inner"><span class="hl-flash-front">' + (c.n ? '<em class="hl-flash-again">↺ Again (' + c.n + ' of 2)</em>' : '') + mt(c.f[0]) + '<small>Say the answer in your head, then tap to flip</small></span><span class="hl-flash-back">' + mt(c.f[1]) + '</span></span>';
       body.appendChild(card);
       var rate = el('div', 'hl-navrow'); rate.hidden = true;
-      rate.appendChild(btn('hl-btn is-quiet', '😕 Didn’t know it', function () { if (c.rec < 0) c.rec = note(c.f[0], c.f[1], 'Didn’t know it', false, ''); c.n++; deck.push(deck.shift()); next(); }));
+      rate.appendChild(btn('hl-btn is-quiet', '😕 Didn’t know it', function () {
+        if (c.rec < 0) c.rec = note(c.f[0], c.f[1], 'Didn’t know it', false, '');
+        c.n++; deck.shift();
+        // Comes back later in the pile, at most twice; then it's set aside
+        // (it shows in the report as one to learn).
+        if (c.n <= 2) deck.push(c); else { got++; toast('That one’s in your report to learn. Moving on.'); }
+        next();
+      }));
       rate.appendChild(btn('hl-btn', '✓ Knew it', function () { if (!c.n) { firstGo++; note(c.f[0], c.f[1], c.f[1], true, ''); } else fixed(c.rec); got++; deck.shift(); next(); }));
       card.addEventListener('click', function () { card.classList.toggle('is-flipped'); rate.hidden = false; });
       body.appendChild(rate);

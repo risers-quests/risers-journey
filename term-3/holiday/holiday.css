@@ -562,3 +562,13 @@
   .hl-hero h2 { font-size: 1.15rem; }
   .hl-hero-acts { width: 100%; justify-content: flex-start; }
 }
+/* ---------- Watch & Catch: the video in the page ---------- */
+.hl-video { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #111; border-radius: 14px; overflow: hidden; margin: 10px 0 6px; }
+.hl-video iframe, .hl-video #hl-yt { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.hl-vtitle { font-size: .82rem; color: var(--ink-soft); margin: 0 0 12px; }
+.hl-vtabs { display: flex; gap: 8px; margin-top: 10px; }
+.hl-vtab { flex: 1; border: 1.5px solid var(--border); background: #fff; border-radius: 12px; padding: 8px 12px; text-align: left; cursor: pointer; color: var(--ink); }
+.hl-vtab small { display: block; color: var(--ink-soft); font-size: .76rem; }
+.hl-vtab.is-on { border-color: var(--accent); background: var(--accent-soft); }
+.hl-check.is-auto { color: var(--good); font-weight: 600; }
+.hl-flash-again { display: block; font-style: normal; font-size: .75rem; font-weight: 700; color: var(--ink-faint); margin-bottom: 6px; }

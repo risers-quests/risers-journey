@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const dir = new URL('../term-3/holiday/', import.meta.url);
 const ctx = { console, Math, Date, String, Number, Array, Object, JSON };
 ctx.window = ctx; vm.createContext(ctx);
-for (const f of ['holiday-ways.js', 'holiday-math.js', 'holiday-lang.js', 'holiday-engine.js']) vm.runInContext(fs.readFileSync(new URL(f, dir), 'utf8'), ctx, { filename: f });
+for (const f of ['holiday-ways.js', 'holiday-math.js', 'holiday-lang.js', 'holiday-videos.js', 'holiday-engine.js']) vm.runInContext(fs.readFileSync(new URL(f, dir), 'utf8'), ctx, { filename: f });
 const HL = ctx.HL; let bad = 0;
 const fail = (...a) => { bad++; if (bad < 60) console.log('FAIL', ...a); };
 const ids = new Set();
@@ -13,6 +13,9 @@ for (const t of HL.all()) {
   if (ids.has(t.id)) fail('dup id', t.id); ids.add(t.id);
   for (const k of ['name', 'icon', 'subject', 'band', 'video', 'mission', 'create', 'teach', 'mindmap']) if (!t[k]) fail(t.id, 'missing', k);
   if (!t.lesson || t.lesson.length < 3) fail(t.id, 'lesson');
+  const vids = (ctx.window.HL_VIDEOS || {})[t.id] || [];
+  if (!vids.length) fail(t.id, 'no video');
+  for (const v of vids) if (!/^[A-Za-z0-9_-]{11}$/.test(v.id) || !v.title || !v.ch) fail(t.id, 'bad video', JSON.stringify(v));
   if (!t.ideas || t.ideas.yes.length < 4 || t.ideas.no.length < 2) fail(t.id, 'ideas');
   if (!t.flash || t.flash.length < 6) fail(t.id, 'flash');
   if (t.gen) {

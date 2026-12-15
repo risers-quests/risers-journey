@@ -23,7 +23,7 @@ window.HL_WAYS = [
     why: 'Worked examples are one of the fastest ways to understand a new idea.',
     mins: { math: 15, lang: 15, write: 15 }, evidence: 'auto' },
   { id: 'watch', stage: 'learn', icon: '🎬', name: 'Watch & Catch',
-    line: 'Watch a short video lesson, then catch the true key ideas.',
+    line: 'Watch a short video lesson right here, then catch the true key ideas.',
     why: 'Seeing it explained, then picking out what matters, makes it stick.',
     mins: { math: 20, lang: 20, write: 20 }, evidence: 'auto' },
   { id: 'practice', stage: 'practise', icon: '✏️', name: 'Practice Set',
