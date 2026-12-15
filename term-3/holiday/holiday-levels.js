@@ -2448,4 +2448,101 @@
     D('Something Important', 'Something Important', 'ECO CLUB MEETING', 'Use a clear heading that names the event.')
   ]);
 
+  function deepen(id, keep, med, hardMore, detMore) {
+    var t = byId(id); if (!t) return;
+    t.bank = t.bank.filter(function (b, i) { return keep.indexOf(i) !== -1; }).concat(med);
+    t.hard = t.hard || {};
+    t.hard.bank = (t.hard.bank || []).concat(hardMore);
+    t.hard.detective = (t.hard.detective || []).concat(detMore);
+  }
+
+  deepen('l-tenses', [1, 3, 6, 7, 8, 10], [
+    Q('Choose: “They ___ football when it started to rain.”', ['were playing', 'played', 'are playing', 'have played'], 'An action in progress (were playing) is interrupted by a short one (started).'),
+    Q('Choose: “I ___ my keys. I can’t find them anywhere.”', ['have lost', 'lost', 'had lost', 'lose'], 'Past action with a result now: present perfect.'),
+    Q('What is the past participle of “begin”?', ['begun', 'began', 'beginned', 'begin'], 'begin → began → begun.'),
+    Q('Choose: “Look at those clouds! It ___ rain.”', ['is going to', 'rains', 'rained', 'has rained'], 'A prediction from what you can see: going to.'),
+    Q('Choose: “She ___ in Pune for three years now.”', ['has lived', 'lives', 'lived', 'is living since'], 'Started in the past and still true: present perfect with “for”.'),
+    Q('Which past tense is correct?', ['The bell rang and we ran out.', 'The bell rung and we run out.', 'The bell rang and we runned out.', 'The bell ringed and we ran out.'], 'ring → rang; run → ran.'),
+    Q('Choose: “Water ___ at 100 °C.”', ['boils', 'is boiling', 'boiled', 'will boiled'], 'A fact that is always true: simple present.'),
+    Q('Choose: “I ___ to Mumbai last year.”', ['went', 'have gone', 'have been going', 'go'], '“Last year” is a finished time: simple past, not present perfect.')
+  ], [
+    Q('Choose: “I ___ here for an hour, and the bus still hasn’t come!”', ['have been waiting', 'am waiting', 'waited', 'had waited'], 'Started in the past, still going on, with “for”: present perfect continuous.'),
+    Q('Choose: “When I got home, Mum ___ dinner, so we ate at once.”', ['had already cooked', 'already cooked', 'has already cooked', 'was already cook'], 'The cooking was finished before I got home: past perfect.'),
+    Q('Choose: “When I got home, Mum ___ dinner, so I helped her.”', ['was cooking', 'had cooked', 'has cooked', 'cooks'], 'Still in progress when I arrived (so I could help): past continuous.'),
+    Q('What is the difference? “I have lived in Delhi for 5 years.” / “I lived in Delhi for 5 years.”', ['First: I still live there. Second: I don’t any more.', 'They mean the same.', 'First: I don’t live there. Second: I still do.', 'Both are about the future.'], 'Present perfect links to now; simple past is finished.'),
+    Q('Choose: “By the end of this month, she ___ here for a year.”', ['will have worked', 'will work', 'has worked', 'works'], 'Completed by a future point: future perfect.'),
+    Q('Choose: “He was tired because he ___ all day.”', ['had been running', 'has been running', 'is running', 'runs'], 'A long action before a past moment, with a visible result: past perfect continuous.'),
+    Q('Which sentence is about a fixed timetable in the future?', ['The exam starts at 9 a.m. on Monday.', 'The exam started at 9 a.m.', 'The exam has started.', 'The exam was starting.'], 'Timetables use the simple present for the future.'),
+    Q('Which shows a habit in the past that no longer happens?', ['I used to walk to school.', 'I walk to school.', 'I have walked to school.', 'I am walking to school.'], '“Used to” = a past habit that has stopped.'),
+    Q('Choose: “I ___ never ___ such a big crowd before that day.”', ['had … seen', 'have … saw', 'was … seeing', 'did … see'], 'Before a point in the past: past perfect.'),
+    Q('Choose the correct pair: “When she ___ the news, she ___ to cry.”', ['heard … began', 'hears … began', 'heard … begins', 'had heard … begins'], 'Both past and in sequence: simple past twice.'),
+    Q('Which sentence mixes tenses wrongly?', ['She opens the door and saw a cat.', 'She opened the door and saw a cat.', 'She opens the door and sees a cat.', 'She will open the door and see a cat.'], 'Opens (present) + saw (past) don’t match.'),
+    Q('Choose: “Don’t phone at 8. We ___ dinner then.”', ['will be having', 'will have had', 'have', 'had'], 'In progress at a future time: future continuous.')
+  ], [
+    D('I am knowing her for ten years.', 'am knowing', 'have known', '“Know” isn’t used in the continuous, and “for ten years” needs present perfect.'),
+    D('Did you ever been to Goa?', 'Did you ever been', 'Have you ever been', 'Life experience: present perfect.'),
+    D('He told me he has finished his work.', 'has finished', 'had finished', 'After “told” (past), move back: had finished.'),
+    D('We are living here since 2020.', 'are living', 'have been living', '“Since” needs present perfect (continuous).'),
+    D('While I walked home, it was starting to rain.', 'walked home, it was starting', 'was walking home, it started', 'Long action: was walking. Short interruption: started.'),
+    D('I use to play the flute when I was little.', 'use to', 'used to', 'Past habit: used to.')
+  ]);
+
+  deepen('l-voice-speech', [1, 2, 4, 5, 6, 7, 8, 9], [
+    Q('Change to passive: “The cat chased the mouse.”', ['The mouse was chased by the cat.', 'The mouse chased the cat.', 'The mouse is chased by the cat.', 'The cat was chased by the mouse.'], 'Object first, was + past participle, then “by”.'),
+    Q('Report: Riya said, “I like mangoes.”', ['Riya said that she liked mangoes.', 'Riya said that I like mangoes.', 'Riya said that she likes mangoes yesterday.', 'Riya said she like mangoes.'], 'I → she; like → liked.'),
+    Q('Report: He asked, “Are you ready?”', ['He asked if I was ready.', 'He asked are you ready.', 'He asked if was I ready.', 'He asked that I am ready.'], 'Yes/no questions use “if”, then normal order.'),
+    Q('Which needs speech marks?', ['Let’s go! shouted Ravi.', 'Ravi shouted that they should go.', 'Ravi told us to go.', 'Ravi asked us to leave.'], 'The exact words spoken need speech marks.'),
+    Q('Which is punctuated correctly?', ['“We’re late,” said Mum.', '“We’re late”, said Mum.', '“We’re late.” said Mum.', 'We’re late, “said Mum.”'], 'The comma goes inside the speech marks.'),
+    Q('Change to active: “The window was broken by the ball.”', ['The ball broke the window.', 'The window broke the ball.', 'The ball was broken.', 'The window had broken.'], 'Doer first: the ball.')
+  ], [
+    Q('Change to passive: “The teacher gave us a test.” (start with “We”)', ['We were given a test by the teacher.', 'We gave a test to the teacher.', 'We are given a test by the teacher.', 'We were give a test by the teacher.'], 'Two objects: either can become the subject. We + were given.'),
+    Q('Change to passive: “People say that he is very rich.”', ['He is said to be very rich.', 'He says he is very rich.', 'He was said rich.', 'It says he is rich.'], 'A formal passive: “He is said to be…”'),
+    Q('Change to passive: “You must finish the work today.”', ['The work must be finished today.', 'The work must finished today.', 'The work must be finish today.', 'The work is must finished today.'], 'Modal + be + past participle.'),
+    Q('Change to passive: “Did they invite you?”', ['Were you invited?', 'Did you invited?', 'Was you invited?', 'Were you invite?'], 'Question in the past passive: Were you + past participle.'),
+    Q('Report: She said, “I was reading when you called.”', ['She said that she had been reading when I had called.', 'She said that she is reading when I called.', 'She said I was reading when you called.', 'She said that she reads when I call.'], 'Was reading → had been reading; called → had called (or called).'),
+    Q('Report: He said, “I came here yesterday.”', ['He said that he had gone there the day before.', 'He said that he came here yesterday.', 'He said that I had come here yesterday.', 'He said he comes there the day before.'], 'came → had gone/come; here → there; yesterday → the day before.'),
+    Q('Report: “Don’t touch the wire,” the electrician said to us.', ['The electrician warned us not to touch the wire.', 'The electrician said us don’t touch the wire.', 'The electrician told us to not touched the wire.', 'The electrician asked us that we don’t touch.'], 'Negative command: told/warned + not to + verb.'),
+    Q('Report: She asked, “Why are you crying?”', ['She asked why I was crying.', 'She asked why was I crying.', 'She asked why are you crying.', 'She asked that why I was crying.'], 'Wh- question: keep the wh- word, then normal order, tense back.'),
+    Q('Report: “Shall we go for a walk?” said Arjun.', ['Arjun suggested going for a walk.', 'Arjun said shall we go for a walk.', 'Arjun asked shall they walk.', 'Arjun told to go for a walk.'], '“Shall we…?” is a suggestion: suggested + -ing.'),
+    Q('Change to direct speech: “She told me that she would call me the next day.”', ['She said to me, “I will call you tomorrow.”', 'She said, “She would call me the next day.”', 'She said, “I would call you the next day.”', '“I will call me tomorrow,” she said.'], 'Undo the shifts: would → will; me → you; the next day → tomorrow.'),
+    Q('Which sentence should stay active, because the doer matters most?', ['Gandhiji led the Salt March.', 'The data was collected over a week.', 'The mixture was stirred.', 'Rice is grown in Punjab.'], 'Who led the march is the key point.'),
+    Q('Why is the passive used in “My wallet has been stolen”?', ['The thief is unknown.', 'It is shorter.', 'It sounds informal.', 'It is the future tense.'], 'We use the passive when the doer is unknown or unimportant.')
+  ], [
+    D('The letter was wrote by Kabir.', 'wrote', 'written', 'Passive needs the past participle.'),
+    D('She asked me what was my name.', 'what was my name', 'what my name was', 'Reported questions use normal word order.'),
+    D('He told that he was busy.', 'told that', 'said that', '“Told” needs a person: told me that.'),
+    D('The match will be play tomorrow.', 'will be play', 'will be played', 'will be + past participle.'),
+    D('Mum told me don’t be late.', 'don’t be late', 'not to be late', 'Reported negative command: not to + verb.'),
+    D('He said he can’t come today.', 'can’t come today', 'couldn’t come that day', 'Shift back the modal and the time word.')
+  ]);
+
+  deepen('l-clauses', [0, 3, 4, 6, 8, 9], [
+    Q('Which is the subordinate clause in “I’ll help you if you ask”?', ['if you ask', 'I’ll help you', 'help you', 'you ask'], 'It begins with “if” and can’t stand alone.'),
+    Q('Choose: “The pen ___ I lost was a gift.”', ['that', 'who', 'whom', 'whose'], 'Things take that/which.'),
+    Q('Choose: “That is the boy ___ bag was stolen.”', ['whose', 'who', 'which', 'whom'], '“Whose” shows belonging.'),
+    Q('Which sentence has a main clause only?', ['The dog barked loudly.', 'The dog barked because it was scared.', 'When the dog barked, we woke.', 'The dog that barked is ours.'], 'Only one clause, and it can stand alone.'),
+    Q('Choose: “Mumbai, ___ is by the sea, is very humid.”', ['which', 'that', 'who', 'what'], 'Extra information about a thing, in commas: which.'),
+    Q('Join with “who”: “I met a girl. She speaks five languages.”', ['I met a girl who speaks five languages.', 'I met a girl who she speaks five languages.', 'I met who a girl speaks five languages.', 'I met a girl, she speaks five languages.'], '“Who” replaces “she”.')
+  ], [
+    Q('Which commas change the meaning? “My brother who lives in Delhi is a doctor.” / “My brother, who lives in Delhi, is a doctor.”', ['Without commas: I have more than one brother. With commas: I have one brother.', 'They mean exactly the same.', 'Without commas: I have one brother.', 'The commas show he is a doctor.'], 'No commas = defining (which brother); commas = extra information.'),
+    Q('Choose: “The person to ___ I spoke was helpful.”', ['whom', 'who', 'which', 'whose'], 'After a preposition, use “whom” for a person.'),
+    Q('What kind of clause is it? “[What you said] surprised me.”', ['a noun clause (the subject)', 'an adjective clause', 'an adverb clause', 'a main clause'], 'The clause works as the subject: what surprised me? What you said.'),
+    Q('What kind of clause is it? “I’ll wait [until you come back].”', ['an adverb clause of time', 'a noun clause', 'an adjective clause', 'a main clause'], 'It tells when.'),
+    Q('What kind of clause is it? “She is taller [than her brother is].”', ['an adverb clause of comparison', 'a noun clause', 'an adjective clause', 'a relative clause'], 'It compares.'),
+    Q('How many clauses are in “When the bell rang, the students who had finished left, but the rest stayed”?', ['4', '2', '3', '5'], 'when the bell rang / the students left / who had finished / but the rest stayed.'),
+    Q('Which is a compound-complex sentence?', ['Although it rained, we went out, and we got wet.', 'It rained, and we got wet.', 'Although it rained, we went out.', 'We went out.'], 'Two main clauses (and) plus a subordinate clause (although).'),
+    Q('Change to one complex sentence: “The book is on the table. You wanted it.”', ['The book that you wanted is on the table.', 'The book is on the table you wanted it.', 'The book, you wanted, is on the table it.', 'You wanted the book is on the table.'], 'A relative clause joins them.'),
+    Q('Which sentence has a misplaced clause?', ['I gave the cake to the dog that I baked.', 'I gave the dog the cake that I baked.', 'The cake that I baked went to the dog.', 'I baked a cake and gave it to the dog.'], 'It sounds like I baked the dog! Put the clause next to “cake”.'),
+    Q('Choose: “I don’t know ___ he will come.”', ['whether', 'which', 'who', 'whose'], 'A noun clause about a yes/no question: whether (or if).'),
+    Q('Which relative clause can drop its pronoun?', ['The film (that) we watched was long.', 'The man who called me was kind.', 'The dog that barked is ours.', 'The girl who won smiled.'], 'You can drop it when it is the object of the clause (we watched the film).'),
+    Q('Turn the phrase into a clause: “Because of the heavy rain, the match stopped.”', ['Because it rained heavily, the match stopped.', 'Because the heavy rain, the match stopped.', 'Due to heavy, the match stopped.', 'The rain because heavy stopped.'], 'A clause has its own subject and verb: it rained.')
+  ], [
+    D('The man to who I wrote replied.', 'to who', 'to whom', 'After a preposition: whom.'),
+    D('My mother, that is a teacher, loves books.', 'that', 'who', 'Non-defining clauses (in commas) can’t use “that”.'),
+    D('I wonder where does she live.', 'where does she live', 'where she lives', 'Noun clauses use normal word order.'),
+    D('She found a ring walking on the beach that was gold.', 'a ring walking on the beach that was gold', 'a gold ring while walking on the beach', 'Keep the clause next to what it describes.'),
+    D('The reason why he left is because he was ill.', 'is because', 'is that', 'Avoid “the reason … is because”.'),
+    D('Whoever wins they get a medal.', 'Whoever wins they get', 'Whoever wins gets', 'The noun clause is already the subject: don’t add “they”.')
+  ]);
+
 })();
