@@ -653,3 +653,5 @@
   .hl-toast { bottom: auto; top: 72px; transform: translate(-50%, -20px); }
   .hl-toast.is-in { transform: translate(-50%, 0); }
 }
+
+.hl-section-tip { display: block; font-size: .8rem; font-weight: 500; color: var(--ink-soft, #5b6b78); margin-top: 2px; }

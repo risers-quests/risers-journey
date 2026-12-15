@@ -567,6 +567,7 @@
   }
 
   /* =================== 2. MY MAP =================== */
+  var PHONE = !!(window.matchMedia && window.matchMedia('(max-width: 720px)').matches);
   function who() { return PARENT ? esc(kid.name) + '’s' : 'My'; }
   // A parent has now seen every report so far (the "New" badge on their Home).
   function markSeen() {
@@ -646,7 +647,8 @@
       var move = !PARENT && !all ? btn('hl-move' + (t0.state === 'missed' ? ' is-urgent' : ''), t0.state === 'missed' ? '📅 This day has passed: pick a new date' : '📅 Change the date', function () { reschedule(di); }) : null;
       // Open: the day with the next activity, and any missed day (it needs a
       // new date). Every other day folds to one line; tap to open it.
-      var open = PARENT ? !all : here || t0.state === 'missed';
+      // Parents on a phone: every day folds, so the page stays short.
+      var open = PARENT ? !all && !PHONE : here || t0.state === 'missed';
       if (open) {
         card.appendChild(el('div', 'hl-mapday-head', head));
         if (move) card.appendChild(move);
@@ -659,7 +661,7 @@
       }
       grid.appendChild(card);
     });
-    app.appendChild(el('h2', 'hl-section', 'Learning Days'));
+    app.appendChild(el('h2', 'hl-section', 'Learning Days' + (PARENT && PHONE ? ' <small class="hl-section-tip">Tap a day to see it</small>' : '')));
     app.appendChild(grid);
     if (!PARENT) {
       var more = el('details', 'hl-more', '<summary>📊 How am I doing?</summary>');
