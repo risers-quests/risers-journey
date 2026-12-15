@@ -117,3 +117,11 @@ commas in numbers. Right value but not simplified gets a nudge, not a cross.
 | 02:50 IST | Report import: exact words beat partial ones (“Factorisation” → Expanding & Factorising); names for every new topic |
 | 07:50 IST | +2 Language topics: Prepositions, Conjunctions & Connectives. Catalogue: 56 topics. Import names added (prepositions, connectives, linking/joining words) and tested with made-up report lines |
 | 07:50 IST | Final run: engine checks and the full browser test (desktop and phone) pass. Overnight passes switched off |
+
+## Open: one-page summary per child from the school's reports (Drive)
+
+- The reports are in the school's Google Drive folder "Student reports", in class folders 3A, 4A, 5A, 5B, 7A and 8A.
+- Sharing is locked to the Life Hub domain, which is right for children's reports, so the files can't be fetched with a public link.
+- To read them, a session needs the Google Drive connector, signed in with a Life Hub account that can open the folder.
+- What's wanted: one page per child listing their gaps and nearly-there topics, matched to the 56 Holiday Map topics. Topics that don't match are flagged.
+- The reports are private: process them inside the session, and never commit or publish them.
