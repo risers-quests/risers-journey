@@ -3157,4 +3157,139 @@
     }
   ]);
 
+  /* ===== Batch 18: more hard types for time, perimeter/area, area/volume, decimals, angles ===== */
+  addHard('m-measure-time', [
+    function () { // a slow clock
+      var loss = ri(2, 5), start = ri(6, 9) * 60, hrs = ri(6, 12), shown = start + hrs * 60 - loss * hrs, real = start + hrs * 60;
+      return ch('A clock loses ' + loss + ' minutes every hour. It is set to the right time at ' + ampm(start) + '. What time does it show when the real time is ' + ampm(real) + '?', ampm(shown),
+        [ampm(real - loss), ampm(real + loss * hrs), ampm(real - 60)],
+        ['From ' + ampm(start) + ' to ' + ampm(real) + ' is ' + hrs + ' hours.', 'It loses ' + loss + ' × ' + hrs + ' = ' + (loss * hrs) + ' minutes.', ampm(real) + ' − ' + (loss * hrs) + ' minutes = ' + ampm(shown)],
+        { i: 1, text: 'It loses ' + loss + ' minutes.' });
+    },
+    function () { // angle between hands on the hour
+      var h = ri(1, 11), ang = Math.min(30 * h, 360 - 30 * h);
+      return nm('What is the smaller angle between the hands of a clock at exactly ' + h + ' o’clock?', ang,
+        ['The 12 numbers split 360° into 12 gaps of 30°.', 'At ' + h + ' o’clock the hands are ' + Math.min(h, 12 - h) + ' gaps apart.', Math.min(h, 12 - h) + ' × 30° = ' + ang + '°'],
+        { i: 0, text: 'The 12 numbers split 360° into 12 gaps of 12°.' });
+    },
+    function () { // seconds in a time
+      var h = ri(1, 3), m = ri(5, 55), s = h * 3600 + m * 60;
+      return nm('How many seconds are there in ' + h + ' hour' + (h > 1 ? 's' : '') + ' ' + m + ' minutes?', s,
+        [h + ' hour' + (h > 1 ? 's' : '') + ' = ' + h + ' × 60 × 60 = ' + comma(h * 3600) + ' seconds.', m + ' minutes = ' + m + ' × 60 = ' + comma(m * 60) + ' seconds.', 'Total: ' + comma(s)],
+        { i: 0, text: h + ' hour' + (h > 1 ? 's' : '') + ' = ' + h + ' × 60 = ' + (h * 60) + ' seconds.' });
+    }
+  ]);
+
+  addHard('m-perimeter-area', [
+    function () { // path around a garden
+      var L = ri(8, 20), W = ri(5, L - 1), w = ri(1, 3), A = (L + 2 * w) * (W + 2 * w) - L * W;
+      return nm('A garden is ' + L + ' m by ' + W + ' m. A path ' + w + ' m wide goes all the way round the outside. What is the area of the path, in m²?', A,
+        ['Garden plus path: (' + L + ' + ' + (2 * w) + ') by (' + W + ' + ' + (2 * w) + ') = ' + (L + 2 * w) + ' by ' + (W + 2 * w) + ' = ' + ((L + 2 * w) * (W + 2 * w)) + ' m².', 'Garden alone: ' + L + ' × ' + W + ' = ' + (L * W) + ' m².', 'Path = ' + ((L + 2 * w) * (W + 2 * w)) + ' − ' + (L * W) + ' = ' + A + ' m²'],
+        { i: 0, text: 'Garden plus path: (' + L + ' + ' + w + ') by (' + W + ' + ' + w + ') = ' + ((L + w) * (W + w)) + ' m².' });
+    },
+    function () { // square from perimeter
+      var s = ri(6, 25), P = 4 * s;
+      return nm('A square has a perimeter of ' + P + ' cm. What is its area, in cm²?', s * s,
+        ['Each side = ' + P + ' ÷ 4 = ' + s + ' cm.', 'Area = ' + s + ' × ' + s + ' = ' + (s * s) + ' cm²'],
+        { i: 0, text: 'Each side = ' + P + ' ÷ 2 = ' + (P / 2) + ' cm.' });
+    },
+    function () { // area + length -> perimeter
+      var L = ri(9, 24), W = ri(3, L - 1), A = L * W;
+      return nm('A rectangle has an area of ' + A + ' cm² and a length of ' + L + ' cm. What is its perimeter, in cm?', 2 * (L + W),
+        ['Width = ' + A + ' ÷ ' + L + ' = ' + W + ' cm.', 'Perimeter = 2 × (' + L + ' + ' + W + ') = ' + (2 * (L + W)) + ' cm'],
+        { i: 1, text: 'Perimeter = ' + L + ' + ' + W + ' = ' + (L + W) + ' cm' });
+    },
+    function () { // scaling
+      var k = ri(2, 5);
+      return nm('Every side of a rectangle is made ' + k + ' times as long. How many times as big is its area now?', k * k,
+        ['Length × ' + k + ' and width × ' + k + '.', 'Area = length × width, so it is multiplied by ' + k + ' × ' + k + ' = ' + (k * k) + '.'],
+        { i: 1, text: 'Area = length × width, so it is multiplied by ' + k + '.' });
+    }
+  ]);
+
+  addHard('m-area-volume', [
+    function () { // cube volume from surface area
+      var s = ri(2, 9), SA = 6 * s * s;
+      return nm('A cube has a total surface area of ' + SA + ' cm². What is its volume, in cm³?', s * s * s,
+        ['A cube has 6 equal square faces: each is ' + SA + ' ÷ 6 = ' + (s * s) + ' cm².', 'So each edge is ' + s + ' cm.', 'Volume = ' + s + ' × ' + s + ' × ' + s + ' = ' + (s * s * s) + ' cm³'],
+        { i: 0, text: 'A cube has 4 equal square faces: each is ' + SA + ' ÷ 4 = ' + (SA / 4) + ' cm².' });
+    },
+    function () { // small cubes in a box
+      var a = ri(2, 4), x = ri(2, 6), y = ri(2, 6), z = ri(2, 5), n = x * y * z;
+      return nm('How many cubes with edges of ' + a + ' cm fit exactly into a box ' + (a * x) + ' cm × ' + (a * y) + ' cm × ' + (a * z) + ' cm?', n,
+        ['Along each edge: ' + (a * x) + ' ÷ ' + a + ' = ' + x + ', ' + (a * y) + ' ÷ ' + a + ' = ' + y + ', ' + (a * z) + ' ÷ ' + a + ' = ' + z + '.', x + ' × ' + y + ' × ' + z + ' = ' + n + ' cubes'],
+        { i: 0, text: 'Divide the box volume by ' + a + ': ' + (a * a * a * n) + ' ÷ ' + a + ' = ' + (a * a * n) + '.' });
+    },
+    function () { // tank in litres
+      var L = ri(2, 8) * 10, W = ri(2, 6) * 10, H = ri(2, 5) * 10, v = L * W * H, lit = v / 1000;
+      return nm('A fish tank is ' + L + ' cm long, ' + W + ' cm wide and ' + H + ' cm tall. How many litres does it hold when full? (1 litre = 1,000 cm³)', lit,
+        ['Volume = ' + L + ' × ' + W + ' × ' + H + ' = ' + comma(v) + ' cm³.', comma(v) + ' ÷ 1,000 = ' + lit + ' litres'],
+        { i: 1, text: comma(v) + ' ÷ 100 = ' + (v / 100) + ' litres' });
+    },
+    function () { // water rise
+      var s = pick([5, 10]), base = pick([[25, 20], [50, 20], [25, 40], [50, 25]]), rise = s * s * s / (base[0] * base[1]);
+      if (!Number.isInteger(rise * 10)) { s = 10; base = [50, 20]; rise = 1; }
+      return nm('A tank has a base ' + base[0] + ' cm by ' + base[1] + ' cm and is half full of water. A solid metal cube with ' + s + ' cm edges is dropped in. By how many cm does the water rise?', String(rise),
+        ['The cube pushes up its own volume of water: ' + s + '³ = ' + (s * s * s) + ' cm³.', 'Base area = ' + base[0] + ' × ' + base[1] + ' = ' + (base[0] * base[1]) + ' cm².', 'Rise = ' + (s * s * s) + ' ÷ ' + (base[0] * base[1]) + ' = ' + rise + ' cm'],
+        { i: 0, text: 'The cube pushes up water equal to its side: ' + s + ' cm.' });
+    }
+  ]);
+
+  addHard('m-decimals', [
+    function () { // largest of tricky decimals
+      var b = ri(1, 8), L = shuffle(['0.' + b + '9', '0.' + (b + 1), '0.' + b + '05', '0.0' + (b + 1)]), best = '0.' + (b + 1);
+      return ch('Which is the largest?', best, L.filter(function (x) { return x !== best; }),
+        ['Line up the decimal places: ' + L.map(function (x) { return (+x).toFixed(3); }).join(', ') + '.', 'The largest is ' + (+best).toFixed(3) + ' = ' + best + '.'],
+        { i: 1, text: 'The one with the most digits is largest.' });
+    },
+    function () { // how many 2dp numbers between
+      var a = ri(1, 9), t = ri(1, 8);
+      return nm('How many numbers with exactly two decimal places lie between ' + a + '.' + t + ' and ' + a + '.' + (t + 1) + '?', 9,
+        [a + '.' + t + ' = ' + a + '.' + t + '0 and ' + a + '.' + (t + 1) + ' = ' + a + '.' + (t + 1) + '0.', 'In between: ' + a + '.' + t + '1, ' + a + '.' + t + '2, … ' + a + '.' + t + '9.', 'That is 9 numbers.'],
+        { i: 2, text: 'That is 10 numbers.' });
+    },
+    function () { // decimal to fraction
+      var L = pick([['0.375', 3, 8], ['0.625', 5, 8], ['0.875', 7, 8], ['0.125', 1, 8], ['0.35', 7, 20], ['0.45', 9, 20], ['0.15', 3, 20], ['0.36', 9, 25], ['0.64', 16, 25]]);
+      var den = Math.pow(10, L[0].length - 2), top = Math.round(+L[0] * den);
+      return nm('Write ' + L[0] + ' as a fraction in its simplest form.', L[1] + '/' + L[2],
+        [L[0] + ' = {' + top + '/' + den + '}.', 'Divide top and bottom by ' + (top / L[1]) + ': {' + L[1] + '/' + L[2] + '}'],
+        { i: 0, text: L[0] + ' = {' + top + '/' + (den / 10) + '}.' });
+    },
+    function () { // rounding to 2 dp
+      var x = ri(1, 9) + ri(1000, 9999) / 10000, r = (Math.round(x * 100) / 100).toFixed(2), s = x.toFixed(4);
+      if (s.charAt(5) === '5') { x += 0.0001; s = x.toFixed(4); r = (Math.round(x * 100) / 100).toFixed(2); }
+      return nm('Round ' + s + ' to 2 decimal places.', r,
+        ['Look at the third decimal place: ' + s.charAt(4) + '.', s.charAt(4) >= '5' ? 'It is 5 or more, so round the second place up.' : 'It is less than 5, so keep the second place.', '= ' + r],
+        { i: 2, text: '= ' + x.toFixed(3) + ' (rounded to 3 places by mistake)' });
+    }
+  ]);
+
+  addHard('m-angles', [
+    function () { // angles in a ratio on a straight line
+      var a = ri(1, 5), b; do { b = ri(1, 7); } while (b === a || gcd(a, b) !== 1 || 180 % (a + b));
+      var u = 180 / (a + b), big = Math.max(a, b) * u;
+      return nm('Two angles on a straight line are in the ratio ' + a + ' : ' + b + '. What is the larger angle, in degrees?', big,
+        ['Angles on a straight line add up to 180°.', (a + b) + ' parts = 180°, so 1 part = ' + u + '°.', 'Larger = ' + Math.max(a, b) + ' × ' + u + ' = ' + big + '°'],
+        { i: 0, text: 'Angles on a straight line add up to 360°.' });
+    },
+    function () { // k times its complement or supplement
+      var sup = Math.random() < 0.5, ks = sup ? [2, 3, 4, 5, 8, 9, 11] : [2, 4, 5, 8, 9, 14], k = pick(ks), T = sup ? 180 : 90, x = T * k / (k + 1);
+      return nm('An angle is ' + k + ' times its ' + (sup ? 'supplement' : 'complement') + '. What is the angle, in degrees?', x,
+        ['Let the ' + (sup ? 'supplement' : 'complement') + ' be y. The angle is ' + k + 'y.', k + 'y + y = ' + T + '°, so y = ' + (T / (k + 1)) + '°.', 'The angle = ' + k + ' × ' + (T / (k + 1)) + ' = ' + x + '°'],
+        { i: 1, text: k + 'y + y = ' + (sup ? 90 : 180) + '°, so y = ' + ((sup ? 90 : 180) / (k + 1)) + '°.' });
+    },
+    function () { // isosceles
+      var v = 2 * ri(10, 70), b = (180 - v) / 2;
+      return nm('In an isosceles triangle, the angle between the two equal sides is ' + v + '°. What is each of the other two angles?', b,
+        ['The other two angles are equal.', '180° − ' + v + '° = ' + (180 - v) + '°.', (180 - v) + ' ÷ 2 = ' + b + '°'],
+        { i: 2, text: 'They are also ' + v + '°.' });
+    },
+    function () { // co-interior angles
+      var m = ri(2, 4), c = ri(1, 6) * 5, x; do { c = ri(1, 8) * 5; x = (180 - c) / (m + 1); } while (!Number.isInteger(x));
+      return nm('Two parallel lines are crossed by another line. Two co-interior angles (on the same side, between the lines) are x° and (' + m + 'x + ' + c + ')°. What is x?', x,
+        ['Co-interior angles add up to 180°.', 'x + ' + m + 'x + ' + c + ' = 180, so ' + (m + 1) + 'x = ' + (180 - c) + '.', 'x = ' + x],
+        { i: 0, text: 'Co-interior angles are equal.' });
+    }
+  ]);
+
 })();
