@@ -1482,4 +1482,232 @@
     ]);
   })();
 
+  /* ================= Adding & Subtracting Large Numbers ================= */
+  function isPal(n) { var s = String(n); return s === s.split('').reverse().join(''); }
+  set('m-add-sub', mix([
+    function () { var a = ri(10000, 89999), b = ri(1000, 9999), c = ri(10000, 49999), s = a + b + c;
+      return { kind: 'num', q: 'Add: ' + comma(a) + ' + ' + comma(b) + ' + ' + comma(c), a: String(s),
+        steps: ['Line up the ones: ' + comma(a) + ' + ' + comma(b) + ' = ' + comma(a + b) + '.', comma(a + b) + ' + ' + comma(c) + '.', '= ' + comma(s)],
+        trap: { i: 0, text: 'Line up the first digits: ' + comma(a) + ' + ' + comma(b * 10) + ' = ' + comma(a + b * 10) + '.' } }; },
+    function () { var top = ri(2, 9) * Math.pow(10, ri(3, 4)) + ri(1, 9), sub = ri(Math.floor(top / 4), Math.floor(top * 0.9)), d = top - sub;
+      return { kind: 'num', q: 'Work out ' + comma(top) + ' − ' + comma(sub) + '.', a: String(d),
+        steps: ['The zeros in ' + comma(top) + ' mean you must borrow across them.', 'Check by adding: ' + comma(d) + ' + ' + comma(sub) + ' = ' + comma(top) + '.', '= ' + comma(d)],
+        trap: { i: 0, text: 'Where the top digit is 0, take 0 from the bottom digit instead (smaller from bigger).' } }; },
+    function () { var a = ri(8000, 20000), g = ri(1500, 5000), b = ri(1000, 4000), ans = a - g + b;
+      return { kind: 'num', q: 'A library had ' + comma(a) + ' books. It gave away ' + comma(g) + ' and then bought ' + comma(b) + ' new ones. How many books does it have now?', a: String(ans),
+        steps: ['After giving away: ' + comma(a) + ' − ' + comma(g) + ' = ' + comma(a - g) + '.', 'After buying: ' + comma(a - g) + ' + ' + comma(b) + '.', '= ' + comma(ans)],
+        trap: { i: 1, text: 'After buying: ' + comma(a - g) + ' − ' + comma(b) + ' = ' + comma(a - g - b) + '.' } }; },
+    function () { var x = ri(1000, 9999), b = ri(1000, 9999), sub = Math.random() < 0.5;
+      return sub ? { kind: 'num', q: 'What number goes in the box? □ − ' + comma(b) + ' = ' + comma(x), a: String(x + b),
+          steps: ['Undo the subtraction: add.', '□ = ' + comma(x) + ' + ' + comma(b) + '.', '= ' + comma(x + b)],
+          trap: { i: 1, text: '□ = ' + comma(Math.max(x, b)) + ' − ' + comma(Math.min(x, b)) + '.' } }
+        : { kind: 'num', q: 'What number goes in the box? ' + comma(x + b) + ' − □ = ' + comma(x), a: String(b),
+          steps: ['The box is the gap between the two numbers.', '□ = ' + comma(x + b) + ' − ' + comma(x) + '.', '= ' + comma(b)],
+          trap: { i: 1, text: '□ = ' + comma(x + b) + ' + ' + comma(x) + '.' } }; }
+  ]), mix([
+    function () { var a = ri(1000, 9999), b = ri(1000, 9999), s = a + b, pos = ri(0, 3), A = String(a), d = A[pos]; if (pos === 0 && d === '0') return byId('m-add-sub').hard.gen();
+      var shown = A.slice(0, pos) + '?' + A.slice(pos + 1);
+      return { kind: 'num', q: 'Find the missing digit: ' + shown.charAt(0) + ',' + shown.slice(1) + ' + ' + comma(b) + ' = ' + comma(s), a: d,
+        steps: ['Undo the adding: ' + comma(s) + ' − ' + comma(b) + '.', '= ' + comma(a) + '.', 'So the missing digit is ' + d + '.'],
+        trap: { i: 0, text: 'Undo the adding: ' + comma(s) + ' + ' + comma(b) + '.' } }; },
+    function () { var big = ri(2000, 9000), small = ri(500, big - 200), S = big + small, D = big - small;
+      return { kind: 'num', q: 'Two numbers add up to ' + comma(S) + '. Their difference is ' + comma(D) + '. What is the bigger number?', a: String(big),
+        steps: ['If you add the sum and the difference, you get the bigger number twice.', comma(S) + ' + ' + comma(D) + ' = ' + comma(2 * big) + '.', comma(2 * big) + ' ÷ 2 = ' + comma(big)],
+        trap: { i: 1, text: comma(S) + ' − ' + comma(D) + ' = ' + comma(2 * small) + ', so the bigger number is ' + comma(2 * small) + ' ÷ 2.' } }; },
+    function () { var d = digitsOf(4, true), srt = d.slice().sort(function (p, q) { return q - p; }), big = +srt.join(''), asc = srt.slice().reverse();
+      if (asc[0] === 0) { var k = 1; while (asc[k] === 0) k++; var t = asc[k]; asc.splice(k, 1); asc.unshift(t); }
+      var small = +asc.join('');
+      return { kind: 'num', q: 'Use each of the digits ' + d.join(', ') + ' once to make the biggest and the smallest 4-digit numbers. What is their difference?', a: String(big - small),
+        steps: ['Biggest: digits from largest to smallest: ' + comma(big) + '.', 'Smallest: smallest first, but a number can’t start with 0: ' + comma(small) + '.', comma(big) + ' − ' + comma(small) + ' = ' + comma(big - small)],
+        trap: { i: 1, text: 'Smallest: digits from smallest to largest: ' + srt.slice().reverse().join('') + '.' } }; },
+    function () { var n = ri(1100, 9800); if (isPal(n)) n++; var p = n + 1; while (!isPal(p)) p++;
+      return { kind: 'num', q: 'A palindrome reads the same both ways, like 4,334. What is the smallest number you can ADD to ' + comma(n) + ' to make a palindrome?', a: String(p - n),
+        steps: ['Keep the first two digits and mirror them: try ' + comma(+(String(n).slice(0, 2) + String(n).slice(0, 2).split('').reverse().join(''))) + '.', 'If that is too small, go up to the next one: the next palindrome is ' + comma(p) + '.', comma(p) + ' − ' + comma(n) + ' = ' + (p - n)],
+        trap: { i: 2, text: 'Reverse the number and subtract: ' + String(n).split('').reverse().join('') + ' − ' + n + '.' } }; },
+    function () { var a = ri(3000, 9000), b = ri(1000, 4000), c = ri(500, 3000), ans = a + b + c;
+      return { kind: 'num', q: 'Number P is ' + comma(b) + ' more than ' + comma(a) + '. Number Q is ' + comma(c) + ' more than P. What is Q?', a: String(ans),
+        steps: ['P = ' + comma(a) + ' + ' + comma(b) + ' = ' + comma(a + b) + '.', 'Q = ' + comma(a + b) + ' + ' + comma(c) + '.', '= ' + comma(ans)],
+        trap: { i: 1, text: 'Q = ' + comma(a + b) + ' − ' + comma(c) + ', because Q comes after P.' } }; },
+    function () { var goal = pick([50000, 100000, 75000]), x = ri(8000, 20000), y = ri(8000, 20000), z = ri(5000, 15000), need = goal - x - y - z;
+      return { kind: 'num', q: 'A school wants to raise ₹' + indian(goal) + '. Three classes raised ₹' + indian(x) + ', ₹' + indian(y) + ' and ₹' + indian(z) + '. How much more is needed?', a: String(need),
+        steps: ['Raised so far: ' + comma(x) + ' + ' + comma(y) + ' + ' + comma(z) + ' = ' + comma(x + y + z) + '.', 'Still needed: ' + comma(goal) + ' − ' + comma(x + y + z) + '.', '= ₹' + indian(need)],
+        trap: { i: 1, text: 'Still needed: ' + comma(goal) + ' − ' + comma(z) + ' (only the last class).' } }; }
+  ]));
+
+  /* ================= Adding & Subtracting Fractions ================= */
+  set('m-frac-addsub', mix([
+    function () { var a = rfrac(6), b = rfrac(5), c = rfrac(4), ans = fsub(fadd(a, b), c); if (ans.p <= 0) return byId('m-frac-addsub').gen();
+      return { kind: 'num', simplest: true, q: 'Work out ' + fm(a) + ' + ' + fm(b) + ' − ' + fm(c) + '. Give your answer in its simplest form.', a: fs(ans),
+        steps: ['Use a common denominator: ' + lcm(lcm(a.q, b.q), c.q) + '.', fm(a) + ' + ' + fm(b) + ' = ' + fm(fadd(a, b)) + '.', fm(fadd(a, b)) + ' − ' + fm(c) + ' = ' + fm(ans) + (ans.p > ans.q ? ' = ' + mixd(ans) : '')],
+        trap: { i: 1, text: fm(a) + ' + ' + fm(b) + ' = {' + (a.p + b.p) + '/' + (a.q + b.q) + '}.' } }; },
+    function () { var w1 = ri(3, 7), w2 = ri(1, w1 - 1), f1 = rfrac(6), f2 = rfrac(6); if (fval(f1) >= fval(f2)) return byId('m-frac-addsub').gen();
+      var A = fadd(fr(w1, 1), f1), B = fadd(fr(w2, 1), f2), ans = fsub(A, B);
+      return { kind: 'num', simplest: true, q: 'Work out ' + mixd(A) + ' − ' + mixd(B) + '. Give your answer in its simplest form.', a: fs(ans),
+        steps: ['The fraction part ' + fm(f1) + ' is smaller than ' + fm(f2) + ', so change both to improper fractions: ' + fm(A) + ' − ' + fm(B) + '.', 'Common denominator ' + lcm(A.q, B.q) + ': {' + A.p * lcm(A.q, B.q) / A.q + '/' + lcm(A.q, B.q) + '} − {' + B.p * lcm(A.q, B.q) / B.q + '/' + lcm(A.q, B.q) + '}.', '= ' + fm(ans) + (ans.p > ans.q && ans.q > 1 ? ' = ' + mixd(ans) : '')],
+        trap: { i: 0, text: 'Take the wholes and the fractions separately: ' + (w1 - w2) + ' and ' + fm(f2) + ' − ' + fm(f1) + '.' } }; },
+    function () { var a = rfrac(5), b = rfrac(6), used = fadd(a, b); if (fval(used) >= 1) return byId('m-frac-addsub').gen(); var left = fsub(fr(1, 1), used);
+      return { kind: 'num', simplest: true, q: 'Asha spent ' + fm(a) + ' of her pocket money on books and ' + fm(b) + ' of it on snacks. What fraction of her money is left?', a: fs(left),
+        steps: ['Together: ' + fm(a) + ' + ' + fm(b) + ' = ' + fm(used) + '.', 'All her money is 1 = {' + used.q + '/' + used.q + '}.', 'Left: 1 − ' + fm(used) + ' = ' + fm(left)],
+        trap: { i: 2, text: 'Left: the answer is ' + fm(used) + '.' } }; }
+  ]), mix([
+    function () { var c = fr(ri(4, 6), 1), a = fadd(fr(ri(1, 2), 1), rfrac(6)), b = fadd(fr(1, 1), rfrac(6)), need = fsub(c, fadd(a, b)); if (need.p <= 0) return byId('m-frac-addsub').hard.gen();
+      return { kind: 'num', simplest: true, q: 'You pour ' + mixd(a) + ' L and then ' + mixd(b) + ' L of water into a ' + c.p + ' L bucket. How many more litres will fill it? (simplest form)', a: fs(need),
+        steps: ['Poured: ' + mixd(a) + ' + ' + mixd(b) + ' = ' + mixd(fadd(a, b)) + ' L.', 'Still needed: ' + c.p + ' − ' + mixd(fadd(a, b)) + '.', '= ' + fm(need) + (need.p > need.q && need.q > 1 ? ' = ' + mixd(need) : '') + ' L'],
+        trap: { i: 1, text: 'Still needed: ' + c.p + ' − ' + mixd(a) + ' (only the first jug).' } }; },
+    function () { var x = rfrac(8), b = rfrac(8), s = fadd(x, b);
+      return { kind: 'num', simplest: true, q: 'What fraction goes in the box? □ + ' + fm(b) + ' = ' + (s.p > s.q && s.q > 1 ? mixd(s) : fm(s)) + ' (simplest form)', a: fs(x),
+        steps: ['Undo the adding: □ = ' + fm(s) + ' − ' + fm(b) + '.', 'Common denominator: ' + lcm(s.q, b.q) + '.', '□ = ' + fm(x)],
+        trap: { i: 0, text: 'Undo the adding: □ = ' + fm(s) + ' + ' + fm(b) + '.' } }; },
+    function () { var a = rfrac(7), b = rfrac(7), s = fadd(a, b), d = fsub(s, fr(1, 1)); if (!d.p) return byId('m-frac-addsub').hard.gen(); var dd = d.p < 0 ? fneg(d) : d;
+      return { kind: 'num', simplest: true, q: 'How far is ' + fm(a) + ' + ' + fm(b) + ' from 1? (simplest form)', a: fs(dd),
+        steps: [fm(a) + ' + ' + fm(b) + ' = ' + fm(s) + '.', 'Compare with 1 = {' + s.q + '/' + s.q + '}: it is ' + (d.p > 0 ? 'more' : 'less') + ' than 1.', 'The gap is ' + fm(dd) + '.'],
+        trap: { i: 0, text: fm(a) + ' + ' + fm(b) + ' = {' + (a.p + b.p) + '/' + (a.q + b.q) + '}.' } }; },
+    function () { var n = ri(4, 8), last = Math.pow(2, n), ans = fr(last - 1, last);
+      return { kind: 'num', simplest: true, q: 'Add: {1/2} + {1/4} + {1/8} + … + {1/' + last + '} (each fraction is half of the one before). Give your answer in simplest form.', a: fs(ans),
+        steps: ['Picture a bar: {1/2} fills half, {1/4} fills half of what is left, and so on.', 'Each time, the gap left is the same size as the last piece added.', 'The gap is {1/' + last + '}, so the total is 1 − {1/' + last + '} = ' + fm(ans) + '.'],
+        trap: { i: 2, text: 'There are ' + n + ' fractions, each about {1/2}, so the total is ' + n + ' × {1/2}.' } }; },
+    function () { var L = fadd(fr(ri(5, 8), 1), rfrac(4)), c1 = fadd(fr(1, 1), rfrac(6)), c2 = fadd(fr(ri(1, 2), 1), rfrac(5)), left = fsub(L, fadd(c1, c2)); if (left.p <= 0) return byId('m-frac-addsub').hard.gen();
+      return { kind: 'num', simplest: true, q: 'A rope is ' + mixd(L) + ' m long. Pieces of ' + mixd(c1) + ' m and ' + mixd(c2) + ' m are cut off. How much rope is left (in m, simplest form)?', a: fs(left),
+        steps: ['Cut off: ' + mixd(c1) + ' + ' + mixd(c2) + ' = ' + mixd(fadd(c1, c2)) + ' m.', 'Left: ' + mixd(L) + ' − ' + mixd(fadd(c1, c2)) + '.', '= ' + fm(left) + (left.p > left.q && left.q > 1 ? ' = ' + mixd(left) : '') + ' m'],
+        trap: { i: 0, text: 'Cut off: add the whole numbers only: ' + (Math.floor(fval(c1)) + Math.floor(fval(c2))) + ' m.' } }; }
+  ]));
+
+  /* ================= Multiplying Fractions ================= */
+  set('m-frac-multiply', mix([
+    function () { var q0 = ri(3, 12), f = fr(ri(2, q0 - 1), q0), k = ri(3, 15), n = f.q * k; if (f.p === 1) return byId('m-frac-multiply').gen();
+      return { kind: 'num', q: 'What is ' + fm(f) + ' of ' + n + '?', a: String(f.p * k),
+        steps: ['Divide by the bottom: ' + n + ' ÷ ' + f.q + ' = ' + k + '.', 'Multiply by the top: ' + k + ' × ' + f.p + '.', '= ' + f.p * k],
+        trap: { i: 0, text: 'Divide by the top: ' + n + ' ÷ ' + f.p + '.' } }; },
+    function () { var a = rfrac(9), b = rfrac(9), ans = fmul(a, b); if (a.p === 1 && b.p === 1 || gcd(a.p, b.q) === 1 && gcd(b.p, a.q) === 1 && Math.random() < 0.7) return byId('m-frac-multiply').gen();
+      return { kind: 'num', simplest: true, q: 'Work out ' + fm(a) + ' × ' + fm(b) + '. Give your answer in its simplest form.', a: fs(ans),
+        steps: ['Cancel first if a top and a bottom share a factor.', 'Multiply tops and bottoms: {' + a.p * b.p + '/' + a.q * b.q + '}.', '= ' + fm(ans)],
+        trap: { i: 1, text: 'Multiply across: {' + a.p * b.q + '/' + a.q * b.p + '}.' } }; },
+    function () { var m = fadd(fr(ri(1, 4), 1), rfrac(5)), k = ri(2, 6), ans = fmul(m, fr(k, 1));
+      return { kind: 'num', simplest: true, q: 'Work out ' + mixd(m) + ' × ' + k + '. Give your answer as a mixed number or whole number in simplest form.', a: fs(ans),
+        steps: ['Make it improper: ' + mixd(m) + ' = ' + fm(m) + '.', fm(m) + ' × ' + k + ' = {' + m.p * k + '/' + m.q + '}.', '= ' + mixd(ans)],
+        trap: { i: 1, text: 'Multiply only the whole number: ' + Math.floor(fval(m)) * k + ' and keep the fraction.' } }; }
+  ]), mix([
+    function () { var f = rfrac(9), k = ri(4, 20), part = f.p * k, whole = f.q * k;
+      return { kind: 'num', q: fm(f) + ' of a number is ' + part + '. What is the number?', a: String(whole),
+        steps: [f.p + ' parts = ' + part + ', so 1 part = ' + part + ' ÷ ' + f.p + ' = ' + k + '.', 'The whole is ' + f.q + ' parts.', f.q + ' × ' + k + ' = ' + whole],
+        trap: { i: 0, text: 'The number is ' + fm(f) + ' of ' + part + '.' } }; },
+    function () { var a = rfrac(4), b = rfrac(5), c = rfrac(6), base = a.q * b.q * c.q * ri(1, 3), ans = base * a.p * b.p * c.p / (a.q * b.q * c.q);
+      return { kind: 'num', q: 'What is ' + fm(a) + ' of ' + fm(b) + ' of ' + fm(c) + ' of ' + comma(base) + '?', a: dp(ans),
+        steps: ['Work from the right: ' + fm(c) + ' of ' + comma(base) + ' = ' + dp(base * c.p / c.q) + '.', fm(b) + ' of that = ' + dp(base * c.p * b.p / (c.q * b.q)) + '.', fm(a) + ' of that = ' + dp(ans)],
+        trap: { i: 1, text: 'Add the fractions: ' + fm(a) + ' + ' + fm(b) + ' + ' + fm(c) + ', then multiply.' } }; },
+    function () { var a = fadd(fr(ri(1, 4), 1), rfrac(4)), b = fadd(fr(ri(1, 3), 1), rfrac(5)), ans = fmul(a, b);
+      return { kind: 'num', simplest: true, q: 'A rug is ' + mixd(a) + ' m long and ' + mixd(b) + ' m wide. What is its area in m²? (simplest form)', a: fs(ans),
+        steps: ['Make them improper: ' + fm(a) + ' × ' + fm(b) + '.', 'Multiply: {' + a.p * b.p + '/' + a.q * b.q + '}.', '= ' + fm(ans) + (ans.p > ans.q && ans.q > 1 ? ' = ' + mixd(ans) : '') + ' m²'],
+        trap: { i: 0, text: 'Multiply the wholes and the fractions separately: ' + Math.floor(fval(a)) * Math.floor(fval(b)) + ' and ' + fm(fsub(a, fr(Math.floor(fval(a)), 1))) + ' × ' + fm(fsub(b, fr(Math.floor(fval(b)), 1))) + '.' } }; },
+    function () { var a = rfrac(5), b = rfrac(4), left = fmul(fsub(fr(1, 1), a), fsub(fr(1, 1), b));
+      return { kind: 'num', simplest: true, q: 'Ravi spends ' + fm(a) + ' of his money on books, then ' + fm(b) + ' of what is LEFT on food. What fraction of his money does he still have? (simplest form)', a: fs(left),
+        steps: ['After books: 1 − ' + fm(a) + ' = ' + fm(fsub(fr(1, 1), a)) + ' is left.', 'He spends ' + fm(b) + ' of that, so he keeps ' + fm(fsub(fr(1, 1), b)) + ' of it.', fm(fsub(fr(1, 1), b)) + ' × ' + fm(fsub(fr(1, 1), a)) + ' = ' + fm(left)],
+        trap: { i: 1, text: 'Food is ' + fm(b) + ' of all his money, so he keeps 1 − ' + fm(a) + ' − ' + fm(b) + '.' } }; },
+    function () { var cups = fadd(fr(ri(1, 3), 1), rfrac(4)), from = pick([2, 4, 6]), to = pick([3, 5, 6, 8, 9]); if (to === from) return byId('m-frac-multiply').hard.gen(); var ans = fmul(cups, fr(to, from));
+      return { kind: 'num', simplest: true, q: 'A recipe for ' + from + ' people needs ' + mixd(cups) + ' cups of flour. How many cups for ' + to + ' people? (simplest form)', a: fs(ans),
+        steps: ['For 1 person: ' + fm(cups) + ' ÷ ' + from + ' = ' + fm(fdiv(cups, fr(from, 1))) + '.', 'For ' + to + ' people: × ' + to + '.', '= ' + fm(ans) + (ans.p > ans.q && ans.q > 1 ? ' = ' + mixd(ans) : '') + ' cups'],
+        trap: { i: 1, text: 'Add ' + (to - from) + ' cups for the ' + (to - from) + ' extra people.' } }; },
+    function () { var a = rfrac(6), b = rfrac(6); if (fsame(a, b)) return byId('m-frac-multiply').hard.gen(); var w = 'They are equal';
+      return { kind: 'choice', q: 'Which is bigger: ' + fm(a) + ' of ' + fm(b) + ', or ' + fm(b) + ' of ' + fm(a) + '?', opts: opts(w, [fm(a) + ' of ' + fm(b), fm(b) + ' of ' + fm(a)]), a: w,
+        steps: ['“Of” means multiply.', fm(a) + ' × ' + fm(b) + ' and ' + fm(b) + ' × ' + fm(a) + ' are the same multiplication in a different order.', 'Both are ' + fm(fmul(a, b)) + ': they are equal.'],
+        trap: { i: 1, text: 'The one that starts with the bigger fraction gives a bigger answer.' } }; }
+  ]));
+
+  /* ================= Percentages ================= */
+  set('m-percent', mix([
+    function () { var p = pick([15, 35, 45, 65, 75, 85, 12, 24, 36]), n = pick([40, 60, 80, 120, 160, 240, 360, 450]), ans = p * n / 100; if (ans % 1) return byId('m-percent').gen();
+      return { kind: 'num', q: 'What is ' + p + '% of ' + n + '?', a: String(ans),
+        steps: ['1% of ' + n + ' = ' + n + ' ÷ 100 = ' + dp(n / 100) + '.', p + '% = ' + p + ' × ' + dp(n / 100) + '.', '= ' + ans],
+        trap: { i: 0, text: '1% of ' + n + ' = ' + n + ' ÷ 10 = ' + dp(n / 10) + '.' } }; },
+    function () { var price = ri(4, 30) * 50, p = pick([10, 15, 20, 25, 30, 40]), off = price * p / 100;
+      return { kind: 'num', q: 'A jacket costs ₹' + comma(price) + '. In a sale it is ' + p + '% off. What is the sale price (in ₹)?', a: String(price - off),
+        steps: [p + '% of ' + comma(price) + ' = ' + comma(off) + '.', 'Take it off: ' + comma(price) + ' − ' + comma(off) + '.', '= ₹' + comma(price - off)],
+        trap: { i: 1, text: 'The sale price is the discount: ₹' + comma(off) + '.' } }; },
+    function () { var tot = pick([20, 25, 40, 50, 80]), p = pick([15, 35, 45, 60, 65, 70, 85, 90]), x = tot * p / 100; if (x % 1) return byId('m-percent').gen();
+      return { kind: 'num', q: 'Neha scored ' + x + ' out of ' + tot + '. What percentage is that?', a: String(p),
+        steps: ['Write it as a fraction: {' + x + '/' + tot + '}.', 'Make the bottom 100: × ' + 100 / tot + ' → {' + p + '/100}.', '= ' + p + '%'],
+        trap: { i: 1, text: 'Add to make the bottom 100: {' + (x + 100 - tot) + '/100}.' } }; },
+    function () { var f = pick([[7, 20], [3, 25], [9, 50], [11, 20], [3, 8], [5, 8], [13, 25], [17, 20]]), p = f[0] * 100 / f[1];
+      return { kind: 'num', q: 'Write {' + f[0] + '/' + f[1] + '} as a percentage.', a: dp(p),
+        steps: ['Percent means out of 100.', '{' + f[0] + '/' + f[1] + '} × 100 = ' + f[0] * 100 + ' ÷ ' + f[1] + '.', '= ' + dp(p) + '%'],
+        trap: { i: 1, text: 'Just put the top number with a % sign: ' + f[0] + '%.' } }; }
+  ]), mix([
+    function () { var p = pick([10, 20, 25, 40]), orig = ri(4, 30) * 100, sale = orig * (100 - p) / 100;
+      return { kind: 'num', q: 'After a ' + p + '% discount, a cycle costs ₹' + comma(sale) + '. What was the price before the discount (in ₹)?', a: String(orig),
+        steps: ['After ' + p + '% off you pay ' + (100 - p) + '% of the old price.', (100 - p) + '% = ₹' + comma(sale) + ', so 1% = ₹' + dp(sale / (100 - p), 2) + '.', '100% = ₹' + comma(orig)],
+        trap: { i: 0, text: 'Add ' + p + '% of ₹' + comma(sale) + ' back on: ₹' + comma(sale + sale * p / 100) + '.' } }; },
+    function () { var p = pick([10, 20, 25, 50]), P = ri(2, 20) * 100, up = P * (100 + p) / 100, fin = up * (100 - p) / 100;
+      return { kind: 'num', q: 'A price of ₹' + comma(P) + ' goes UP by ' + p + '%, then the new price goes DOWN by ' + p + '%. What is the final price (in ₹)?', a: dp(fin, 2),
+        steps: ['Up ' + p + '%: ' + comma(P) + ' + ' + comma(P * p / 100) + ' = ₹' + comma(up) + '.', 'Down ' + p + '% of the NEW price: ' + p + '% of ' + comma(up) + ' = ' + dp(up * p / 100, 2) + '.', comma(up) + ' − ' + dp(up * p / 100, 2) + ' = ₹' + dp(fin, 2)],
+        trap: { i: 1, text: 'Up ' + p + '% and down ' + p + '% cancel out, so it is back to ₹' + comma(P) + '.' } }; },
+    function () { var a = ri(4, 40) * 5, p = pick([10, 20, 25, 30, 40, 50, 60, 75]), b = a * (100 + p) / 100; if (b % 1) return byId('m-percent').hard.gen();
+      return { kind: 'num', q: 'A plant grew from ' + a + ' cm to ' + b + ' cm. By what percentage did it grow?', a: String(p),
+        steps: ['Increase: ' + b + ' − ' + a + ' = ' + (b - a) + ' cm.', 'Compare with the START: {' + (b - a) + '/' + a + '} × 100.', '= ' + p + '%'],
+        trap: { i: 1, text: 'Compare with the end: {' + (b - a) + '/' + b + '} × 100 = ' + dp((b - a) * 100 / b, 1) + '%.' } }; },
+    function () { var p1 = pick([20, 25, 40, 50]), p2 = pick([10, 20, 25, 50]), X = ri(2, 20) * 60, orig = X * 10000 / ((100 - p1) * (100 - p2)); if (orig % 1) return byId('m-percent').hard.gen();
+      return { kind: 'num', q: 'Kavi spent ' + p1 + '% of his money on a game, then ' + p2 + '% of what was left on a book. He has ₹' + comma(X) + ' left. How much did he start with (in ₹)?', a: String(orig),
+        steps: ['After the game he had ' + (100 - p1) + '% left. After the book he kept ' + (100 - p2) + '% of that.', 'So ₹' + comma(X) + ' is ' + (100 - p2) + '% of ' + (100 - p1) + '% = ' + dp((100 - p1) * (100 - p2) / 100) + '% of his money.', 'Start: ' + comma(X) + ' ÷ ' + dp((100 - p1) * (100 - p2) / 10000) + ' = ₹' + comma(orig)],
+        trap: { i: 1, text: 'He spent ' + p1 + '% + ' + p2 + '% = ' + (p1 + p2) + '%, so ₹' + comma(X) + ' is ' + (100 - p1 - p2) + '%.' } }; },
+    function () { var t1 = pick([40, 50, 60, 80]), t2 = pick([25, 75, 120, 150]), a = ri(Math.ceil(t1 * 0.55), t1 - 2), b = ri(Math.ceil(t2 * 0.55), t2 - 2), p1 = a * 100 / t1, p2 = b * 100 / t2;
+      if (p1 % 1 || p2 % 1 || p1 === p2) return byId('m-percent').hard.gen(); var w = p1 > p2 ? 'Test 1 (' + p1 + '%)' : 'Test 2 (' + p2 + '%)';
+      return { kind: 'choice', q: 'Ali got ' + a + '/' + t1 + ' in Test 1 and ' + b + '/' + t2 + ' in Test 2. In which test did he do better?', opts: opts(w, ['Test 1 (' + p1 + '%)', 'Test 2 (' + p2 + '%)', 'Test ' + (a > b ? 1 : 2) + ' (more marks)'].filter(function (x) { return x !== w; })), a: w,
+        steps: ['Change both to percentages so they can be compared.', 'Test 1: ' + a + ' ÷ ' + t1 + ' × 100 = ' + p1 + '%. Test 2: ' + b + ' ÷ ' + t2 + ' × 100 = ' + p2 + '%.', w + ' is better.'],
+        trap: { i: 0, text: 'The test with more marks is better.' } }; },
+    function () { var P = ri(5, 40) * 1000, R = pick([4, 5, 6, 8, 10, 12]), T = ri(2, 5), I = P * R * T / 100;
+      return { kind: 'num', q: '₹' + indian(P) + ' is put in a bank at ' + R + '% simple interest a year. How much interest is earned in ' + T + ' years (in ₹)?', a: String(I),
+        steps: ['Interest for 1 year: ' + R + '% of ' + comma(P) + ' = ' + comma(P * R / 100) + '.', 'For ' + T + ' years: × ' + T + '.', '= ₹' + comma(I)],
+        trap: { i: 1, text: 'Interest is the same whatever the years: ₹' + comma(P * R / 100) + '.' } }; }
+  ]));
+
+  /* ================= Sets ================= */
+  function setStr(a) { return '{' + a.join(', ') + '}'; }
+  set('m-sets', mix([
+    function () { var both = ri(3, 15), a = both + ri(5, 30), b = both + ri(5, 30);
+      return { kind: 'num', q: 'n(A) = ' + a + ', n(B) = ' + b + ' and n(A ∩ B) = ' + both + '. What is n(A ∪ B)?', a: String(a + b - both),
+        steps: ['Adding n(A) and n(B) counts the overlap twice.', a + ' + ' + b + ' = ' + (a + b) + '.', 'Take the overlap off once: ' + (a + b) + ' − ' + both + ' = ' + (a + b - both)],
+        trap: { i: 2, text: 'n(A ∪ B) = ' + a + ' + ' + b + ' = ' + (a + b) + '.' } }; },
+    function () { var pool = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]), A = pool.slice(0, 6).sort(function (x, y) { return x - y; }), B = pool.slice(3, 9).sort(function (x, y) { return x - y; }), U = A.concat(B.filter(function (x) { return A.indexOf(x) === -1; })), I = A.filter(function (x) { return B.indexOf(x) !== -1; }), wantU = Math.random() < 0.5;
+      return { kind: 'num', q: 'A = ' + setStr(A) + ', B = ' + setStr(B) + '. How many elements are in A ' + (wantU ? '∪' : '∩') + ' B?', a: String(wantU ? U.length : I.length),
+        steps: [wantU ? 'Union: everything in A or B, each written once.' : 'Intersection: only what is in BOTH.', wantU ? 'A ∪ B = ' + setStr(U.sort(function (x, y) { return x - y; })) + '.' : 'A ∩ B = ' + setStr(I.sort(function (x, y) { return x - y; })) + '.', 'That is ' + (wantU ? U.length : I.length) + ' elements.'],
+        trap: { i: 0, text: wantU ? 'Union: add the sizes, 6 + 6 = 12.' : 'Intersection: everything in either set.' } }; },
+    function () { var n = ri(2, 6);
+      return { kind: 'num', q: 'A set has ' + n + ' elements. How many subsets does it have (count the empty set and the set itself)?', a: String(Math.pow(2, n)),
+        steps: ['Each element is either in a subset or not: 2 choices.', n + ' elements: 2 × 2 × … (' + n + ' times) = 2' + '^' + n + '.', '= ' + Math.pow(2, n)],
+        trap: { i: 1, text: n + ' elements: 2 × ' + n + ' = ' + 2 * n + '.' } }; },
+    function () { var N = pick([20, 25, 30, 40, 50]), ps = []; for (var i = 2; i < N; i++) if (isPrime(i)) ps.push(i);
+      return { kind: 'num', q: 'A = {x : x is a prime number less than ' + N + '}. What is n(A)?', a: String(ps.length),
+        steps: ['List the primes below ' + N + ': ' + ps.join(', ') + '.', '1 is NOT prime; 2 is.', 'n(A) = ' + ps.length],
+        trap: { i: 1, text: '1 is a prime, so count it too: ' + (ps.length + 1) + '.' } }; }
+  ]), mix([
+    function () { var T = ri(30, 60), both = ri(3, 12), a = both + ri(5, 15), b = both + ri(5, 15), neither = T - (a + b - both); if (neither < 1) return byId('m-sets').hard.gen();
+      return { kind: 'num', q: 'In a class of ' + T + ', ' + a + ' like cricket, ' + b + ' like football and ' + neither + ' like neither. How many like BOTH?', a: String(both),
+        steps: ['Children who like at least one: ' + T + ' − ' + neither + ' = ' + (T - neither) + '.', 'n(C) + n(F) = ' + (a + b) + ', which counts “both” twice.', 'Both = ' + (a + b) + ' − ' + (T - neither) + ' = ' + both],
+        trap: { i: 0, text: 'Children who like at least one: ' + T + ' (everyone).' } }; },
+    function () { var both = ri(4, 15), a = both + ri(5, 25), b = both + ri(5, 25), w = pick(['only A', 'only B', 'exactly one']);
+      var ans = w === 'only A' ? a - both : w === 'only B' ? b - both : a + b - 2 * both;
+      return { kind: 'num', q: 'n(A) = ' + a + ', n(B) = ' + b + ', n(A ∩ B) = ' + both + '. How many elements are in ' + w + (w === 'exactly one' ? ' of the two sets' : '') + '?', a: String(ans),
+        steps: ['Draw the Venn diagram: put ' + both + ' in the overlap first.', 'Only A: ' + a + ' − ' + both + ' = ' + (a - both) + '. Only B: ' + b + ' − ' + both + ' = ' + (b - both) + '.', w + ': ' + ans],
+        trap: { i: 1, text: 'Only A: ' + a + ' (everything in A).' } }; },
+    function () { var n = ri(3, 7), k = 2, ways = n * (n - 1) / 2;
+      return Math.random() < 0.5 ? { kind: 'num', q: 'A set has ' + n + ' elements. How many PROPER subsets does it have? (A proper subset is any subset except the set itself.)', a: String(Math.pow(2, n) - 1),
+          steps: ['All subsets: 2^' + n + ' = ' + Math.pow(2, n) + '.', 'Leave out the set itself.', Math.pow(2, n) + ' − 1 = ' + (Math.pow(2, n) - 1)],
+          trap: { i: 1, text: 'Leave out the set itself AND the empty set: ' + (Math.pow(2, n) - 2) + '.' } }
+        : { kind: 'num', q: 'A set has ' + n + ' elements. How many of its subsets have exactly 2 elements?', a: String(ways),
+          steps: ['Pick the first element: ' + n + ' ways. Pick the second: ' + (n - 1) + ' ways.', n + ' × ' + (n - 1) + ' = ' + n * (n - 1) + ', but {a, b} and {b, a} are the same subset.', n * (n - 1) + ' ÷ 2 = ' + ways],
+          trap: { i: 1, text: n + ' × ' + (n - 1) + ' = ' + n * (n - 1) + ', and every order is a different subset.' } }; },
+    function () { var N = pick([30, 40, 50, 60, 100]), k = pick([3, 4, 6, 7, 8]), m = Math.floor(N / k);
+      return { kind: 'num', q: 'U = {1, 2, 3, …, ' + N + '} and A = the multiples of ' + k + ' in U. How many elements are in A′ (the complement of A)?', a: String(N - m),
+        steps: ['Multiples of ' + k + ' up to ' + N + ': ' + N + ' ÷ ' + k + ' = ' + dp(N / k, 2) + ', so ' + m + ' of them.', 'A′ is everything in U that is NOT in A.', N + ' − ' + m + ' = ' + (N - m)],
+        trap: { i: 1, text: 'A′ is the same as A: ' + m + '.' } }; },
+    function () { var N = pick([30, 50, 60, 100]), a = pick([2, 3]), b = pick([5, 7]), na = Math.floor(N / a), nb = Math.floor(N / b), nab = Math.floor(N / (a * b));
+      return { kind: 'num', q: 'How many whole numbers from 1 to ' + N + ' are multiples of ' + a + ' OR ' + b + ' (or both)?', a: String(na + nb - nab),
+        steps: ['Multiples of ' + a + ': ' + na + '. Multiples of ' + b + ': ' + nb + '.', 'Multiples of both (' + a * b + '): ' + nab + ' were counted twice.', na + ' + ' + nb + ' − ' + nab + ' = ' + (na + nb - nab)],
+        trap: { i: 1, text: 'Nothing is counted twice, so add: ' + (na + nb) + '.' } }; },
+    function () { var A = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, ri(3, 5)).sort(function (x, y) { return x - y; }), extra = ri(1, 9), B = A.concat([extra]).filter(function (x, i, s) { return s.indexOf(x) === i; }).sort(function (x, y) { return x - y; }), C = A.slice(1).concat([10]), ans = 'B';
+      if (B.length === A.length) return byId('m-sets').hard.gen();
+      return { kind: 'choice', q: 'A = ' + setStr(A) + '. Which set has A as a subset (every element of A is inside it)?', opts: opts('B = ' + setStr(B), ['C = ' + setStr(C), 'D = ' + setStr(A.slice(0, -1)), 'E = ' + setStr(A.map(function (x) { return x + 1; }))]), a: 'B = ' + setStr(B),
+        steps: ['Check each set: does it contain EVERY element of A?', 'C is missing ' + A[0] + '; D is missing ' + A[A.length - 1] + '.', 'B has all of A’s elements, so A ⊆ B.'],
+        trap: { i: 0, text: 'Check each set: does it have the same NUMBER of elements as A?' } }; }
+  ]));
+
 })();
