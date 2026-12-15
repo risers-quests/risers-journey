@@ -587,4 +587,291 @@
         steps: ['Total before: ' + n + ' × ' + m1 + ' = ' + n * m1 + '.', 'Total after: ' + (n - 1) + ' × ' + m2 + ' = ' + (n - 1) * m2 + '.', 'Taken away: ' + n * m1 + ' − ' + (n - 1) * m2 + ' = ' + out],
         trap: { i: 1, text: 'Total after: ' + n + ' × ' + m2 + ' = ' + n * m2 + '.' } }; }
   ]));
+  /* ================= Batch 3 helpers ================= */
+  function dp(x, d) { return String(+x.toFixed(d === undefined ? 4 : d)); }
+  function hm(H, M) { H = ((H % 24) + 24) % 24; return (H < 10 ? '0' : '') + H + ':' + (M < 10 ? '0' : '') + M; }
+  function ampm(t) { var H = Math.floor(t / 60) % 24, M = t % 60, h12 = H % 12 || 12; return h12 + ':' + (M < 10 ? '0' : '') + M + (H < 12 ? ' a.m.' : ' p.m.'); }
+  var NGON = { 3: 'triangle', 4: 'square', 5: 'pentagon', 6: 'hexagon', 7: 'heptagon', 8: 'octagon', 9: 'nonagon', 10: 'decagon', 12: 'dodecagon' };
+  var NGONADJ = { 3: 'triangular', 4: 'square', 5: 'pentagonal', 6: 'hexagonal', 7: 'heptagonal', 8: 'octagonal' };
+
+  /* ================= Points, Lines, Shapes & Circles ================= */
+  function solid(n, pyr) { return pyr ? { f: n + 1, e: 2 * n, v: n + 1, name: NGONADJ[n] + ' pyramid' } : { f: n + 2, e: 3 * n, v: 2 * n, name: NGONADJ[n] + ' prism' }; }
+  set('m-shapes', mix([
+    function () { var n = ri(3, 8), pyr = Math.random() < 0.5, s = solid(n, pyr), w = pick(['faces', 'edges', 'vertices']), k = { faces: 'f', edges: 'e', vertices: 'v' }[w];
+      return { kind: 'num', q: 'How many ' + w + ' does a ' + s.name + ' have?', a: String(s[k]),
+        steps: ['The base is a ' + NGON[n] + ' with ' + n + ' sides.', pyr ? 'A pyramid has 1 base, ' + n + ' triangle faces meeting at the top, ' + n + ' base edges + ' + n + ' slanting edges, and ' + n + ' base corners + 1 top.' : 'A prism has 2 bases + ' + n + ' side faces, ' + n + ' edges on each base + ' + n + ' joining edges, and ' + n + ' corners on each base.', 'So ' + s[k] + ' ' + w + '.'],
+        trap: { i: 1, text: pyr ? 'A pyramid has 2 bases like a prism.' : 'A prism has 1 base and ' + n + ' side faces.' } }; },
+    function () { var a = ri(2, 5), b = ri(2, 5), c = ri(1, 4);
+      return { kind: 'num', q: 'Sam counts all the edges on ' + a + ' cubes, ' + b + ' square pyramids and ' + c + ' triangular prisms. How many edges in total?', a: String(12 * a + 8 * b + 9 * c),
+        steps: ['A cube has 12 edges, a square pyramid 8, a triangular prism 9.', a + ' × 12 + ' + b + ' × 8 + ' + c + ' × 9', '= ' + 12 * a + ' + ' + 8 * b + ' + ' + 9 * c + ' = ' + (12 * a + 8 * b + 9 * c)],
+        trap: { i: 0, text: 'A cube has 8 edges, a square pyramid 5, a triangular prism 6.' } }; },
+    function () { var r = ri(2, 12), n = ri(3, 6);
+      return { kind: 'num', q: n + ' coins, each with a radius of ' + r + ' cm, are placed in a straight row, each touching the next. How long is the row (in cm)?', a: String(2 * r * n),
+        steps: ['Each coin is one diameter wide: 2 × ' + r + ' = ' + 2 * r + ' cm.', n + ' coins: ' + n + ' × ' + 2 * r + ' = ' + 2 * r * n + ' cm'],
+        trap: { i: 0, text: 'Each coin is one radius wide: ' + r + ' cm.' } }; },
+    function () { var n = pick([5, 6, 8, 10]), s = ri(3, 15);
+      return { kind: 'num', q: 'A regular ' + NGON[n] + ' has a perimeter of ' + n * s + ' cm. How long is one side (in cm)?', a: String(s),
+        steps: ['A regular ' + NGON[n] + ' has ' + n + ' equal sides.', n * s + ' ÷ ' + n + ' = ' + s + ' cm'],
+        trap: { i: 0, text: 'A ' + NGON[n] + ' has ' + (n - 1) + ' sides.' } }; }
+  ]), mix([
+    function () { var n = ri(4, 9);
+      return { kind: 'num', q: n + ' dots are drawn on a page, with no three of them in a straight line. How many different line segments can you draw that join two dots?', a: String(n * (n - 1) / 2),
+        steps: ['Each dot joins to the ' + (n - 1) + ' others: ' + n + ' × ' + (n - 1) + ' = ' + n * (n - 1) + '.', 'But that counts every segment twice (A to B and B to A).', n * (n - 1) + ' ÷ 2 = ' + n * (n - 1) / 2],
+        trap: { i: 1, text: 'Every segment has been counted once, so the answer is ' + n * (n - 1) + '.' } }; },
+    function () { var n = pick([5, 6, 7, 8, 9, 10, 12]);
+      return { kind: 'num', q: 'A diagonal joins two corners of a polygon that are not next to each other. How many diagonals does ' + (n === 8 ? 'an ' : 'a ') + NGON[n] + ' (' + n + ' sides) have?', a: String(n * (n - 3) / 2),
+        steps: ['From each corner you can’t go to itself or its 2 neighbours, so ' + (n - 3) + ' diagonals start there.', n + ' corners × ' + (n - 3) + ' = ' + n * (n - 3) + ', but each diagonal is counted from both ends.', n * (n - 3) + ' ÷ 2 = ' + n * (n - 3) / 2],
+        trap: { i: 0, text: 'From each corner you can go to every other corner: ' + (n - 1) + ' diagonals.' } }; },
+    function () { var n = ri(4, 8), pyr = Math.random() < 0.5, s = solid(n, pyr), want = pick(['faces', 'vertices']);
+      return { kind: 'num', q: 'A ' + (pyr ? 'pyramid' : 'prism') + ' has ' + s.e + ' edges. How many ' + want + ' does it have?', a: String(want === 'faces' ? s.f : s.v),
+        steps: [pyr ? 'A pyramid with an n-sided base has 2n edges, so n = ' + s.e + ' ÷ 2 = ' + n + '.' : 'A prism with an n-sided base has 3n edges, so n = ' + s.e + ' ÷ 3 = ' + n + '.', 'It is a ' + s.name + '.', want === 'faces' ? 'Faces: ' + (pyr ? n + ' + 1' : n + ' + 2') + ' = ' + s.f : 'Vertices: ' + (pyr ? n + ' + 1' : '2 × ' + n) + ' = ' + s.v],
+        trap: { i: 0, text: pyr ? 'n = ' + s.e + ' ÷ 3' : 'n = ' + s.e + ' ÷ 2' } }; },
+    function () { var n = ri(3, 8), pyr = Math.random() < 0.5, s = solid(n, pyr);
+      return { kind: 'num', q: 'A solid has ' + s.f + ' flat faces and ' + s.v + ' vertices. How many edges does it have? (Hint: faces + vertices − edges = 2.)', a: String(s.e),
+        steps: ['Faces + vertices − edges = 2.', s.f + ' + ' + s.v + ' − edges = 2, so edges = ' + (s.f + s.v) + ' − 2.', 'Edges = ' + s.e],
+        trap: { i: 1, text: 'Edges = ' + s.f + ' + ' + s.v + ' + 2 = ' + (s.f + s.v + 2) } }; },
+    function () { var r = ri(2, 9), n = ri(2, 5);
+      return { kind: 'num', q: n + ' circles of radius ' + r + ' cm sit in a row inside a rectangle. They touch each other and the sides of the rectangle. What is the perimeter of the rectangle (in cm)?', a: String(2 * (2 * r * n + 2 * r)),
+        steps: ['Length = ' + n + ' diameters = ' + n + ' × ' + 2 * r + ' = ' + 2 * r * n + ' cm.', 'Width = 1 diameter = ' + 2 * r + ' cm.', 'Perimeter = 2 × (' + 2 * r * n + ' + ' + 2 * r + ') = ' + 2 * (2 * r * n + 2 * r) + ' cm'],
+        trap: { i: 0, text: 'Length = ' + n + ' radii = ' + r * n + ' cm.' } }; }
+  ]));
+
+  /* ================= Measurement & Time ================= */
+  set('m-measure-time', mix([
+    function () { var a = ri(1, 6), ag = ri(1, 19) * 50, b = ri(1, 4), bg = ri(1, 19) * 50, u = pick([['kg', 'g'], ['L', 'mL']]), tot = (a + b) * 1000 + ag + bg;
+      return { kind: 'num', q: 'Add ' + a + ' ' + u[0] + ' ' + ag + ' ' + u[1] + ' and ' + b + ' ' + u[0] + ' ' + bg + ' ' + u[1] + '. Give your answer in ' + u[1] + '.', a: String(tot),
+        steps: ['Change each to ' + u[1] + ': ' + (a * 1000 + ag) + ' and ' + (b * 1000 + bg) + '.', 'Add: ' + comma(a * 1000 + ag) + ' + ' + comma(b * 1000 + bg) + '.', '= ' + comma(tot) + ' ' + u[1]],
+        trap: { i: 0, text: 'Change each to ' + u[1] + ': ' + (a * 100 + ag) + ' and ' + (b * 100 + bg) + '.' } }; },
+    function () { var sh = ri(8, 15), sm = ri(1, 11) * 5, dur = ri(65 - sm, 170), st = sh * 60 + sm, en = st + dur;
+      return { kind: 'num', q: 'A class starts at ' + hm(sh, sm) + ' and finishes at ' + hm(Math.floor(en / 60), en % 60) + '. How many minutes long is it?', a: String(dur),
+        steps: ['Count on to the next hour: ' + hm(sh, sm) + ' → ' + hm(sh + 1, 0) + ' is ' + (60 - sm) + ' min.', 'From ' + hm(sh + 1, 0) + ' to ' + hm(Math.floor(en / 60), en % 60) + ' is ' + (en - (sh + 1) * 60) + ' min.', (60 - sm) + ' + ' + (en - (sh + 1) * 60) + ' = ' + dur + ' min'],
+        trap: { i: 0, text: 'Subtract like normal numbers: ' + (Math.floor(en / 60) * 100 + en % 60) + ' − ' + (sh * 100 + sm) + ' = ' + (Math.floor(en / 60) * 100 + en % 60 - sh * 100 - sm) + '.' } }; },
+    function () { var st = ri(7, 10) * 60 + ri(0, 11) * 5, dur = ri(70, 260), en = st + dur, w = ampm(en), wr = [ampm(en + 40), ampm(en - 40), ampm(en + 60)];
+      return { kind: 'choice', q: 'A bus leaves at ' + ampm(st) + ' and the trip takes ' + Math.floor(dur / 60) + ' h ' + dur % 60 + ' min. When does it arrive?', opts: opts(w, wr.filter(function (x) { return x !== w; })), a: w,
+        steps: ['Add the hours first: ' + ampm(st) + ' + ' + Math.floor(dur / 60) + ' h = ' + ampm(st + Math.floor(dur / 60) * 60) + '.', 'Then add ' + dur % 60 + ' min, crossing the hour if you need to.', 'It arrives at ' + w + '.'],
+        trap: { i: 1, text: 'Add the minutes as if an hour had 100 minutes.' } }; },
+    function () { var u = pick([['km', 'm', 1000], ['kg', 'g', 1000], ['L', 'mL', 1000]]), x = ri(101, 4999) / 1000, y = ri(150, 950); if (Math.round(x * 1000) === y) return byId('m-measure-time').gen();
+      return { kind: 'num', q: 'Which is more, and by how many ' + u[1] + '? ' + dp(x, 3) + ' ' + u[0] + ' or ' + comma(y) + ' ' + u[1] + '. Give the difference in ' + u[1] + '.', a: String(Math.abs(Math.round(x * 1000) - y)),
+        steps: ['Change ' + dp(x, 3) + ' ' + u[0] + ' to ' + u[1] + ': × 1,000 = ' + comma(Math.round(x * 1000)) + ' ' + u[1] + '.', 'Compare ' + comma(Math.round(x * 1000)) + ' and ' + comma(y) + '.', 'Difference = ' + Math.abs(Math.round(x * 1000) - y) + ' ' + u[1]],
+        trap: { i: 0, text: 'Change ' + dp(x, 3) + ' ' + u[0] + ' to ' + u[1] + ': × 100 = ' + Math.round(x * 100) + ' ' + u[1] + '.' } }; }
+  ]), mix([
+    function () { var st = ri(19, 23) * 60 + ri(0, 11) * 5, dur = ri(1500 - st, 1920 - st), en = (st + dur) % 1440;
+      return { kind: 'num', q: 'A night train leaves at ' + hm(Math.floor(st / 60), st % 60) + ' and arrives at ' + hm(Math.floor(en / 60), en % 60) + ' the next morning. How many minutes is the journey?', a: String(dur),
+        steps: ['From ' + hm(Math.floor(st / 60), st % 60) + ' to midnight (24:00) is ' + (1440 - st) + ' min.', 'From midnight to ' + hm(Math.floor(en / 60), en % 60) + ' is ' + en + ' min.', (1440 - st) + ' + ' + en + ' = ' + dur + ' min'],
+        trap: { i: 0, text: 'From ' + hm(Math.floor(st / 60), st % 60) + ' to midnight is ' + (2400 - (Math.floor(st / 60) * 100 + st % 60)) + ' min.' } }; },
+    function () { var r = pick([200, 250, 400, 500]), s = pick([10, 12, 15, 20, 30]), k = 60 / gcd(s, 60) * ri(1, 4), L = k * r / 1000;
+      if (L !== Math.round(L * 10) / 10) return byId('m-measure-time').hard.gen();
+      return { kind: 'num', q: 'A tap drips ' + r + ' mL of water every ' + s + ' seconds. How many minutes will it take to fill a ' + dp(L, 1) + ' L bucket?', a: String(k * s / 60),
+        steps: [dp(L, 1) + ' L = ' + comma(L * 1000) + ' mL.', comma(L * 1000) + ' ÷ ' + r + ' = ' + k + ' lots of ' + s + ' seconds = ' + k * s + ' seconds.', k * s + ' ÷ 60 = ' + k * s / 60 + ' minutes'],
+        trap: { i: 0, text: dp(L, 1) + ' L = ' + comma(L * 100) + ' mL.' } }; },
+    function () { var g = ri(2, 6), hrs = ri(5, 12), st = ri(6, 9) * 60, shown = st + hrs * 60 + g * hrs, w = ampm(shown), right = ampm(st + hrs * 60);
+      return { kind: 'choice', q: 'A clock gains ' + g + ' minutes every hour. Riya sets it to the right time at ' + ampm(st) + ' and looks at it again when the real time is ' + right + '. What time does the clock show then?', opts: opts(w, [right, ampm(shown - g * hrs + g), ampm(st + hrs * 60 - g * hrs)]), a: w,
+        steps: ['From ' + ampm(st) + ' to ' + right + ' is ' + hrs + ' hours.', 'It gains ' + g + ' × ' + hrs + ' = ' + g * hrs + ' minutes.', right + ' + ' + g * hrs + ' min = ' + w],
+        trap: { i: 2, text: right + ' − ' + g * hrs + ' min, because it gains time' } }; },
+    function () { var cap = ri(3, 9) * 1000 + pick([0, 500]), pk = pick([300, 350, 400, 450, 600, 650, 700, 750, 800]), n = Math.floor(cap / pk), left = cap - n * pk;
+      if (!left) return byId('m-measure-time').hard.gen();
+      return { kind: 'num', q: 'A box can hold ' + dp(cap / 1000, 1) + ' kg. Rice packets weigh ' + pk + ' g each. After packing as many whole packets as fit, how many grams of space are left?', a: String(left),
+        steps: [dp(cap / 1000, 1) + ' kg = ' + comma(cap) + ' g.', comma(cap) + ' ÷ ' + pk + ' = ' + n + ' packets (' + comma(n * pk) + ' g).', comma(cap) + ' − ' + comma(n * pk) + ' = ' + left + ' g left'],
+        trap: { i: 2, text: 'The answer is the number of packets: ' + n } }; },
+    function () { var MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      var m = ri(0, 10), d1 = ri(DAYS[m] - 14, DAYS[m]), d2 = ri(1, 20), total = DAYS[m] - d1 + 1 + d2;
+      return { kind: 'num', q: 'A holiday camp runs from ' + d1 + ' ' + MON[m] + ' to ' + d2 + ' ' + MON[m + 1] + ', counting both the first and last day. How many days is that? (' + MON[m] + ' has ' + DAYS[m] + ' days.)', a: String(total),
+        steps: ['Days in ' + MON[m] + ' from the ' + E_ord(d1) + ': ' + DAYS[m] + ' − ' + d1 + ' + 1 = ' + (DAYS[m] - d1 + 1) + '.', 'Days in ' + MON[m + 1] + ': ' + d2 + '.', (DAYS[m] - d1 + 1) + ' + ' + d2 + ' = ' + total],
+        trap: { i: 0, text: 'Days in ' + MON[m] + ': ' + DAYS[m] + ' − ' + d1 + ' = ' + (DAYS[m] - d1) + '.' } }; }
+  ]));
+
+  /* ================= Perimeter & Area ================= */
+  set('m-perimeter-area', mix([
+    function () { var s = ri(4, 20);
+      return { kind: 'num', q: 'A square has a perimeter of ' + 4 * s + ' cm. What is its area (in cm²)?', a: String(s * s),
+        steps: ['All 4 sides are equal: side = ' + 4 * s + ' ÷ 4 = ' + s + ' cm.', 'Area = ' + s + ' × ' + s, '= ' + s * s + ' cm²'],
+        trap: { i: 0, text: 'Side = ' + 4 * s + ' ÷ 2 = ' + 2 * s + ' cm.' } }; },
+    function () { var l = ri(8, 30), w = ri(3, l - 1);
+      return { kind: 'num', q: 'A rectangle has a perimeter of ' + 2 * (l + w) + ' m. Its length is ' + l + ' m. What is its width (in m)?', a: String(w),
+        steps: ['Length + width = half the perimeter = ' + (l + w) + ' m.', 'Width = ' + (l + w) + ' − ' + l + ' = ' + w + ' m'],
+        trap: { i: 0, text: 'Width = ' + 2 * (l + w) + ' − ' + l + ' = ' + (2 * (l + w) - l) + ' m.' } }; },
+    function () { var L = ri(8, 16), W = ri(6, 12), a = ri(2, L - 3), b = ri(2, W - 3);
+      return { kind: 'num', q: 'A ' + L + ' m × ' + W + ' m rectangle of land has a ' + a + ' m × ' + b + ' m rectangular piece cut out of one corner, leaving an L-shape. What is the area of the L-shape (in m²)?', a: String(L * W - a * b),
+        steps: ['Whole rectangle: ' + L + ' × ' + W + ' = ' + L * W + ' m².', 'Cut-out: ' + a + ' × ' + b + ' = ' + a * b + ' m².', L * W + ' − ' + a * b + ' = ' + (L * W - a * b) + ' m²'],
+        trap: { i: 2, text: L * W + ' + ' + a * b + ' = ' + (L * W + a * b) + ' m²' } }; },
+    function () { var t = pick([20, 25, 50]), a = ri(2, 6) * 100, b = ri(2, 5) * 100; if (a % t || b % t) return byId('m-perimeter-area').gen();
+      return { kind: 'num', q: 'A floor is ' + a / 100 + ' m by ' + b / 100 + ' m. It is covered with square tiles of side ' + t + ' cm. How many tiles are needed?', a: String(a / t * b / t),
+        steps: ['Change to cm: ' + a + ' cm by ' + b + ' cm.', 'Tiles along: ' + a + ' ÷ ' + t + ' = ' + a / t + '; tiles across: ' + b + ' ÷ ' + t + ' = ' + b / t + '.', a / t + ' × ' + b / t + ' = ' + a / t * b / t + ' tiles'],
+        trap: { i: 0, text: 'Keep metres and centimetres as they are: ' + a / 100 + ' ÷ ' + t + '.' } }; }
+  ]), mix([
+    function () { var L = ri(6, 20), W = ri(4, 12), p = ri(1, 3), big = (L + 2 * p) * (W + 2 * p);
+      return { kind: 'num', q: 'A garden is ' + L + ' m by ' + W + ' m. A path ' + p + ' m wide goes all the way round the outside. What is the area of the path (in m²)?', a: String(big - L * W),
+        steps: ['The big rectangle (garden + path) is ' + (L + 2 * p) + ' m by ' + (W + 2 * p) + ' m, because the path adds ' + p + ' m on BOTH sides.', 'Big area: ' + big + ' m². Garden: ' + L * W + ' m².', 'Path = ' + big + ' − ' + L * W + ' = ' + (big - L * W) + ' m²'],
+        trap: { i: 0, text: 'The big rectangle is ' + (L + p) + ' m by ' + (W + p) + ' m.' } }; },
+    function () { var L = ri(9, 20), W = ri(7, 14), a = ri(2, L - 4), b = ri(2, W - 4);
+      return { kind: 'num', q: 'An L-shape is made by cutting a ' + a + ' cm × ' + b + ' cm rectangle out of one corner of a ' + L + ' cm × ' + W + ' cm rectangle. What is the perimeter of the L-shape (in cm)?', a: String(2 * (L + W)),
+        steps: ['The two new inside edges (' + a + ' cm and ' + b + ' cm) replace the two missing outside pieces of the same length.', 'So the perimeter is the same as the whole rectangle.', '2 × (' + L + ' + ' + W + ') = ' + 2 * (L + W) + ' cm'],
+        trap: { i: 1, text: 'So take away the cut sides: ' + 2 * (L + W) + ' − ' + a + ' − ' + b + ' = ' + (2 * (L + W) - a - b) + ' cm.' } }; },
+    function () { var s = ri(7, 25), P = 2 * s, x = Math.floor(s / 2), y = s - x;
+      return { kind: 'num', q: 'A rectangle has a perimeter of ' + P + ' cm, and its sides are whole numbers of cm. What is the biggest area it can have (in cm²)?', a: String(x * y),
+        steps: ['Length + width = ' + s + ' cm.', 'The area is biggest when the sides are as close as possible: ' + x + ' and ' + y + '.', x + ' × ' + y + ' = ' + x * y + ' cm²'],
+        trap: { i: 1, text: 'The area is biggest when it is long and thin: 1 and ' + (s - 1) + '.' } }; },
+    function () { var n = ri(3, 9), s = ri(2, 9);
+      return { kind: 'num', q: n + ' squares, each with sides of ' + s + ' cm, are placed side by side in a row to make one long rectangle. What is the perimeter of the rectangle (in cm)?', a: String(2 * (n * s + s)),
+        steps: ['The rectangle is ' + n + ' × ' + s + ' = ' + n * s + ' cm long and ' + s + ' cm wide.', 'The sides where squares touch are inside, so they don’t count.', '2 × (' + n * s + ' + ' + s + ') = ' + 2 * (n * s + s) + ' cm'],
+        trap: { i: 1, text: 'Add up all the squares’ perimeters: ' + n + ' × ' + 4 * s + ' = ' + 4 * n * s + ' cm.' } }; },
+    function () { var k = ri(2, 5), w = ri(2, 9), P = 2 * (k * w + w);
+      return { kind: 'num', q: 'A rectangle’s length is ' + k + ' times its width. Its perimeter is ' + P + ' cm. What is its area (in cm²)?', a: String(k * w * w),
+        steps: ['Perimeter = 2 × (' + k + ' widths + 1 width) = ' + 2 * (k + 1) + ' widths.', 'Width = ' + P + ' ÷ ' + 2 * (k + 1) + ' = ' + w + ' cm, length = ' + k * w + ' cm.', 'Area = ' + k * w + ' × ' + w + ' = ' + k * w * w + ' cm²'],
+        trap: { i: 0, text: 'Perimeter = ' + k + ' widths + 1 width = ' + (k + 1) + ' widths.' } }; }
+  ]));
+
+  /* ================= Area of Shapes & Volume ================= */
+  set('m-area-volume', mix([
+    function () { var b = ri(4, 20), h = ri(3, 15);
+      return { kind: 'num', q: 'A triangle has an area of ' + b * h / 2 + ' cm² and a base of ' + b + ' cm. What is its height (in cm)?', a: String(h),
+        steps: ['Area = ½ × base × height, so base × height = 2 × ' + b * h / 2 + ' = ' + b * h + '.', 'Height = ' + b * h + ' ÷ ' + b + ' = ' + h + ' cm'],
+        trap: { i: 0, text: 'Height = ' + b * h / 2 + ' ÷ ' + b + ' (forget the ½).' } }; },
+    function () { var l = ri(3, 15), w = ri(2, 10), h = ri(2, 12), v = l * w * h;
+      return { kind: 'num', q: 'A box has a volume of ' + v + ' cm³. It is ' + l + ' cm long and ' + w + ' cm wide. How tall is it (in cm)?', a: String(h),
+        steps: ['Volume = length × width × height.', 'Length × width = ' + l + ' × ' + w + ' = ' + l * w + '.', 'Height = ' + v + ' ÷ ' + l * w + ' = ' + h + ' cm'],
+        trap: { i: 1, text: 'Length + width = ' + (l + w) + ', so height = ' + v + ' ÷ ' + (l + w) + '.' } }; },
+    function () { var w = ri(4, 12) * 2, h1 = ri(3, 10), h2 = ri(2, 8);
+      return { kind: 'num', q: 'A house shape is a rectangle ' + w + ' cm wide and ' + h1 + ' cm tall with a triangle roof on top. The roof has the same base and is ' + h2 + ' cm tall. What is the total area (in cm²)?', a: String(w * h1 + w * h2 / 2),
+        steps: ['Rectangle: ' + w + ' × ' + h1 + ' = ' + w * h1 + ' cm².', 'Triangle: ½ × ' + w + ' × ' + h2 + ' = ' + w * h2 / 2 + ' cm².', 'Total: ' + (w * h1 + w * h2 / 2) + ' cm²'],
+        trap: { i: 1, text: 'Triangle: ' + w + ' × ' + h2 + ' = ' + w * h2 + ' cm².' } }; },
+    function () { var l = ri(2, 6) * 10, w = ri(1, 5) * 10, h = ri(1, 4) * 10, v = l * w * h;
+      return { kind: 'num', q: 'A fish tank is ' + l + ' cm long, ' + w + ' cm wide and ' + h + ' cm tall. How many litres of water does it hold when full? (1 litre = 1,000 cm³)', a: dp(v / 1000),
+        steps: ['Volume = ' + l + ' × ' + w + ' × ' + h + ' = ' + comma(v) + ' cm³.', '1 L = 1,000 cm³.', comma(v) + ' ÷ 1,000 = ' + dp(v / 1000) + ' L'],
+        trap: { i: 1, text: '1 L = 100 cm³.' } }; }
+  ]), mix([
+    function () { var s = pick([2, 3, 4, 5]), a = ri(2, 6), b = ri(2, 5), c = ri(1, 4);
+      return { kind: 'num', q: 'A box is ' + a * s + ' cm by ' + b * s + ' cm by ' + c * s + ' cm. How many cubes with ' + s + ' cm sides can be packed inside it?', a: String(a * b * c),
+        steps: ['Along each edge: ' + a * s + ' ÷ ' + s + ' = ' + a + ', ' + b * s + ' ÷ ' + s + ' = ' + b + ', ' + c * s + ' ÷ ' + s + ' = ' + c + '.', a + ' × ' + b + ' × ' + c + ' = ' + a * b * c + ' cubes'],
+        trap: { i: 0, text: 'Divide the box’s volume ' + a * b * c * s * s * s + ' by ' + s + ' (the side, not the cube’s volume).' } }; },
+    function () { var l = ri(2, 6) * 10, w = ri(2, 5) * 10, rise = ri(1, 6), v = l * w * rise;
+      return { kind: 'num', q: 'A tank has a base ' + l + ' cm long and ' + w + ' cm wide. When a stone is dropped in, the water rises by ' + rise + ' cm. What is the volume of the stone (in cm³)?', a: String(v),
+        steps: ['The stone pushes up a layer of water the same size as itself.', 'That layer is ' + l + ' × ' + w + ' × ' + rise + '.', '= ' + comma(v) + ' cm³'],
+        trap: { i: 1, text: 'That layer is ' + l + ' × ' + w + ' = ' + l * w + ', ignore the rise.' } }; },
+    function () { var r = pick([7, 14]), R = r + pick([7, 14]);
+      return { kind: 'num', q: 'A round table top has a radius of ' + R + ' cm. A circle of radius ' + r + ' cm is cut from its middle. Using π = 22/7, what area is left (in cm²)?', a: String(22 * (R * R - r * r) / 7),
+        steps: ['Big circle: {22/7} × ' + R + ' × ' + R + ' = ' + 22 * R * R / 7 + ' cm².', 'Hole: {22/7} × ' + r + ' × ' + r + ' = ' + 22 * r * r / 7 + ' cm².', 'Left: ' + 22 * R * R / 7 + ' − ' + 22 * r * r / 7 + ' = ' + 22 * (R * R - r * r) / 7 + ' cm²'],
+        trap: { i: 2, text: 'Left: {22/7} × (' + R + ' − ' + r + ') × (' + R + ' − ' + r + ') = ' + 22 * (R - r) * (R - r) / 7 + ' cm²' } }; },
+    function () { var r = pick([14, 28]);
+      return { kind: 'num', q: 'A square card has sides of ' + r + ' cm. A quarter circle with radius ' + r + ' cm, centred on one corner, is cut away. Using π = 22/7, what area of card is left (in cm²)?', a: String(3 * r * r / 14),
+        steps: ['Square: ' + r + ' × ' + r + ' = ' + r * r + ' cm².', 'Quarter circle: ¼ × {22/7} × ' + r + ' × ' + r + ' = ' + 22 * r * r / 28 + ' cm².', r * r + ' − ' + 22 * r * r / 28 + ' = ' + 3 * r * r / 14 + ' cm²'],
+        trap: { i: 1, text: 'Quarter circle: {22/7} × ' + r + ' × ' + r + ' = ' + 22 * r * r / 7 + ' cm².' } }; },
+    function () { var l = ri(4, 12), w = ri(3, 9), h = ri(2, 8), lid = Math.random() < 0.5, A = lid ? 2 * (l * w + l * h + w * h) : l * w + 2 * l * h + 2 * w * h;
+      return { kind: 'num', q: 'A box ' + (lid ? 'with a lid' : 'with NO lid') + ' is ' + l + ' cm long, ' + w + ' cm wide and ' + h + ' cm tall. How much card (in cm²) is needed to make it?', a: String(A),
+        steps: [lid ? 'Top and bottom: 2 × ' + l + ' × ' + w + ' = ' + 2 * l * w + '.' : 'Bottom only: ' + l + ' × ' + w + ' = ' + l * w + '.', 'Front and back: 2 × ' + l + ' × ' + h + ' = ' + 2 * l * h + '. Two ends: 2 × ' + w + ' × ' + h + ' = ' + 2 * w * h + '.', 'Total = ' + A + ' cm²'],
+        trap: { i: 0, text: 'Multiply length × width × height: ' + l * w * h + '.' } }; },
+    function () { var s = ri(2, 6), k = pick([2, 3]);
+      return { kind: 'num', q: 'A cube has a volume of ' + s * s * s + ' cm³. A second cube has sides ' + k + ' times as long. What is the volume of the second cube (in cm³)?', a: String(Math.pow(k * s, 3)),
+        steps: ['First cube’s side: ' + s + ' cm (because ' + s + ' × ' + s + ' × ' + s + ' = ' + s * s * s + ').', 'Second cube’s side: ' + k * s + ' cm.', k * s + ' × ' + k * s + ' × ' + k * s + ' = ' + Math.pow(k * s, 3) + ' cm³'],
+        trap: { i: 2, text: k + ' × ' + s * s * s + ' = ' + k * s * s * s + ' cm³' } }; },
+    function () { var a = ri(3, 12), b = a + ri(2, 10), h = ri(2, 8) * 2, A = (a + b) * h / 2;
+      return { kind: 'num', q: 'A trapezium has an area of ' + A + ' cm² and a height of ' + h + ' cm. One parallel side is ' + a + ' cm. How long is the other parallel side (in cm)?', a: String(b),
+        steps: ['Area = ½ × (a + b) × h, so a + b = 2 × ' + A + ' ÷ ' + h + ' = ' + (a + b) + '.', 'Other side = ' + (a + b) + ' − ' + a + ' = ' + b + ' cm'],
+        trap: { i: 0, text: 'a + b = ' + A + ' ÷ ' + h + ' (forget the ½).' } }; }
+  ]));
+
+  /* ================= Decimals ================= */
+  set('m-decimals', mix([
+    function () { var a = ri(120, 990) / 100, b = ri(11, 99) / 10, c = ri(101, 999) / 1000, ans = a + b - c;
+      return { kind: 'num', q: 'Work out ' + dp(a) + ' + ' + dp(b) + ' − ' + dp(c) + '.', a: dp(ans, 3),
+        steps: ['Line up the points; write them all with 3 places: ' + a.toFixed(3) + ', ' + b.toFixed(3) + ', ' + c.toFixed(3) + '.', a.toFixed(3) + ' + ' + b.toFixed(3) + ' = ' + (a + b).toFixed(3) + '.', (a + b).toFixed(3) + ' − ' + c.toFixed(3) + ' = ' + dp(ans, 3)],
+        trap: { i: 0, text: 'Line up the last digits on the right.' } }; },
+    function () { var d = ri(1, 9), e = ri(1, 9); while (e === d) e = ri(1, 9);
+      var list = [d / 10, d / 100, (d * 10 + d) / 100, (d * 100 + e) / 1000, (d * 10 + e) / 100].map(function (x) { return dp(x, 3); }), want = pick(['biggest', 'smallest']);
+      var sorted = list.slice().sort(function (x, y) { return +x - +y; }), ans = want === 'biggest' ? sorted[sorted.length - 1] : sorted[0];
+      return { kind: 'choice', q: 'Which of these is the ' + want + '?', opts: opts(ans, shuffle(list.filter(function (x) { return x !== ans; })).slice(0, 3)), a: ans,
+        steps: ['Write them all with 3 decimal places.', 'Compare the tenths first, then hundredths, then thousandths.', 'The ' + want + ' is ' + ans + '.'],
+        trap: { i: 0, text: 'The one with the most digits is the biggest.' } }; },
+    function () { var digs = digitsOf(5, true); if (!digs[0] || !digs[2] || !digs[3] || !digs[4]) return byId('m-decimals').gen(); var k = ri(2, 4), n = (digs[0] * 10 + digs[1]) + (digs[2] * 100 + digs[3] * 10 + digs[4]) / 1000, d = digs[k], val = d / Math.pow(10, k - 1);
+      var nm = ['', '', 'tenths', 'hundredths', 'thousandths'][k];
+      return { kind: 'num', q: 'In ' + n.toFixed(3) + ', what is the value of the digit ' + d + '?', a: dp(val, 3),
+        steps: ['The digit ' + d + ' is in the ' + nm + ' place.', 'Its value is ' + d + ' ' + nm + ' = ' + dp(val, 3) + '.'],
+        trap: { i: 0, text: 'The digit ' + d + ' is in the ' + (k === 2 ? 'tens' : k === 3 ? 'hundreds' : 'thousands') + ' place.' } }; },
+    function () { var x = ri(5000, 25000) / 100, y = ri(2000, 15000) / 100, note = x + y < 400 ? 500 : 1000;
+      return { kind: 'num', q: 'Meera buys a bag for ₹' + x.toFixed(2) + ' and a book for ₹' + y.toFixed(2) + '. She pays with a ₹' + note + ' note. How much change does she get (in ₹)?', a: dp(note - x - y, 2),
+        steps: ['Total: ' + x.toFixed(2) + ' + ' + y.toFixed(2) + ' = ' + (x + y).toFixed(2) + '.', note + '.00 − ' + (x + y).toFixed(2) + ' = ' + (note - x - y).toFixed(2) + '.', 'Change: ₹' + (note - x - y).toFixed(2)],
+        trap: { i: 1, text: note + ' − ' + (x + y).toFixed(2) + ': take the paise away from 0, giving ' + (note - Math.floor(x + y)).toFixed(2) + '.' } }; }
+  ]), mix([
+    function () { var w = ri(1, 9), t = ri(1, 8), gap = pick([1, 2, 3]), lo = w + t / 10, hi = lo + gap / 10;
+      return { kind: 'num', q: 'How many numbers with exactly 2 decimal places are bigger than ' + dp(lo) + ' but smaller than ' + dp(hi) + '?', a: String(gap * 10 - 1),
+        steps: ['Write the ends with 2 places: ' + lo.toFixed(2) + ' and ' + hi.toFixed(2) + '.', 'Count the hundredths between them: ' + (lo + 0.01).toFixed(2) + ' up to ' + (hi - 0.01).toFixed(2) + '.', 'That is ' + (gap * 10 - 1) + ' numbers.'],
+        trap: { i: 1, text: 'Count from ' + lo.toFixed(2) + ' to ' + hi.toFixed(2) + ', including both ends: ' + (gap * 10 + 1) + '.' } }; },
+    function () { var w = ri(10, 99), t = ri(0, 9), want = pick(['smallest', 'largest']), x = w + t / 10, ans = want === 'smallest' ? x - 0.05 : x + 0.04;
+      return { kind: 'num', q: 'A number with 2 decimal places rounds to ' + x.toFixed(1) + ' (to 1 decimal place). What is the ' + want + ' it could be?', a: ans.toFixed(2),
+        steps: ['Numbers from ' + (x - 0.05).toFixed(2) + ' up to ' + (x + 0.04).toFixed(2) + ' round to ' + x.toFixed(1) + '.', want === 'smallest' ? (x - 0.05).toFixed(2) + ' rounds UP to ' + x.toFixed(1) + '.' : (x + 0.05).toFixed(2) + ' would round up to ' + (x + 0.1).toFixed(1) + ', so stop one before.', 'The ' + want + ' is ' + ans.toFixed(2) + '.'],
+        trap: { i: 0, text: 'Numbers from ' + x.toFixed(2) + ' up to ' + (x + 0.09).toFixed(2) + ' round to ' + x.toFixed(1) + '.' } }; },
+    function () { var a = ri(100, 999), b = ri(100, 999), s = a + b, hide = ri(1, 2), d = Math.floor(a / Math.pow(10, 2 - hide)) % 10;
+      var A = String(a), shown = A.slice(0, hide) + '?' + A.slice(hide + 1);
+      return { kind: 'num', q: 'Find the missing digit: ' + shown.charAt(0) + '.' + shown.slice(1) + ' + ' + (b / 100).toFixed(2) + ' = ' + (s / 100).toFixed(2), a: String(d),
+        steps: ['Undo the adding: ' + (s / 100).toFixed(2) + ' − ' + (b / 100).toFixed(2) + ' = ' + (a / 100).toFixed(2) + '.', 'Match it to ' + shown.charAt(0) + '.' + shown.slice(1) + '.', 'The missing digit is ' + d + '.'],
+        trap: { i: 0, text: 'Undo the adding: ' + (s / 100).toFixed(2) + ' + ' + (b / 100).toFixed(2) + ' = ' + ((s + b) / 100).toFixed(2) + '.' } }; },
+    function () { var d = ri(1, 9), other = function () { var x; do { x = ri(1, 9); } while (x === d); return x; }, inOnes = Math.random() < 0.5;
+      var s1 = inOnes ? other() + '' + d + '.' + other() : other() + '' + other() + '.' + d, s2 = other() + '.' + other() + other() + d, v1 = inOnes ? 1 : 0.1, ratio = inOnes ? 1000 : 100;
+      return { kind: 'num', q: 'The digit ' + d + ' is in both ' + s1 + ' and ' + s2 + '. How many times bigger is its value in the first number than in the second?', a: String(ratio),
+        steps: ['In ' + s1 + ', the ' + d + ' is worth ' + dp(d * v1, 3) + ' (' + (inOnes ? 'ones' : 'tenths') + ').', 'In ' + s2 + ', the ' + d + ' is worth ' + dp(d / 1000, 3) + ' (thousandths).', 'Each place to the left is 10 times bigger: ' + dp(d * v1, 3) + ' ÷ ' + dp(d / 1000, 3) + ' = ' + ratio],
+        trap: { i: 2, text: 'They are the same digit, so the same value: 1 time.' } }; },
+    function () { var a = ri(150, 400) / 100, step = pick([0.15, 0.25, 0.35, 0.45]), n = ri(6, 10), ans = a + (n - 1) * step;
+      return { kind: 'num', q: 'A pattern goes ' + [0, 1, 2, 3].map(function (i) { return dp(a + i * step, 2); }).join(', ') + ', … What is the ' + E_ord(n) + ' number?', a: dp(ans, 2),
+        steps: ['Each step adds ' + step + '.', 'From the 1st to the ' + E_ord(n) + ' number is ' + (n - 1) + ' steps: ' + (n - 1) + ' × ' + step + ' = ' + dp((n - 1) * step, 2) + '.', dp(a, 2) + ' + ' + dp((n - 1) * step, 2) + ' = ' + dp(ans, 2)],
+        trap: { i: 1, text: 'From the 1st to the ' + E_ord(n) + ' is ' + n + ' steps: ' + dp(n * step, 2) + '.' } }; },
+    function () { var L = ri(80, 200) / 10, p1 = ri(150, 400) / 100, p2 = ri(150, 400) / 100, p3 = L - p1 - p2, ps = [p1, p2, p3], lo = Math.min.apply(null, ps), hi = Math.max.apply(null, ps);
+      if (p3 < 1) return byId('m-decimals').hard.gen();
+      return { kind: 'num', q: 'A ' + dp(L) + ' m rope is cut into 3 pieces. Two of them are ' + p1.toFixed(2) + ' m and ' + p2.toFixed(2) + ' m. How much longer is the longest piece than the shortest (in m)?', a: dp(hi - lo, 2),
+        steps: ['Third piece: ' + L.toFixed(2) + ' − ' + p1.toFixed(2) + ' − ' + p2.toFixed(2) + ' = ' + p3.toFixed(2) + ' m.', 'Longest ' + hi.toFixed(2) + ', shortest ' + lo.toFixed(2) + '.', hi.toFixed(2) + ' − ' + lo.toFixed(2) + ' = ' + dp(hi - lo, 2) + ' m'],
+        trap: { i: 1, text: 'Compare only the two pieces given: ' + Math.max(p1, p2).toFixed(2) + ' and ' + Math.min(p1, p2).toFixed(2) + '.' } }; }
+  ]));
+  function E_ord(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+
+  /* ================= Angles & Triangles ================= */
+  set('m-angles', mix([
+    function () { var apex = pick([ri(10, 85) * 2, ri(10, 80) * 2]), base = (180 - apex) / 2, giveApex = Math.random() < 0.5;
+      return giveApex ? { kind: 'num', q: 'In an isosceles triangle, the angle between the two equal sides is ' + apex + '°. What is each of the other two angles (in degrees)?', a: String(base),
+          steps: ['The other two angles are equal.', 'Together they make 180 − ' + apex + ' = ' + (180 - apex) + '°.', 'Each is ' + (180 - apex) + ' ÷ 2 = ' + base + '°'],
+          trap: { i: 1, text: 'Together they make 360 − ' + apex + ' = ' + (360 - apex) + '°.' } }
+        : { kind: 'num', q: 'In an isosceles triangle, the two equal angles are each ' + base + '°. What is the third angle (in degrees)?', a: String(apex),
+          steps: ['The two equal angles add to 2 × ' + base + ' = ' + 2 * base + '°.', '180 − ' + 2 * base + ' = ' + apex + '°'],
+          trap: { i: 0, text: 'The two equal angles add to ' + base + '° (count it once).' } }; },
+    function () { var a = ri(25, 155);
+      return { kind: 'num', q: 'Two straight lines cross. One of the four angles is ' + a + '°. What is the angle right next to it (in degrees)?', a: String(180 - a),
+        steps: ['Angles next to each other on a straight line add up to 180°.', '180 − ' + a + ' = ' + (180 - a) + '°'],
+        trap: { i: 0, text: 'The angle next to it is vertically opposite, so it is equal: ' + a + '°.' } }; },
+    function () { var x1 = ri(60, 120), x2 = ri(60, 120), x3 = ri(50, 110), last = 360 - x1 - x2 - x3; if (last < 30 || last > 170) return byId('m-angles').gen();
+      return { kind: 'num', q: 'A quadrilateral has angles of ' + x1 + '°, ' + x2 + '° and ' + x3 + '°. What is the fourth angle (in degrees)?', a: String(last),
+        steps: ['A quadrilateral splits into 2 triangles, so its angles add to 360°.', '360 − ' + x1 + ' − ' + x2 + ' − ' + x3 + ' = ' + last + '°'],
+        trap: { i: 0, text: 'Its angles add up to 180°, like a triangle.' } }; },
+    function () { var a = ri(30, 80), b = ri(30, 90); if (a + b > 160) return byId('m-angles').gen();
+      return { kind: 'num', q: 'One side of a triangle is extended. The two inside angles NOT next to the new outside angle are ' + a + '° and ' + b + '°. What is the outside (exterior) angle (in degrees)?', a: String(a + b),
+        steps: ['The third inside angle is 180 − ' + a + ' − ' + b + ' = ' + (180 - a - b) + '°.', 'It sits on a straight line with the outside angle: 180 − ' + (180 - a - b) + '.', '= ' + (a + b) + '° (the two far angles added together).'],
+        trap: { i: 1, text: 'The outside angle equals the third inside angle: ' + (180 - a - b) + '°.' } }; }
+  ]), mix([
+    function () { var r; do { r = [ri(1, 9), ri(1, 9), ri(1, 9)]; } while (180 % (r[0] + r[1] + r[2]) || r[0] === r[1] && r[1] === r[2]);
+      var s = r[0] + r[1] + r[2], u = 180 / s, mx = Math.max.apply(null, r) * u;
+      return { kind: 'num', q: 'The angles of a triangle are in the ratio ' + r.join(' : ') + '. What is the largest angle (in degrees)?', a: String(mx),
+        steps: ['Total parts: ' + r.join(' + ') + ' = ' + s + '.', 'One part = 180 ÷ ' + s + ' = ' + u + '°.', 'Largest = ' + Math.max.apply(null, r) + ' × ' + u + ' = ' + mx + '°'],
+        trap: { i: 1, text: 'One part = 360 ÷ ' + s + ' = ' + 360 / s + '°.' } }; },
+    function () { var n = pick([5, 6, 8, 9, 10, 12]), ang = (n - 2) * 180 / n, back = Math.random() < 0.5;
+      return back ? { kind: 'num', q: 'Each inside angle of a regular polygon is ' + ang + '°. How many sides does it have?', a: String(n),
+          steps: ['Each outside angle = 180 − ' + ang + ' = ' + (180 - ang) + '°.', 'The outside angles of any polygon add up to 360°.', '360 ÷ ' + (180 - ang) + ' = ' + n + ' sides'],
+          trap: { i: 1, text: 'The outside angles add up to 180°.' } }
+        : { kind: 'num', q: 'What is the size of each inside angle of ' + (n === 8 ? 'an' : 'a') + ' regular ' + NGON[n] + ' (' + n + ' sides)?', a: String(ang),
+          steps: ['All the inside angles add up to (' + n + ' − 2) × 180 = ' + (n - 2) * 180 + '°.', 'There are ' + n + ' equal angles.', (n - 2) * 180 + ' ÷ ' + n + ' = ' + ang + '°'],
+          trap: { i: 0, text: 'All the inside angles add up to 360°.' } }; },
+    function () { var h = ri(1, 11), m = pick([0, 10, 20, 30, 40, 50]), d = Math.abs(30 * h - 5.5 * m); if (d > 180) d = 360 - d; if (!d || d % 1) return byId('m-angles').hard.gen();
+      return { kind: 'num', q: 'What is the smaller angle between the hour hand and the minute hand of a clock at ' + h + ':' + (m < 10 ? '0' : '') + m + '? (in degrees)', a: String(d),
+        steps: ['The minute hand moves 6° a minute: at ' + m + ' min it is at ' + 6 * m + '°.', 'The hour hand moves 30° an hour AND 0.5° a minute: 30 × ' + h + ' + 0.5 × ' + m + ' = ' + (30 * h + 0.5 * m) + '°.', 'Gap: ' + Math.abs(30 * h + 0.5 * m - 6 * m) + '°' + (Math.abs(30 * h - 5.5 * m) > 180 ? ', and the smaller way round is 360 − that = ' + d + '°' : '') + '.'],
+        trap: { i: 1, text: 'The hour hand stays exactly on the ' + h + ' until the hour ends: ' + 30 * h + '°.' } }; },
+    function () { var n = ri(5, 14);
+      return { kind: 'num', q: 'The inside angles of a polygon add up to ' + comma((n - 2) * 180) + '°. How many sides does it have?', a: String(n),
+        steps: ['Sum = (sides − 2) × 180.', comma((n - 2) * 180) + ' ÷ 180 = ' + (n - 2) + '.', 'Sides = ' + (n - 2) + ' + 2 = ' + n],
+        trap: { i: 2, text: 'Sides = ' + (n - 2) + '.' } }; },
+    function () { var k = ri(2, 4), x = ri(10, 40), c = 180 - x - k * x; if (c < 15) return byId('m-angles').hard.gen();
+      return { kind: 'num', q: 'Three angles sit together on a straight line. One is ' + c + '°. Of the other two, one is ' + k + ' times the other. What is the bigger of those two (in degrees)?', a: String(k * x),
+        steps: ['Together the two angles make 180 − ' + c + ' = ' + (180 - c) + '°.', 'That is 1 part + ' + k + ' parts = ' + (k + 1) + ' parts, so 1 part = ' + (180 - c) / (k + 1) + '°.', 'The bigger one = ' + k + ' × ' + x + ' = ' + k * x + '°'],
+        trap: { i: 1, text: 'That is ' + k + ' parts, so 1 part = ' + dp((180 - c) / k, 1) + '°.' } }; },
+    function () { var d = ri(5, 25), x = 60 - d;
+      return { kind: 'num', q: 'The three angles of a triangle each grow by the same amount: the second is ' + d + '° more than the first, and the third is ' + d + '° more than the second. What is the smallest angle (in degrees)?', a: String(x),
+        steps: ['Angles: x, x + ' + d + ', x + ' + 2 * d + '. Together: 3x + ' + 3 * d + ' = 180.', '3x = ' + (180 - 3 * d) + '.', 'x = ' + x + '°'],
+        trap: { i: 0, text: 'Together: 3x + ' + d + ' = 180.' } }; }
+  ]));
+
 })();
