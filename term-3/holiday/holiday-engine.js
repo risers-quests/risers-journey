@@ -69,7 +69,7 @@
     var h = t.hard || {}, v = {}, k;
     for (k in t) v[k] = t[k];
     v.challenge = true;
-    if (h.gen) v.gen = function () { return Math.random() < 0.8 ? h.gen() : t.gen(); };
+    if (h.gen) v.gen = h.gen; // Hard means hard questions only
     if (h.bank) v.bank = h.bank.length >= 10 ? h.bank : h.bank.concat(t.bank || []);
     if (h.detective) v.detective = h.detective;
     if (h.lesson) v.lesson = t.lesson.concat(h.lesson);
@@ -103,7 +103,7 @@
   // Accepts 12, -3, 2.75, 3/4, 2 1/3, 1,200, ₹ 45, 36 cm², x = 4.
   E.parseNum = function (s) {
     s = String(s == null ? '' : s).toLowerCase()
-      .replace(/[−–—]/g, '-').replace(/(\d),(\d{3})(?!\d)/g, '$1$2').replace(/(\d),(\d{3})(?!\d)/g, '$1$2')
+      .replace(/[−–—]/g, '-').replace(/(\d),(?=\d)/g, '$1')
       .replace(/^\s*[a-z]\s*=\s*/, '').replace(/[₹$%°]/g, ' ').trim();
     var m = /^(-)?\s*(\d+)\s+(\d+)\s*\/\s*(\d+)\b/.exec(s);
     if (m) {

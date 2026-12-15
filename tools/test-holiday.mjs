@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const dir = new URL('../term-3/holiday/', import.meta.url);
 const ctx = { console, Math, Date, String, Number, Array, Object, JSON };
 ctx.window = ctx; vm.createContext(ctx);
-for (const f of ['holiday-ways.js', 'holiday-math.js', 'holiday-lang.js', 'holiday-more.js', 'holiday-videos.js', 'holiday-engine.js', 'holiday-words.js', 'holiday-quality.js']) vm.runInContext(fs.readFileSync(new URL(f, dir), 'utf8'), ctx, { filename: f });
+for (const f of ['holiday-ways.js', 'holiday-math.js', 'holiday-lang.js', 'holiday-more.js', 'holiday-levels.js', 'holiday-videos.js', 'holiday-engine.js', 'holiday-words.js', 'holiday-quality.js']) vm.runInContext(fs.readFileSync(new URL(f, dir), 'utf8'), ctx, { filename: f });
 const HL = ctx.HL; let bad = 0;
 const fail = (...a) => { bad++; if (bad < 60) console.log('FAIL', ...a); };
 const ids = new Set();

@@ -92,7 +92,7 @@
     var box = el('section', 'hd-holiday');
     box.hidden = true;
     app.insertBefore(box, app.querySelector('.hd-groups'));
-    var files = ['end-of-term-2/shared/eot2-data.js', 'end-of-term-2/shared/eot2-sync.js', 'term-3/holiday/holiday-ways.js', 'term-3/holiday/holiday-math.js', 'term-3/holiday/holiday-lang.js', 'term-3/holiday/holiday-more.js', 'term-3/holiday/holiday-engine.js'];
+    var files = ['end-of-term-2/shared/eot2-data.js', 'end-of-term-2/shared/eot2-sync.js', 'term-3/holiday/holiday-ways.js', 'term-3/holiday/holiday-math.js', 'term-3/holiday/holiday-lang.js', 'term-3/holiday/holiday-more.js', 'term-3/holiday/holiday-levels.js', 'term-3/holiday/holiday-engine.js'];
     files.reduce(function (p, f) { return p.then(function () { return load(f); }); }, Promise.resolve()).then(function () {
       var kid = window.EOT2_signedInKid && window.EOT2_signedInKid(), E = window.HL;
       if (!kid || !E) return;
