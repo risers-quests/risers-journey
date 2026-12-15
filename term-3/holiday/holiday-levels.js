@@ -354,4 +354,237 @@
         steps: [n + ' = ' + pw + '.', 'Add 1 to each power and multiply: ' + Object.keys(cnt).map(function (p) { return '(' + cnt[p] + ' + 1)'; }).join(' × ') + '.', '= ' + c + ' factors'],
         trap: { i: 1, text: 'Multiply the powers: ' + Object.keys(cnt).map(function (p) { return cnt[p]; }).reduce(function (a, b) { return a * b; }, 1) + ' factors.' } }; }
   ]));
+
+  /* ---------- fractions ---------- */
+  function fr(p, q) { if (q < 0) { p = -p; q = -q; } var g = gcd(p, q); return { p: p / g, q: q / g }; }
+  function fs(f) { return f.q === 1 ? String(f.p) : f.p + '/' + f.q; }
+  function fm(f) { return f.q === 1 ? String(f.p) : (f.p < 0 ? '−' : '') + '{' + Math.abs(f.p) + '/' + f.q + '}'; }
+  function fq(p, q) { return '{' + p + '/' + q + '}'; }
+  function rs(n) { return '₹' + comma(n); }
+
+  /* ================= Multiplication ================= */
+  set('m-multiply', mix([
+    function () { var a = ri(126, 899), b = ri(23, 89);
+      return { kind: 'num', q: a + ' × ' + b + ' = ?', a: String(a * b),
+        steps: [a + ' × ' + b % 10 + ' = ' + comma(a * (b % 10)) + '.', a + ' × ' + (b - b % 10) + ' = ' + comma(a * (b - b % 10)) + '.', 'Add the rows: ' + comma(a * b)],
+        trap: { i: 1, text: a + ' × ' + Math.floor(b / 10) + ' = ' + comma(a * Math.floor(b / 10)) + ' (forgetting the 0).' } }; },
+    function () { var a = ri(1, 9) * 1000 + ri(5, 9) * 100 + ri(5, 9) * 10 + ri(5, 9), b = ri(6, 9);
+      return { kind: 'num', q: comma(a) + ' × ' + b + ' = ?', a: String(a * b),
+        steps: ['Multiply each place from the ones, carrying as you go.', 'Every column carries, so add the carried digits each time.', '= ' + comma(a * b)],
+        trap: { i: 1, text: 'Forget to add the carries: ' + comma(String(a).split('').map(function (d) { return (d * b) % 10; }).join('')) } }; },
+    function () { var a = ri(12, 90) * 10, b = pick([20, 30, 40, 50, 60, 70, 80, 300, 400]);
+      return { kind: 'num', q: comma(a) + ' × ' + comma(b) + ' = ?', a: String(a * b),
+        steps: ['Take the zeros off: ' + a / 10 + ' × ' + String(b).replace(/0+$/, '') + ' = ' + comma(a / 10 * +String(b).replace(/0+$/, '')) + '.', 'Count the zeros you took off: ' + (1 + String(b).match(/0+$/)[0].length) + '.', 'Put them back: ' + comma(a * b)],
+        trap: { i: 2, text: 'Put one zero back: ' + comma(a * b / Math.pow(10, String(b).match(/0+$/)[0].length)) } }; },
+    function () { var per = ri(24, 75), n = ri(18, 64), thing = pick([['box', 'pencils'], ['crate', 'bottles'], ['row', 'chairs'], ['packet', 'stickers']]);
+      return { kind: 'num', q: 'One ' + thing[0] + ' holds ' + per + ' ' + thing[1] + '. How many ' + thing[1] + ' are in ' + n + ' ' + thing[0] + (thing[0] === 'box' ? 'es' : 's') + '?', a: String(per * n),
+        steps: ['Equal groups: multiply.', per + ' × ' + n + '.', '= ' + comma(per * n)],
+        trap: { i: 0, text: 'Add them: ' + per + ' + ' + n + ' = ' + (per + n) + '.' } }; }
+  ]), mix([
+    function () { var c = ri(32, 58), ad = ri(3, 8), pc = pick([45, 55, 65, 75]), pa = pick([95, 120, 150, 185]), tot = c * pc + ad * pa;
+      return { kind: 'num', q: 'A museum charges ' + rs(pc) + ' for a child and ' + rs(pa) + ' for an adult. A school brings ' + c + ' children and ' + ad + ' teachers. What is the total cost in rupees?', a: String(tot),
+        steps: ['Children: ' + c + ' × ' + pc + ' = ' + comma(c * pc) + '.', 'Adults: ' + ad + ' × ' + pa + ' = ' + comma(ad * pa) + '.', 'Total: ' + comma(c * pc) + ' + ' + comma(ad * pa) + ' = ' + rs(tot)],
+        trap: { i: 2, text: 'Total: (' + c + ' + ' + ad + ') × ' + pc + ' = ' + rs((c + ad) * pc) } }; },
+    function () { var r = ri(18, 36), k = ri(24, 45), e = ri(40, 150), seated = r * k - e;
+      return { kind: 'num', q: 'A hall has ' + r + ' rows with ' + k + ' chairs in each row. ' + e + ' chairs are empty. How many people are sitting?', a: String(seated),
+        steps: ['Chairs in all: ' + r + ' × ' + k + ' = ' + comma(r * k) + '.', 'Take away the empty ones.', comma(r * k) + ' − ' + e + ' = ' + comma(seated)],
+        trap: { i: 2, text: comma(r * k) + ' + ' + e + ' = ' + comma(r * k + e) } }; },
+    function () { var a = pick([25, 125, 50, 20]), m = a === 25 ? 4 : a === 125 ? 8 : a === 50 ? 2 : 5, b = ri(13, 97);
+      var ord = shuffle([a, b, m]);
+      return { kind: 'num', q: 'Work it out in your head: ' + ord.join(' × ') + ' = ?', a: String(a * b * m),
+        steps: ['You can multiply in any order.', a + ' × ' + m + ' = ' + a * m + ' first.', a * m + ' × ' + b + ' = ' + comma(a * m * b)],
+        trap: { i: 2, text: a * m + ' × ' + b + ' = ' + comma(a * m * b / 10) } }; },
+    function () { var a = ri(31, 79), b = ri(31, 79); while (Math.abs(a - b) < 2) b = ri(31, 79);
+      var x = a * b, y = (a + 1) * (b - 1), q = (a + 1) + ' × ' + (b - 1);
+      var big = x > y ? a + ' × ' + b : x < y ? q : null; if (!big) return byId('m-multiply').hard.gen();
+      return { kind: 'choice', q: 'Which is bigger: ' + a + ' × ' + b + ' or ' + q + '? (Try to reason, not just multiply.)', opts: shuffle([a + ' × ' + b, q]), a: big,
+        steps: [a + ' × ' + b + ' = ' + comma(x) + '.', q + ' = ' + comma(y) + '.', big + ' is bigger (by ' + Math.abs(x - y) + ').'],
+        trap: { i: 2, text: 'They are equal: one number went up 1 and the other went down 1.' } }; },
+    function () { var a = ri(12, 99), b = ri(12, 99), p = a * b, s = String(a), hide = ri(0, 1), shown = s.split(''); var d = shown[hide]; shown[hide] = '□';
+      return { kind: 'num', q: 'A digit is missing: ' + shown.join('') + ' × ' + b + ' = ' + comma(p) + '. What is the missing digit?', a: d,
+        steps: ['The first number must be ' + comma(p) + ' ÷ ' + b + '.', comma(p) + ' ÷ ' + b + ' = ' + a + '.', 'So the missing digit is ' + d + '.'],
+        trap: { i: 1, text: comma(p) + ' ÷ ' + b + ' = ' + (a + 10) + '.' } }; },
+    function () { var a = ri(1100, 4999), b = ri(21, 68);
+      return { kind: 'num', q: comma(a) + ' × ' + b + ' = ?', a: String(a * b),
+        steps: [comma(a) + ' × ' + b % 10 + ' = ' + comma(a * (b % 10)) + '.', comma(a) + ' × ' + (b - b % 10) + ' = ' + comma(a * (b - b % 10)) + '.', 'Add: ' + comma(a * b)],
+        trap: { i: 2, text: 'Add: ' + comma(a * (b % 10) + a * Math.floor(b / 10)) } }; }
+  ]));
+
+  /* ================= Division & Remainders ================= */
+  set('m-divide', mix([
+    function () { var d = ri(3, 9), q = ri(150, 999), r = ri(1, d - 1), n = d * q + r, askR = Math.random() < 0.5;
+      return { kind: 'num', q: comma(n) + ' ÷ ' + d + ': what is the ' + (askR ? 'remainder' : 'quotient (the whole-number answer)') + '?', a: String(askR ? r : q),
+        steps: ['Long division: divide, multiply, subtract, bring down.', comma(n) + ' ÷ ' + d + ' = ' + q + ' remainder ' + r + '.', 'Check: ' + q + ' × ' + d + ' + ' + r + ' = ' + comma(n) + ' ✓'],
+        trap: { i: 1, text: comma(n) + ' ÷ ' + d + ' = ' + (q + 1) + ' remainder ' + r + '.' } }; },
+    function () { var d = ri(12, 25), q = ri(12, 45), n = d * q;
+      return { kind: 'num', q: comma(n) + ' ÷ ' + d + ' = ?', a: String(q),
+        steps: ['How many ' + d + 's in ' + String(n).slice(0, 2) + '? Then bring down the next digit.', 'Check by multiplying: ' + q + ' × ' + d + ' = ' + comma(n) + '.', '= ' + q],
+        trap: { i: 2, text: '= ' + (q + 10) } }; },
+    function () { var cap = pick([35, 40, 45, 48, 52]), kids = cap * ri(3, 8) + ri(1, cap - 1), need = Math.ceil(kids / cap);
+      return { kind: 'num', q: kids + ' children are going on a trip. Each bus holds ' + cap + '. How many buses are needed?', a: String(need),
+        steps: [kids + ' ÷ ' + cap + ' = ' + Math.floor(kids / cap) + ' remainder ' + kids % cap + '.', 'The ' + kids % cap + ' children left over still need a bus.', 'So ' + need + ' buses.'],
+        trap: { i: 2, text: 'So ' + Math.floor(kids / cap) + ' buses.' } }; }
+  ]), mix([
+    function () { var d = ri(6, 9), q = ri(35, 99), r = ri(1, d - 1);
+      return { kind: 'num', q: 'When a number is divided by ' + d + ', the answer is ' + q + ' with a remainder of ' + r + '. What is the number?', a: String(d * q + r),
+        steps: ['Number = quotient × divisor + remainder.', q + ' × ' + d + ' = ' + d * q + '.', d * q + ' + ' + r + ' = ' + (d * q + r)],
+        trap: { i: 2, text: d * q + ' − ' + r + ' = ' + (d * q - r) } }; },
+    function () { var d = ri(6, 13), r = ri(1, d - 1), top = Math.floor((999 - r) / d) * d + r;
+      return { kind: 'num', q: 'What is the largest 3-digit number that leaves a remainder of ' + r + ' when divided by ' + d + '?', a: String(top),
+        steps: ['999 ÷ ' + d + ' = ' + Math.floor(999 / d) + ' remainder ' + 999 % d + '.', 'Numbers with remainder ' + r + ' are ' + d + ' × something + ' + r + '.', 'The largest that still has 3 digits: ' + Math.floor((999 - r) / d) + ' × ' + d + ' + ' + r + ' = ' + top],
+        trap: { i: 2, text: 'The largest: 999 − ' + r + ' = ' + (999 - r) } }; },
+    function () { var per = pick([6, 8, 12, 15]), items = per * ri(20, 60) + ri(1, per - 1), full = Math.floor(items / per), boxes = Math.ceil(items / per), askFull = Math.random() < 0.5;
+      return { kind: 'num', q: 'A factory packs ' + items + ' eggs into trays of ' + per + '. ' + (askFull ? 'How many trays can be completely filled?' : 'How many trays are needed so that every egg is packed?'), a: String(askFull ? full : boxes),
+        steps: [items + ' ÷ ' + per + ' = ' + full + ' remainder ' + items % per + '.', askFull ? 'Only full trays count, so the remainder is left out.' : 'The ' + items % per + ' extra eggs need one more tray.', '= ' + (askFull ? full : boxes) + ' trays'],
+        trap: { i: 2, text: '= ' + (askFull ? boxes : full) + ' trays' } }; },
+    function () { var d = ri(13, 48), q = ri(21, 199), r = ri(1, d - 1), n = d * q + r;
+      return { kind: 'num', q: comma(n) + ' ÷ ' + d + ': what is the remainder?', a: String(r),
+        steps: ['Estimate: ' + d + ' goes into ' + comma(n) + ' about ' + q + ' times.', q + ' × ' + d + ' = ' + comma(d * q) + '.', comma(n) + ' − ' + comma(d * q) + ' = ' + r],
+        trap: { i: 2, text: comma(n) + ' − ' + comma(d * q) + ' = ' + (r + d) } }; },
+    function () { var people = ri(6, 9), money = ri(850, 2500), each = Math.floor(money / people), left = money % people;
+      if (!left) money += 1, each = Math.floor(money / people), left = money % people;
+      return { kind: 'num', q: rs(money) + ' is shared equally among ' + people + ' children in whole rupees. How many rupees are left over?', a: String(left),
+        steps: [money + ' ÷ ' + people + ' = ' + each + ' remainder ' + left + '.', 'Each child gets ' + rs(each) + '.', rs(left) + ' is left over.'],
+        trap: { i: 1, text: 'Each child gets ' + rs(each + 1) + '.' } }; }
+  ]));
+
+  /* ================= Equivalent Fractions & Simplifying ================= */
+  set('m-frac-equiv', mix([
+    function () { var f = fr(ri(1, 11), ri(2, 13)); while (f.p >= f.q || f.q < 3) f = fr(ri(1, 11), ri(3, 13)); var k = ri(6, 14);
+      return { kind: 'num', simplest: true, q: 'Write ' + fq(f.p * k, f.q * k) + ' in its simplest form.', a: fs(f),
+        steps: ['The HCF of ' + f.p * k + ' and ' + f.q * k + ' is ' + gcd(f.p * k, f.q * k) + '.', 'Divide the top and bottom by ' + gcd(f.p * k, f.q * k) + '.', '= ' + fm(f)],
+        trap: { i: 1, text: 'Divide the top and bottom by 2: ' + fq(f.p * k / 2, f.q * k / 2) } }; },
+    function () { var f = fr(ri(2, 9), ri(5, 12)); while (f.p >= f.q) f = fr(ri(2, 9), ri(5, 12)); var k = ri(4, 9), top = Math.random() < 0.5;
+      return { kind: 'num', q: fm(f) + ' = ' + (top ? '{?/' + f.q * k + '}' : '{' + f.p * k + '/?}') + '. What is the missing number?', a: String(top ? f.p * k : f.q * k),
+        steps: [top ? f.q + ' × ' + k + ' = ' + f.q * k + ', so the bottom was multiplied by ' + k + '.' : f.p + ' × ' + k + ' = ' + f.p * k + ', so the top was multiplied by ' + k + '.', 'Do the same to the other part.', (top ? f.p : f.q) + ' × ' + k + ' = ' + (top ? f.p * k : f.q * k)],
+        trap: { i: 2, text: (top ? f.p : f.q) + ' + ' + (top ? f.q * k - f.q : f.p * k - f.p) + ' = ' + (top ? f.p + f.q * k - f.q : f.q + f.p * k - f.p) } }; },
+    function () { var a = fr(ri(1, 7), ri(3, 9)), b = fr(ri(1, 7), ri(3, 9)); while (a.p >= a.q || b.p >= b.q || a.p * b.q === b.p * a.q) { a = fr(ri(1, 7), ri(3, 9)); b = fr(ri(2, 8), ri(3, 11)); }
+      var L = lcm(a.q, b.q), big = a.p * b.q > b.p * a.q ? a : b;
+      return { kind: 'choice', q: 'Which is bigger: ' + fm(a) + ' or ' + fm(b) + '?', opts: shuffle([fm(a), fm(b)]), a: fm(big),
+        steps: ['Use a common denominator: ' + L + '.', fm(a) + ' = ' + fq(a.p * L / a.q, L) + ', ' + fm(b) + ' = ' + fq(b.p * L / b.q, L) + '.', fm(big) + ' is bigger.'],
+        trap: { i: 2, text: (a.q > b.q ? fm(a) : fm(b)) + ' is bigger because its bottom number is bigger.' } }; },
+    function () { var f = fr(ri(1, 5), ri(3, 8)); while (f.p >= f.q) f = fr(ri(1, 5), ri(3, 8));
+      var goods = [2, 3, 5].map(function (k) { return fq(f.p * k, f.q * k); }), bad = fq(f.p + 2, f.q + 2);
+      return { kind: 'choice', q: 'Which fraction is NOT equal to ' + fm(f) + '?', opts: shuffle(goods.concat([bad])), a: bad,
+        steps: ['Equal fractions come from multiplying the top and bottom by the same number.', 'Adding the same number to both does not keep the value.', bad + ' is not equal.'],
+        trap: { i: 1, text: 'Adding the same number to the top and bottom keeps the value.' } }; }
+  ]), mix([
+    function () { var f = fr(ri(2, 7), ri(5, 11)); while (f.p >= f.q) f = fr(ri(2, 7), ri(5, 11)); var k1 = ri(3, 6), k2 = ri(7, 12);
+      return { kind: 'num', q: fm(f) + ' = {' + f.p * k1 + '/A} = {B/' + f.q * k2 + '}. What is A + B?', a: String(f.q * k1 + f.p * k2),
+        steps: ['A: the top went ' + f.p + ' → ' + f.p * k1 + ' (× ' + k1 + '), so A = ' + f.q + ' × ' + k1 + ' = ' + f.q * k1 + '.', 'B: the bottom went ' + f.q + ' → ' + f.q * k2 + ' (× ' + k2 + '), so B = ' + f.p + ' × ' + k2 + ' = ' + f.p * k2 + '.', 'A + B = ' + (f.q * k1 + f.p * k2)],
+        trap: { i: 1, text: 'B: the bottom went up by ' + (f.q * k2 - f.q) + ', so B = ' + (f.p + f.q * k2 - f.q) + '.' } }; },
+    function () { var cands = [], tries = 0; while (cands.length < 4 && tries++ < 100) { var q = ri(3, 12), p = ri(1, q - 1), v = fr(p, q); if (!cands.some(function (c) { return c.p * v.q === v.p * c.q; })) cands.push(v); }
+      var dist = cands.map(function (c) { return Math.abs(c.p / c.q - 0.5); }), mn = Math.min.apply(null, dist);
+      if (dist.filter(function (d) { return Math.abs(d - mn) < 1e-9; }).length > 1 || mn === 0) return byId('m-frac-equiv').hard.gen();
+      var best = cands[dist.indexOf(mn)];
+      return { kind: 'choice', q: 'Which fraction is closest to ' + fq(1, 2) + '?', opts: shuffle(cands.map(fm)), a: fm(best),
+        steps: ['Compare each with ' + fq(1, 2) + ': how far is it?', cands.map(function (c) { return fm(c) + ' is ' + fm(fr(Math.abs(2 * c.p - c.q), 2 * c.q)) + ' away'; }).join(', ') + '.', fm(best) + ' is closest.'],
+        trap: { i: 2, text: fm(cands.filter(function (c) { return c !== best; })[0]) + ' is closest.' } }; },
+    function () { var pairs = [[1, 3, 1, 2], [1, 4, 1, 3], [2, 5, 1, 2], [1, 2, 2, 3], [2, 3, 3, 4], [1, 5, 1, 4], [3, 5, 2, 3], [1, 6, 1, 4]], P = pick(pairs);
+      var L = lcm(P[1], P[3]), D = L * pick([2, 3, 4]), lo = P[0] * D / P[1], hi = P[2] * D / P[3], count = hi - lo - 1;
+      if (count < 1) return byId('m-frac-equiv').hard.gen();
+      return { kind: 'num', q: 'How many fractions with a denominator of ' + D + ' are bigger than ' + fq(P[0], P[1]) + ' but smaller than ' + fq(P[2], P[3]) + '?', a: String(count),
+        steps: ['Write both with denominator ' + D + ': ' + fq(lo, D) + ' and ' + fq(hi, D) + '.', 'The tops in between are ' + (lo + 1) + ' to ' + (hi - 1) + '.', 'That is ' + count + ' fraction' + (count > 1 ? 's' : '') + '.'],
+        trap: { i: 2, text: 'That is ' + (hi - lo + 1) + ' fractions (counting both ends).' } }; },
+    function () { var f = fr(ri(2, 7), ri(3, 11)); while (f.p >= f.q) f = fr(ri(2, 7), ri(3, 11)); var k = ri(3, 9), S = (f.p + f.q) * k;
+      return { kind: 'num', q: 'A fraction is equal to ' + fm(f) + '. Its top and bottom add up to ' + S + '. What is its bottom number (denominator)?', a: String(f.q * k),
+        steps: ['The top is ' + f.p + ' parts and the bottom is ' + f.q + ' parts: ' + (f.p + f.q) + ' parts in all.', S + ' ÷ ' + (f.p + f.q) + ' = ' + k + ' for each part.', 'Bottom = ' + f.q + ' × ' + k + ' = ' + f.q * k + ' (the fraction is ' + fq(f.p * k, f.q * k) + ').'],
+        trap: { i: 2, text: 'Bottom = ' + S + ' − ' + f.p + ' = ' + (S - f.p) + '.' } }; },
+    function () { var base = [], tries = 0; while (base.length < 4 && tries++ < 100) { var q = ri(4, 12), p = ri(1, q - 1), v = fr(p, q); if (!base.some(function (c) { return c.p * v.q === v.p * c.q; })) base.push(v); }
+      var shown = base.map(function (b) { var k = ri(3, 8); return { f: b, t: fq(b.p * k, b.q * k) }; });
+      var mx = shown.reduce(function (m, x) { return x.f.p / x.f.q > m.f.p / m.f.q ? x : m; });
+      return { kind: 'choice', q: 'Simplify each one first. Which is the largest?', opts: shuffle(shown.map(function (x) { return x.t; })), a: mx.t,
+        steps: ['Simplify: ' + shown.map(function (x) { return x.t + ' = ' + fm(x.f); }).join(', ') + '.', 'Compare the simple fractions (use a common bottom if you need to).', mx.t + ' is the largest.'],
+        trap: { i: 2, text: shown.reduce(function (m, x) { return +x.t.match(/\d+/)[0] > +m.t.match(/\d+/)[0] ? x : m; }).t + ' is the largest (it has the biggest top).' } }; }
+  ]));
+
+  /* ================= Word Problems with Bar Models ================= */
+  set('m-bar-models', mix([
+    function () { var k = ri(2, 5), u = ri(12, 45), tot = (k + 1) * u, ask = Math.random() < 0.5;
+      return { kind: 'num', q: 'Ali has ' + k + ' times as many marbles as Ben. Together they have ' + tot + '. How many does ' + (ask ? 'Ali' : 'Ben') + ' have?', a: String(ask ? k * u : u),
+        steps: ['Ben: 1 unit. Ali: ' + k + ' units. Together: ' + (k + 1) + ' units = ' + tot + '.', '1 unit = ' + tot + ' ÷ ' + (k + 1) + ' = ' + u + '.', ask ? 'Ali = ' + k + ' × ' + u + ' = ' + k * u : 'Ben = ' + u],
+        trap: { i: 1, text: '1 unit = ' + tot + ' ÷ ' + k + ' = ' + Math.round(tot / k) + '.' } }; },
+    function () { var b = ri(40, 260), d = ri(15, 90), S = 2 * b + d;
+      return { kind: 'num', q: 'Two numbers add up to ' + S + '. One is ' + d + ' more than the other. What is the bigger number?', a: String(b + d),
+        steps: ['Take away the extra ' + d + ': ' + S + ' − ' + d + ' = ' + (S - d) + '. Now the two bars are equal.', 'Smaller = ' + (S - d) + ' ÷ 2 = ' + b + '.', 'Bigger = ' + b + ' + ' + d + ' = ' + (b + d)],
+        trap: { i: 1, text: 'Smaller = ' + S + ' ÷ 2 = ' + S / 2 + '.' } }; },
+    function () { var tot = ri(300, 900), a = ri(80, 200), b = ri(50, 150), c = tot - a - b;
+      return { kind: 'num', q: 'A shop had ' + tot + ' notebooks. It sold ' + a + ' on Monday and ' + b + ' on Tuesday. How many are left?', a: String(c),
+        steps: ['Sold altogether: ' + a + ' + ' + b + ' = ' + (a + b) + '.', 'Left: ' + tot + ' − ' + (a + b) + '.', '= ' + c],
+        trap: { i: 1, text: 'Left: ' + tot + ' − ' + a + ' + ' + b + ' = ' + (tot - a + b) } }; },
+    function () { var g = ri(30, 90), more = ri(12, 40), t = g + g + more;
+      return { kind: 'num', q: 'There are ' + t + ' children in a club. There are ' + more + ' more girls than boys. How many boys are there?', a: String(g),
+        steps: ['Remove the extra girls: ' + t + ' − ' + more + ' = ' + (t - more) + '.', 'Now boys and girls are equal: ' + (t - more) + ' ÷ 2.', 'Boys = ' + g],
+        trap: { i: 2, text: 'Boys = ' + (t - more) } }; }
+  ]), mix([
+    function () { var d1 = pick([3, 4, 5]), d2 = pick([2, 3, 4]), k = ri(5, 20), T = d1 * d2 * k * 2, s1 = T / d1, rest = T - s1, s2 = rest / d2, left = rest - s2;
+      return { kind: 'num', q: 'Maya spent ' + fq(1, d1) + ' of her money on a book. Then she spent ' + fq(1, d2) + ' of what was left on a pen. She has ' + rs(left) + ' left. How much did she have at first?', a: String(T),
+        steps: ['After the book, ' + fq(d1 - 1, d1) + ' is left. The pen takes ' + fq(1, d2) + ' of that, so ' + fq(d2 - 1, d2) + ' of it remains.', 'What remains is ' + fq(d1 - 1, d1) + ' × ' + fq(d2 - 1, d2) + ' = ' + fm(fr((d1 - 1) * (d2 - 1), d1 * d2)) + ' of her money = ' + rs(left) + '.', 'All her money = ' + rs(left) + ' ÷ ' + fm(fr((d1 - 1) * (d2 - 1), d1 * d2)) + ' = ' + rs(T)],
+        trap: { i: 0, text: 'She spent ' + fq(1, d1) + ' + ' + fq(1, d2) + ' of all her money.' } }; },
+    function () { var k = pick([2, 3, 4, 5]), t = (k - 1) * ri(3, 12) / 2; if (t !== Math.floor(t) || t < 3) t = (k - 1) * ri(2, 9);
+      var u = 2 * t / (k - 1);
+      return { kind: 'num', q: 'Sam has ' + k + ' times as many cards as Tia. Sam gives Tia ' + t + ' cards. Now they have the same number. How many cards did Sam have at first?', a: String(k * u),
+        steps: ['Tia: 1 unit, Sam: ' + k + ' units. The difference is ' + (k - 1) + ' units.', 'Giving ' + t + ' closes a gap of 2 × ' + t + ' = ' + 2 * t + ', so ' + (k - 1) + ' units = ' + 2 * t + ' and 1 unit = ' + u + '.', 'Sam had ' + k + ' × ' + u + ' = ' + k * u],
+        trap: { i: 1, text: 'Giving ' + t + ' closes a gap of ' + t + ', so ' + (k - 1) + ' units = ' + t + '.' } }; },
+    function () { var k = pick([3, 4, 5]), y = (k - 2) * ri(4, 12), s = y / (k - 2);
+      return { kind: 'num', q: 'A mother is ' + k + ' times as old as her son. In ' + y + ' years she will be twice as old as him. How old is the son now?', a: String(s),
+        steps: ['Now: son 1 unit, mother ' + k + ' units.', 'In ' + y + ' years: ' + k + ' units + ' + y + ' = 2 × (1 unit + ' + y + '), so ' + (k - 2) + ' unit' + (k > 3 ? 's' : '') + ' = ' + y + '.', 'The son is ' + s + ' now (mother ' + k * s + ').'],
+        trap: { i: 1, text: 'In ' + y + ' years the gap doubles, so 1 unit = ' + y / 2 + '.' } }; },
+    function () { var n = ri(30, 120), x = ri(5, Math.floor(n / 2) - 1);
+      return { kind: 'num', q: 'Riya has ' + n + ' more stickers than Dev. She gives Dev ' + x + ' stickers. How many more does Riya have than Dev now?', a: String(n - 2 * x),
+        steps: ['Riya’s bar gets ' + x + ' shorter.', 'Dev’s bar gets ' + x + ' longer.', 'The gap shrinks by 2 × ' + x + ': ' + n + ' − ' + 2 * x + ' = ' + (n - 2 * x)],
+        trap: { i: 2, text: 'The gap shrinks by ' + x + ': ' + (n - x) } }; },
+    function () { var c = ri(20, 80), b = c + ri(10, 40), a = b + ri(10, 40), tot = a + b + c;
+      return { kind: 'num', q: 'A, B and C share ' + tot + ' beads. A has ' + (a - b) + ' more than B, and B has ' + (b - c) + ' more than C. How many does A have?', a: String(a),
+        steps: ['Make all three bars as short as C’s: take away ' + (b - c) + ' from B and ' + (a - b) + ' + ' + (b - c) + ' = ' + (a - c) + ' from A.', tot + ' − ' + (b - c) + ' − ' + (a - c) + ' = ' + 3 * c + ', so C = ' + 3 * c + ' ÷ 3 = ' + c + '.', 'A = ' + c + ' + ' + (a - c) + ' = ' + a],
+        trap: { i: 0, text: 'Take away ' + (a - b) + ' and ' + (b - c) + ' once: ' + (tot - (a - b) - (b - c)) + ', then divide by 3.' } }; }
+  ]));
+
+  /* ================= Data: Mean, Median, Mode & Range ================= */
+  function sum(a) { return a.reduce(function (x, y) { return x + y; }, 0); }
+  function median(a) { var s = a.slice().sort(function (x, y) { return x - y; }), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; }
+  set('m-data', mix([
+    function () { var n = ri(5, 7), m = ri(12, 60), list = []; for (var i = 0; i < n - 1; i++) list.push(m + ri(-12, 12)); list.push(n * m - sum(list)); if (list[n - 1] < 1) return byId('m-data').gen();
+      return { kind: 'num', q: 'Find the mean of: ' + shuffle(list).join(', ') + '.', a: String(m),
+        steps: ['Add them: ' + sum(list) + '.', 'There are ' + n + ' values.', sum(list) + ' ÷ ' + n + ' = ' + m],
+        trap: { i: 2, text: sum(list) + ' ÷ ' + (n - 1) + ' = ' + +(sum(list) / (n - 1)).toFixed(2) } }; },
+    function () { var list = [], len = pick([6, 8]); for (var i = 0; i < len; i++) list.push(ri(3, 40)); var md = median(list);
+      return { kind: 'num', q: 'Find the median of: ' + list.join(', ') + '.', a: String(md),
+        steps: ['Put them in order: ' + list.slice().sort(function (a, b) { return a - b; }).join(', ') + '.', 'There are ' + list.length + ' values, so there are two middle ones.', 'Halfway between them: ' + md],
+        trap: { i: 0, text: 'Use the list as it is: the middle values are ' + list[list.length / 2 - 1] + ' and ' + list[list.length / 2] + '.' } }; },
+    function () { var n = 5, m = ri(10, 30), known = []; for (var i = 0; i < 4; i++) known.push(m + ri(-8, 8)); var x = n * m - sum(known); if (x < 1) return byId('m-data').gen();
+      return { kind: 'num', q: 'Five numbers have a mean of ' + m + '. Four of them are ' + known.join(', ') + '. What is the fifth?', a: String(x),
+        steps: ['Total of all five = ' + m + ' × 5 = ' + 5 * m + '.', 'Total of the four = ' + sum(known) + '.', 'Fifth = ' + 5 * m + ' − ' + sum(known) + ' = ' + x],
+        trap: { i: 0, text: 'Total of all five = ' + m + ' + 5 = ' + (m + 5) + '.' } }; },
+    function () { var list = []; for (var i = 0; i < 7; i++) list.push(ri(2, 30)); var mx = Math.max.apply(null, list), mn = Math.min.apply(null, list);
+      return { kind: 'num', q: 'Marks: ' + list.join(', ') + '. What is the range?', a: String(mx - mn),
+        steps: ['Highest: ' + mx + '.', 'Lowest: ' + mn + '.', 'Range = ' + mx + ' − ' + mn + ' = ' + (mx - mn)],
+        trap: { i: 2, text: 'Range = ' + mx + ' + ' + mn + ' = ' + (mx + mn) } }; }
+  ]), mix([
+    function () { var n = ri(4, 7), m1 = ri(10, 40), m2 = m1 + pick([-3, -2, 2, 3, 4, 5]), x = (n + 1) * m2 - n * m1; if (x < 1) return byId('m-data').hard.gen();
+      return { kind: 'num', q: 'The mean of ' + n + ' numbers is ' + m1 + '. One more number is added and the mean becomes ' + m2 + '. What number was added?', a: String(x),
+        steps: ['Total before: ' + n + ' × ' + m1 + ' = ' + n * m1 + '.', 'Total after: ' + (n + 1) + ' × ' + m2 + ' = ' + (n + 1) * m2 + '.', 'Added: ' + (n + 1) * m2 + ' − ' + n * m1 + ' = ' + x],
+        trap: { i: 2, text: 'Added: ' + m2 + ' − ' + m1 + ' = ' + (m2 - m1) } }; },
+    function () { var b = ri(10, 20), g = ri(10, 20), mb = ri(55, 80), mg = ri(55, 85), tot = b * mb + g * mg, mean = +(tot / (b + g)).toFixed(2);
+      if (Math.abs(mean * (b + g) - tot) > 1e-6) { g = b; tot = b * mb + g * mg; mean = +(tot / (b + g)).toFixed(2); }
+      if (Math.abs(mean * (b + g) - tot) > 1e-6) return byId('m-data').hard.gen();
+      return { kind: 'num', q: 'In a test, ' + b + ' boys scored a mean of ' + mb + ' and ' + g + ' girls scored a mean of ' + mg + '. What is the mean score of the whole class?', a: String(mean),
+        steps: ['Boys’ total: ' + b + ' × ' + mb + ' = ' + b * mb + '. Girls’ total: ' + g + ' × ' + mg + ' = ' + g * mg + '.', 'Class total: ' + tot + ', for ' + (b + g) + ' children.', tot + ' ÷ ' + (b + g) + ' = ' + mean],
+        trap: { i: 2, text: '(' + mb + ' + ' + mg + ') ÷ 2 = ' + (mb + mg) / 2 } }; },
+    function () { var n = pick([10, 20, 5, 8]), m = ri(30, 60), right = ri(12, 49), wrong = +String(right).split('').reverse().join(''); if (wrong === right || String(right).length < 2) return byId('m-data').hard.gen();
+      var fixed = +(m + (right - wrong) / n).toFixed(2);
+      return { kind: 'num', q: 'The mean of ' + n + ' values was worked out as ' + m + '. Then someone noticed that ' + right + ' had been copied as ' + wrong + '. What is the correct mean?', a: String(fixed),
+        steps: ['Wrong total: ' + n + ' × ' + m + ' = ' + n * m + '.', 'Correct total: ' + n * m + ' − ' + wrong + ' + ' + right + ' = ' + (n * m - wrong + right) + '.', 'Correct mean: ' + (n * m - wrong + right) + ' ÷ ' + n + ' = ' + fixed],
+        trap: { i: 1, text: 'Correct total: ' + n * m + ' + ' + wrong + ' − ' + right + ' = ' + (n * m + wrong - right) + '.' } }; },
+    function () { var sizes = [3, 4, 5, 6], f = sizes.map(function () { return ri(2, 8); }), list = []; sizes.forEach(function (s, i) { for (var k = 0; k < f[i]; k++) list.push(s); });
+      var md = median(list);
+      return { kind: 'num', q: 'Shoe sizes in a class: size 3 → ' + f[0] + ' children, size 4 → ' + f[1] + ', size 5 → ' + f[2] + ', size 6 → ' + f[3] + '. What is the median shoe size?', a: String(md),
+        steps: ['There are ' + list.length + ' children. The middle ' + (list.length % 2 ? 'one is number ' + (list.length + 1) / 2 : 'two are numbers ' + list.length / 2 + ' and ' + (list.length / 2 + 1)) + '.', 'Count along the sizes in order until you reach the middle.', 'Median = ' + md],
+        trap: { i: 1, text: 'The median is the middle size of 3, 4, 5, 6: 4.5.' } }; },
+    function () { var n = ri(4, 6), m1 = ri(15, 40), out = ri(5, 60), m2 = (n * m1 - out) / (n - 1); if (m2 !== Math.floor(m2) || m2 < 1) { out = n * m1 - (n - 1) * (m1 + pick([-2, 2, 3])); m2 = (n * m1 - out) / (n - 1); }
+      if (out < 1) return byId('m-data').hard.gen();
+      return { kind: 'num', q: 'The mean of ' + n + ' numbers is ' + m1 + '. When one number is taken away, the mean of the rest is ' + m2 + '. Which number was taken away?', a: String(out),
+        steps: ['Total before: ' + n + ' × ' + m1 + ' = ' + n * m1 + '.', 'Total after: ' + (n - 1) + ' × ' + m2 + ' = ' + (n - 1) * m2 + '.', 'Taken away: ' + n * m1 + ' − ' + (n - 1) * m2 + ' = ' + out],
+        trap: { i: 1, text: 'Total after: ' + n + ' × ' + m2 + ' = ' + n * m2 + '.' } }; }
+  ]));
 })();
