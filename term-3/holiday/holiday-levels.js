@@ -3399,4 +3399,113 @@
     }
   ]);
 
+  /* ===== Batch 20: more hard types for fractions ×, sets, speed, probability, decimal operations ===== */
+  addHard('m-frac-multiply', [
+    function () { // part of a number -> another part
+      var p = ri(2, 5), q; do { q = ri(p + 1, 9); } while (gcd(p, q) !== 1);
+      var r = ri(1, 5), s; do { s = ri(r + 1, 9); } while (gcd(r, s) !== 1 || s === q);
+      var N = lcm(q, s) * ri(1, 4), known = N * p / q, ans = N * r / s;
+      return nm(fq(p, q) + ' of a number is ' + known + '. What is ' + fq(r, s) + ' of the same number?', ans,
+        [fq(p, q) + ' of the number is ' + known + ', so {1/' + q + '} of it is ' + known + ' ÷ ' + p + ' = ' + (known / p) + '.', 'The whole number is ' + (known / p) + ' × ' + q + ' = ' + N + '.', fq(r, s) + ' of ' + N + ' = ' + ans],
+        { i: 1, text: 'The whole number is ' + known + ' × ' + fq(p, q) + ' = ' + dp(known * p / q, 2) + '.' });
+    },
+    function () { // telescoping product
+      var n = ri(5, 12);
+      return nm('Work out (1 − {1/2}) × (1 − {1/3}) × (1 − {1/4}) × … × (1 − {1/' + n + '}). (simplest form)', '1/' + n,
+        ['Each bracket: {1/2}, {2/3}, {3/4}, … {' + (n - 1) + '/' + n + '}.', 'Each top cancels the bottom before it: {1/2} × {2/3} = {1/3}, then × {3/4} = {1/4} …', 'What is left is {1/' + n + '}.'],
+        { i: 2, text: 'What is left is {' + (n - 1) + '/' + n + '}.' });
+    },
+    function () { // fraction of what is left in a tank
+      var a = pick([[3, 4], [2, 3], [4, 5], [5, 6]]), b = pick([[1, 3], [1, 4], [2, 5], [1, 2]]), left = fmul(fr(a[0], a[1]), fsub(fr(1, 1), fr(b[0], b[1])));
+      return nm('A tank is ' + fq(a[0], a[1]) + ' full. Then ' + fq(b[0], b[1]) + ' of the water in it is used. What fraction of the tank is full now? (simplest form)', fs(left),
+        ['After using ' + fq(b[0], b[1]) + ' of the water, ' + fm(fsub(fr(1, 1), fr(b[0], b[1]))) + ' of the water is left.', fm(fsub(fr(1, 1), fr(b[0], b[1]))) + ' × ' + fq(a[0], a[1]) + ' = ' + fm(left) + ' of the tank.'],
+        { i: 1, text: fq(a[0], a[1]) + ' − ' + fq(b[0], b[1]) + ' = ' + fm(fsub(fr(a[0], a[1]), fr(b[0], b[1]))) + ' of the tank.' });
+    }
+  ]);
+
+  addHard('m-sets', [
+    function () { // number of subsets
+      var n = ri(3, 7);
+      return nm('A set has ' + n + ' elements. How many subsets does it have altogether (including the empty set and the set itself)?', Math.pow(2, n),
+        ['Each element is either in a subset or not: 2 choices.', n + ' elements: 2 × 2 × … (' + n + ' times) = 2^' + n + '.', '= ' + Math.pow(2, n)],
+        { i: 1, text: n + ' elements: 2 × ' + n + ' = ' + (2 * n) + '.' });
+    },
+    function () { // multiples of neither
+      var a = pick([2, 3, 4, 5]), b; do { b = pick([3, 5, 6, 7]); } while (b === a); var N = pick([50, 60, 100]);
+      var A = Math.floor(N / a), B = Math.floor(N / b), L = lcm(a, b), C = Math.floor(N / L), nei = N - (A + B - C);
+      return nm('How many whole numbers from 1 to ' + N + ' are multiples of NEITHER ' + a + ' NOR ' + b + '?', nei,
+        ['Multiples of ' + a + ': ' + A + '. Multiples of ' + b + ': ' + B + '.', 'Multiples of both (of ' + L + '): ' + C + '.', 'Multiples of ' + a + ' or ' + b + ': ' + A + ' + ' + B + ' − ' + C + ' = ' + (A + B - C) + '.', 'Neither: ' + N + ' − ' + (A + B - C) + ' = ' + nei],
+        { i: 2, text: 'Multiples of ' + a + ' or ' + b + ': ' + A + ' + ' + B + ' = ' + (A + B) + '.' });
+    },
+    function () { // n(A∩B) from union
+      var both = ri(3, 12), onlyA = ri(4, 20), onlyB = ri(4, 20), nA = onlyA + both, nB = onlyB + both, U = onlyA + onlyB + both;
+      return nm('n(A) = ' + nA + ', n(B) = ' + nB + ' and n(A ∪ B) = ' + U + '. How many elements are in ONLY A?', onlyA,
+        ['n(A ∩ B) = n(A) + n(B) − n(A ∪ B) = ' + nA + ' + ' + nB + ' − ' + U + ' = ' + both + '.', 'Only A = n(A) − n(A ∩ B) = ' + nA + ' − ' + both + ' = ' + onlyA],
+        { i: 1, text: 'Only A = n(A ∪ B) − n(A) = ' + U + ' − ' + nA + ' = ' + (U - nA) });
+    }
+  ]);
+
+  addHard('m-speed', [
+    function () { // towards each other
+      var a = ri(4, 12) * 5, b = ri(4, 12) * 5, t = pick([1.5, 2, 2.5, 3, 4]), D = (a + b) * t;
+      return nm('Two trains start ' + D + ' km apart and travel towards each other at ' + a + ' km/h and ' + b + ' km/h. After how many hours do they meet?', String(t),
+        ['Moving towards each other, the gap closes at ' + a + ' + ' + b + ' = ' + (a + b) + ' km every hour.', D + ' ÷ ' + (a + b) + ' = ' + t + ' hours'],
+        { i: 0, text: 'The gap closes at ' + Math.max(a, b) + ' − ' + Math.min(a, b) + ' = ' + Math.abs(a - b) + ' km every hour.' });
+    },
+    function () { // m/s to km/h
+      var v = pick([5, 10, 15, 20, 25, 30]), up = Math.random() < 0.5, k = v * 18 / 5;
+      return up ? nm('A cheetah runs at ' + v + ' m/s. What is that in km/h?', k, ['In 1 hour (3,600 s) it runs ' + v + ' × 3,600 = ' + comma(v * 3600) + ' m.', comma(v * 3600) + ' m = ' + k + ' km, so ' + k + ' km/h'], { i: 0, text: 'In 1 hour (60 s) it runs ' + v + ' × 60 = ' + (v * 60) + ' m.' })
+        : nm('A car travels at ' + k + ' km/h. What is that in metres per second?', v, [k + ' km = ' + comma(k * 1000) + ' m in 3,600 s.', comma(k * 1000) + ' ÷ 3,600 = ' + v + ' m/s'], { i: 1, text: comma(k * 1000) + ' ÷ 60 = ' + dp(k * 1000 / 60, 1) + ' m/s' });
+    },
+    function () { // train crossing a bridge
+      var v = pick([36, 54, 72, 90]), ms = v * 5 / 18, L = ri(10, 30) * 10, B = ri(10, 40) * 10, t = (L + B) / ms;
+      if (!Number.isInteger(t)) { L = ms * ri(10, 20); B = ms * ri(10, 30); t = (L + B) / ms; }
+      return nm('A train ' + L + ' m long crosses a bridge ' + B + ' m long at ' + v + ' km/h. How many seconds does it take to cross completely?', t,
+        ['To cross completely, the front must travel the bridge plus the train’s own length: ' + B + ' + ' + L + ' = ' + (L + B) + ' m.', v + ' km/h = ' + ms + ' m/s.', (L + B) + ' ÷ ' + ms + ' = ' + t + ' seconds'],
+        { i: 0, text: 'The train only needs to travel the bridge: ' + B + ' m.' });
+    }
+  ]);
+
+  addHard('m-probability', [
+    function () { // sum of two dice
+      var s = ri(3, 11), ways = 6 - Math.abs(7 - s), p = fr(ways, 36);
+      return nm('You roll two ordinary dice and add the numbers. What is the probability that the total is ' + s + '? (simplest form)', fs(p),
+        ['There are 6 × 6 = 36 equally likely results.', 'Ways to make ' + s + ': ' + ways + '.', 'Probability = {' + ways + '/36} = ' + fm(p)],
+        { i: 0, text: 'There are 6 + 6 = 12 equally likely results.' });
+    },
+    function () { // two without replacement
+      var r = ri(3, 6), b = ri(2, 6), n = r + b, p = fr(r * (r - 1), n * (n - 1));
+      return nm('A bag has ' + r + ' red and ' + b + ' blue marbles. You take out two, one after the other, without putting the first back. What is the probability both are red? (simplest form)', fs(p),
+        ['First red: {' + r + '/' + n + '}.', 'Second red (one red and one marble fewer): {' + (r - 1) + '/' + (n - 1) + '}.', 'Both: {' + r + '/' + n + '} × {' + (r - 1) + '/' + (n - 1) + '} = ' + fm(p)],
+        { i: 1, text: 'Second red: {' + r + '/' + n + '} again.' });
+    },
+    function () { // not
+      var tot = pick([20, 25, 40, 50]), g = ri(3, Math.floor(tot / 3)), y = ri(2, Math.floor(tot / 3)), rest = tot - g - y, p = fr(tot - g, tot);
+      return nm('A box has ' + tot + ' sweets: ' + g + ' green, ' + y + ' yellow and the rest red. What is the probability of NOT picking green? (simplest form)', fs(p),
+        ['Not green = yellow or red = ' + (tot - g) + ' sweets.', 'Probability = {' + (tot - g) + '/' + tot + '} = ' + fm(p)],
+        { i: 0, text: 'Not green = red only = ' + rest + ' sweets.' });
+    }
+  ]);
+
+  addHard('m-decimal-ops', [
+    function () { // divide by a decimal
+      var d = pick([0.15, 0.25, 0.05, 0.12, 0.4]), q = ri(6, 40), a = +(d * q).toFixed(2);
+      return nm('Work out ' + dp(a) + ' ÷ ' + dp(d) + '.', q,
+        ['Multiply both numbers by 100 so you divide by a whole number: ' + Math.round(a * 100) + ' ÷ ' + Math.round(d * 100) + '.', '= ' + q],
+        { i: 0, text: 'Multiply only the first number by 100: ' + Math.round(a * 100) + ' ÷ ' + dp(d) + '.' });
+    },
+    function () { // unit price
+      var kg = pick([1.5, 2.5, 0.5, 1.25]), per = ri(20, 90) * 2, cost = +(kg * per).toFixed(2), want = pick([3, 4, 6]);
+      return nm(kg + ' kg of grapes cost ₹' + cost.toFixed(2) + '. How much do ' + want + ' kg cost, in ₹?', dp(per * want),
+        ['Price of 1 kg = ' + cost.toFixed(2) + ' ÷ ' + kg + ' = ₹' + per + '.', want + ' kg = ' + want + ' × ' + per + ' = ₹' + (per * want)],
+        { i: 0, text: 'Price of 1 kg = ' + cost.toFixed(2) + ' × ' + kg + ' = ₹' + dp(cost * kg, 2) + '.' });
+    },
+    function () { // three decimals multiplied
+      var a = pick([0.2, 0.3, 0.4, 0.5]), b = pick([0.2, 0.3, 0.6, 0.5]), c = pick([0.5, 0.2, 0.4]), p = +(a * b * c).toFixed(4);
+      return nm('Work out ' + a + ' × ' + b + ' × ' + c + '.', dp(p),
+        ['Ignore the points: ' + (a * 10) + ' × ' + (b * 10) + ' × ' + (c * 10) + ' = ' + Math.round(a * b * c * 1000) + '.', 'There are 3 decimal places in the question, so 3 in the answer: ' + dp(p)],
+        { i: 1, text: 'There is 1 decimal place in each number, so 1 in the answer: ' + (Math.round(a * b * c * 1000) / 10) });
+    }
+  ]);
+
 })();
