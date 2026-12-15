@@ -1329,4 +1329,157 @@
     ]);
   })();
 
+  /* ================= Writing: drop easy items, add medium, add hard ================= */
+  function writing(id, keep, med, hard, hardDet, task) {
+    lang(id, keep, med, hard, hardDet);
+    var t = byId(id); if (t && task) t.hard.task = task;
+  }
+
+  writing('w-paragraphs', [6, 7, 8], [
+    Q('Which topic sentence is too narrow (one detail, not a main idea)?', ['My dog has brown ears.', 'Dogs make loyal pets.', 'Pets teach children to be responsible.', 'Having a pet changes family life.'], 'Brown ears is one small detail. A topic sentence states a main idea the paragraph can explain.'),
+    Q('Which is the best supporting example for “Mobile phones can be distracting”?', ['Last week I missed my bus stop because I was watching a video.', 'Phones were invented a long time ago.', 'Some phones are expensive.', 'My phone is blue.'], 'It is a real example that proves phones distract.'),
+    Q('Which linking words show a result?', ['As a result', 'For instance', 'However', 'Meanwhile'], '“As a result” shows that one thing caused another.'),
+    Q('Topic sentence: “Gardening is a great hobby.” Which concluding sentence is best?', ['So, if you want a calm and useful hobby, pick up a trowel.', 'Gardening is a great hobby.', 'I like gardens.', 'The end.'], 'It wraps up the idea in new words and leaves the reader with a thought.'),
+    Q('In a story about a school trip, which sentence should start a NEW paragraph?', ['The next morning, we set off for the caves.', 'We also saw some bats.', 'The bats were tiny.', 'Some of them hung upside down.'], 'A change of time starts a new paragraph.'),
+    Q('Put in order: (A) For example, they stop bites at night. (B) Mosquito nets are useful. (C) So, every home in a rainy town should have one. (D) This helps prevent illness.', ['B, A, D, C', 'A, B, C, D', 'B, C, A, D', 'C, B, A, D'], 'Topic sentence, example, why it matters, conclusion.'),
+    Q('Which linking word adds another point?', ['Furthermore', 'However', 'Instead', 'Although'], '“Furthermore” means “and also”.')
+  ], [
+    Q('Which is the strongest topic sentence for a paragraph arguing for longer lunch breaks?', ['Longer lunch breaks would help students learn better in the afternoon.', 'Lunch is at 12:30.', 'I am going to write about lunch.', 'Some people eat lunch, and some do not.'], 'It states a clear opinion the paragraph can prove.'),
+    Q('Which sentence breaks the paragraph? “Bicycles are the best way to travel in a city. They beat traffic jams. They cost nothing to run. My uncle has a car. They keep riders fit.”', ['My uncle has a car.', 'They beat traffic jams.', 'They cost nothing to run.', 'They keep riders fit.'], 'Every other sentence gives a reason bicycles are best.'),
+    Q('Which supporting sentence gives EVIDENCE, not just an opinion?', ['Our class recycled 40 kg of paper in one month.', 'Recycling is really, really good.', 'Everyone should love recycling.', 'Recycling is the best thing ever.'], 'A fact with a number can be checked: it is evidence.'),
+    Q('Which linking word fits? “The road was closed. ___, we took the longer route.”', ['Therefore', 'For example', 'Similarly', 'In contrast'], 'The closed road caused the longer route: a result.'),
+    Q('Which linking word fits? “Lions hunt in groups. ___, tigers usually hunt alone.”', ['In contrast', 'Therefore', 'Furthermore', 'For example'], 'The two sentences show a difference.'),
+    Q('A paragraph has a topic sentence and three examples, but never says how the examples prove the point. What is missing?', ['Explaining why each example matters', 'More examples', 'A title', 'A question at the end'], 'Examples need a sentence that links them back to the main idea.'),
+    Q('Where should this be split into two paragraphs? “Mangoes are juicy and sweet. They come in many kinds. On the other hand, they are only around in summer. They also stain clothes.”', ['At “On the other hand”', 'At “They come in many kinds”', 'At “They also stain clothes”', 'It should not be split'], 'The good points end there and the problems begin.'),
+    Q('Which concluding sentence adds a final thought instead of just repeating?', ['If every family planted one tree, our streets would be cooler within ten years.', 'Trees are good.', 'That is why trees are good, as I said.', 'Trees, trees, trees.'], 'It leaves the reader with something new to think about.'),
+    Q('Best order? (A) It also lets you hear new ideas. (B) Talking to grandparents is worth your time. (C) For example, my grandmother taught me to make pickle. (D) First, they know skills we are losing.', ['B, D, C, A', 'B, A, C, D', 'D, B, C, A', 'A, B, D, C'], 'Topic sentence, first reason, its example, then the next reason (“also”).'),
+    Q('Which topic sentence makes the reader want to read on?', ['Imagine a school where homework doesn’t exist.', 'This paragraph is about homework.', 'Homework is a thing.', 'I will now talk about homework.'], 'It sparks the reader’s imagination instead of announcing the topic.'),
+    Q('In a paragraph about why exercise helps sleep, which detail goes off track?', ['Football was invented in England.', 'Exercise tires the body.', 'Active children fall asleep faster.', 'Daylight helps set your body clock.'], 'The history of football has nothing to do with sleep.'),
+    Q('What does a link sentence at the end of a paragraph do?', ['It leads into the idea of the next paragraph', 'It repeats the title', 'It lists all the examples again', 'It tells the reader to stop'], 'It helps the writing flow from one paragraph to the next.'),
+    Q('Which supporting sentence is the most SPECIFIC?', ['Walking for 20 minutes a day can lower stress.', 'Walking is good in lots of ways.', 'Walking is nice.', 'Many things are good for you.'], 'It says exactly how much and exactly what it does.'),
+    Q('Which pair of linking words shows an order of steps?', ['Firstly … Next', 'However … Although', 'For example … For instance', 'Therefore … As a result'], 'Firstly and next put ideas in order.'),
+    Q('A paragraph argues that books are better than films. Which sentence is the OTHER side, which the writer could then answer?', ['Some people say films bring stories to life faster.', 'Books let you imagine the characters.', 'Books can be read anywhere.', 'Reading builds vocabulary.'], 'It gives the opposite view, which a strong writer answers.')
+  ], [
+    D('Libraries matter. They lend books for free. My favourite colour is green. They also run clubs for children.', 'My favourite colour is green.', 'They give us quiet places to study.', 'That sentence has nothing to do with libraries.'),
+    D('Rainwater can be saved at home. Therefore, many homes waste it.', 'Therefore,', 'However,', 'The second sentence is a contrast, not a result.'),
+    D('Plastic harms the sea. For example, it is bad.', 'For example, it is bad.', 'For example, turtles mistake plastic bags for jellyfish.', 'An example must be specific, not another opinion.'),
+    D('In conclusion, there are three reasons why sport matters.', 'In conclusion,', 'To begin with,', 'This introduces the reasons, so it belongs at the start.'),
+    D('Zoos protect rare animals. Also, they help scientists. Also, they teach visitors.', 'Also, they teach visitors.', 'In addition, they teach visitors.', 'Vary your linking words so the paragraph doesn’t sound like a list.'),
+    D('Cooking is a useful skill, I think, maybe, because it might help.', 'I think, maybe, because it might help', 'because it helps you look after yourself', 'Say it with confidence and give a clear reason.')
+  ], { prompt: 'Write TWO linked paragraphs on “Should children choose what they learn?” Paragraph 1: your view with 2 reasons, each backed by evidence or an example. Paragraph 2: give the other side (“Some people say…”), then explain why you still hold your view. End with a strong final thought.',
+    checklist: ['A topic sentence for each paragraph', '2 reasons, each with evidence or an example', 'The other side answered (“Some people say…”)', 'At least 4 different linking words', 'A link from the first paragraph to the second', 'A concluding sentence with a final thought'], min: 160 });
+
+  writing('w-narrative', [0, 1, 4, 7, 8, 11, 13], [
+    Q('Which sentence shows a character is excited, without saying “excited”?', ['Meera bounced on her toes, grinning at the gate.', 'Meera was very excited.', 'Meera felt excitement.', 'Meera was happy and excited.'], 'Bouncing and grinning let the reader work out the feeling.'),
+    Q('Which is the best start to a climax?', ['Just as the boat reached the rocks, the rope snapped.', 'The boat was a nice boat.', 'Once upon a time there was a boat.', 'The end came.'], 'The problem suddenly gets worse at the most tense moment.'),
+    Q('Which dialogue moves the story forward?', ['“If we don’t find the key by sunset, we’re locked out for the night!”', '“Hello.” “Hi.”', '“How are you?” “Fine.”', '“Nice weather.”'], 'It tells us the problem and raises the stakes.'),
+    Q('Which phrase is best for jumping ahead in time?', ['Three days later,', 'And then,', 'Then then,', 'Next and then,'], 'It tells the reader exactly how much time has passed.'),
+    Q('Which sentence is in the first person?', ['I pushed the door, and it groaned open.', 'He pushed the door.', 'They pushed the door.', 'She pushed the door.'], 'First person uses “I”.')
+  ], [
+    Q('Which opening puts a question in the reader’s mind?', ['Nobody had opened the attic door in forty years, until tonight.', 'It was a normal day.', 'My name is Ravi and I am ten.', 'This is a story about an attic.'], 'Why tonight? What is in the attic? The reader has to read on.'),
+    Q('Which sentence uses a flashback well?', ['As she held the old medal, she remembered the race five years ago, when her legs had burned like fire.', 'She held the medal, and then the race happened now.', 'Yesterday tomorrow she ran.', 'She will remember the race she is running.'], 'It moves clearly from now to a memory, with a time clue.'),
+    Q('What makes a story’s problem stronger?', ['The character has something important to lose', 'The problem is solved straight away', 'There is no problem', 'Everything goes right'], 'High stakes make the reader care what happens.'),
+    Q('Which shows character through ACTION?', ['Arun quietly gave his last biscuit to the hungry dog.', 'Arun was a kind boy.', 'Everyone said Arun was kind.', 'Arun was the kindest boy ever.'], 'We see the kindness instead of being told about it.'),
+    Q('The story opens: “The parcel had my name on it, but no stamp.” Which ending ties back to it?', ['I never found out who sent it, but every year a parcel with no stamp arrives on the same day.', 'Then I went to sleep.', 'And it was all a dream.', 'The end.'], 'It returns to the parcel and the mystery of the missing stamp.'),
+    Q('Which builds suspense best?', ['The footsteps stopped. Right outside my door.', 'There were footsteps and I was scared.', 'The footsteps were loud and scary and big.', 'I heard some footsteps.'], 'Short sentences and a pause make the reader hold their breath.'),
+    Q('A story is told by “I”, but the narrator describes what another character is secretly thinking. What is wrong?', ['An “I” narrator can’t know other people’s secret thoughts', 'The story is too short', 'It needs more dialogue', 'Nothing is wrong'], 'In first person, you only know what “I” can see, hear and guess.'),
+    Q('Which dialogue tag suits a whisper?', ['“Stay still,” she breathed.', '“Stay still,” she said loudly.', '“Stay still,” she screamed.', '“Stay still,” she said said.'], '“Breathed” tells us how softly she spoke.'),
+    Q('Why do writers use short sentences at a tense moment?', ['They speed up the pace and make the reader feel the tension', 'They save paper', 'They are easier to spell', 'They slow everything down'], 'Quick sentences feel like a racing heartbeat.'),
+    Q('Tara is scared to sing on stage. Which is the best resolution?', ['Tara’s voice shook on the first line, then grew strong, and the hall went silent to listen.', 'Tara never sang.', 'Tara stopped being scared for no reason.', 'A wizard sang for Tara.'], 'Tara solves her own problem, and we see it happen.'),
+    Q('Which detail best SHOWS that it is a hot afternoon?', ['The tar on the road was soft and sticky under our sandals.', 'It was hot.', 'It was a very hot day.', 'The weather was not cold.'], 'Melting tar lets the reader feel the heat.'),
+    Q('Which sentence uses a strong verb and adds new information?', ['He whispered urgently, glancing at the clock.', 'He said quietly.', 'He walked walkingly.', 'He ran quickly fast.'], 'Whispered, urgently and the glance all tell us more about the moment.'),
+    Q('What is the main job of the rising action?', ['To build problems and tension up to the climax', 'To end the story', 'To introduce the author', 'To list the characters'], 'Each new problem makes the climax more exciting.'),
+    Q('Which is the best title for a story about a girl who finds a parrot that knows a secret?', ['The Parrot Who Knew Too Much', 'A Story', 'My Story About a Parrot and a Girl', 'Birds'], 'It hints at the mystery without giving it away.'),
+    Q('Which change makes “The monster was scary” show, not tell?', ['The monster’s breath fogged the window, and its claws scraped slowly down the glass.', 'The monster was very scary.', 'The monster was really, really scary.', 'The monster was scary and frightening.'], 'The details let the reader feel the fear for themselves.')
+  ], [
+    D('The ghost was scary. I was scared. It was a scary night.', 'I was scared.', 'My knees locked, and I couldn’t breathe.', 'Show the fear with what the body does, instead of naming it.'),
+    D('“Where are you going” asked Mum.', 'going”', 'going?”', 'A question needs a question mark inside the speech marks.'),
+    D('Inside the box was a dragon and it flew away and I chased it and then I got home.', 'and it flew away and I chased it and then I got home.', 'that burst out, so I chased it all the way home.', 'Too many “and”s rush the most exciting part.'),
+    D('Suddenly, suddenly the lights went out.', 'Suddenly, suddenly', 'Suddenly,', 'Saying it twice weakens the surprise.'),
+    D('It was all a dream, so nothing really happened.', 'It was all a dream, so nothing really happened.', 'The muddy footprints by my bed told me it had been real.', 'A “just a dream” ending cheats the reader.'),
+    D('Tomorrow I walked into the forest.', 'Tomorrow', 'Yesterday', '“Walked” is past tense, so the time word must be in the past too.')
+  ], { prompt: 'Write a story (250–350 words) that begins at the END with this line: “I never thought a borrowed umbrella could cause so much trouble.” Then go back and tell how it happened.',
+    checklist: ['Starts with the given line, then goes back in time', 'A problem that gets worse before it gets better', 'At least 4 lines of dialogue that move the story on', 'Shows two feelings without naming them', 'A few short sentences at the tensest moment', 'An ending that links back to the first line'], min: 250 });
+
+  writing('w-editing', [3, 4, 5, 7], [
+    Q('Which word is spelt correctly?', ['separate', 'seperate', 'seprate', 'separete'], 'Remember: there is “a rat” in sep-a-rat-e.'),
+    Q('Which word is spelt correctly?', ['definitely', 'definately', 'definitly', 'defenitely'], 'Think of “finite” inside it: de-finite-ly.'),
+    Q('Find the mistake: “Me and Sara is going to the fair.”', ['Me and Sara is → Sara and I are', 'fair → fare', 'going → gone', 'to → too'], 'Two people doing something: “Sara and I are”.'),
+    Q('Which is the best edit of “The food was good and the music was good and the people were good.”?', ['The food was spicy, the music was lively and the people were friendly.', 'The food was good, the music was good, the people were good.', 'The food and music and people were good good good.', 'Good food, good music, good people, good.'], 'Precise words replace the repeated “good”.'),
+    Q('Which mistake would spell-check probably MISS?', ['We went too the park.', 'We went to the parc.', 'We wnet to the park.', 'We went to teh park.'], '“Too” is a real word, just the wrong one here.'),
+    Q('Which sentence is correct?', ['Neither of the boys has finished.', 'Neither of the boys have finish.', 'Neither of the boy has finished.', 'Neither of the boys finished have.'], '“Neither” means not one, so “has finished”.')
+  ], [
+    Q('How many mistakes are in “yesterday me and my freind goes to the libary.”?', ['5', '3', '4', '6'], 'Yesterday (capital), my friend and I, friend, went, library.'),
+    Q('Which is fully correct?', ['It’s true that the team lost its first match.', 'Its true that the team lost it’s first match.', 'It’s true that the team lost it’s first match.', 'Its true that the team lost its first match.'], 'It’s = it is. Its = belonging to it.'),
+    Q('Which sentence switches tense by mistake?', ['She opened the door and sees a cat.', 'She opened the door and saw a cat.', 'She opens the door and sees a cat.', 'She will open the door and see a cat.'], '“Opened” is past but “sees” is present.'),
+    Q('Which edit removes the repetition best? “The boy was tired. The boy went to bed. The boy slept.”', ['Tired, the boy went to bed and fell asleep at once.', 'The boy was tired, the boy went to bed, the boy slept.', 'The boy, the boy, the boy slept.', 'He was tired. He went to bed. He slept. He did.'], 'It joins the ideas into one smooth sentence.'),
+    Q('Which word is spelt correctly?', ['accommodation', 'accomodation', 'acommodation', 'accommadation'], 'Double c and double m: it accommodates both.'),
+    Q('Which word is spelt correctly?', ['rhythm', 'rythm', 'rhythem', 'rhytm'], 'Rhythm Helps Your Two Hips Move.'),
+    Q('Which sentence is correct?', ['Each of the tables has a broken leg.', 'Each of the tables have a broken leg.', 'Each of the table has broken legs.', 'Each of the tables have broken leg.'], '“Each” means every single one, so “has”.'),
+    Q('What is wrong with “Running down the road, the bag fell off my shoulder.”?', ['It sounds as if the bag was running.', 'There is a spelling mistake.', 'It needs a question mark.', 'Nothing is wrong.'], 'Who was running? “I” must come right after the comma.'),
+    Q('Which is an EDITING change, not just a proofreading fix?', ['Moving the most exciting fact to the first sentence', 'Adding a missing full stop', 'Changing “recieve” to “receive”', 'Adding a capital to “monday”'], 'Editing improves the writing itself; proofreading fixes mistakes.'),
+    Q('Which sentence is correct?', ['Whose idea was it to bring fewer bags?', 'Who’s idea was it to bring less bags?', 'Whose idea was it to bring less bags?', 'Who’s idea was it to bring fewer bags?'], 'Whose = belonging to whom. Fewer is for things you can count.'),
+    Q('Which is correct?', ['The teachers’ room (for all teachers) is upstairs.', 'The teacher’s room (for all teachers) is upstairs.', 'The teachers room (for all teachers) is upstairs.', 'The teachers’s room (for all teachers) is upstairs.'], 'Many teachers share it, so the apostrophe goes after the s.'),
+    Q('Which sentence is correct?', ['If I were you, I would apologise.', 'If I was you, I will apologise.', 'If I were you, I will apologise.', 'If I am you, I would apologise.'], 'For an imagined situation: “If I were …, I would …”.'),
+    Q('What is the best order for checking your work?', ['Improve the ideas and words first, then fix CUPS mistakes', 'Fix spellings first, then rewrite everything', 'Only check spelling', 'Check nothing; the teacher will fix it'], 'There is no point fixing spellings in a sentence you will rewrite.'),
+    Q('Which word is wrong? “The whether was fine, so we walked to the beach.”', ['whether → weather', 'fine → find', 'walked → walk', 'beach → beech'], '“Weather” is sun and rain. “Whether” means if.'),
+    Q('Which sentence uses commas correctly?', ['Our neighbour, who is a vet, helped the injured bird.', 'Our neighbour who is a vet, helped the injured bird.', 'Our neighbour, who is a vet helped the injured bird.', 'Our, neighbour who is a vet helped the injured bird.'], 'Extra information needs a comma on both sides.')
+  ], [
+    D('Every student must bring there own lunch.', 'there', 'their', '“Their” means belonging to them.'),
+    D('We should of left earlier.', 'of', 'have', '“Should have” sounds like “should of”, but the verb is “have”.'),
+    D('The news are on at nine.', 'are', 'is', '“News” is one thing, so “is”.'),
+    D('I have less pencils than you.', 'less', 'fewer', 'Pencils can be counted, so “fewer”.'),
+    D('He has went to the shop.', 'went', 'gone', 'After “has”, use “gone”.'),
+    D('The principle of our school is Mrs Rao.', 'principle', 'principal', 'The head of a school is the principal; a principle is a rule.')
+  ], { prompt: 'Choose a piece of your own writing of at least 150 words (school, a quest or a diary). First proofread it: fix every CUPS mistake. Then edit it: rewrite the opening so it hooks the reader, replace 5 weak words with precise ones, cut one sentence that doesn’t help, and add one new detail. Write out the improved version.',
+    checklist: ['Every capital, full stop and comma right', 'No spelling or grammar mistakes left', 'A new opening that hooks the reader', '5 weak words replaced with precise ones', 'One sentence that didn’t help is cut', 'One new detail added'], min: 150 });
+
+  writing('w-descriptive', [1, 2, 4, 6, 14], [
+    Q('Which sentence uses taste?', ['The tamarind was so sour my eyes watered.', 'The tamarind tree was tall.', 'The tamarind pods were brown.', 'The tamarind fell to the ground.'], 'Sour is a taste.'),
+    Q('Which is the most precise noun?', ['a banyan tree', 'a tree', 'a plant', 'a thing'], 'It names exactly what kind of tree.'),
+    Q('Which strong verb could replace “ate quickly”?', ['gobbled', 'nibbled', 'tasted', 'sipped'], 'Gobbled means ate fast and greedily.'),
+    Q('Which description is in a clear order (far to near)?', ['Hills rose in the distance; closer, a river glittered; at my feet, ants marched past.', 'At my feet ants; hills; a river; then my feet again.', 'A river, my feet, the hills, the river.', 'Ants, hills, ants, hills.'], 'It moves steadily from far away to close up.'),
+    Q('Which sentence uses a simile to describe a sound?', ['The thunder rumbled like a giant’s stomach.', 'The thunder was loud.', 'The thunder came at night.', 'The sky was grey.'], 'It compares the sound using “like”.')
+  ], [
+    Q('Which sentence creates a gloomy mood?', ['Grey water dripped from the broken gutter onto the empty swing.', 'Children laughed on the bright swings.', 'The sun sparkled on the pond.', 'Balloons bobbed above the stalls.'], 'Grey, broken and empty make the place feel sad without saying so.'),
+    Q('Which sentence creates a cheerful mood?', ['Marigold garlands swung in the breeze as music spilled from every doorway.', 'The street was empty and silent.', 'Cold fog hid the houses.', 'Rain hammered the tin roofs all night.'], 'Bright flowers and music feel joyful.'),
+    Q('Which phrase uses TWO senses at once?', ['the crackle and smoky smell of the bonfire', 'the big bonfire', 'a bonfire at night', 'the bonfire was there'], 'Crackle is a sound; smoky is a smell.'),
+    Q('After “The station was crowded.”, which is the best zoom-in?', ['A tiny girl clutched a red balloon, its string wrapped three times round her finger.', 'There were many people.', 'It was very crowded indeed.', 'The station was crowded and busy.'], 'It picks one small, real detail out of the crowd.'),
+    Q('Which sentence uses personification to describe a place?', ['The old house sighed as the wind pushed through its cracks.', 'The old house was very old.', 'The house had five rooms.', 'The house was near the road.'], 'A house can’t really sigh: it is given a human action.'),
+    Q('Which is the most effective description of heat?', ['The pavement shimmered, and the air tasted of dust.', 'It was extremely hot.', 'It was very, very hot.', 'The weather was hot and hot.'], 'It shows the heat through what you see and taste.'),
+    Q('Which word best describes how a candle flame moves?', ['flickered', 'moved', 'did', 'went'], 'Flickered paints exactly the quick, unsteady movement.'),
+    Q('Which gives the reader the clearest picture?', ['a crumpled bus ticket', 'a nice bus ticket', 'a good bus ticket', 'a normal bus ticket'], 'You can see a crumpled ticket; nice and good show nothing.'),
+    Q('Which description avoids TELLING the reader how to feel?', ['Rubbish spilled from the bin, and a thin dog sniffed at it.', 'The street was sad and horrible.', 'It was a terrible, awful place.', 'Everyone would hate this street.'], 'The details let readers decide for themselves.'),
+    Q('Which is an example of onomatopoeia?', ['The pressure cooker hissed and whistled.', 'The cooker was silver.', 'The kitchen was warm.', 'Mum cooked dal.'], 'Hissed and whistled sound like the noises they describe.'),
+    Q('Which metaphor best describes a crowded market?', ['The market was a beehive of shouting sellers.', 'The market was like a market.', 'The market was very busy.', 'The market had many shops in it.'], 'It says the market IS a beehive: busy and buzzing.'),
+    Q('Which sentence starts in a way that stops the description sounding like a list?', ['Above the stalls, kites dipped and soared.', 'There were kites. There were stalls.', 'There were kites above the stalls.', 'There was a kite and there was a stall.'], 'Starting with where things are adds variety.'),
+    Q('Why do writers describe one small detail closely?', ['It makes the scene feel real and easy to remember', 'It makes the piece shorter', 'It hides the main scene', 'So they don’t have to describe anything else'], 'One sharp detail can bring a whole scene to life.'),
+    Q('Which is the best ending for a description of a festival night?', ['Long after the last firework, the smell of smoke still hung over the quiet street.', 'The end.', 'That was the festival.', 'I liked it a lot.'], 'It closes with a lingering sense, as the scene fades.'),
+    Q('Which verb fits best? “Waves ___ against the sea wall during the storm.”', ['smashed', 'touched', 'went', 'sat'], 'Smashed shows the force of a storm.')
+  ], [
+    D('The forest was scary and creepy and frightening.', 'scary and creepy and frightening', 'silent except for a branch that snapped behind us', 'Show what makes it frightening instead of piling up feeling words.'),
+    D('The cake looked delicious and tasted delicious and smelled delicious.', 'looked delicious and tasted delicious and smelled delicious', 'smelled of warm butter, and its icing melted on my tongue', 'Give real details for each sense instead of repeating one word.'),
+    D('The drawer had a lot of things in it.', 'a lot of things', 'tangled string, old keys and a broken watch', 'Name the things so the reader can see them.'),
+    D('The beach was nice.', 'nice', 'warm and golden, with waves that fizzed over our toes', '“Nice” paints no picture.'),
+    D('The old bus moved down the road.', 'moved', 'rattled', 'A strong verb shows how it moved.'),
+    D('It was very very dark.', 'very very dark', 'so dark I couldn’t see my own hand', 'Show how dark, instead of using “very” twice.')
+  ], { prompt: 'Describe the same place twice, about 100 words each: once at its busiest and once when it is empty (a school, a market, a beach or a railway platform). Make the reader feel the change in mood without ever naming the feeling.',
+    checklist: ['Two clear descriptions of the same place', 'All 5 senses used across the two', 'At least 4 precise nouns and 4 strong verbs', 'A simile or metaphor in each', 'A zoomed-in detail in each', 'Mood shown, never named (no “sad”, “happy”, “scary”)'], min: 200 });
+
+  (function () {
+    function more(id, items) { var t = byId(id); if (t) t.bank = t.bank.concat(items); }
+    more('w-paragraphs', [
+      Q('Which sentence would make the best topic sentence for a paragraph about saving water?', ['There are simple ways every family can save water.', 'Water is wet.', 'I drank water today.', 'Taps are made of metal.'], 'It states a main idea that the other sentences can explain.'),
+      Q('Which linking words introduce an example?', ['For instance', 'In conclusion', 'However', 'Although'], '“For instance” means the same as “for example”.')
+    ]);
+    more('w-editing', [
+      Q('Which word is spelt correctly?', ['tomorrow', 'tommorow', 'tomorow', 'tommorrow'], 'One m, double r: to-mor-row.'),
+      Q('Which sentence is correct?', ['We were going to the zoo, but it rained.', 'We was going to the zoo, but it rained.', 'We were going to the zoo, but it rain.', 'We were going to the zoo but, it rained.'], '“We were”, past tense “rained”, and the comma goes before “but”.')
+    ]);
+    more('w-descriptive', [
+      Q('Which sentence uses sight AND sound?', ['Yellow auto-rickshaws honked as they wove through the traffic.', 'The traffic was busy.', 'There were many cars.', 'Roads are long.'], 'Yellow and weaving are things you see; honking is a sound.'),
+      Q('Which strong verb could replace “said loudly”?', ['bellowed', 'murmured', 'whispered', 'mumbled'], 'Bellowed means shouted in a deep, loud voice.')
+    ]);
+  })();
+
 })();
