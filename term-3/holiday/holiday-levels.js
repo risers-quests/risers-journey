@@ -2901,4 +2901,129 @@
     D('“The school was a prison” means the school had bars.', 'the school had bars', 'the students felt trapped', 'A metaphor carries a feeling, not a literal fact.')
   ]);
 
+  /* ===== Batch 16: more hard types for place value, Roman, Indian system, factors, multiplying ===== */
+  function addHard(id, fns) {
+    var t = byId(id); if (!t || !t.hard || !t.hard.gen) return;
+    var old = t.hard.gen;
+    t.hard.gen = mix([function () { return old.call(t); }].concat(fns));
+  }
+
+  addHard('m-place-value', [
+    function () { // rounding range
+      var th = ri(12, 98), N = th * 1000, big = Math.random() < 0.5;
+      return nm('A whole number rounds to ' + comma(N) + ' when rounded to the nearest thousand. What is the ' + (big ? 'largest' : 'smallest') + ' it could be?', big ? N + 499 : N - 500,
+        ['Numbers from ' + comma(N - 500) + ' up to ' + comma(N + 499) + ' round to ' + comma(N) + '.', (big ? comma(N + 500) + ' would round up to ' + comma(N + 1000) + ', so the largest is ' + comma(N + 499) : comma(N - 501) + ' would round down to ' + comma(N - 1000) + ', so the smallest is ' + comma(N - 500))],
+        { i: 0, text: 'Numbers from ' + comma(N - 499) + ' up to ' + comma(N + 500) + ' round to ' + comma(N) + '.' });
+    },
+    function () { // special numbers with different digits
+      var L = pick([
+        ['the smallest 5-digit number with all digits different', 10234, 'Start with 1 (0 can’t go first), then 0, 2, 3, 4.'],
+        ['the largest 5-digit odd number with all digits different', 98765, 'Use 9, 8, 7, 6 at the front and end with the largest odd digit left, 5.'],
+        ['the smallest 6-digit even number with all digits different', 102346, '1, 0, 2, 3, 4 at the front, then the smallest even digit not yet used: 6.'],
+        ['the largest 6-digit number with all digits different that ends in 0', 987650, 'End with 0, then put 9, 8, 7, 6, 5 in front.'],
+        ['the smallest 5-digit odd number with all digits different', 10235, '1, 0, 2, 3, then the smallest odd digit not used yet: 5.']]);
+      return nm('What is ' + L[0] + '?', L[1], ['Think about which digit can go first, and what the last digit must be.', L[2], '= ' + comma(L[1])],
+        { i: 1, text: 'Just write the digits in order: 01234.' });
+    },
+    function () { // halfway
+      var a = ri(20, 90) * 1000 + ri(1, 9) * 100, gap = 2 * ri(2, 9) * 100, b = a + gap, mid = a + gap / 2;
+      return nm('Which number is exactly halfway between ' + comma(a) + ' and ' + comma(b) + '?', mid,
+        ['The gap is ' + comma(b) + ' − ' + comma(a) + ' = ' + comma(gap) + '.', 'Half the gap is ' + comma(gap / 2) + '.', comma(a) + ' + ' + comma(gap / 2) + ' = ' + comma(mid)],
+        { i: 2, text: comma(a) + ' + ' + comma(gap) + ' = ' + comma(b) });
+    },
+    function () { // add a ten-thousand, take a hundred
+      var N = ri(120000, 980000), r = N + 10000 - 100;
+      return nm('Start at ' + comma(N) + '. Add 1 ten thousand, then take away 1 hundred. What number do you get?', r,
+        ['Adding 1 ten thousand: ' + comma(N) + ' + 10,000 = ' + comma(N + 10000) + '.', 'Taking 1 hundred: ' + comma(N + 10000) + ' − 100 = ' + comma(r)],
+        { i: 1, text: 'Taking 1 hundred: ' + comma(N + 10000) + ' − 1,000 = ' + comma(N + 9000) });
+    }
+  ]);
+
+  addHard('m-roman', [
+    function () { // next number across a boundary
+      var n = pick([39, 49, 89, 99, 399, 499, 899, 999, 1499, 1999, 2499]), r = roman(n + 1);
+      return ch('What comes straight after ' + roman(n) + '? (Write it in Roman numerals.)', r,
+        [roman(n) + 'I', roman(n + 2), roman(n).replace(/IX$/, 'X'), roman(n - 1)],
+        [roman(n) + ' = ' + n + '.', n + ' + 1 = ' + (n + 1) + '.', (n + 1) + ' = ' + r],
+        { i: 2, text: (n + 1) + ' = ' + roman(n) + 'I' });
+    },
+    function () { // smallest number from given letters
+      var sets = [['X', 'V', 'I'], ['C', 'X', 'I'], ['L', 'X', 'I'], ['C', 'L', 'X'], ['M', 'C', 'X'], ['X', 'I', 'V', 'L']];
+      var L = pick(sets), best = null, bestS = '', worst = null;
+      perms(L).forEach(function (p) { var s = p.join(''), v = unroman(s); if (v && roman(v) === s) { if (best === null || v < best) { best = v; bestS = s; } if (worst === null || v > worst) worst = v; } });
+      return nm('Use each of the letters ' + L.join(', ') + ' exactly once to make a correct Roman numeral. What is the SMALLEST number you can make?', best,
+        ['A smaller letter before a bigger one subtracts, so put a small letter in front where the rules allow.', 'Try the orders that are real Roman numerals: the smallest is ' + bestS + '.', bestS + ' = ' + best],
+        { i: 2, text: 'The biggest-first order is smallest: ' + worst + '.' });
+    },
+    function () { // Roman × number word problem
+      var y = ri(1950, 2020), age = ri(11, 70);
+      return nm('A man was born in ' + roman(y) + '. In which year was he ' + age + ' years old? (Answer as a number.)', y + age,
+        [roman(y) + ' = ' + y + '.', y + ' + ' + age + ' = ' + (y + age)],
+        { i: 0, text: roman(y) + ' = ' + (y + 10) + '.' });
+    }
+  ]);
+
+  addHard('m-indian-system', [
+    function () { // crore to million
+      var c = pick([1.25, 2.5, 3.75, 4.5, 12.5, 0.8]), N = Math.round(c * 10000000), m = N / 1000000;
+      return nm('A city has ' + indian(N) + ' people. How many million is that?', String(m),
+        ['1 million = 10,00,000 (10 lakh).', indian(N) + ' ÷ 10,00,000 = ' + m + '.'],
+        { i: 0, text: '1 million = 1,00,000 (1 lakh).' });
+    },
+    function () { // how many X in a crore
+      var L = pick([['lakhs', 100, '1,00,00,000 ÷ 1,00,000'], ['thousands', 10000, '1,00,00,000 ÷ 1,000'], ['ten-thousands', 1000, '1,00,00,000 ÷ 10,000'], ['ten-lakhs', 10, '1,00,00,000 ÷ 10,00,000']]);
+      return nm('How many ' + L[0] + ' make 1 crore?', L[1], ['1 crore = 1,00,00,000.', L[2] + ' = ' + comma(L[1])], { i: 0, text: '1 crore = 10,00,000.' });
+    },
+    function () { // add crores, lakhs, thousands
+      var c = ri(1, 9), l = ri(10, 99), t = ri(10, 99), N = c * 10000000 + l * 100000 + t * 1000;
+      return nm(c + ' crore + ' + l + ' lakh + ' + t + ' thousand = ? (in figures)', N,
+        [c + ' crore = ' + indian(c * 10000000) + '.', l + ' lakh = ' + indian(l * 100000) + '.', t + ' thousand = ' + indian(t * 1000) + '.', 'Total: ' + indian(N)],
+        { i: 1, text: l + ' lakh = ' + indian(l * 1000) + '.' });
+    }
+  ]);
+
+  addHard('m-factors', [
+    function () { // smallest number with exactly k factors
+      var L = pick([[4, 6], [5, 16], [6, 12], [8, 24], [9, 36], [10, 48], [3, 4]]);
+      return nm('What is the smallest number that has exactly ' + L[0] + ' factors?', L[1],
+        ['Count the factors of small numbers in order.', 'The first one with exactly ' + L[0] + ' factors is ' + L[1] + '.', 'Check by listing: ' + (function (n) { var f = []; for (var i = 1; i <= n; i++) if (n % i === 0) f.push(i); return f.join(', '); })(L[1])],
+        { i: 1, text: 'Numbers with ' + L[0] + ' factors are always ' + L[0] + ' × 2 = ' + (2 * L[0]) + '.' });
+    },
+    function () { // make a perfect square
+      var k = pick([2, 3, 5, 6, 7, 10]), s = ri(2, 6), n = k * s * s;
+      return nm('What is the smallest whole number you can multiply ' + n + ' by to make a perfect square?', k,
+        [n + ' = ' + primeFactors(n).join(' × ') + '.', 'In a square, every prime appears an even number of times.', 'The primes with an odd count multiply to ' + k + '.'],
+        { i: 2, text: 'Multiply by ' + n + ' itself to get ' + (n * n) + '.' });
+    },
+    function () { // largest square tile
+      var h = pick([20, 25, 30, 40, 50, 60]), a = h * ri(2, 6), b; do { b = h * ri(2, 6); } while (gcd(a / h, b / h) !== 1 || a === b);
+      var tiles = (a / h) * (b / h);
+      return nm('A floor is ' + a + ' cm by ' + b + ' cm. It is covered with the largest possible square tiles, with no cutting. How many tiles are needed?', tiles,
+        ['The tile side is the HCF of ' + a + ' and ' + b + ': ' + h + ' cm.', a + ' ÷ ' + h + ' = ' + (a / h) + ' tiles along, ' + b + ' ÷ ' + h + ' = ' + (b / h) + ' tiles down.', (a / h) + ' × ' + (b / h) + ' = ' + tiles + ' tiles'],
+        { i: 0, text: 'The tile side is the LCM of ' + a + ' and ' + b + ': ' + lcm(a, b) + ' cm.' });
+    }
+  ]);
+
+  addHard('m-multiply', [
+    function () { // consecutive product
+      var n = ri(21, 70), p = n * (n + 1);
+      return nm('Two numbers next to each other multiply to make ' + comma(p) + '. What is the smaller number?', n,
+        ['Estimate: the numbers are close to the square root of ' + comma(p) + '.', n + ' × ' + n + ' = ' + comma(n * n) + ' (a little less), so try ' + n + ' × ' + (n + 1) + '.', n + ' × ' + (n + 1) + ' = ' + comma(p) + '. ✓'],
+        { i: 2, text: (n - 1) + ' × ' + n + ' = ' + comma(p) + '. ✓' });
+    },
+    function () { // 99 × n
+      var m = pick([99, 999, 98, 101]), n = ri(13, 89), r = m * n, base = m === 98 || m === 99 ? 100 : m === 999 ? 1000 : 100, diff = m - base;
+      return nm('Work out ' + m + ' × ' + n + ' in your head, using ' + base + ' × ' + n + '.', r,
+        [base + ' × ' + n + ' = ' + comma(base * n) + '.', (diff < 0 ? 'Take away ' : 'Add ') + Math.abs(diff) + ' × ' + n + ' = ' + (Math.abs(diff) * n) + '.', '= ' + comma(r)],
+        { i: 1, text: (diff < 0 ? 'Take away ' : 'Add ') + Math.abs(diff) + '.' });
+    },
+    function () { // trailing zeros
+      var A = pick([25, 125, 50, 75]), B = pick([4, 8, 16, 40, 48, 12]), C = pick([5, 20, 30, 60]), p = A * B * C, z = 0, q = p;
+      while (q % 10 === 0) { z++; q /= 10; }
+      return nm('How many zeros are at the end of the answer to ' + A + ' × ' + B + ' × ' + C + '?', z,
+        ['Pair 2s with 5s: each 2 × 5 makes a 10.', A + ' × ' + B + ' × ' + C + ' = ' + comma(p) + '.', 'It ends in ' + z + ' zero' + (z === 1 ? '' : 's') + '.'],
+        { i: 1, text: 'Count the zeros in the question: ' + ((String(A) + B + C).split('0').length - 1) + '.' });
+    }
+  ]);
+
 })();
