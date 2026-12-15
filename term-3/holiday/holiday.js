@@ -592,7 +592,7 @@
   function mapView() {
     markSeen();
     var p = E.progress(S.plan, S.work), tr = E.track(S.plan, S.work);
-    shell(who() + ' Holiday Learning Map', PARENT ? 'Everything ' + esc(kid.name) + ' has planned and done over the break, with a report for every activity.' : '',
+    shell(who() + ' Holiday Learning Map', PARENT ? 'What ' + esc(kid.name) + ' chose to plan and work on during the break.' : '',
       PARENT ? '<a href="../../index.html">&larr; Home</a>' : '<a href="../index.html">&larr; Term 3</a>');
     var hero = el('section', 'hl-hero' + (PARENT ? '' : ' is-compact'));
     // A Riser sees one short line: the long advice only when it asks them to act.
@@ -613,7 +613,7 @@
       app.appendChild(go);
     } else if (!PARENT && p.done === p.total && p.total) app.appendChild(el('section', 'hl-next is-done', '<span>All done</span><b>🏆 Every activity finished!</b>'));
     app.appendChild(hero);
-    if (PARENT) { app.appendChild(topicsBoard()); app.appendChild(trackBoard(tr)); }
+    if (PARENT) { app.appendChild(topicsBoard()); app.appendChild(waysBoard()); app.appendChild(trackBoard(tr)); }
     var grid = el('div', 'hl-mapdays');
     S.plan.days.forEach(function (day, di) {
       if (!day.items.length) return;
@@ -641,7 +641,7 @@
           (res ? '<small class="hl-res is-' + res.key + '">' + res.icon + ' ' + res.name + (it.way === 'check' ? ' · best ' + wk.best + '/' + wk.total : '') + '</small>' : '') + '</span>' +
           '<span class="hl-state">' + { done: '✓', retry: PARENT ? '↻' : '↻', locked: '🔒', todo: PARENT ? '·' : '▶' }[state] + '</span>';
         if (locked && !PARENT) a.addEventListener('click', function (e) { e.preventDefault(); toast('🔒 Do this topic’s other activities first.'); });
-        if (PARENT && !wk.done) a.addEventListener('click', function (e) { e.preventDefault(); });
+        if (PARENT && !wk.done) a.addEventListener('click', function (e) { e.preventDefault(); toast(w.icon + ' ' + w.name + ': ' + ((PEEK[w.id] || [w.line])[0]) + ' Not done yet.'); });
         list.appendChild(a);
       });
       var move = !PARENT && !all ? btn('hl-move' + (t0.state === 'missed' ? ' is-urgent' : ''), t0.state === 'missed' ? '📅 This day has passed: pick a new date' : '📅 Change the date', function () { reschedule(di); }) : null;
@@ -671,6 +671,37 @@
   }
 
   // How each topic is going: its level, from the marked work.
+  // Parents: the kinds of activity in this plan, one tap each to see what it
+  // is and what it looks like on screen. Only the ones the Riser chose.
+  var PEEK = {
+    read: ['Steps through a short lesson with worked examples, then a few quick questions to check it went in.', '<i>Example</i> ¾ + ⅛ → make the bottoms the same: 6⁄8 + 1⁄8 = <b>7⁄8</b>'],
+    watch: ['Watches a short video lesson inside the map, then picks out the key ideas that are true.', '🎬 6-min video → ✔ / ✘ “To add fractions, add the bottoms too”'],
+    practice: ['10 questions, marked one by one. A wrong answer comes back until it’s fixed, with a hint after 3 tries.', 'Q4 of 10 · 2⁄3 − 1⁄6 = <b>[ ½ ]</b> ✓'],
+    game: ['A 3-round speed game against the clock: the aim is to beat their own best score.', '⏱️ 0:42 · Round 2 of 3 · Score 14'],
+    detective: ['Finds the mistake in someone else’s worked answer, and puts it right.', '“She go to school yesterday.” → <b>went</b>'],
+    flash: ['Flip a card, try to remember, rate it. The hard cards come back again.', '🃏 Front: “simile” → Back: comparing with like or as'],
+    teach: ['Teaches the idea to someone at home (maybe you!), types the examples they used, then answers questions about it.', 'Example I taught: −3 + 5 = <b>2</b> ✓'],
+    create: ['Turns the idea into a short story, song, rap or comic, with real examples inside that the app checks.', '🎵 A rap about tenses with 4 correct examples'],
+    mission: ['Uses the skill for real at home, at a shop or in the kitchen, then types the working. Every step is checked.', '🛒 Shopping: 3 × ₹45 = ₹135 ✓'],
+    mindmap: ['Builds a mind map from memory, with an example on every branch.', 'Integers → adding · subtracting · on a number line …'],
+    write: ['Writes a short piece, checks it against a short list, gets feedback, then makes it better.', '📝 120 words · 5 of 6 checks passed → redraft'],
+    check: ['8 mixed questions with no hints. 7 or more right means the topic is mastered. It can be retried after a short fix-up practice.', '🏆 7 / 8 → Mastered']
+  };
+  function waysBoard() {
+    var used = {};
+    E.items(S.plan).forEach(function (x) { used[x.item.way] = (used[x.item.way] || 0) + 1; });
+    var box = el('section', 'hl-card hl-waysboard');
+    box.appendChild(el('h2', 'hl-section', 'The activities ' + esc(kid.name) + ' chose <small class="hl-section-tip">Tap one to see what it is</small>'));
+    var grid = el('div', 'hl-peeks');
+    window.HL_WAYS.forEach(function (w) {
+      if (!used[w.id]) return;
+      var pk = PEEK[w.id] || [w.line, ''];
+      grid.appendChild(el('details', 'hl-peek', '<summary><span>' + w.icon + '</span><b>' + esc(w.name) + '</b><em>' + used[w.id] + ' in the plan</em></summary>' +
+        '<p>' + pk[0] + '</p>' + (pk[1] ? '<div class="hl-peek-eg">' + pk[1] + '</div>' : '')));
+    });
+    box.appendChild(grid);
+    return box;
+  }
   function topicsBoard() {
     var box = el('section', 'hl-card hl-topicsboard');
     box.appendChild(el('h2', 'hl-section', 'Topics'));
