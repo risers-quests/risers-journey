@@ -2080,4 +2080,160 @@
     D('This is the beautifullest garden.', 'beautifullest', 'most beautiful', 'Long words use “most”.')
   ]);
 
+  lang('l-reading-main', [2, 4, 5, 7, 8, 9, 13, 14], [
+    Q('“Kavya checked the clock for the tenth time and tapped her foot.” How does Kavya feel?', ['impatient', 'sleepy', 'proud', 'calm'], 'Checking the clock again and again and tapping show she is waiting impatiently.'),
+    Q('“The plants on the balcony were brown and the soil was cracked.” What can you infer?', ['Nobody has watered them for a while.', 'It rained yesterday.', 'The plants are new.', 'The plants are plastic.'], 'Cracked soil and brown leaves are clues that they are dry.'),
+    Q('A paragraph says recycling saves trees, uses less energy and keeps rubbish out of the sea. What is the main idea?', ['Recycling helps the planet.', 'Trees are tall.', 'The sea is big.', 'Rubbish smells bad.'], 'All three details are ways recycling helps.'),
+    Q('Which is the best evidence that the sun has just set?', ['The sky turned orange and streetlights flickered on.', 'Birds sang loudly.', 'It was a Monday.', 'The road was busy.'], 'An orange sky and lights coming on both point to sunset.'),
+    Q('“Grandpa put on his thick coat, scarf and gloves before going out.” What can you infer?', ['It is cold outside.', 'It is a hot day.', 'Grandpa is going swimming.', 'Grandpa is late.'], 'You wear all that only when it is cold.')
+  ], [
+    Q('A passage says: “Many children carry phones. Some use them to learn, some to chat, and some to play games late at night, which affects their sleep.” Which title fits best?', ['Phones: helpful and harmful', 'How to sleep well', 'The best games', 'Why chatting is fun'], 'The passage shows both good and bad uses, so the title must cover both.'),
+    Q('“Neha read the letter, folded it carefully and placed it in the box with her grandmother’s photos.” What can you infer about the letter?', ['It is precious to her.', 'It is a bill.', 'She didn’t like it.', 'She will throw it away.'], 'Folding it carefully and keeping it with treasured photos shows it matters to her.'),
+    Q('“The teacher smiled when she saw the test, but her eyebrows rose at question 5.” What does this suggest?', ['Most answers were good, but question 5 surprised her.', 'She was angry about the whole test.', 'Question 5 was the best answer.', 'She did not read the test.'], 'The smile shows she was pleased; the raised eyebrows show surprise at one part.'),
+    Q('A passage: “Ants carry food many times their weight. They build tunnels with many rooms. They work together to protect the queen.” Which sentence would NOT belong?', ['Some people are afraid of spiders.', 'Ants leave scent trails for others to follow.', 'Some ants farm tiny insects for food.', 'Ant colonies can have millions of members.'], 'The passage is about ants. Spiders are off the topic.'),
+    Q('“Arjun hadn’t spoken to anyone all morning. At lunch he sat alone and pushed his food around his plate.” Which is the best inference?', ['Something is worrying Arjun.', 'Arjun loves his lunch.', 'Arjun is very hungry.', 'Arjun is late for class.'], 'Not talking, sitting alone and not eating together suggest he is upset or worried.'),
+    Q('Which question needs you to infer, not just find the answer in the text?', ['Why might the boy have hidden the broken vase?', 'What colour was the vase?', 'Where was the vase kept?', 'Who broke the vase?'], 'The text won’t say why: you must work it out from clues.'),
+    Q('A passage lists that the library opens late, the books are old, and the chairs are broken. What is the writer’s main point?', ['The library needs improving.', 'Libraries are fun.', 'Old books are valuable.', 'Chairs are important.'], 'Every detail is a problem, so the main point is that it needs improving.'),
+    Q('“The crowd went silent as the last runner limped across the line, then everyone stood and clapped.” Why did they clap?', ['They admired the runner for finishing.', 'The runner won the race.', 'The race was cancelled.', 'They wanted to go home.'], 'The runner was hurt (limped) and last, yet finished: the crowd was showing respect.'),
+    Q('Which detail best SUPPORTS the main idea “Exercise is good for the mind”?', ['Running can lift your mood and help you focus.', 'Running shoes can be expensive.', 'Many people run in the morning.', 'Marathons are 42 km long.'], 'Only this detail links exercise to the mind.'),
+    Q('“Even though the shop was full, nobody was buying anything.” What might be true?', ['The prices are too high.', 'The shop is closed.', 'Nobody came in.', 'Everything was sold out quickly.'], 'People came in but didn’t buy, so something put them off, like prices.'),
+    Q('A writer says: “Some say homework is useless. However, practice helps us remember.” What does the writer believe?', ['Homework is useful.', 'Homework is useless.', 'Nobody needs practice.', 'Homework should be banned.'], '“However” signals the writer’s own view: practice (homework) helps.'),
+    Q('“Rain lashed the window. Inside, the fire crackled and Mira wrapped her hands round a hot cup.” What mood does this create?', ['cosy and safe', 'scary and tense', 'busy and noisy', 'sad and lonely'], 'The storm is outside; inside is warm: cosy.'),
+    Q('The main idea of a passage is NOT stated. How do you find it?', ['Ask what all the details have in common.', 'Copy the first sentence.', 'Pick the longest sentence.', 'Choose the most interesting fact.'], 'An unstated main idea is what links all the details.'),
+    Q('“Dev’s hands were covered in paint, and a wet canvas leaned against the wall.” What has Dev been doing?', ['painting a picture', 'painting his room', 'washing his hands', 'buying paint'], 'A wet canvas shows he painted a picture, not a wall.'),
+    Q('Which is an opinion, not a fact?', ['Tigers are the most beautiful animals.', 'Tigers are found in India.', 'Tigers have striped fur.', 'Tigers are big cats.'], '“Most beautiful” is what someone thinks; it can’t be proved.')
+  ], [
+    D('The main idea is the most interesting fact in the passage.', 'the most interesting fact', 'what the whole passage is mostly about', 'The main idea covers the whole passage, not one fact.'),
+    D('Her hands shook and she kept checking the door, so she felt relaxed.', 'relaxed', 'nervous', 'Shaking hands and checking the door are clues of nervousness.'),
+    D('An inference is a guess with no clues.', 'with no clues', 'based on clues', 'An inference uses clues from the text plus what you know.'),
+    D('“Tigers are the best animals” is a fact.', 'a fact', 'an opinion', '“Best” is what someone thinks: an opinion.'),
+    D('A good title names just one small detail.', 'just one small detail', 'the main idea', 'A title should fit the whole passage.'),
+    D('The ground was dry and dusty, so it had rained all night.', 'had rained all night', 'had not rained for days', 'Dry, dusty ground points to no rain.')
+  ]);
+
+  lang('l-conditionals', [1, 2, 5, 6, 7, 9], [
+    Q('Choose: “If you mix red and white, you ___ pink.”', ['get', 'will got', 'would got', 'getting'], 'Something that is always true: present + present.'),
+    Q('Choose: “If we leave now, we ___ the bus.”', ['will catch', 'caught', 'would caught', 'catches'], 'A real possibility: if + present, will + verb.'),
+    Q('Choose: “If I ___ wings, I would fly to school.”', ['had', 'have', 'will have', 'would have'], 'An imagined situation: if + past, would + verb.'),
+    Q('Choose: “Unless you hurry, you ___ late.”', ['will be', 'would be', 'are being', 'were'], '“Unless” means “if not”: a real possibility, so will.'),
+    Q('Choose: “If she ___ more time, she would help us.”', ['had', 'has', 'will have', 'would have'], 'Imagined: if + past (had).')
+  ], [
+    Q('Choose: “If I ___ harder, I would have passed.”', ['had studied', 'studied', 'would study', 'have studied'], 'A past that can’t change (third conditional): if + had + past participle.'),
+    Q('Choose: “If they had left earlier, they ___ the train.”', ['would have caught', 'would catch', 'will catch', 'caught'], 'Third conditional: would have + past participle.'),
+    Q('Which means: “I didn’t know, so I didn’t help”?', ['If I had known, I would have helped.', 'If I know, I will help.', 'If I knew, I would help.', 'If I know, I help.'], 'This is about the past and what didn’t happen: third conditional.'),
+    Q('Which means: “I don’t have a bike, so I walk”?', ['If I had a bike, I wouldn’t walk.', 'If I have a bike, I won’t walk.', 'If I had had a bike, I wouldn’t have walked.', 'If I have a bike, I don’t walk.'], 'An unreal situation now: second conditional.'),
+    Q('Choose: “___ you need help, call me.”', ['Should', 'Would', 'Will', 'Had'], '“Should you need help” is a formal way to say “If you need help”.'),
+    Q('Choose: “___ I known, I would have come.”', ['Had', 'If', 'Have', 'Would'], '“Had I known” = “If I had known” (the if is dropped and the words swap).'),
+    Q('Which is correct?', ['If it had snowed, we would have built a snowman.', 'If it would have snowed, we would have built a snowman.', 'If it snowed, we would have build a snowman.', 'If it had snowed, we will build a snowman.'], 'Third conditional: had + past participle, would have + past participle.'),
+    Q('Choose: “You can go out as long as you ___ your homework first.”', ['finish', 'will finish', 'would finish', 'finished'], '“As long as” works like “if”: no will after it.'),
+    Q('Choose: “If water ___ 100 °C, it boils.”', ['reaches', 'will reach', 'would reach', 'reached'], 'A scientific fact (zero conditional): present + present.'),
+    Q('“If I were taller, I would play basketball.” What is true now?', ['I am not tall enough.', 'I am very tall.', 'I play basketball.', 'I was taller before.'], 'The second conditional describes something that is NOT true now.'),
+    Q('“If she had taken her umbrella, she wouldn’t have got wet.” What happened?', ['She didn’t take it and got wet.', 'She took it and stayed dry.', 'She took it and got wet.', 'It didn’t rain.'], 'The third conditional describes the opposite of what really happened.'),
+    Q('Choose: “If I had eaten breakfast, I ___ hungry now.”', ['wouldn’t be', 'wouldn’t have been', 'won’t be', 'am not'], 'Mixed: past cause (had eaten), present result (wouldn’t be now).'),
+    Q('Choose: “I’ll lend you my book ___ you promise to return it.”', ['provided that', 'unless', 'although', 'because of'], '“Provided that” means “only if”.'),
+    Q('Which sentence is a real possibility, not imagined?', ['If the shop is open, I’ll buy milk.', 'If I were a bird, I’d fly.', 'If I had a dragon, I’d ride it.', 'If I were king, I’d end homework.'], 'The shop being open could really happen.')
+  ], [
+    D('If I would have known, I would have come.', 'would have known', 'had known', 'After “if”, use “had known”, not “would have”.'),
+    D('If he had trained, he would win yesterday.', 'would win', 'would have won', 'It’s about yesterday: would have won.'),
+    D('Unless you don’t hurry, you will miss the bus.', 'don’t hurry', 'hurry', '“Unless” already means “if not”.'),
+    D('If I had saw the sign, I would have stopped.', 'saw', 'seen', 'Had + past participle: seen.'),
+    D('If ice is heated, it will melted.', 'will melted', 'melts', 'A fact uses the present: melts.'),
+    D('If she studied more, she will do better.', 'will', 'would', 'Studied (past) goes with would.')
+  ]);
+
+  lang('l-prepositions', [3, 4, 5, 6, 8], [
+    Q('Choose: “We have lived here ___ last March.”', ['since', 'for', 'from', 'at'], 'A starting point in time: since.'),
+    Q('Choose: “The meeting is ___ Monday morning.”', ['on', 'in', 'at', 'by'], 'Days, even with “morning”, take “on”.'),
+    Q('Choose: “I’ll finish the work ___ Friday.” (no later than)', ['by', 'until', 'since', 'during'], '“By” means no later than.'),
+    Q('Choose: “She is afraid ___ spiders.”', ['of', 'from', 'with', 'by'], 'We say “afraid of”.'),
+    Q('Choose: “The boy jumped ___ the pool.” (from outside to inside)', ['into', 'in', 'on', 'at'], 'Movement into something: into.'),
+    Q('Choose: “He walked ___ the bridge to the other side.”', ['across', 'along', 'among', 'between'], 'From one side to the other: across.')
+  ], [
+    Q('Choose: “I will wait ___ 5 o’clock, then I’ll leave.”', ['until', 'by', 'since', 'for'], '“Until” means up to that time and then stop.'),
+    Q('Choose: “She is good ___ maths but bad ___ spelling.”', ['at … at', 'in … in', 'on … at', 'with … in'], 'We say “good at” and “bad at”.'),
+    Q('Choose: “The answer is different ___ mine.”', ['from', 'than of', 'with', 'at'], 'We say “different from”.'),
+    Q('Choose: “He apologised ___ being late.”', ['for', 'of', 'about to', 'on'], '“Apologise for” something.'),
+    Q('Choose: “Divide the sweets ___ the three of us.”', ['among', 'between', 'with', 'across'], 'Three or more, as a group: among.'),
+    Q('Choose: “Switzerland lies ___ France, Germany, Italy and Austria.”', ['between', 'among', 'beside', 'across'], 'Use “between” for clearly separate, named places, even more than two.'),
+    Q('Choose: “I’m looking forward ___ the holidays.”', ['to', 'for', 'at', 'on'], '“Look forward to”.'),
+    Q('Choose: “She insisted ___ paying the bill.”', ['on', 'in', 'for', 'at'], '“Insist on”.'),
+    Q('Choose: “Arrive ___ the airport two hours early.”', ['at', 'to', 'in', 'on'], 'Arrive at a place (a building or point).'),
+    Q('Choose: “We arrived ___ Mumbai late at night.”', ['in', 'at', 'to', 'on'], 'Arrive in a city or country.'),
+    Q('Choose: “He has been absent ___ school ___ Monday.”', ['from … since', 'from … for', 'of … since', 'in … from'], '“Absent from” a place; “since” a starting day.'),
+    Q('Choose: “The cat hid ___ the sofa, where no one could see it.”', ['beneath', 'above', 'over', 'on'], 'Hidden, out of sight: beneath (under) the sofa.'),
+    Q('Choose: “Write ___ ink, not pencil.”', ['in', 'with', 'by', 'on'], 'We say “write in ink”.'),
+    Q('In “He ran up the hill”, what is “up”?', ['a preposition', 'a verb', 'a conjunction', 'an adjective'], '“Up” links “ran” to “the hill”: a preposition.'),
+    Q('Choose: “The bridge was built ___ the river ___ 1990.”', ['across … in', 'on … at', 'over … on', 'along … since'], 'Across the river; in a year.')
+  ], [
+    D('I am looking forward to meet you.', 'meet', 'meeting', 'After “look forward to”, use the -ing form.'),
+    D('She has been ill since three days.', 'since', 'for', 'A length of time takes “for”.'),
+    D('We arrived to the station late.', 'to', 'at', 'Arrive at a place.'),
+    D('This bag is different than that one.', 'than', 'from', 'We say “different from”.'),
+    D('He insisted in coming with us.', 'in', 'on', 'We say “insist on”.'),
+    D('I will finish it until Monday.', 'until', 'by', 'A deadline takes “by”.')
+  ]);
+
+  lang('l-conjunctions', [4, 6, 8], [
+    Q('Choose: “He was hungry, ___ he didn’t eat.”', ['yet', 'so', 'because', 'or'], '“Yet” shows something surprising: hungry but not eating.'),
+    Q('Choose: “I will wait here ___ you come back.”', ['until', 'because', 'although', 'or'], '“Until” means up to that time.'),
+    Q('Choose: “___ you finish your work, you can play.”', ['Once', 'Although', 'But', 'Or'], '“Once” means as soon as.'),
+    Q('Choose: “She sings ___ she cooks.”', ['while', 'but', 'so', 'unless'], '“While” means at the same time.'),
+    Q('Choose: “He is ___ clever ___ kind.”', ['both … and', 'either … nor', 'neither … or', 'not … and'], 'Pairs: both … and.'),
+    Q('Choose: “___ he was tired, he kept walking.”', ['Though', 'Because', 'So', 'And'], 'Contrast: though.')
+  ], [
+    Q('Choose: “___ the rain nor the cold stopped us.”', ['Neither', 'Either', 'Both', 'Not'], 'Neither … nor.'),
+    Q('Choose: “You can ___ walk ___ take the bus.”', ['either … or', 'neither … or', 'both … or', 'either … nor'], 'Either … or gives a choice.'),
+    Q('Choose: “She is not only smart ___ hard-working.”', ['but also', 'and also', 'so also', 'or also'], 'Not only … but also.'),
+    Q('Choose: “___ it was late, he finished his homework before sleeping.”', ['Even though', 'Because', 'So that', 'Unless'], 'Contrast: late, but still finished.'),
+    Q('Choose: “Speak clearly ___ everyone can hear you.”', ['so that', 'so', 'although', 'unless'], '“So that” gives a purpose.'),
+    Q('Choose: “I can’t come ___ my mother says yes.”', ['unless', 'although', 'because', 'so'], '“Unless” means except if.'),
+    Q('Choose: “The team played well. ___, they lost.”', ['However', 'Therefore', 'Because', 'Also'], '“However” shows contrast between two sentences.'),
+    Q('Choose: “It rained all week. ___, the match was cancelled.”', ['Therefore', 'However', 'Although', 'Unless'], '“Therefore” shows a result.'),
+    Q('Which sentence is correct?', ['Although he was tired, he finished the race.', 'Although he was tired, but he finished the race.', 'Although he was tired, so he finished the race.', 'He was tired although, he finished the race.'], 'Use “although” alone, without “but”.'),
+    Q('Which joins the ideas best? “The road was icy. Drivers went slowly.”', ['Because the road was icy, drivers went slowly.', 'Although the road was icy, drivers went slowly.', 'The road was icy, but drivers went slowly.', 'Unless the road was icy, drivers went slowly.'], 'The ice is the reason: because.'),
+    Q('Which joins the ideas best? “She had a cold. She sang in the concert.”', ['Despite having a cold, she sang in the concert.', 'Because of her cold, she sang in the concert.', 'She had a cold, so she sang in the concert.', 'Unless she had a cold, she sang.'], 'Singing with a cold is surprising: despite.'),
+    Q('Choose: “___ the heavy traffic, we arrived on time.”', ['Despite', 'Although', 'Because', 'Even'], '“Despite” is followed by a noun (the heavy traffic), not a full clause.'),
+    Q('Choose: “I stayed home ___ I was ill.”', ['as', 'so', 'but', 'or'], '“As” can mean because.'),
+    Q('In “I’ll call you when I reach home”, what is “when”?', ['a conjunction', 'a preposition', 'a verb', 'an adverb of place'], '“When” joins two clauses here: a conjunction.'),
+    Q('Choose: “Hardly had we sat down ___ the bell rang.”', ['when', 'than', 'then', 'so'], 'The pattern is “hardly … when”.')
+  ], [
+    D('Despite it was raining, we played outside.', 'Despite', 'Although', '“Despite” needs a noun, not a clause.'),
+    D('Neither Ravi or Sam came to the party.', 'or', 'nor', 'Neither goes with nor.'),
+    D('She is not only kind and also funny.', 'and', 'but', 'Not only … but also.'),
+    D('Unless you don’t study, you will fail.', 'don’t study', 'study', '“Unless” already means “if not”.'),
+    D('Either you can come or stay.', 'Either you can come', 'You can either come', 'Put “either” just before the two choices.'),
+    D('It was late. Therefore, we kept playing.', 'Therefore', 'However', 'Playing on when it is late is a contrast, not a result.')
+  ]);
+
+  lang('l-verbals', [3, 5, 7, 8, 9, 10, 11], [
+    Q('In “Swimming is good exercise”, what is “swimming”?', ['a gerund', 'an infinitive', 'a participle', 'a preposition'], 'It is an -ing word used as a noun (the subject).'),
+    Q('Which is correct?', ['She wants to learn the guitar.', 'She wants learning the guitar.', 'She wants learn the guitar.', 'She wants learned the guitar.'], '“Want” is followed by to + verb.'),
+    Q('Which is correct?', ['He enjoys painting.', 'He enjoys to paint.', 'He enjoys paint.', 'He enjoys painted.'], '“Enjoy” is followed by -ing.'),
+    Q('In “The broken vase lay on the floor”, what is “broken”?', ['a participle', 'a gerund', 'an infinitive', 'a verb'], 'It is a verb form used as an adjective.'),
+    Q('In “My dream is to fly a plane”, what is “to fly”?', ['an infinitive', 'a gerund', 'a participle', 'a noun only'], 'To + verb: an infinitive.')
+  ], [
+    Q('What’s the difference? “She stopped talking.” / “She stopped to talk.”', ['First: she was quiet. Second: she paused so she could talk.', 'They mean the same.', 'First: she began to talk. Second: she was quiet.', 'Both mean she never talked.'], '-ing: stopped the action. To + verb: stopped in order to do it.'),
+    Q('Which is correct?', ['I remember locking the door.', 'I remember lock the door.', 'I remember to locked the door.', 'I remember locked the door.'], '“Remember + -ing” is a memory of something you did.'),
+    Q('Which means “Don’t forget to do it”?', ['Remember to call Grandma.', 'Remember calling Grandma.', 'Remember called Grandma.', 'Remember call Grandma.'], '“Remember + to” means something you still need to do.'),
+    Q('Choose: “The movie was ___. I was ___.”', ['boring … bored', 'bored … boring', 'boring … boring', 'bored … bored'], '-ing describes the thing; -ed describes how you feel.'),
+    Q('Choose: “The news was ___, so we were all ___.”', ['shocking … shocked', 'shocked … shocking', 'shocking … shocking', 'shocked … shocked'], 'The news causes it (-ing); we feel it (-ed).'),
+    Q('In “Reading before bed helps me sleep”, what is the subject?', ['Reading before bed', 'bed', 'me', 'sleep'], 'The whole gerund phrase is the subject.'),
+    Q('In “He is the first to arrive”, what does “to arrive” describe?', ['“the first”', '“He”', '“is”', 'nothing'], 'The infinitive describes “the first”: the first one to arrive.'),
+    Q('Which has a dangling participle?', ['Running for the bus, my phone fell out.', 'Running for the bus, I dropped my phone.', 'I dropped my phone while running.', 'My phone fell as I ran.'], 'The phone wasn’t running! The sentence needs “I”.'),
+    Q('Fix: “Covered in mud, Mum washed the dog.”', ['Mum washed the dog, which was covered in mud.', 'Covered in mud, Mum washes the dog.', 'Mum, covered in mud, washed the dog.', 'Covered in mud, the dog washed Mum.'], 'The dog was muddy, so the description must sit next to the dog.'),
+    Q('Which is correct?', ['Having eaten lunch, we went for a walk.', 'Having ate lunch, we went for a walk.', 'Having eat lunch, we went for a walk.', 'Have eaten lunch, we went for a walk.'], 'Having + past participle (eaten).'),
+    Q('Which verb is followed by -ing, NOT “to”?', ['avoid', 'decide', 'hope', 'promise'], 'Avoid + -ing. The others take to + verb.'),
+    Q('Which verb is followed by “to”, NOT -ing?', ['refuse', 'finish', 'enjoy', 'mind'], 'Refuse + to. The others take -ing.'),
+    Q('In “I heard him singing”, what is “singing”?', ['a participle describing “him”', 'a gerund as the subject', 'an infinitive', 'the main verb'], 'It describes what he was doing.'),
+    Q('Which is correct?', ['Thank you for helping me.', 'Thank you for help me.', 'Thank you for to help me.', 'Thank you to helping me.'], 'After a preposition (for), use -ing.'),
+    Q('In “To err is human”, what is “To err”?', ['an infinitive used as the subject', 'a gerund', 'a participle', 'a preposition phrase'], 'An infinitive can act as a noun, here the subject.')
+  ], [
+    D('I look forward to see you.', 'see', 'seeing', 'After the preposition “to” in “look forward to”, use -ing.'),
+    D('He refused paying the fine.', 'paying', 'to pay', 'Refuse + to.'),
+    D('The match was very excited.', 'excited', 'exciting', 'The match causes the feeling: exciting.'),
+    D('Having wrote the letter, she posted it.', 'wrote', 'written', 'Having + past participle: written.'),
+    D('She avoided to look at me.', 'to look', 'looking', 'Avoid + -ing.'),
+    D('Thank you for invite me.', 'invite', 'inviting', 'After a preposition, use -ing.')
+  ]);
+
 })();
