@@ -2345,4 +2345,107 @@
   ], { prompt: 'Write a tense scene (180+ words): a power cut during a storm. Use 5 different openers (time, place, -ing, -ed, -ly), one semicolon, one colon, and two one-word or two-word sentences for drama. No sentence may start with “I” more than twice.',
     checklist: ['5 different openers (time, place, -ing, -ed, -ly)', 'One correct semicolon', 'One correct colon', 'Two very short dramatic sentences', 'At least two complex sentences (when/because/although…)', 'No run-ons and no dangling openers'], min: 180 });
 
+  writing('w-informational', [1, 5, 8, 11, 13, 14, 15], [
+    Q('Which sentence is written in a formal, factual style?', ['The Nile is about 6,650 km long.', 'The Nile is super, super long!', 'I reckon the Nile is pretty long.', 'The Nile is way longer than you think.'], 'Facts, numbers and no chatty words.'),
+    Q('Which is the best subheading for a section about what owls eat?', ['Diet', 'Owls Are Cool', 'Night', 'My Favourite Bird'], 'A short subheading that names the section’s topic.'),
+    Q('Which is a technical word in a report on the human body?', ['circulation', 'stuff', 'thing', 'bit'], 'Technical words are exact subject words.'),
+    Q('Which linking word shows sequence in an explanation?', ['Next,', 'However,', 'In my opinion,', 'Although'], '“Next” shows the order of steps.'),
+    Q('Which belongs in a report on the Moon, not a story?', ['The Moon takes about 27 days to orbit Earth.', 'One night, the Moon winked at me.', 'I flew to the Moon in my dream.', 'The Moon was lonely and sad.'], 'A report gives facts.'),
+    Q('Which feature helps readers find information quickly?', ['subheadings', 'dialogue', 'rhyme', 'a cliffhanger'], 'Subheadings divide a report into clear sections.'),
+    Q('Which sentence explains a cause?', ['Because the Earth tilts, we have seasons.', 'There are four seasons.', 'Summer is hot.', 'I like winter.'], '“Because” gives the reason.'),
+    Q('What is a caption?', ['A short line that explains a picture', 'The first line of a story', 'The writer’s name', 'A long paragraph'], 'A caption sits under a picture or diagram.')
+  ], [
+    Q('Which sentence explains a chain of causes best?', ['When forests are cut, soil washes away, so rivers fill with mud and fish die.', 'Forests are cut. Fish die.', 'Fish are in rivers and forests have trees.', 'Cutting forests is bad.'], 'It links each cause to its effect, step by step.'),
+    Q('Which is the best order for a report on frogs?', ['Introduction → Appearance → Habitat → Diet → Life cycle → Conclusion', 'Conclusion → Diet → Introduction', 'Life cycle → Introduction → Appearance → Conclusion → Diet', 'Diet only'], 'Start broad, group facts into sections, then sum up.'),
+    Q('Which sentence would you move to a different section? Section: “Habitat”. “Frogs live near ponds and streams. They need damp places. Frogs eat insects. Some frogs live in trees.”', ['Frogs eat insects.', 'Frogs live near ponds and streams.', 'They need damp places.', 'Some frogs live in trees.'], 'Eating belongs in the “Diet” section.'),
+    Q('Which is more precise for a report?', ['Blue whales can grow to 30 metres long.', 'Blue whales are really really big.', 'Blue whales are huge, like massive.', 'Blue whales are bigger than lots of things.'], 'An exact number is clearer than vague words.'),
+    Q('Which rewrite is most formal? “Loads of people reckon recycling is a good idea.”', ['Many people believe recycling is beneficial.', 'Loads of folks think recycling rocks.', 'Lots of people say recycling is cool.', 'People reckon recycling is good.'], 'Formal words: many, believe, beneficial.'),
+    Q('Which is a generalisation that needs checking?', ['All snakes are poisonous.', 'Some snakes are venomous.', 'Cobras are found in India.', 'Snakes shed their skin.'], '“All” is too strong and not true.'),
+    Q('Which conclusion is best for a report on recycling?', ['Recycling saves resources and reduces waste, so it plays a key role in protecting the planet.', 'The end.', 'That is all about recycling.', 'I like recycling a lot.'], 'It sums up the key points in one sentence.'),
+    Q('Which sentence uses the passive voice to sound impersonal, as reports often do?', ['The water is heated until it boils.', 'I heat the water until it boils.', 'You heat the water until it boils.', 'We heated our water yesterday.'], 'Passive: the action matters, not who does it.'),
+    Q('In an explanation of how a volcano erupts, which step comes FIRST?', ['Magma forms deep underground.', 'Lava flows down the side.', 'Ash falls on nearby towns.', 'The eruption ends.'], 'Explanations follow the real order of events.'),
+    Q('Which is the best way to introduce a technical word?', ['Plants make food by photosynthesis, using sunlight, water and air.', 'Photosynthesis.', 'Plants do photosynthesis which is a word.', 'Look up photosynthesis.'], 'Use the word and explain it in the same sentence.'),
+    Q('Which detail is NOT relevant in a report on the Sun?', ['My cousin got sunburnt last summer.', 'The Sun is a star.', 'The Sun gives Earth light and heat.', 'The Sun is about 150 million km away.'], 'A personal story doesn’t belong in a factual report.'),
+    Q('Which phrase shows an effect?', ['This leads to', 'For example,', 'In addition,', 'Firstly,'], '“This leads to” shows what happens as a result.'),
+    Q('Which is the best use of a diagram in a report on the water cycle?', ['Arrows showing evaporation, condensation and rain in a loop', 'A picture of a holiday by the sea', 'A drawing of a happy cloud with a face', 'A list of rivers'], 'It shows the process clearly.'),
+    Q('A report says “Scientists think dinosaurs may have had feathers.” Why “may”?', ['Because it isn’t fully proved yet.', 'Because the writer is unsure how to spell it.', 'To make it sound like a story.', 'Because dinosaurs are funny.'], 'Careful writers show how certain the facts are.'),
+    Q('Which sentence compares two facts clearly?', ['Cheetahs run faster than lions but tire more quickly.', 'Cheetahs and lions are cats and run.', 'Lions are good, cheetahs are good.', 'Cheetahs, lions, fast.'], 'It compares speed and stamina in one clear sentence.')
+  ], [
+    D('Volcanoes are super scary and totally awesome.', 'super scary and totally awesome', 'openings in the Earth’s crust where magma escapes', 'Reports use facts, not chatty opinions.'),
+    D('Frogs lay eggs in water. Then I saw tadpoles in my pond.', 'Then I saw tadpoles in my pond.', 'The eggs hatch into tadpoles.', 'Keep personal stories out of reports.'),
+    D('All birds can fly.', 'All birds', 'Most birds', 'Penguins and ostriches can’t fly: avoid false generalisations.'),
+    D('The blue whale is very very big.', 'very very big', 'up to 30 metres long', 'Give a precise fact.'),
+    D('Rain forms when clouds get tired of holding water.', 'get tired of holding water', 'become too heavy with water droplets', 'Explanations use scientific causes, not story language.'),
+    D('In conclusion, the heart has four chambers, and also cats purr.', ', and also cats purr', '', 'A conclusion sums up only the report’s topic.')
+  ], { prompt: 'Write an explanation report (220+ words): “How does the water we drink reach our taps?” Use an introduction, at least 3 subheadings, the steps in the right order, cause-and-effect links, at least 3 technical words explained, and a conclusion. Draw and label one diagram.',
+    checklist: ['An introduction that says what the report explains', 'At least 3 subheadings', 'Steps in the right order', 'At least 3 cause-and-effect links (so, because, this leads to)', '3 technical words, each explained', 'Formal, present tense, with a conclusion and a labelled diagram'], min: 220 });
+
+  lang('w-letters', [1, 3, 5, 6, 7, 8, 12], [
+    Q('Which is the correct order at the top of a formal letter?', ['Sender’s address, date, receiver’s address, subject, greeting', 'Greeting, date, subject', 'Subject, greeting, sender’s address', 'Date, sign-off, greeting'], 'Addresses and date come first, then subject and greeting.'),
+    Q('Which sentence suits an informal letter to a friend?', ['You won’t believe what happened at the zoo!', 'I am writing to inform you of an incident.', 'I would be grateful for a prompt reply.', 'Please find enclosed the form.'], 'Friendly and chatty suits an informal letter.'),
+    Q('Which is the clearest purpose sentence for a letter to the library?', ['I am writing to ask whether the library could open on Sundays.', 'Hi, it’s me.', 'Libraries are nice.', 'I have some things to say.'], 'It says exactly why you are writing.'),
+    Q('Which word is too informal for a formal letter?', ['gonna', 'request', 'grateful', 'regarding'], '“Gonna” is slang.'),
+    Q('Which sign-off suits an email to your teacher?', ['Regards,', 'Love,', 'Cheers mate,', 'Bye!!!'], '“Regards” is polite and works for emails.'),
+    Q('Which is the best subject line for a complaint about a late parcel?', ['Complaint: Order #4521 not delivered', 'Hello', 'Help!!!', 'Something happened'], 'Clear, short and specific.'),
+    Q('Which is more polite?', ['Could you please let me know the timings?', 'Tell me the timings.', 'What are the timings, then?', 'Timings now.'], 'A polite request uses “could you please”.'),
+    Q('In which letter would you write “Through the columns of your newspaper…”?', ['A letter to the editor', 'A letter to your grandmother', 'A thank-you note to a friend', 'A birthday card'], 'It is a formal phrase used in letters to newspapers.')
+  ], [
+    Q('Which paragraph order suits a complaint letter?', ['What happened → why it is a problem → what you want done', 'What you want done → nothing else', 'Thank you → goodbye', 'Your hobbies → the problem'], 'Explain, show the effect, then request action.'),
+    Q('Which request is firm but polite?', ['I would appreciate a full refund within seven days.', 'Give me my money back now!', 'Maybe you could perhaps refund me if you like?', 'Refund or else.'], 'Clear about what and when, while staying polite.'),
+    Q('Which sentence gives evidence in a complaint?', ['The order, placed on 2 December, arrived on 15 December with a cracked screen.', 'Your service is terrible.', 'I am very angry.', 'Everyone hates your shop.'], 'Dates and facts make a complaint convincing.'),
+    Q('Which is wrong in a formal letter?', ['I’m writing ’cause the bus is always late.', 'I am writing because the bus is often late.', 'The bus has been late on six occasions this month.', 'I request that the timings be reviewed.'], 'Contractions and slang (“’cause”) are too informal.'),
+    Q('You write “Dear Sir/Madam” to the manager of a shop. Which sign-off?', ['Yours faithfully,', 'Yours sincerely,', 'Love,', 'Your friend,'], 'Unknown name: Yours faithfully.'),
+    Q('You write to “Mrs Rao”, the principal. Which sign-off?', ['Yours sincerely,', 'Yours faithfully,', 'Lots of love,', 'Cheers,'], 'Named person: Yours sincerely.'),
+    Q('Which sentence would you cut from a formal letter to the council about potholes?', ['By the way, my dog is called Bruno.', 'There are six large potholes on MG Road.', 'Two cyclists fell last week.', 'I request that the road be repaired urgently.'], 'It is not relevant to the purpose.'),
+    Q('Which rewrite makes this more formal? “Thanks a ton for the help!”', ['Thank you very much for your help.', 'Thanks loads!', 'Ta for the help.', 'Thx!'], 'Full words, no slang.'),
+    Q('What tone suits a letter to the editor about unsafe roads?', ['concerned but polite', 'angry and rude', 'jokey and casual', 'sad and dramatic'], 'Stay serious and polite to be taken seriously.'),
+    Q('Which is the best closing line for a formal request?', ['I look forward to hearing from you.', 'Bye for now!', 'Write back soon, OK?', 'See ya!'], 'A polite formal ending.'),
+    Q('Which does a posted formal letter need that an email does NOT?', ['The receiver’s postal address', 'A greeting', 'A sign-off', 'A clear purpose'], 'An email goes to an email address, so the postal address isn’t needed.'),
+    Q('Which suggestion is most practical in a letter about litter?', ['Placing more bins near the bus stop and emptying them daily.', 'Banning all people from the park.', 'Asking everyone to be nicer.', 'Building a new city.'], 'Specific and doable.'),
+    Q('An informal email to a friend asking them to sign a petition. Best opening?', ['Hey Aditi! Got a minute to help save our park?', 'Dear Madam, I hereby request your signature.', 'To whom it may concern,', 'Respected Sir,'], 'Friendly and to the point for a friend.'),
+    Q('Which sentence uses the passive to stay polite in a complaint?', ['The parcel was delivered to the wrong address.', 'You sent my parcel to the wrong place, you fool.', 'Your driver messed up.', 'Somebody totally failed.'], 'The passive states the fact without attacking anyone.'),
+    Q('Which detail is missing? “Dear Sir, I want to complain about the bus. Yours faithfully, Ravi.”', ['What exactly happened and what he wants done', 'A greeting', 'A sign-off', 'His name'], 'The body must explain the problem and the request.')
+  ], [
+    D('Dear Mr Sharma, … Yours faithfully,', 'Yours faithfully', 'Yours sincerely', 'A named person takes “Yours sincerely”.'),
+    D('I am writing to complain, and also my birthday is next week.', ', and also my birthday is next week', '', 'Keep only what serves the purpose.'),
+    D('Your shop is the worst and you should be ashamed.', 'Your shop is the worst and you should be ashamed.', 'I was disappointed with the quality of the item.', 'Stay polite in a formal complaint.'),
+    D('I can’t believe the road’s still broken.', 'can’t believe the road’s', 'am concerned that the road is', 'Avoid contractions and emotional language in formal letters.'),
+    D('Please fix it sometime.', 'sometime', 'within two weeks', 'Give a clear time for the action.'),
+    D('Respected Sir, Hiya! Hope you’re good.', 'Hiya! Hope you’re good.', 'I hope this letter finds you well.', 'Match the greeting’s formality.')
+  ]);
+
+  lang('w-notice', [2, 4, 5, 6, 7, 8, 9], [
+    Q('Which heading is best for a notice about a lost watch?', ['LOST: WRIST WATCH', 'Hello everyone', 'A sad day', 'Please read this'], 'Short, clear and in capitals.'),
+    Q('Which sentence is too chatty for a notice?', ['Hey guys, come along, it’ll be super fun!', 'All students are invited to attend.', 'Entry is free.', 'Students may register with the class teacher.'], 'Notices are formal and brief.'),
+    Q('Where does the date go on a school notice?', ['Near the top, below the school name and NOTICE', 'At the very end only', 'Inside the heading', 'Nowhere'], 'School name, NOTICE, date, then heading.'),
+    Q('Which detail must a notice for a sale include?', ['Where and when the sale is', 'Who started the idea', 'What the weather will be', 'How the writer feels'], 'Readers need place and time.'),
+    Q('Which notice body is complete?', ['A drawing competition will be held on 20 December at 10 a.m. in the hall. Bring your own colours. Contact Riya (Class 7) to register.', 'There is a competition. Come.', 'Drawing is fun. Everyone should draw.', 'Competition soon. Details later.'], 'It gives what, when, where, what to bring and who to contact.'),
+    Q('Who usually signs a school club notice?', ['The secretary or captain, with their post', 'A parent', 'Nobody', 'The whole class'], 'Name and post show who issued it.'),
+    Q('Which word is best in a notice? “Students ___ to bring their ID cards.”', ['are requested', 'should maybe', 'gotta', 'wanna'], 'A polite, formal passive.'),
+    Q('Which is the best reason to put a notice in a box?', ['So it stands out and is easy to read', 'To make it longer', 'Because it is a letter', 'So nobody sees it'], 'A boxed notice is neat and noticeable.')
+  ], [
+    Q('A notice says: “The match is on Friday.” Which detail is most needed?', ['the time and the place', 'who will win', 'the weather', 'the players’ favourite food'], 'Without time and place, nobody can come.'),
+    Q('Which notice body has a problem? “A science quiz will be held on 12 January at 3 p.m. in the lab. Teams of three. Register by 8 January.”', ['It doesn’t say who to contact to register.', 'It has no date.', 'It has no place.', 'It is too long.'], 'Readers need to know who to register with.'),
+    Q('Which heading suits a notice changing a venue?', ['CHANGE OF VENUE: ANNUAL DAY REHEARSAL', 'Rehearsal', 'Important!!!', 'Read me'], 'It says exactly what changed and for what.'),
+    Q('About how many words is a good notice body?', ['about 50', 'about 5', 'about 300', 'about 1,000'], 'Short enough to read at a glance, long enough for all the details.'),
+    Q('Which sentence suits a “postponed” notice?', ['Due to heavy rain, the sports day scheduled for 15 December has been postponed to 22 December.', 'Sports day is not happening, sorry.', 'It might rain, so maybe no sports day.', 'Sports day is later, sometime.'], 'Gives the reason, the old date and the new date.'),
+    Q('Which is the best way to give rules in a notice?', ['Short, clear points: “Entry by ID card only. No food in the hall.”', 'A long story about why rules matter', 'Questions to the reader', 'A poem'], 'Notices give brief, clear points.'),
+    Q('Which notice is for a found item and keeps it safe?', ['FOUND: A gold ring near the canteen. The owner may collect it from the office after describing it.', 'FOUND: Gold ring, here it is, come take it.', 'Someone lost a ring, haha.', 'Ring found. Mine now.'], 'Asking the owner to describe it stops the wrong person claiming it.'),
+    Q('Why are notices often written in the passive?', ['To sound formal and focus on the action, not the writer', 'Because it is shorter', 'To tell a story', 'To show feelings'], '“Students are informed…” focuses on the message.'),
+    Q('Which detail is NOT needed in a notice for a school trip?', ['What the writer had for breakfast', 'Date and time of leaving', 'Cost and last date to pay', 'What to carry'], 'Only include what readers need.'),
+    Q('Which is the correct order inside the body?', ['What → when → where → who can take part → how to register', 'How to register → nothing else', 'Feelings → jokes → date', 'Signature → heading → date'], 'Follow the 5 Ws, then the action.'),
+    Q('What makes a notice heading weak?', ['It is vague, like “Something Important”', 'It is in capitals', 'It names the event', 'It is short'], 'A heading must tell readers what the notice is about.'),
+    Q('Which notice body is the most concise?', ['The library will remain closed on 24 December for stocktaking.', 'We would like to let all of you know that the library, which is where books are, will not be open on 24 December because we are counting books.', 'Library. Closed. Maybe.', 'Closing of library, books, counting, 24th.'], 'All the facts, in the fewest clear words.'),
+    Q('A notice must tell readers what to DO. Which line does that?', ['Interested students should give their names to the class monitor by Monday.', 'The event will be fun.', 'Many students attended last year.', 'The hall is large.'], 'It gives a clear action and deadline.'),
+    Q('Which is the best date format for a school notice?', ['16 December 2026', 'the 16th-ish', 'soon', 'next week maybe'], 'A full, exact date.'),
+    Q('Which notice would go to the whole school, not one class?', ['ANNUAL SPORTS DAY', 'CLASS 6B HOMEWORK REMINDER', 'TEAM BLUE PRACTICE CHANGE', 'MATHS GROUP 2 ROOM CHANGE'], 'An event for everyone goes to the whole school.')
+  ], [
+    D('Hey everyone! The quiz is happening, yay!', 'Hey everyone! The quiz is happening, yay!', 'All students are informed that an inter-house quiz will be held.', 'Notices are formal.'),
+    D('The meeting is on Friday. Be there.', 'on Friday. Be there.', 'on Friday, 18 December, at 2 p.m. in Room 5.', 'Give the date, time and place.'),
+    D('FOUND: A phone. Come and get it.', 'Come and get it.', 'The owner may collect it from the office after describing it.', 'Keep found items safe from the wrong person.'),
+    D('SPORTS DAY POSTPONED. It is later now.', 'It is later now.', 'Due to rain, it will now be held on 22 December.', 'Give the reason and the new date.'),
+    D('Notice signed: Love, Asha', 'Love, Asha', 'Asha, Secretary, Eco Club', 'Sign with your name and post.'),
+    D('Something Important', 'Something Important', 'ECO CLUB MEETING', 'Use a clear heading that names the event.')
+  ]);
+
 })();
