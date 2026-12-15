@@ -221,14 +221,17 @@
       if (/\b(\w+)\s+\1\b/i.test(fixedS)) return;
       add('Which sentence is correct?', [fixedS, d.s], fixedS, d.why, 'd' + i);
     });
-    (t.flash || []).forEach(function (f, i) {
+    // Hard level with a full hard bank: hard questions only, so skip the
+    // flash-card and true-or-false questions built from the basics.
+    var hardOnly = E.CHALLENGE && t.hard && t.hard.bank && t.hard.bank.length >= 10;
+    if (!hardOnly) (t.flash || []).forEach(function (f, i) {
       var m = /^(.*?)\s*\(([^()]+\/[^()]+)\)\s*$/.exec(f[0]);
       if (!m) return;
       var opts = m[2].split('/').map(function (x) { return x.trim(); });
       if (opts.indexOf(String(f[1]).trim()) === -1) return;
       add('Choose the right word: “' + m[1].trim() + '”', opts, String(f[1]).trim(), '', 'f' + i);
     });
-    var ideas = t.ideas || { yes: [], no: [] };
+    var ideas = hardOnly ? { yes: [], no: [] } : t.ideas || { yes: [], no: [] };
     ideas.no.forEach(function (no, j) {
       ideas.yes.forEach(function (yes, i) {
         if ((i + j) % 2) return; // about half the pairs, so ideas don't crowd out the rest

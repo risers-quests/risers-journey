@@ -1027,9 +1027,9 @@
         trap: { i: 1, text: 'Dividing by ' + fbr(c) + ' means multiplying by ' + fm(fr(-c.q, c.p)) + '.' } }; },
     function () { var xs = [], k = 0; while (xs.length < 4 && k++ < 50) { var f = fr(ri(-9, 9), ri(2, 9)); if (f.p && !xs.some(function (y) { return fsame(y, f); })) xs.push(f); }
       var srt = xs.slice().sort(function (p, q) { return fval(p) - fval(q); }); if (xs.length < 4 || Math.abs(fval(srt[2]) - fval(srt[3])) < 0.02 || Math.abs(fval(srt[1]) - fval(srt[2])) < 0.02) return byId('m-rational').hard.gen();
-      var ans = fm(srt[2]);
-      return { kind: 'choice', q: 'Which is the SECOND biggest: ' + xs.map(fm).join(', ') + '?', opts: opts(ans, xs.filter(function (f) { return fm(f) !== ans; }).map(fm)), a: ans,
-        steps: ['Negatives are smaller than positives.', 'Compare by turning each into a decimal or using a common denominator.', 'In order: ' + srt.map(fm).join(' < ') + ', so the second biggest is ' + ans + '.'],
+      var F = function (f) { return f.q === 1 ? sg(f.p) : fm(f); }, ans = F(srt[2]);
+      return { kind: 'choice', q: 'Which is the SECOND biggest: ' + xs.map(F).join(', ') + '?', opts: opts(ans, xs.filter(function (f) { return F(f) !== ans; }).map(F)), a: ans,
+        steps: ['Negatives are smaller than positives.', 'Compare by turning each into a decimal or using a common denominator.', 'In order: ' + srt.map(F).join(' < ') + ', so the second biggest is ' + ans + '.'],
         trap: { i: 2, text: 'The second biggest is the second one on the list.' } }; }
   ]));
 
@@ -1114,5 +1114,219 @@
         steps: ['Total parts now: 1 + ' + b + ' = ' + (b + 1) + ', so juice = ' + (conc + water) + ' ÷ ' + (b + 1) + ' = ' + conc + ' mL, water = ' + water + ' mL.', 'The juice stays the same. For 1 : ' + c + ', water must be ' + c + ' × ' + conc + ' = ' + c * conc + ' mL.', 'Add ' + c * conc + ' − ' + water + ' = ' + need + ' mL'],
         trap: { i: 1, text: 'Keep the total the same and re-share it 1 : ' + c + '.' } }; }
   ]));
+
+  /* ================= Language: drop easy items, add medium, add hard ================= */
+  function lang(id, keep, med, hard, hardDet) {
+    var t = byId(id); if (!t) return;
+    t.bank = t.bank.filter(function (b, i) { return keep.indexOf(i) !== -1; }).concat(med);
+    t.hard = t.hard || {};
+    t.hard.bank = hard;
+    t.hard.detective = hardDet;
+  }
+  function Q(q, opts, why) { return { q: q, opts: opts, a: opts[0], why: why }; }
+  function D(s, bad, good, why) { return { s: s, bad: bad, good: good, why: why }; }
+
+  lang('l-parts-of-speech', [7, 8, 9, 11], [
+    Q('How many adjectives are in “The tall, quiet girl wore a red scarf”?', ['3', '2', '4', '1'], 'Tall, quiet and red each describe a noun.'),
+    Q('Which word is an abstract noun (an idea you can’t touch)?', ['honesty', 'table', 'river', 'teacher'], 'Honesty is an idea, not a thing you can touch.'),
+    Q('In “The fast train arrived late”, what is “fast”?', ['an adjective', 'an adverb', 'a verb', 'a noun'], '“Fast” describes the train, a noun, so here it is an adjective.'),
+    Q('In “She runs fast”, what is “fast”?', ['an adverb', 'an adjective', 'a verb', 'a noun'], '“Fast” tells us how she runs, so here it is an adverb.'),
+    Q('Which sentence uses “light” as a verb?', ['Please light the lamp.', 'The bag is light.', 'Turn on the light.', 'The light was bright.'], 'In “light the lamp”, light is the action.'),
+    Q('What part of speech is “Wow” in “Wow, what a goal!”?', ['an interjection', 'an adverb', 'a noun', 'a conjunction'], 'A word that shows a sudden feeling on its own is an interjection.'),
+    Q('Which word is a conjunction? “I will come if you call me.”', ['if', 'will', 'you', 'me'], '“If” joins the two parts of the sentence.'),
+    Q('Which word is a verb? “Her smile was a gift to everyone.”', ['was', 'smile', 'gift', 'everyone'], '“Was” is a verb of being. Here “smile” names a thing, so it is a noun.'),
+    Q('Which group has only adjectives?', ['brave, shiny, gentle', 'brave, slowly, gentle', 'run, shiny, happy', 'kindness, shiny, soft'], 'Slowly is an adverb, run is a verb and kindness is a noun.')
+  ], [
+    Q('In “I will book a table for dinner”, what is “book”?', ['a verb', 'a noun', 'an adjective', 'an adverb'], 'Here “book” means to reserve: it is what I will do, so it is a verb.'),
+    Q('In “He felt well again after resting”, what is “well”?', ['an adjective', 'an adverb', 'a noun', 'a verb'], 'Here “well” means healthy and describes “he” after “felt”, so it is an adjective.'),
+    Q('In “Swimming is good exercise”, what is “Swimming”?', ['a noun', 'a verb', 'an adjective', 'an adverb'], 'It names an activity and is what the sentence is about, so it works as a noun.'),
+    Q('In “The swimming pool was closed”, what is “swimming”?', ['an adjective', 'a verb', 'a noun', 'an adverb'], 'It tells us which kind of pool, so it works as an adjective.'),
+    Q('In “Look before you leap”, what is “before”?', ['a conjunction', 'a preposition', 'an adverb', 'a noun'], '“Before” joins two clauses (“look” and “you leap”), so it is a conjunction.'),
+    Q('In “Come back before lunch”, what is “before”?', ['a preposition', 'a conjunction', 'an adverb', 'a verb'], '“Before” comes in front of a noun (lunch), so it is a preposition.'),
+    Q('In “I have seen that film before”, what is “before”?', ['an adverb', 'a preposition', 'a conjunction', 'an adjective'], 'Nothing follows it: it just tells us when, so it is an adverb.'),
+    Q('Which sentence uses “round” as a preposition?', ['They walked round the lake.', 'The table is round.', 'She won the first round.', 'Round the number to the nearest ten.'], '“Round the lake” shows where they walked, in front of a noun.'),
+    Q('Which word in “Her quiet courage inspired everyone” is an abstract noun?', ['courage', 'quiet', 'everyone', 'inspired'], 'Courage is an idea, a quality you can’t touch.'),
+    Q('How many verbs are in “She laughed, shut the door and ran upstairs”?', ['3', '2', '4', '1'], 'Laughed, shut and ran are three actions.'),
+    Q('In “That is mine”, what is “That”?', ['a pronoun', 'an adjective', 'a verb', 'a preposition'], 'It stands on its own in place of a noun. In “That book is mine” it would point to a noun instead.'),
+    Q('Which sentence uses “like” as a verb?', ['I like mangoes.', 'She sings like a bird.', 'It looks like rain.', 'He runs like the wind.'], 'In “I like mangoes”, like is what I do. In the others it means “similar to”.'),
+    Q('In which sentence is “early” an adverb?', ['We left early.', 'It was an early start.', 'The early bus was full.', 'Early mornings are cold.'], 'In “left early” it tells us when we left. In the others it describes a noun.'),
+    Q('In “He hardly slept”, what does “hardly” tell us?', ['He almost didn’t sleep.', 'He slept with great effort.', 'He slept very deeply.', 'He slept on a hard bed.'], '“Hardly” is an adverb meaning “almost not”. It is not the same as “hard”.')
+  ], [
+    D('The soup smells badly.', 'badly', 'bad', '“Smells” here links the soup to how it is, so it needs an adjective: bad.'),
+    D('He feels terribly about the mistake.', 'terribly', 'terrible', '“Feels” links “he” to a feeling, so it needs an adjective.'),
+    D('Please drive careful on wet roads.', 'careful', 'carefully', 'We need an adverb to say how to drive.'),
+    D('Between you and I, the test was hard.', 'I', 'me', 'After a preposition like “between”, use the object pronoun “me”.'),
+    D('Our team played bad in the final.', 'bad', 'badly', 'We need an adverb to say how the team played.'),
+    D('I could of finished it sooner.', 'of', 'have', '“Could have” sounds like “could of”, but the verb “have” is needed.')
+  ]);
+
+  lang('l-punctuation', [2, 3, 4, 9], [
+    Q('Which is correct?', ['The children’s shoes were muddy.', 'The childrens’ shoes were muddy.', 'The childrens shoes were muddy.', 'The children’s’ shoes were muddy.'], '“Children” is already plural, so add ’s.'),
+    Q('Which is punctuated correctly?', ['Yes, I will help you.', 'Yes I, will help you.', 'Yes I will, help you.', 'Yes I will help, you.'], 'Put a comma after an opening word like “Yes”.'),
+    Q('Two girls share one cat. Which is correct?', ['the girls’ cat', 'the girl’s cat', 'the girls cat', 'the girls’s cat'], 'More than one owner ending in s: put the apostrophe after the s.'),
+    Q('Which is correct?', ['“Can you help me?” she asked.', '“Can you help me?,” she asked.', '“Can you help me,” she asked?', '“Can you help me”? she asked.'], 'The question mark goes inside the speech marks, with no extra comma.'),
+    Q('Which list is punctuated correctly?', ['We need eggs, flour, sugar and milk.', 'We need eggs flour, sugar, and, milk.', 'We need, eggs, flour, sugar and milk.', 'We need eggs, flour sugar and milk.'], 'Commas go between the items, not after “need”.'),
+    Q('Which is correct?', ['It’s been a long day, and the dog wants its dinner.', 'Its been a long day, and the dog wants it’s dinner.', 'It’s been a long day, and the dog wants it’s dinner.', 'Its been a long day, and the dog wants its dinner.'], 'It’s = it has (or it is). Its = belonging to it.'),
+    Q('Which is the short form of “we would”?', ['we’d', 'wed', 'we’ld', 'w’ed'], 'The apostrophe takes the place of the missing letters “woul”.')
+  ], [
+    Q('I have only one sister. Which is correct?', ['My sister, who lives in Delhi, is a nurse.', 'My sister who lives in Delhi is a nurse.', 'My sister, who lives in Delhi is a nurse.', 'My sister who lives, in Delhi, is a nurse.'], 'With only one sister, “who lives in Delhi” is extra information, so it needs a comma on BOTH sides.'),
+    Q('Which sentence means you are talking TO Grandma?', ['Let’s eat, Grandma.', 'Let’s eat Grandma.', 'Lets eat Grandma.', 'Let’s, eat Grandma.'], 'A comma before a name shows you are speaking to that person.'),
+    Q('Which is correct?', ['The women’s team and the men’s team trained together.', 'The womens’ team and the mens’ team trained together.', 'The women’s team and the mens’ team trained together.', 'The womens team and the mens team trained together.'], '“Women” and “men” are already plural, so each takes ’s.'),
+    Q('Which is correct?', ['“I can’t find my bag,” said Rohan. “Has anyone seen it?”', '“I can’t find my bag” said Rohan, “has anyone seen it?”', '“I can’t find my bag,” said Rohan, “Has anyone seen it?”', '“I can’t find my bag,” said Rohan. “has anyone seen it?”'], 'He says two separate sentences, so a full stop after “Rohan” and a capital H.'),
+    Q('Which is correct?', ['“When we get home,” said Mum, “we will have dinner.”', '“When we get home,” said Mum. “We will have dinner.”', '“When we get home” said Mum “we will have dinner.”', '“When we get home,” said Mum, “We will have dinner.”'], 'One sentence is split in two: use commas, and carry on with a small letter.'),
+    Q('Which uses a semicolon correctly?', ['I was tired; I went to bed early.', 'I was tired; and I went to bed early.', 'I was; tired so I went to bed.', 'Because I was tired; I went to bed.'], 'A semicolon joins two complete sentences that are closely linked, without “and”.'),
+    Q('Which uses a colon correctly?', ['Bring three things: a hat, water and a snack.', 'Bring: a hat, water and a snack.', 'Bring three: things a hat, water and a snack.', 'Bring three things a hat: water and a snack.'], 'A colon comes after a complete sentence to introduce a list.'),
+    Q('The Sharma family owns one car. Which is correct?', ['The Sharmas’ car is new.', 'The Sharma’s car is new.', 'The Sharmas car is new.', 'The Sharmas’s car is new.'], 'The whole family is “the Sharmas” (plural), so the apostrophe goes after the s.'),
+    Q('Which is correct?', ['Whose turn is it? It’s yours.', 'Who’s turn is it? It’s your’s.', 'Whose turn is it? Its yours.', 'Who’s turn is it? Its your’s.'], 'Whose = belonging to whom. It’s = it is. Yours never has an apostrophe.'),
+    Q('Which sentence wrongly joins two sentences with just a comma?', ['The bell rang, we packed our bags.', 'When the bell rang, we packed our bags.', 'The bell rang, so we packed our bags.', 'The bell rang and we packed our bags.'], 'Two complete sentences need a full stop, a semicolon or a joining word, not just a comma.'),
+    Q('How many apostrophes are missing? “Its Tinas turn, but shes not here.”', ['3', '2', '4', '1'], 'It’s (it is), Tina’s (belongs to Tina) and she’s (she is).'),
+    Q('One brother has several friends, and each friend has a bike. Which is correct?', ['My brother’s friends’ bikes were outside.', 'My brothers friend’s bikes were outside.', 'My brother’s friend’s bikes’ were outside.', 'My brothers’ friends bikes were outside.'], 'One brother → brother’s. Many friends own the bikes → friends’.'),
+    Q('Which is punctuated correctly?', ['“Stop!” shouted the guard.', '“Stop” ! shouted the guard.', '“Stop!,” shouted the guard.', '“Stop,” ! shouted the guard.'], 'The ! goes inside the speech marks and replaces the comma.'),
+    Q('Which shows that you are talking TO Asha?', ['I know, Asha, you can do it.', 'I know Asha, you can do it.', 'I, know Asha you can do it.', 'I know Asha you, can do it.'], 'Commas on both sides of a name show you are speaking to that person.')
+  ], [
+    D('“Are you coming?”, asked Meera.', 'coming?”,', 'coming?”', 'The question mark already ends the speech. No comma after it.'),
+    D('The two boy’s bikes were stolen.', 'boy’s', 'boys’', 'Two boys own the bikes, so the apostrophe goes after the s.'),
+    D('My uncle, who is a doctor works in Chennai.', 'doctor', 'doctor,', 'Extra information needs a comma on both sides.'),
+    D('I wanted to play, it was raining.', 'play, it', 'play, but it', 'Two sentences can’t be joined by a comma alone. Add a joining word.'),
+    D('Its been a year since we moved.', 'Its', 'It’s', 'It’s = it has. Its means belonging to it.'),
+    D('We had dinner at the Patels house.', 'Patels', 'Patels’', 'The house belongs to the Patels, so it needs an apostrophe after the s.')
+  ]);
+
+  lang('l-pronouns', [3, 8, 9], [
+    Q('Choose: “Neither Ravi nor ___ was picked.”', ['I', 'me', 'myself', 'mine'], 'Take Ravi out: “Neither … I was picked.” It is a subject, so “I”.'),
+    Q('Choose: “Every plant has ___ own pot.”', ['its', 'it’s', 'their', 'theirs'], 'One plant: belonging to it is “its”, with no apostrophe.'),
+    Q('Choose: “The girl ___ won the race is my cousin.”', ['who', 'which', 'whom', 'whose'], 'She won the race: use “who” for the person doing it.'),
+    Q('Choose: “The book ___ cover is torn is mine.”', ['whose', 'who’s', 'which', 'that'], '“Whose” shows belonging: the book’s cover.'),
+    Q('Choose: “We cooked the dinner ___.”', ['ourselves', 'ourself', 'us', 'we'], 'For “we”, the -self word is “ourselves”.'),
+    Q('Choose: “___ students must sign up today.”', ['We', 'Us', 'Our', 'Ours'], 'Take “students” out: “We must sign up.”'),
+    Q('Choose: “The prize went to ___ girls.”', ['us', 'we', 'our', 'ours'], 'Take “girls” out: “went to us.”')
+  ], [
+    Q('Choose: “___ do you think will win?”', ['Who', 'Whom', 'Whose', 'Which'], 'Answer it: “HE will win.” He → who.'),
+    Q('Choose: “The man ___ we met yesterday was a pilot.”', ['whom', 'who', 'whose', 'which'], 'We met HIM. Him → whom.'),
+    Q('Choose: “Give it to ___ needs it most.”', ['whoever', 'whomever', 'whose', 'who’s'], 'Whoever is the one who needs it: it is the subject of “needs”.'),
+    Q('Choose: “Mr Das asked Anil and ___ to stay back.”', ['me', 'I', 'myself', 'mine'], 'Take Anil out: “asked me to stay back.”'),
+    Q('Which sentence is correct?', ['Dad drove Kiran and me to school.', 'Dad drove Kiran and I to school.', 'Dad drove Kiran and myself to school.', 'Dad drove Kiran and mine to school.'], 'Take Kiran out: “Dad drove me.”'),
+    Q('Which sentence is correct?', ['Is this bag yours or theirs?', 'Is this bag your’s or their’s?', 'Is this bag yours or their’s?', 'Is this bag your’s or theirs?'], 'Yours and theirs never take an apostrophe.'),
+    Q('In “The team lost its first match”, why is “its” right?', ['“Team” is one group, and “its” shows belonging.', '“Its” is short for “it is”.', '“Its” is used for people.', 'Because “team” is plural.'], 'One team, belonging to it: its.'),
+    Q('Choose: “She and ___ have finished.”', ['I', 'me', 'myself', 'mine'], 'Take “she” out: “I have finished.”'),
+    Q('Which sentence is correct?', ['The secret stayed between him and her.', 'The secret stayed between he and she.', 'The secret stayed between him and she.', 'The secret stayed between he and her.'], 'After “between”, both pronouns are object pronouns: him and her.'),
+    Q('Choose: “That is the girl ___ bicycle was stolen.”', ['whose', 'who’s', 'who', 'whom'], 'The bicycle belongs to the girl: whose.'),
+    Q('Which sentence uses “myself” correctly?', ['I made the card myself.', 'Riya and myself made the card.', 'The card was for Riya and myself.', 'Myself made the card.'], 'Use “myself” only when “I” is already in the sentence.'),
+    Q('Why is “us” right in “The coach praised us players”?', ['Take “players” out: “praised us”.', '“Us” is always right before a noun.', '“We” is only used in questions.', '“Us” shows belonging.'], 'Remove the noun and listen: “praised us”.'),
+    Q('Choose: “Nobody except ___ knew the answer.”', ['her', 'she', 'hers', 'herself'], '“Except” works like a preposition here, so the object pronoun “her”.'),
+    Q('Choose: “Is it ___ or Meena who is coming?”', ['you', 'your', 'yours', 'yourself'], 'The person is “you”: it names who, not what belongs to them.')
+  ], [
+    D('The prize was shared between Arun and I.', 'I', 'me', 'After “between”, use the object pronoun “me”.'),
+    D('Us girls won the relay.', 'Us', 'We', 'Take “girls” out: “We won the relay.”'),
+    D('Whom is at the door?', 'Whom', 'Who', 'Answer it: “HE is at the door.” He → who.'),
+    D('Me and him built the fort.', 'Me and him', 'He and I', 'Both are doing the building, so use subject pronouns: he and I.'),
+    D('Is that pencil your’s?', 'your’s', 'yours', '“Yours” never has an apostrophe.'),
+    D('She is the girl who’s bag I found.', 'who’s', 'whose', 'Who’s means “who is”. For belonging, use “whose”.')
+  ]);
+
+  lang('l-vocabulary', [3, 7, 8, 9, 10], [
+    Q('What does “cautious” mean? “The cautious driver slowed down at every corner.”', ['careful', 'fast', 'angry', 'lazy'], 'Slowing down at every corner shows care.'),
+    Q('Which is an antonym of “expand”?', ['shrink', 'grow', 'stretch', 'widen'], 'Expand means get bigger; shrink means get smaller.'),
+    Q('What does “pre-” mean in “preview”?', ['before', 'after', 'again', 'not'], 'A preview is a look before something comes out.'),
+    Q('What does “-less” mean in “hopeless”?', ['without', 'full of', 'again', 'able to'], 'Hopeless means without hope.'),
+    Q('Which word fits best? “The thief ___ through the window without a sound.”', ['crept', 'stomped', 'marched', 'thundered'], '“Without a sound” tells us he moved quietly: crept.'),
+    Q('What does “abundant” mean? “Mangoes were abundant in May; every stall was full of them.”', ['plentiful', 'rare', 'rotten', 'expensive'], 'Every stall full of them means there were lots.'),
+    Q('Which is a synonym of “brave”?', ['courageous', 'timid', 'careless', 'proud'], 'Courageous means brave. Timid is the opposite.'),
+    Q('What does “unbreakable” mean?', ['cannot be broken', 'broken again', 'easy to break', 'broken before'], 'un- (not) + break + -able (can be).')
+  ], [
+    Q('Which word shows the STRONGEST feeling?', ['furious', 'annoyed', 'cross', 'upset'], 'Furious is the angriest of these.'),
+    Q('Which list goes from weakest to strongest?', ['warm, hot, scorching', 'scorching, hot, warm', 'hot, warm, scorching', 'warm, scorching, hot'], 'Warm is a little heat, scorching is the most.'),
+    Q('What does “meticulous” mean? “Ira was meticulous: she checked every sum twice and lined up every margin.”', ['very careful about details', 'very quick', 'very messy', 'very loud'], 'Checking everything twice shows great care with details.'),
+    Q('“He reluctantly handed over his phone.” What does “reluctantly” tell us?', ['He did not want to do it.', 'He did it happily.', 'He did it quickly.', 'He did it by mistake.'], 'Reluctant means unwilling.'),
+    Q('The root “port” means “carry”. Which word means “able to be carried”?', ['portable', 'export', 'report', 'porter'], 'port (carry) + -able (can be).'),
+    Q('The root “aud” means “hear”. What is an “audible” sound?', ['one that can be heard', 'one that is too loud', 'one that hurts', 'one that is recorded'], 'aud (hear) + -ible (can be).'),
+    Q('“Bright” can mean shiny or clever. In which sentence does it mean clever?', ['She is a bright student.', 'The sun is bright today.', 'He wore a bright red shirt.', 'The room was bright and airy.'], 'Only a person can be clever.'),
+    Q('What does “inevitable” mean? “With dark clouds and thunder all morning, rain seemed inevitable.”', ['sure to happen', 'impossible', 'unlikely', 'unwanted'], 'All the signs point to rain: it is sure to happen.'),
+    Q('“Thrifty” and “stingy” both mean careful with money. Which is the KINDER word?', ['thrifty', 'stingy', 'both are equally kind', 'neither'], '“Thrifty” sounds sensible; “stingy” sounds mean.'),
+    Q('Which is closest in meaning to “abandon”?', ['leave behind', 'pick up', 'look after', 'hide'], 'To abandon something is to leave it and not come back.'),
+    Q('What does “illegible” mean?', ['impossible to read', 'against the law', 'very small', 'written in ink'], 'il- (not) + leg (read) + -ible (can be).'),
+    Q('Which prefix makes the opposite of “patient”?', ['im-', 'un-', 'dis-', 'in-'], 'Impatient. Before p, b or m we often use im-.'),
+    Q('Which prefix makes the opposite of “regular”?', ['ir-', 'un-', 'dis-', 'im-'], 'Irregular. Before r we often use ir-.'),
+    Q('What does “sceptical” mean? “Arun was sceptical when his friend said he had seen a ghost.”', ['doubtful', 'scared', 'excited', 'certain'], 'He doubted the story was true.'),
+    Q('“Bene” means good. What is a “benefit”?', ['something good you get', 'something you lose', 'a kind of tax', 'a mistake'], 'bene (good): something that helps you.')
+  ], [
+    D('The meticulous boy left his room in a terrible mess.', 'meticulous', 'careless', 'Meticulous means very careful, which doesn’t match a terrible mess.'),
+    D('We were sceptical, so we believed every word.', 'sceptical', 'trusting', 'Sceptical means doubtful, so they wouldn’t believe every word.'),
+    D('Sweets were scarce at the party; they were everywhere.', 'scarce', 'plentiful', 'Scarce means hard to find, but they were everywhere.'),
+    D('The audible whisper was too quiet to hear.', 'audible', 'faint', 'Audible means can be heard, but it was too quiet to hear.'),
+    D('Her handwriting was so illegible that we read it easily.', 'illegible', 'neat', 'Illegible means impossible to read.'),
+    D('The thrifty boy spent all his money in one day.', 'thrifty', 'wasteful', 'Thrifty means careful with money.')
+  ]);
+
+  lang('l-capitals', [4, 8, 9, 11], [
+    Q('Which is correct?', ['We drove north to visit Aunt Leela.', 'We drove North to visit aunt Leela.', 'We drove north to visit aunt leela.', 'We drove North to visit Aunt Leela.'], 'A direction is not a name. “Aunt” before a name is part of it.'),
+    Q('Which is correct?', ['My favourite subject is English, but I also like science.', 'My favourite subject is english, but I also like Science.', 'My favourite Subject is English, but I also like Science.', 'My favourite subject is English, but I also like Science.'], 'Languages always take a capital. Other school subjects don’t.'),
+    Q('Which is correct?', ['The Prime Minister spoke on Independence Day.', 'The prime minister spoke on independence day.', 'The Prime minister spoke on Independence day.', 'The prime Minister spoke on Independence Day.'], 'A particular office and a named day both take capitals on every main word.'),
+    Q('Which is correct?', ['I asked my mum for help.', 'I asked my Mum for help.', 'I asked My mum for help.', 'i asked my mum for help.'], 'With “my”, “mum” is not being used as a name.'),
+    Q('Which needs capital letters?', ['the pacific ocean', 'the deep ocean', 'a calm sea', 'the sandy beach'], 'The Pacific Ocean is the name of one particular ocean.'),
+    Q('Which title is written correctly?', ['The Lion and the Mouse', 'The Lion And The Mouse', 'the lion and the mouse', 'The lion and the mouse'], 'Capitals for the first word and main words; small words like “and”, “the” stay small.')
+  ], [
+    Q('Which is correct?', ['Turn left and walk east to the East Gate.', 'Turn Left and walk East to the east gate.', 'Turn left and walk East to the East Gate.', 'Turn left and walk east to the east gate.'], 'Directions stay small. “East Gate” is a name, so capitals.'),
+    Q('Which is correct?', ['The river flows past Mount Abu into the Arabian Sea.', 'The River flows past mount Abu into the Arabian sea.', 'The river flows past Mount abu into the arabian Sea.', 'The river flows past mount abu into the Arabian Sea.'], 'Every word of a place name takes a capital; “river” on its own doesn’t.'),
+    Q('Which is correct?', ['Dr Mehta, the principal, met Principal Rao.', 'Dr Mehta, the Principal, met principal Rao.', 'dr Mehta, the principal, met Principal Rao.', 'Dr Mehta, The Principal, met Principal Rao.'], 'A title right before a name is part of the name. As a plain job, it stays small.'),
+    Q('How many capital letters does this need? “on friday, uncle ravi and i watched a match in chennai.”', ['6', '5', '7', '4'], 'On, Friday, Uncle, Ravi, I, Chennai.'),
+    Q('Which is correct?', ['“The bus,” she said, “is late.”', '“The bus,” she said, “Is late.”', '“the bus,” she said, “is late.”', '“The bus,” She said, “is late.”'], 'One sentence split in two: the second part carries on with a small letter.'),
+    Q('Which is correct?', ['We watched the Olympic Games in August.', 'We watched the olympic games in August.', 'We watched the Olympic games in august.', 'We watched the olympic Games in August.'], 'A named event and a month both take capitals.'),
+    Q('Which is correct?', ['My grandmother is Bengali and speaks three languages.', 'My Grandmother is bengali and speaks three Languages.', 'My grandmother is bengali and speaks three languages.', 'My Grandmother is Bengali and speaks three languages.'], 'Bengali is a people and a language, so it takes a capital. “Grandmother” after “my” doesn’t.'),
+    Q('Which word should NOT have a capital? “Last Spring, Aunt Mira visited the Taj Mahal.”', ['Spring', 'Aunt', 'Taj', 'Mahal'], 'Seasons are not names, so “spring” stays small.'),
+    Q('Which word should NOT have a capital? “The Doctor said Mr Khan must rest until Monday.”', ['Doctor', 'Mr', 'Khan', 'Monday'], 'Here “doctor” is just a job, not a title before a name.'),
+    Q('Which sentence uses capitals correctly?', ['We sailed on the Hooghly River.', 'We sat by the River.', 'The River was deep.', 'A River runs through the town.'], '“River” takes a capital only when it is part of a name.'),
+    Q('Which is correct?', ['My dad and Uncle Sam are cousins.', 'My Dad and uncle Sam are cousins.', 'My dad and uncle Sam are cousins.', 'My Dad and Uncle Sam are cousins.'], '“My dad” is not a name. “Uncle Sam” is.'),
+    Q('Which is correct?', ['We had a holiday for Christmas and New Year’s Day.', 'We had a holiday for christmas and new year’s day.', 'We had a holiday for Christmas and New year’s day.', 'We had a Holiday for Christmas and New Year’s Day.'], 'Every main word of a festival or named day takes a capital.'),
+    Q('Which ending of a letter is correct?', ['Yours sincerely,', 'Yours Sincerely,', 'yours sincerely,', 'Yours sincerely'], 'Only the first word takes a capital, and a comma follows.')
+  ], [
+    D('We crossed the Howrah bridge at sunset.', 'bridge', 'Bridge', 'Howrah Bridge is the name of one bridge, so every word takes a capital.'),
+    D('Our Principal, Mrs Sen, gave a speech.', 'Principal', 'principal', 'Here it is a job, not a title in front of a name.'),
+    D('My favourite subjects are maths and hindi.', 'hindi', 'Hindi', 'Languages always take a capital.'),
+    D('In the Summer we visit Shimla.', 'Summer', 'summer', 'Seasons are not names.'),
+    D('“Let’s go,” said Uncle Tom, “Before it rains.”', 'Before', 'before', 'One sentence split in two: carry on with a small letter.'),
+    D('We took photos at the Gateway Of India.', 'Of', 'of', 'Small words inside a name, like “of”, stay small.')
+  ]);
+
+  lang('l-sentences', [2, 5, 8, 9], [
+    Q('Which is a fragment (not a full sentence)?', ['Running down the hill with a kite.', 'She ran down the hill.', 'The kite flew high.', 'We laughed.'], 'It doesn’t say who did the running, and has no main verb.'),
+    Q('Which is a run-on?', ['The shop was shut we went home.', 'The shop was shut, so we went home.', 'Because the shop was shut, we went home.', 'The shop was shut. We went home.'], 'Two sentences run together with nothing between them.'),
+    Q('Choose the best joining word: “I wanted to go out, ___ I had homework.”', ['but', 'so', 'because', 'and'], 'The two ideas pull in opposite directions: but.'),
+    Q('Which sentence has two main clauses joined by a joining word?', ['I called, and she answered.', 'When I called, she answered.', 'I called her.', 'Calling her loudly.'], '“I called” and “she answered” can each stand alone.'),
+    Q('Fix the fragment: “Because the road was flooded.”', ['We stayed home because the road was flooded.', 'Because the road. Was flooded.', 'Because the road was flooded and.', 'The road because was flooded.'], 'Add a main clause that says what happened.'),
+    Q('Choose the best joining word: “___ you hurry, you will miss the train.”', ['Unless', 'Because', 'Although', 'So'], '“Unless” means “if … not”: if you don’t hurry, you will miss it.')
+  ], [
+    Q('Which is NOT a complete sentence?', ['The boy who won the prize.', 'The boy won the prize.', 'The prize was won.', 'Who won the prize?'], '“Who won the prize” only describes the boy. We never find out what the boy did.'),
+    Q('Which is a complete sentence?', ['Stop!', 'When the rain stopped.', 'Although she tried hard.', 'The girl with the red umbrella.'], 'An order is complete: “you” is understood (You stop!).'),
+    Q('Which is a run-on?', ['I finished my work, then I went out to play.', 'I finished my work; then I went out to play.', 'After I finished my work, I went out to play.', 'I finished my work, and then I went out to play.'], '“Then” is not a joining word, so a comma before it is not enough.'),
+    Q('Which joins the ideas best? “The test was hard. Most of us passed.”', ['Although the test was hard, most of us passed.', 'Because the test was hard, most of us passed.', 'The test was hard, so most of us passed.', 'The test was hard, most of us passed.'], 'Passing is a surprise after a hard test: although.'),
+    Q('Which joins the ideas best? “It rained all night. The match was cancelled.”', ['It rained all night, so the match was cancelled.', 'It rained all night, but the match was cancelled.', 'Although it rained all night, the match was cancelled.', 'It rained all night, the match was cancelled.'], 'The rain caused the cancelling: so.'),
+    Q('Which is correct?', ['Walking home, I saw a rainbow.', 'Walking home, a rainbow appeared.', 'Walking home, the rainbow was seen by me.', 'A rainbow, walking home, I saw.'], 'The person walking must come right after the comma. Rainbows don’t walk!'),
+    Q('How many sentences are hiding in this? “We reached the station the train had left we took a taxi.”', ['3', '2', '1', '4'], 'We reached the station. The train had left. We took a taxi.'),
+    Q('Which is the best fix? “My brother loves football he plays every day.”', ['My brother loves football, and he plays every day.', 'My brother loves football, he plays every day.', 'My brother loves football and, he plays every day.', 'My brother, loves football he plays every day.'], 'Use a comma AND a joining word.'),
+    Q('Which sentence has a clause that cannot stand alone?', ['If you water the plant, it will grow.', 'Water the plant, and it will grow.', 'The plant grew tall.', 'Water the plant.'], '“If you water the plant” can’t stand on its own.'),
+    Q('Which is a fragment?', ['Such as apples, mangoes and bananas.', 'I like fruit, such as apples and mangoes.', 'Apples are fruit.', 'Eat an apple.'], 'It gives examples but never says of what.'),
+    Q('Which is correct?', ['Before we left, we locked the door.', 'Before we left we, locked the door.', 'Before we left. We locked the door.', 'Before, we left we locked the door.'], 'The comma goes after the opening clause.'),
+    Q('Which joining word fits? “She kept practising ___ she could play the song perfectly.”', ['until', 'unless', 'although', 'because'], 'She practised up to the time she could play it: until.'),
+    Q('Which joining word fits? “___ he was the smallest player, he scored the most goals.”', ['Even though', 'Because', 'So', 'Unless'], 'Scoring the most is a surprise for the smallest player: even though.')
+  ], [
+    D('I was tired, I went to bed early.', 'tired, I', 'tired, so I', 'Two sentences need a joining word, not just a comma.'),
+    D('We waited for an hour, then the bus came.', 'hour, then', 'hour, and then', '“Then” is not a joining word. Add “and”.'),
+    D('Which is why we left early.', 'Which is why', 'That is why', 'Starting with “Which” makes it a fragment.'),
+    D('Although it was cold, but we swam.', 'but we', 'we', 'Use “although” or “but”, not both.'),
+    D('The girl who sang so well.', 'who sang', 'sang', 'With “who” it only describes the girl and never finishes.'),
+    D('She studied hard, because of this she passed.', 'hard, because of this she', 'hard, so she', 'A comma can’t join two sentences. “So” does the job.')
+  ]);
+
+  (function () { var t = byId('l-figurative'); if (!t || !t.hard || !t.hard.bank) return;
+    t.hard.bank = t.hard.bank.concat([
+      Q('“The wind howled like a hungry wolf.” Which TWO devices are used?', ['simile and personification', 'metaphor and hyperbole', 'alliteration and pun', 'idiom and oxymoron'], '“Like a … wolf” is a simile, and wind that howls is given a living action.'),
+      Q('Which sentence turns the simile “He was as fast as a cheetah” into a metaphor?', ['He was a cheetah on the track.', 'He ran like a cheetah.', 'He was faster than a cheetah.', 'He saw a cheetah on the track.'], 'A metaphor says something IS something else, with no “like” or “as”.'),
+      Q('“My backpack weighs a ton!” Why does the writer say this?', ['To show the bag feels very heavy.', 'To give the exact weight.', 'To compare it to a car.', 'To show the bag is empty.'], 'It is hyperbole: a big exaggeration for effect.'),
+      Q('Which is NOT figurative language?', ['The cat sat on the mat.', 'The stars winked at us.', 'Her heart was a stone.', 'I could eat a horse.'], 'It means exactly what it says. The others mean something more than the literal words.'),
+      Q('What does the idiom “break the ice” mean?', ['start a friendly conversation', 'smash something frozen', 'stop a fight', 'cool down a drink'], 'It means making people feel relaxed enough to start talking.'),
+      Q('“The leaves danced in the breeze.” What does this personification suggest?', ['The leaves moved lightly and happily.', 'The leaves were falling heavily.', 'The leaves were dead and dry.', 'The wind was very cold.'], 'Dancing is light and lively, so the leaves seem joyful.')
+    ]);
+  })();
 
 })();
