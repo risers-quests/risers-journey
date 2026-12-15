@@ -726,9 +726,12 @@
     var LBL = { done: ['✅', 'Done'], missed: ['🔴', 'Date passed'], today: ['🟡', 'Today'], planned: ['⏳', 'Coming up'], nodate: ['⚪', 'No date'] };
     var rows = tr.days.map(function (d) {
       var l = LBL[d.state], doneEarly = d.state === 'done' && d.date && d.date > E.today();
-      return '<tr class="is-' + d.state + '"><td>Day ' + (d.i + 1) + '</td><td>' + (d.date ? E.fmtDate(d.date) : '—') + '</td><td>' + d.done + ' / ' + d.total + '</td><td>' + E.fmtMins(d.mins) + '</td><td>' + l[0] + ' ' + (doneEarly ? 'Done early' : l[1]) + '</td></tr>';
+      var st = l[0] + ' ' + (doneEarly ? 'Done early' : l[1]);
+      // Phones: day and date share a cell, so time and status both fit.
+      if (PHONE) return '<tr class="is-' + d.state + '"><td><b>' + (d.date ? E.fmtDate(d.date) : 'No date') + '</b><small>Day ' + (d.i + 1) + '</small></td><td>' + d.done + '/' + d.total + '</td><td>' + E.fmtMins(d.mins).replace(' min', 'm').replace(' h ', 'h ') + '</td><td>' + st + '</td></tr>';
+      return '<tr class="is-' + d.state + '"><td>Day ' + (d.i + 1) + '</td><td>' + (d.date ? E.fmtDate(d.date) : '—') + '</td><td>' + d.done + ' / ' + d.total + '</td><td>' + E.fmtMins(d.mins) + '</td><td>' + st + '</td></tr>';
     }).join('');
-    box.appendChild(el('div', 'hl-table-wrap', '<table class="hl-table"><thead><tr><th>Day</th><th>Planned for</th><th>Activities</th><th>Time</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table>'));
+    box.appendChild(el('div', 'hl-table-wrap', '<table class="hl-table' + (PHONE ? ' is-phone' : '') + '"><thead><tr>' + (PHONE ? '<th>Day</th><th>Done</th><th>Time</th><th>Status</th>' : '<th>Day</th><th>Planned for</th><th>Activities</th><th>Time</th><th>Status</th>') + '</tr></thead><tbody>' + rows + '</tbody></table>'));
     return box;
   }
 

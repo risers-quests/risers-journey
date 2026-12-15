@@ -668,3 +668,9 @@
 .hl-peek[open] summary::after { transform: rotate(180deg); }
 .hl-peek p { margin: 0 12px 8px; font-size: .84rem; color: var(--ink-soft); }
 .hl-peek-eg { margin: 0 12px 12px; padding: 8px 10px; border-radius: 8px; background: #fff; border: 1px dashed var(--border); font-size: .84rem; }
+
+/* Plan vs Progress on phones: four columns that fit */
+.hl-table.is-phone { font-size: .8rem; width: 100%; }
+.hl-table.is-phone th, .hl-table.is-phone td { padding: 8px 5px; white-space: nowrap; }
+.hl-table.is-phone td:first-child b { display: block; font-weight: 600; }
+.hl-table.is-phone td:first-child small { color: var(--ink-soft); font-size: .72rem; }
