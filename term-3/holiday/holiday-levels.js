@@ -1926,4 +1926,158 @@
         trap: { i: 2, text: 'Area = ' + r + ' × ' + c + ' = ' + r * c + '.' } }; }
   ]));
 
+  lang('l-agreement', [0, 1, 3, 5, 6, 7, 9], [
+    Q('Choose: “Either my aunt or my cousins ___ coming.”', ['are', 'is', 'be', 'was'], 'With “either … or”, the verb agrees with the nearer subject: cousins → are.'),
+    Q('Choose: “The teacher, along with her students, ___ on the trip.”', ['is', 'are', 'were', 'be'], 'The real subject is “the teacher”. “Along with her students” is extra.'),
+    Q('Choose: “Ten rupees ___ not enough for a ticket.”', ['is', 'are', 'were', 'be'], 'An amount of money is treated as one sum.'),
+    Q('Choose: “Where ___ my shoes?”', ['are', 'is', 'was', 'be'], 'Turn it round: “My shoes are where?” Shoes → are.'),
+    Q('Choose: “A pair of scissors ___ on the desk.”', ['is', 'are', 'were', 'be'], 'The subject is “a pair”: one pair → is.')
+  ], [
+    Q('Choose: “Neither the students nor the teacher ___ ready.”', ['was', 'were', 'are', 'be'], 'With “neither … nor”, the verb agrees with the nearer subject: the teacher → was.'),
+    Q('Choose: “The number of children in the class ___ growing.”', ['is', 'are', 'were', 'have'], '“The number” is one number → is.'),
+    Q('Choose: “A number of children ___ waiting outside.”', ['are', 'is', 'was', 'has'], '“A number of” means many → are.'),
+    Q('Choose: “The box of chocolates that my grandparents sent ___ on the table.”', ['is', 'are', 'were', 'have'], 'Strip away the extra words: “The box … is on the table.”'),
+    Q('Choose: “Bread and butter ___ my favourite breakfast.”', ['is', 'are', 'were', 'have'], '“Bread and butter” is one dish here, so it is singular.'),
+    Q('Choose: “Not only the players but also the coach ___ upset.”', ['was', 'were', 'are', 'have'], 'The verb agrees with the nearer subject: the coach → was.'),
+    Q('Choose: “None of the milk ___ left.”', ['is', 'are', 'were', 'have'], 'Milk can’t be counted, so “none of the milk” is singular.'),
+    Q('Choose: “Some of the apples ___ rotten.”', ['are', 'is', 'was', 'has'], 'Apples can be counted, so “some of the apples” is plural.'),
+    Q('Choose: “The girl who sings with the twins ___ my cousin.”', ['is', 'are', 'were', 'have'], 'The subject is “the girl”, not “the twins”.'),
+    Q('Which sentence is correct?', ['Here are the keys you lost.', 'Here is the keys you lost.', 'Here be the keys you lost.', 'Here was the keys you lost.'], 'Turn it round: “The keys are here.”'),
+    Q('Choose: “Physics ___ harder than I expected.”', ['is', 'are', 'were', 'have'], 'Subjects ending in -ics are one subject: singular.'),
+    Q('Choose: “Every boy and girl ___ a name tag.”', ['has', 'have', 'are', 'were'], '“Every” makes each one count singly → has.'),
+    Q('Choose: “The jeans I bought ___ too long.”', ['are', 'is', 'was', 'has'], 'Jeans, like trousers and scissors, are plural.'),
+    Q('Which sentence is correct?', ['The quality of the mangoes is excellent.', 'The quality of the mangoes are excellent.', 'The quality of the mangoes were excellent.', 'The quality of the mangoes have excellent.'], 'The subject is “the quality” → is.')
+  ], [
+    D('The basket of mangoes were heavy.', 'were', 'was', 'The subject is “the basket”, which is one.'),
+    D('Neither of the answers are correct.', 'are', 'is', '“Neither” means not one of them, so it is singular.'),
+    D('Each of the girls have a locker.', 'have', 'has', '“Each” means every single one → has.'),
+    D('The teacher, with all her students, were on the bus.', 'were', 'was', 'The real subject is “the teacher”.'),
+    D('There is many reasons to stay.', 'is', 'are', 'Turn it round: “Many reasons are there.”'),
+    D('One of the windows are broken.', 'are', 'is', 'The subject is “one”, not “windows”.')
+  ]);
+
+  lang('l-homophones', [5, 6, 7, 8, 10], [
+    Q('“The wind ___ the door shut.”', ['blew', 'blue', 'blow', 'blewe'], '“Blew” is the past of blow. “Blue” is a colour.'),
+    Q('“Please don’t ___ your keys.”', ['lose', 'loose', 'loss', 'lost'], '“Lose” means misplace. “Loose” means not tight.'),
+    Q('“Fresh air has a good ___ on our health.”', ['effect', 'affect', 'effort', 'affection'], '“Effect” is the noun: the result.'),
+    Q('“We walked ___ the park.”', ['through', 'threw', 'thorough', 'though'], '“Through” means from one side to the other.'),
+    Q('“She ___ the ball to me.”', ['threw', 'through', 'thrue', 'throw'], '“Threw” is the past of throw.'),
+    Q('“I can’t ___ the bell.”', ['hear', 'here', 'hare', 'hair'], 'You hear with your ear.')
+  ], [
+    Q('“The loud music did not ___ her concentration.”', ['affect', 'effect', 'affection', 'effort'], '“Affect” is the verb: to change something.'),
+    Q('“The ___ of our school spoke at the meeting.”', ['principal', 'principle', 'principel', 'princible'], 'The head of a school is the principal: “the principal is your pal”.'),
+    Q('“Honesty is an important ___.”', ['principle', 'principal', 'principel', 'princepal'], 'A principle is a rule or belief.'),
+    Q('“Please write on the ___ paper.”', ['stationery', 'stationary', 'stationry', 'stasionery'], 'Stationery (with e) is paper and pens: e for envelope.'),
+    Q('“The bus was ___ at the signal.”', ['stationary', 'stationery', 'station', 'stationed by'], 'Stationary (with a) means standing still.'),
+    Q('“I need your ___ on this plan.”', ['advice', 'advise', 'advize', 'advices'], '“Advice” is the noun (the help you give).'),
+    Q('“Could you ___ me what to do?”', ['advise', 'advice', 'advize', 'advised me'], '“Advise” is the verb (to give advice).'),
+    Q('“She paid me a lovely ___.”', ['compliment', 'complement', 'complimant', 'complament'], 'A compliment is something nice said about you.'),
+    Q('“Those shoes ___ your dress perfectly.”', ['complement', 'compliment', 'complete', 'compliant'], 'To complement is to go well with something.'),
+    Q('“We ___ the station before the train left.”', ['passed', 'past', 'paste', 'pased'], '“Passed” is the verb: we went by it.'),
+    Q('“In the ___, people wrote letters.”', ['past', 'passed', 'paste', 'passt'], '“The past” means an earlier time.'),
+    Q('Which sentence is correct?', ['Whose turn is it, and who’s coming next?', 'Who’s turn is it, and whose coming next?', 'Whose turn is it, and whose coming next?', 'Who’s turn is it, and who’s coming next?'], 'Whose = belonging to whom. Who’s = who is.'),
+    Q('Which sentence is correct?', ['They’re putting their bags over there.', 'Their putting there bags over they’re.', 'There putting their bags over there.', 'They’re putting there bags over their.'], 'They’re = they are; their = belonging to them; there = a place.'),
+    Q('“I’d rather walk ___ take the bus.”', ['than', 'then', 'that', 'thenn'], '“Than” compares two choices.'),
+    Q('“After dinner we had ice cream for ___.”', ['dessert', 'desert', 'dezert', 'deserts'], 'Dessert has two s’s, like “sweet stuff”.')
+  ], [
+    D('The noise didn’t effect my sleep.', 'effect', 'affect', 'The verb is “affect”.'),
+    D('My shoes are to loose.', 'to', 'too', '“Too” means more than you want.'),
+    D('Please don’t loose your ticket.', 'loose', 'lose', '“Lose” means misplace.'),
+    D('The principle gave a speech.', 'principle', 'principal', 'The head of a school is the principal.'),
+    D('We need more stationary for school.', 'stationary', 'stationery', 'Paper and pens are stationery.'),
+    D('Can you give me some advise?', 'advise', 'advice', 'The noun is “advice”.')
+  ]);
+
+  lang('l-spelling', [3, 4, 5, 9], [
+    Q('Which is spelt correctly?', ['knives', 'knifes', 'knivs', 'knifs'], 'Many words ending in -fe change to -ves.'),
+    Q('Which is spelt correctly?', ['beginning', 'begining', 'beginnig', 'begginning'], 'Stress on “-gin”, short vowel, one consonant: double the n.'),
+    Q('Which is spelt correctly?', ['carried', 'carryed', 'caried', 'carreid'], 'Consonant + y: change y to i, then add -ed.'),
+    Q('Which is spelt correctly?', ['heroes', 'heros', 'heroies', 'heroess'], 'Hero, potato and tomato add -es.'),
+    Q('Which is spelt correctly?', ['happiness', 'happyness', 'happines', 'hapiness'], 'Change y to i before -ness.'),
+    Q('Which is spelt correctly?', ['families', 'familys', 'familes', 'familyes'], 'Consonant + y: change y to i and add -es.')
+  ], [
+    Q('Which is spelt correctly?', ['referred', 'refered', 'referrd', 'reffered'], 'The stress is on “-fer”, so double the r.'),
+    Q('Which is spelt correctly?', ['occurred', 'occured', 'ocurred', 'occurrd'], 'Double c, and double r because the stress is on “-cur”.'),
+    Q('Which is spelt correctly?', ['argument', 'arguement', 'argumant', 'arguemant'], 'Argue drops its e before -ment.'),
+    Q('Which is spelt correctly?', ['noticeable', 'noticable', 'notiseable', 'noticeble'], 'Keep the e so the c still sounds like s.'),
+    Q('Which is spelt correctly?', ['valleys', 'vallies', 'valleyes', 'vallys'], 'Vowel + y: just add s.'),
+    Q('Which is spelt correctly?', ['countries', 'countrys', 'countryes', 'countris'], 'Consonant + y: change y to i and add -es.'),
+    Q('Which is spelt correctly?', ['safely', 'safly', 'safeley', 'safelly'], 'Keep the e before a suffix that starts with a consonant.'),
+    Q('Which is spelt correctly?', ['truly', 'truely', 'trully', 'truley'], 'Truly is a rule-breaker: it drops the e.'),
+    Q('Which is spelt correctly?', ['shelves', 'shelfs', 'shelvs', 'shelfes'], 'Shelf → shelves, like wolf → wolves.'),
+    Q('Which is spelt correctly?', ['echoes', 'echos', 'echoies', 'ecos'], 'Echo adds -es.'),
+    Q('Which is spelt correctly?', ['necessary', 'neccessary', 'necesary', 'neccesary'], 'One collar (c), two sleeves (s).'),
+    Q('Which is spelt correctly?', ['disappear', 'dissappear', 'disapear', 'dissapear'], 'dis + appear: one s, two p’s.'),
+    Q('Which is spelt correctly?', ['crises', 'crisises', 'crisiss', 'crisess'], 'Crisis becomes crises, like analysis → analyses.'),
+    Q('Which rule explains “stopping”?', ['Short vowel + one consonant: double it before -ing', 'Drop the e before -ing', 'Change y to i', 'Just add -ing'], 'Stop has a short o and one p, so the p doubles.'),
+    Q('Which word follows the “change y to i” rule?', ['tried', 'played', 'enjoyed', 'stayed'], 'Try has a consonant before the y. The others have a vowel before it.')
+  ], [
+    D('The two valleies were green.', 'valleies', 'valleys', 'Vowel + y: just add s.'),
+    D('It truely was a great day.', 'truely', 'truly', 'Truly drops the e.'),
+    D('The shelfs were full of books.', 'shelfs', 'shelves', 'Shelf becomes shelves.'),
+    D('Has anything strange occured?', 'occured', 'occurred', 'Double the r because the stress is on “-cur”.'),
+    D('We had an arguement about the game.', 'arguement', 'argument', 'Argue drops its e.'),
+    D('The magician made the coin dissappear.', 'dissappear', 'disappear', 'dis + appear: one s.')
+  ]);
+
+  lang('l-articles', [0, 2, 5, 6, 9], [
+    Q('Choose: “He is ___ one-eyed pirate.”', ['a', 'an'], '“One” starts with a “w” sound, so use “a”.'),
+    Q('Choose: “It was ___ unique idea.”', ['a', 'an'], '“Unique” starts with a “yoo” sound, so use “a”.'),
+    Q('Choose: “She plays ___ violin beautifully.”', ['the', 'a', 'an'], 'We use “the” with musical instruments.'),
+    Q('Choose: “There were ___ people at the show, so it felt empty.”', ['few', 'a few', 'much', 'little'], '“Few” means hardly any, which fits “felt empty”.'),
+    Q('Choose: “I have ___ money left, enough for a snack.”', ['a little', 'little', 'a few', 'few'], '“A little” means some (enough). Money here can’t be counted.'),
+    Q('Choose: “___ Himalayas are the highest mountains in the world.”', ['The', 'A', 'An', 'Some'], 'Mountain ranges take “the”.')
+  ], [
+    Q('Choose: “He got ___ MBA last year.”', ['an', 'a'], 'MBA is said “em-bee-ay”: it starts with a vowel sound.'),
+    Q('Choose: “She is ___ European writer.”', ['a', 'an'], '“European” starts with a “yoo” sound.'),
+    Q('Choose: “It was ___ honour to meet you.”', ['an', 'a'], 'The h in “honour” is silent.'),
+    Q('Choose: “There is ___ hotel near the station.”', ['a', 'an'], 'The h in “hotel” is spoken.'),
+    Q('Which is correct?', ['I have fewer pencils but less paper than you.', 'I have less pencils but fewer paper than you.', 'I have fewer pencils but fewer paper than you.', 'I have less pencils but less paper than you.'], 'Fewer for things you count (pencils); less for things you don’t (paper).'),
+    Q('Choose: “___ of the students passed, so the teacher was pleased.”', ['Many', 'Much', 'Little', 'A little'], 'Students can be counted: many.'),
+    Q('Which sentence is correct?', ['The Ganga flows into the Bay of Bengal.', 'Ganga flows into Bay of Bengal.', 'A Ganga flows into a Bay of Bengal.', 'The Ganga flows into Bay of the Bengal.'], 'Rivers and bays take “the”.'),
+    Q('Choose: “Mount Everest is ___ highest peak on Earth.”', ['the', 'a', 'an'], 'There is only one highest: “the”.'),
+    Q('Choose: “We went to ___ school play last night.” (the one we both know about)', ['the', 'a', 'an'], 'A particular one that both people know: “the”.'),
+    Q('Which means “not many, but some”?', ['A few friends came.', 'Few friends came.', 'Many friends came.', 'No friends came.'], '“A few” sounds positive: some. “Few” means hardly any.'),
+    Q('Which is correct?', ['How much water and how many glasses do we need?', 'How many water and how much glasses do we need?', 'How much water and how much glasses do we need?', 'How many water and how many glasses do we need?'], 'Much for water (not counted); many for glasses (counted).'),
+    Q('Choose: “She is ___ only person who knows.”', ['the', 'a', 'an'], '“Only” means there is just one: “the”.'),
+    Q('Choose: “He is ___ honest and hard-working man.”', ['an', 'a'], 'The article goes with the next word, “honest”, which has a silent h.')
+  ], [
+    D('She is a honest person.', 'a', 'an', 'The h in “honest” is silent.'),
+    D('He is an university student.', 'an', 'a', '“University” starts with a “yoo” sound.'),
+    D('There were less cars on the road today.', 'less', 'fewer', 'Cars can be counted: fewer.'),
+    D('Very few water was left.', 'few', 'little', 'Water can’t be counted: little.'),
+    D('We visited Taj Mahal last year.', 'Taj Mahal', 'the Taj Mahal', 'Famous buildings like this take “the”.'),
+    D('How many sugar do you take?', 'many', 'much', 'Sugar is not counted: much.')
+  ]);
+
+  lang('l-comparatives', [3, 5, 6, 8, 9], [
+    Q('Choose: “My bag is ___ than yours.”', ['heavier', 'heavyer', 'more heavy', 'heaviest'], 'Heavy → heavier: change y to i and add -er.'),
+    Q('Choose: “Sunday was the ___ day of the week.”', ['hottest', 'hotest', 'most hot', 'hotter'], 'Hot → hottest: double the t. One day out of many: -est.'),
+    Q('Choose: “He sings ___ than his sister.”', ['better', 'gooder', 'more good', 'best'], 'Good → better → best.'),
+    Q('Choose: “This is the ___ book in the library.”', ['most interesting', 'interestingest', 'more interesting', 'interestinger'], 'Long words use “most”.'),
+    Q('Choose: “I have ___ homework than you.”', ['less', 'lesser', 'least', 'littler'], 'Little → less → least.')
+  ], [
+    Q('Choose: “Of the two plans, this one is ___.”', ['better', 'best', 'the best', 'more better'], 'Only two things: use the -er form.'),
+    Q('Choose: “She is the ___ of the two sisters.”', ['taller', 'tallest', 'most tall', 'more taller'], 'Two sisters: -er, even after “the”.'),
+    Q('Choose: “We walked ___ than we planned.”', ['farther', 'farest', 'more far', 'farthest'], 'Far → farther → farthest.'),
+    Q('Choose: “That was the ___ mistake I have ever made.”', ['worst', 'baddest', 'worse', 'most bad'], 'Bad → worse → worst. “Ever” means out of all: worst.'),
+    Q('Choose: “The more you practise, the ___ you get.”', ['better', 'best', 'good', 'more good'], 'In “the more …, the …” patterns, both use the -er form.'),
+    Q('Choose: “This mango is not as ___ as that one.”', ['sweet', 'sweeter', 'sweetest', 'more sweet'], 'With “as … as”, use the plain form.'),
+    Q('Which sentence is correct?', ['Raj is taller than anyone else in his class.', 'Raj is taller than anyone in his class.', 'Raj is tallest than anyone in his class.', 'Raj is more tall than anyone in his class.'], 'Raj is in the class, and he can’t be taller than himself: add “else”.'),
+    Q('Choose: “Of all the players, Meena runs the ___.”', ['fastest', 'faster', 'most fast', 'fastly'], 'Out of all: -est.'),
+    Q('Choose: “This exam was ___ than the last.”', ['less difficult', 'less difficulter', 'littler difficult', 'least difficult'], 'Comparing two, going down: “less” + the plain word.'),
+    Q('Which is correct?', ['Her answer was more accurate than mine.', 'Her answer was accurater than mine.', 'Her answer was most accurate than mine.', 'Her answer was more accurater than mine.'], 'Long words use “more”, and never both “more” and -er.'),
+    Q('Choose: “My cough is getting ___.” (more and more bad)', ['worse and worse', 'badder and badder', 'worst and worst', 'more bad and bad'], 'Repeat the comparative: worse and worse.'),
+    Q('Choose: “He is the ___ of the three brothers.”', ['eldest', 'elder', 'older than', 'most old'], 'Three brothers, one is the most: eldest (for family).'),
+    Q('Choose: “Which is ___: a kilo of cotton or a kilo of iron?”', ['heavier', 'heaviest', 'more heavy', 'most heavy'], 'Two things compared: -er. (And they weigh the same!)'),
+    Q('Choose: “This is the ___ day of my life!”', ['happiest', 'happyest', 'most happiest', 'happier'], 'Happy → happiest; never “most” and -est together.')
+  ], [
+    D('Of the two bikes, the red one is the fastest.', 'the fastest', 'faster', 'Only two bikes: use the -er form.'),
+    D('This is the most funniest joke.', 'most funniest', 'funniest', 'Use “most” or -est, never both.'),
+    D('He is more cleverer than me.', 'more cleverer', 'cleverer', 'Use “more” or -er, never both.'),
+    D('My score was worst than yours.', 'worst', 'worse', 'Comparing two with “than”: worse.'),
+    D('Riya is taller than anyone in her class.', 'anyone', 'anyone else', 'Riya is in her class, so add “else”.'),
+    D('This is the beautifullest garden.', 'beautifullest', 'most beautiful', 'Long words use “most”.')
+  ]);
+
 })();
