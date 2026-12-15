@@ -3026,4 +3026,135 @@
     }
   ]);
 
+  /* ===== Batch 17: more hard types for dividing, equivalent fractions, bar models, data, shapes ===== */
+  addHard('m-divide', [
+    function () { // largest 3-digit multiple
+      var d = ri(13, 47), r = 999 % d, ans = 999 - r;
+      return nm('What is the largest 3-digit number that ' + d + ' divides into exactly?', ans,
+        ['Divide the largest 3-digit number: 999 ÷ ' + d + ' = ' + Math.floor(999 / d) + ' remainder ' + r + '.', 'Take away the remainder: 999 − ' + r + ' = ' + ans + '.'],
+        { i: 1, text: 'Add the remainder: 999 + ' + r + ' = ' + (999 + r) + '.' });
+    },
+    function () { // rebuild from quotient and remainder
+      var d = ri(6, 19), q = ri(24, 99), r = ri(1, d - 1), n = d * q + r;
+      return nm('When a number is divided by ' + d + ', the answer is ' + q + ' remainder ' + r + '. What is the number?', n,
+        ['Number = divisor × quotient + remainder.', d + ' × ' + q + ' = ' + (d * q) + '.', (d * q) + ' + ' + r + ' = ' + n],
+        { i: 2, text: (d * q) + ' − ' + r + ' = ' + (d * q - r) });
+    },
+    function () { // round up for buses
+      var c = ri(32, 56), s, full; do { s = ri(300, 900); } while (s % c === 0);
+      full = Math.ceil(s / c);
+      return nm(comma(s) + ' students are going on a trip. Each bus holds ' + c + '. How many buses are needed so everyone can go?', full,
+        [s + ' ÷ ' + c + ' = ' + Math.floor(s / c) + ' remainder ' + (s % c) + '.', 'The ' + (s % c) + ' students left over still need a bus.', 'So ' + full + ' buses.'],
+        { i: 1, text: 'Ignore the ' + (s % c) + ' left over: ' + Math.floor(s / c) + ' buses.' });
+    },
+    function () { // remainder puzzle
+      var d = pick([4, 5, 6, 7, 8, 9]), r = ri(1, d - 1), k = ri(2, 4), m = d * k, ans = r;
+      var r2 = ri(1, m - 1); while (r2 % d !== r) r2 = ri(1, m - 1);
+      return nm('A number leaves a remainder of ' + r2 + ' when divided by ' + m + '. What remainder does it leave when divided by ' + d + '?', ans,
+        ['The number is (a multiple of ' + m + ') + ' + r2 + '.', 'Every multiple of ' + m + ' is also a multiple of ' + d + ', because ' + m + ' = ' + d + ' × ' + k + '.', 'So only ' + r2 + ' matters: ' + r2 + ' ÷ ' + d + ' leaves ' + ans + '.'],
+        { i: 2, text: 'So the remainder is still ' + r2 + '.' });
+    }
+  ]);
+
+  addHard('m-frac-equiv', [
+    function () { // fraction strictly between
+      var a, b, c, d2; do { b = ri(3, 9); a = ri(1, b - 1); d2 = ri(3, 9); c = ri(1, d2 - 1); } while (a * d2 >= c * b || gcd(a, b) !== 1 || gcd(c, d2) !== 1 || c * b - a * d2 > 2);
+      var mp = a + c, mq = b + d2, g = gcd(mp, mq), right = fq(mp / g, mq / g);
+      var lo = fq(a, b), hi = fq(c, d2);
+      var w1 = a > 1 ? fq(a - 1, b) : fq(1, b + 1), w2 = c + 1 < d2 ? fq(c + 1, d2) : fq(d2, d2 + 1);
+      return ch('Which fraction is between ' + lo + ' and ' + hi + '?', right, [w1, w2, fq(1, 2) === right || (a * 2 < b && c * 2 > d2) ? fq(1, 10) : fq(9, 10)],
+        ['Add the tops and add the bottoms: {' + mp + '/' + mq + '} always lies between the two fractions.', 'Check: ' + lo + ' < ' + right + ' < ' + hi + '.'],
+        { i: 0, text: 'Add the two fractions: they make something in between.' });
+    },
+    function () { // simplified to p/q, sum known
+      var p = ri(2, 7), q; do { q = ri(p + 1, 11); } while (gcd(p, q) !== 1);
+      var k = ri(3, 9), x = p * k, y = q * k, which = Math.random() < 0.5;
+      return nm('A fraction simplifies to ' + fq(p, q) + '. Its top and bottom add up to ' + (x + y) + '. What is its ' + (which ? 'top (numerator)' : 'bottom (denominator)') + '?', which ? x : y,
+        ['The fraction is {' + p + '×k / ' + q + '×k}, so top + bottom = ' + (p + q) + ' × k.', (p + q) + ' × k = ' + (x + y) + ', so k = ' + k + '.', which ? 'Top = ' + p + ' × ' + k + ' = ' + x : 'Bottom = ' + q + ' × ' + k + ' = ' + y],
+        { i: 1, text: 'k = ' + (x + y) + ' − ' + (p + q) + ' = ' + (x + y - p - q) + '.' });
+    },
+    function () { // largest of four
+      var L = shuffle([[5, 8], [3, 5], [7, 12], [2, 3], [4, 7], [5, 9], [7, 11], [3, 4]]).slice(0, 4);
+      var best = L.reduce(function (m, f) { return f[0] / f[1] > m[0] / m[1] ? f : m; });
+      return ch('Which is the largest fraction?', fq(best[0], best[1]), L.filter(function (f) { return f !== best; }).map(function (f) { return fq(f[0], f[1]); }),
+        ['Turn each into a decimal (top ÷ bottom): ' + L.map(function (f) { return fq(f[0], f[1]) + ' ≈ ' + (f[0] / f[1]).toFixed(3); }).join(', ') + '.', 'The largest is ' + fq(best[0], best[1]) + '.'],
+        { i: 1, text: 'The one with the largest bottom number is largest.' });
+    }
+  ]);
+
+  addHard('m-bar-models', [
+    function () { // A is p/q of B, difference known
+      var p = ri(2, 5), q; do { q = ri(p + 1, 9); } while (gcd(p, q) !== 1);
+      var u = ri(4, 25), A = p * u, B = q * u, diff = B - A, askA = Math.random() < 0.5;
+      return nm('Riya’s savings are ' + fq(p, q) + ' of Kabir’s. Kabir has ₹' + diff + ' more than Riya. How much does ' + (askA ? 'Riya' : 'Kabir') + ' have, in rupees?', askA ? A : B,
+        ['Draw Kabir as ' + q + ' equal parts; Riya is ' + p + ' of those parts.', 'The difference is ' + (q - p) + ' part' + (q - p > 1 ? 's' : '') + ' = ₹' + diff + ', so 1 part = ₹' + u + '.', askA ? 'Riya = ' + p + ' × ' + u + ' = ₹' + A : 'Kabir = ' + q + ' × ' + u + ' = ₹' + B],
+        { i: 1, text: 'The difference is ' + q + ' parts = ₹' + diff + ', so 1 part = ₹' + (diff / q).toFixed(1) + '.' });
+    },
+    function () { // spend 1/p then 1/q of the rest
+      var p = ri(3, 5), q = ri(2, 4), u = ri(5, 30), orig = p * q * u * 10, after1 = orig - orig / p, left = after1 - after1 / q;
+      return nm('Anu spent {1/' + p + '} of her money on a book, then {1/' + q + '} of what was left on lunch. She had ₹' + comma(left) + ' left. How much did she start with, in rupees?', orig,
+        ['After the book, {' + (p - 1) + '/' + p + '} is left. After lunch, {' + (q - 1) + '/' + q + '} of that is left.', 'Left = {' + (p - 1) + '/' + p + '} × {' + (q - 1) + '/' + q + '} = {' + ((p - 1) * (q - 1)) + '/' + (p * q) + '} of the money.', '{' + ((p - 1) * (q - 1)) + '/' + (p * q) + '} is ₹' + comma(left) + ', so the whole is ₹' + comma(orig) + '.'],
+        { i: 1, text: 'Left = 1 − {1/' + p + '} − {1/' + q + '} of the money.' });
+    },
+    function () { // ratio with difference, find total
+      var a = ri(2, 5), b; do { b = ri(a + 1, 9); } while (gcd(a, b) !== 1);
+      var u = ri(3, 12), diff = (b - a) * u, tot = (a + b) * u;
+      return nm('The ratio of boys to girls in a club is ' + a + ' : ' + b + '. There are ' + diff + ' more girls than boys. How many children are in the club?', tot,
+        ['Boys = ' + a + ' parts, girls = ' + b + ' parts. The difference is ' + (b - a) + ' parts.', (b - a) + ' parts = ' + diff + ', so 1 part = ' + u + '.', 'Total = ' + (a + b) + ' parts = ' + tot],
+        { i: 2, text: 'Total = ' + b + ' parts = ' + (b * u) });
+    }
+  ]);
+
+  addHard('m-data', [
+    function () { // new number changes the mean
+      var n = ri(4, 7), m = ri(20, 60), m2 = m + pick([-3, -2, 2, 3, 4]), x = (n + 1) * m2 - n * m;
+      return nm('The mean of ' + n + ' numbers is ' + m + '. One more number is added, and the mean becomes ' + m2 + '. What number was added?', x,
+        ['Total of the ' + n + ' numbers = ' + n + ' × ' + m + ' = ' + (n * m) + '.', 'New total = ' + (n + 1) + ' × ' + m2 + ' = ' + ((n + 1) * m2) + '.', 'Added number = ' + ((n + 1) * m2) + ' − ' + (n * m) + ' = ' + x],
+        { i: 1, text: 'New total = ' + n + ' × ' + m2 + ' = ' + (n * m2) + '.' });
+    },
+    function () { // missing value from mean
+      var vals = [ri(10, 40), ri(10, 40), ri(10, 40), ri(10, 40)], m = ri(20, 35), x = 5 * m - sum(vals);
+      if (x < 1) { x = ri(5, 30); m = (sum(vals) + x) / 5; if (!Number.isInteger(m)) { vals[0] += 5 - ((sum(vals) + x) % 5); m = (sum(vals) + x) / 5; } }
+      return nm('The mean of five test scores is ' + m + '. Four of them are ' + vals.join(', ') + '. What is the fifth score?', x,
+        ['Total of all five = 5 × ' + m + ' = ' + (5 * m) + '.', 'The four add up to ' + sum(vals) + '.', 'Fifth = ' + (5 * m) + ' − ' + sum(vals) + ' = ' + x],
+        { i: 0, text: 'Total of all five = ' + m + '.' });
+    },
+    function () { // mean vs median after an outlier
+      var base = [ri(10, 15), ri(16, 20), ri(21, 25), ri(26, 30)], big = ri(90, 150), L = base.concat([big]), med = base[2], mean = sum(L) / 5;
+      if (!Number.isInteger(mean)) { L[4] += 5 - (sum(L) % 5); big = L[4]; mean = sum(L) / 5; }
+      return ch('The numbers ' + L.join(', ') + ' are in order. Which describes them more fairly, and why?', 'The median (' + med + '), because ' + big + ' pulls the mean up to ' + mean,
+        ['The mean (' + mean + '), because it uses every number', 'The range (' + (big - L[0]) + '), because it is largest', 'The mode, because one number repeats'],
+        ['Median = middle number = ' + med + '.', 'Mean = ' + sum(L) + ' ÷ 5 = ' + mean + '.', 'One very large number (' + big + ') drags the mean far above most of the data, so the median is fairer.'],
+        { i: 1, text: 'Mean = ' + sum(L) + ' ÷ 4 = ' + (sum(L) / 4) + '.' });
+    }
+  ]);
+
+  addHard('m-shapes', [
+    function () { // sides from interior angle
+      var n = pick([5, 6, 8, 9, 10, 12, 15, 18, 20]), ext = 360 / n, int = 180 - ext;
+      return nm('Each interior angle of a regular polygon is ' + int + '°. How many sides does it have?', n,
+        ['Each exterior angle = 180° − ' + int + '° = ' + ext + '°.', 'The exterior angles add up to 360°.', '360 ÷ ' + ext + ' = ' + n + ' sides'],
+        { i: 1, text: 'The exterior angles add up to 180°.' });
+    },
+    function () { // diagonals
+      var n = ri(5, 12), d = n * (n - 3) / 2;
+      return nm('How many diagonals does a polygon with ' + n + ' sides have?', d,
+        ['From each corner, you can draw a diagonal to every corner except itself and its 2 neighbours: ' + (n - 3) + ' diagonals.', n + ' corners × ' + (n - 3) + ' = ' + (n * (n - 3)) + '.', 'Each diagonal was counted twice, so ' + (n * (n - 3)) + ' ÷ 2 = ' + d],
+        { i: 2, text: 'So there are ' + (n * (n - 3)) + ' diagonals.' });
+    },
+    function () { // sides from angle sum
+      var n = ri(5, 14), S = (n - 2) * 180;
+      return nm('The interior angles of a polygon add up to ' + comma(S) + '°. How many sides does it have?', n,
+        ['Angle sum = (sides − 2) × 180°.', comma(S) + ' ÷ 180 = ' + (n - 2) + '.', 'Sides = ' + (n - 2) + ' + 2 = ' + n],
+        { i: 2, text: 'Sides = ' + (n - 2) + '.' });
+    },
+    function () { // prism edges
+      var n = ri(5, 12), shape = NGON[n] || (n + '-sided');
+      var ask = pick(['edges', 'faces', 'vertices']), val = ask === 'edges' ? 3 * n : ask === 'faces' ? n + 2 : 2 * n;
+      return nm('How many ' + ask + ' does a prism with a ' + shape + ' base (' + n + ' sides) have?', val,
+        ['A prism has 2 matching bases joined by rectangles.', ask === 'edges' ? n + ' edges on each base + ' + n + ' joining edges = ' + (3 * n) + '.' : ask === 'faces' ? '2 bases + ' + n + ' rectangles = ' + (n + 2) + '.' : n + ' corners on each base × 2 = ' + (2 * n) + '.'],
+        { i: 1, text: ask === 'edges' ? n + ' edges on each base = ' + (2 * n) + '.' : ask === 'faces' ? n + ' rectangles = ' + n + '.' : n + ' corners.' });
+    }
+  ]);
+
 })();
