@@ -38,6 +38,8 @@ const OPEN = [
   /^\/term-3\/next-year\/next-year-data\.js$/,
   /^\/end-of-term-2\/shared\/eot2\.css$/,
   /^\/api\/auth(\/|$)/,
+  // Is the holiday AI checker on? Yes/no only, never the key.
+  /^\/api\/holiday\/status$/,
   /^\/assets\/(lifehub\.css|mobile\.css|lifehub-logo\.png|lifehub-mark\.png|icon-192\.png|icon-512\.png|session\.js)$/,
   /^\/(staff\/)?manifest\.webmanifest$/,
   /^\/(favicon\.ico|robots\.txt)$/
