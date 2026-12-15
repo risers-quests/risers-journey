@@ -116,3 +116,8 @@ a.hd-tile:hover .hd-tile-go { color: var(--accent); transform: translateX(3px); 
 .hd-hol-go { display: inline-block; margin-top: 14px; font-weight: 700; color: var(--accent, #3f7718); text-decoration: none; }
 .hd-hol-go:hover { text-decoration: underline; }
 @media (max-width: 560px) { .hd-hol-stats { grid-template-columns: 1fr 1fr; } .hd-holiday { padding: 16px; } }
+.hd-hol-two { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 8px; }
+.hd-hol-two span { display: inline-flex; align-items: baseline; gap: 6px; background: #f4f6f3; border: 1px solid #e3e7df; border-radius: 999px; padding: 5px 12px; font-weight: 600; font-size: .95rem; }
+.hd-hol-two small { font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft, #5b6b78); }
+.hd-hol-two span.is-hard { background: #fffaf0; border-color: #e9c46a; }
+.hd-hol-latest.is-warn { color: #8a5a00 !important; }

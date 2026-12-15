@@ -106,7 +106,7 @@
         if (!plan || !plan._submitted) {
           html = '<div class="hd-hol-top"><span class="hd-hol-ico">🗺️</span><div><p class="hd-eyebrow">December break</p><h2>Holiday Learning Map</h2><p>' + name + ' is still planning: which topics, how, and on which days. You’ll see the plan and a report for every activity here once it’s sent.</p></div></div>';
         } else {
-          var tr = E.track(plan, work), p = E.progress(plan, work), seen = '';
+          var tr = E.track(plan, work), p = E.progress(plan, work), seen = '', rs = E.results(plan, work), latest = E.highlights(plan, work)[0];
           try { seen = localStorage.getItem('hl-parent-seen-' + kid.slug) || ''; } catch (e) {}
           var last = work.log[work.log.length - 1], fresh = work.log.filter(function (e) { return e.at > seen; }).length;
           var lastDay = last ? last.at.slice(0, 10) : '', sameDay = work.log.filter(function (e) { return e.at.slice(0, 10) === lastDay; });
@@ -115,7 +115,8 @@
             var w = window.HL_way(e.way), t = E.topic(e.topic), res = E.resultFor(e.way, e.score, e.total);
             return '<li>' + (w ? w.icon + ' ' + escapeHtml(w.name) : '') + ' <span>' + (t ? escapeHtml(t.name) : '') + '</span><b>' + (res ? res.icon + ' ' + res.name + ' · ' + e.score + '/' + e.total : '✓ Done') + '</b></li>';
           }).join('');
-          html = '<div class="hd-hol-top"><span class="hd-hol-ico">' + tr.overall.icon + '</span><div><p class="hd-eyebrow">December break · Holiday Learning Map' + (fresh && last && seen ? ' <em class="hd-new">' + fresh + ' new</em>' : fresh && !seen ? ' <em class="hd-new">New</em>' : '') + '</p><h2>' + name + ' is ' + tr.overall.name.charAt(0).toLowerCase() + tr.overall.name.slice(1).replace(/!$/, '') + '</h2><p>' + escapeHtml(tr.overall.line.replace(/^You’ve/, name + ' has').replace(/^Every activity/, 'Every activity')) + '</p></div></div>' +
+          html = '<div class="hd-hol-top"><span class="hd-hol-ico">' + tr.overall.icon + '</span><div><p class="hd-eyebrow">December break · Holiday Learning Map' + (fresh && last && seen ? ' <em class="hd-new">' + fresh + ' new</em>' : fresh && !seen ? ' <em class="hd-new">New</em>' : '') + '</p><div class="hd-hol-two"><span><small>Pace</small>' + tr.overall.icon + ' ' + escapeHtml(tr.overall.name) + '</span><span class="is-' + rs.key + '"><small>Results</small>' + rs.icon + ' ' + escapeHtml(rs.name) + '</span></div>' +
+            (latest ? '<p class="hd-hol-latest' + (latest.warn ? ' is-warn' : '') + '">' + latest.icon + ' ' + escapeHtml(latest.text) + '</p>' : '<p>' + escapeHtml(rs.key === 'none' ? tr.overall.line : rs.line) + '</p>') + '</div></div>' +
             '<div class="hd-hol-stats"><div><b>' + p.done + ' / ' + p.total + '</b><span>activities done</span></div><div><b>' + (lastDay ? E.fmtDate(lastDay) : '—') + '</b><span>last worked</span></div><div><b>' + (next ? (next.date ? E.fmtDate(next.date) : 'No date') : '—') + '</b><span>next Learning Day</span></div></div>' +
             (rows ? '<p class="hd-hol-sub">On ' + E.fmtDate(lastDay, true) + '</p><ul class="hd-hol-list">' + rows + '</ul>' : '');
         }

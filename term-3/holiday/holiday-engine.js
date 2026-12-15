@@ -55,7 +55,15 @@
   // again. Without a `hard` part a topic stays as it is, writing longer.
   E.CHALLENGE = false;
   var VIEWS = {};
-  E.setChallenge = function (on) { E.CHALLENGE = !!on; POOLS = {}; };
+  // Hard level (staff only, never named to Risers or parents): harder
+  // questions where a topic has them, longer writing, a longer Mastery
+  // Check with a higher mark, and shorter Beat the Clock rounds.
+  E.setChallenge = function (on) {
+    E.CHALLENGE = !!on; POOLS = {};
+    E.MASTERY = on ? { n: 10, pass: 9 } : { n: 8, pass: 7 };
+    E.GAME_SECS = on ? 45 : 60;
+  };
+  E.GAME_SECS = 60;
   function challengeView(t) {
     if (VIEWS[t.id]) return VIEWS[t.id];
     var h = t.hard || {}, v = {}, k;
@@ -284,7 +292,15 @@
     return shuffle(yes.concat(no));
   };
   // Mastery Check: 8 questions, worth mastering at 7.
-  E.MASTERY = { n: 8, pass: 7 };
+  E.MASTERY = E.MASTERY || { n: 8, pass: 7 };
+  // The pass mark for a check of `total` questions (7 of 8, 9 of 10).
+  E.passMark = function (total) { return Math.ceil((total || E.MASTERY.n) * 0.875); };
+  // Has this Mastery Check record ever been passed?
+  E.passed = function (rec) {
+    if (!rec) return false;
+    if ((rec.attempts || []).some(function (a) { return a.total && a.score >= E.passMark(a.total); })) return true;
+    return rec.best >= E.passMark(rec.total);
+  };
   E.mastery = function (topicId) { return E.questions(topicId, E.MASTERY.n); };
 
   /* ---------- the plan & the meter ---------- */
@@ -555,7 +571,7 @@
   };
   E.mastered = function (plan, work, topicId) {
     var w = (work && work.items) || {};
-    return E.items(plan).some(function (x) { return x.item.topic === topicId && x.item.way === 'check' && w[x.item.id] && w[x.item.id].best >= E.MASTERY.pass; });
+    return E.items(plan).some(function (x) { return x.item.topic === topicId && x.item.way === 'check' && E.passed(w[x.item.id]); });
   };
 
   /* ---------- dates: Learning Days happen on days the Riser chooses ---------- */
@@ -600,7 +616,7 @@
   // The Mastery Check is pass or not: its own names.
   E.resultFor = function (way, score, total) {
     if (way !== 'check' || !total) return E.result(score, total);
-    return score >= E.MASTERY.pass ? { key: 'excellent', icon: '🏆', name: 'Mastered', line: 'Passed the Mastery Check.' }
+    return score >= E.passMark(total) ? { key: 'excellent', icon: '🏆', name: 'Mastered', line: 'Passed the Mastery Check.' }
       : { key: 'getting', icon: '🔁', name: 'Another go needed', line: 'A Fix-up Practice, then a fresh Mastery Check.' };
   };
   E.topicLevel = function (plan, work, topicId) {
@@ -636,9 +652,79 @@
       : behind > 0 ? (behind <= 2 && missedDays <= 1
         ? { key: 'slightly', icon: '🟡', name: 'A little behind', line: behind + ' activit' + (behind > 1 ? 'ies' : 'y') + ' from earlier days still to do. Catch up, or move that day to a new date.' }
         : { key: 'behind', icon: '🔴', name: 'Behind', line: behind + ' activities from ' + missedDays + ' earlier day' + (missedDays > 1 ? 's' : '') + ' still to do. Move those days to new dates so the plan still fits the break.' })
+      : !all.done && !planned && days.length ? (function () {
+        var first = days.map(function (d) { return d.date; }).filter(Boolean).sort()[0];
+        return { key: 'soon', icon: '🗓️', name: first ? 'Starts ' + E.fmtDate(first) : 'Not started yet', line: first ? 'The first Learning Day is ' + E.fmtDate(first, true) + '.' : 'No Learning Day has a date yet.' };
+      })()
       : ahead > 0 ? { key: 'ahead', icon: '🚀', name: 'Ahead of plan', line: ahead + ' activit' + (ahead > 1 ? 'ies' : 'y') + ' done before the planned day.' }
       : { key: 'ontrack', icon: '🟢', name: 'On track', line: 'Everything planned up to today is done.' };
     return { days: days, overall: overall, behind: Math.max(0, behind), ahead: ahead };
+  };
+
+  /* ---------- results: how well it's going, not just how much ---------- */
+  // From the latest marked activities (right first time). Topics whose last
+  // two marked activities were both under half right are named.
+  E.results = function (plan, work) {
+    var log = ((work && work.log) || []).filter(function (e) { return e.total; });
+    if (!log.length) return { key: 'none', icon: '⚪', name: 'No results yet', line: 'Results show here after the first marked activity.', pct: null, weak: [] };
+    var last = log.slice(-6), got = 0, tot = 0;
+    last.forEach(function (e) { got += e.score; tot += e.total; });
+    var pct = Math.round(got / tot * 100), byTopic = {};
+    log.forEach(function (e) { (byTopic[e.topic] = byTopic[e.topic] || []).push(e.score / e.total); });
+    var weak = Object.keys(byTopic).filter(function (id) {
+      var r = byTopic[id].slice(-2);
+      return r.length === 2 && r[0] < 0.5 && r[1] < 0.5 && !E.mastered(plan, work, id);
+    }).map(function (id) { var t = E.topic(id); return t ? t.name : id; });
+    var base = pct >= 75 ? { key: 'strong', icon: '💪', name: 'Strong results' } : pct >= 50 ? { key: 'steady', icon: '🔧', name: 'Steady results' } : { key: 'hard', icon: '🌱', name: 'Finding it hard' };
+    base.line = pct + '% right first time in the last ' + last.length + ' marked activit' + (last.length > 1 ? 'ies' : 'y') + '.' + (weak.length ? ' Finding ' + weak.join(', ') + ' hard.' : '');
+    if (weak.length && base.key === 'strong') { base.key = 'steady'; base.icon = '🔧'; base.name = 'Mostly strong'; }
+    base.pct = pct; base.weak = weak;
+    return base;
+  };
+  // Learning Days moved to a new date after the plan was sent.
+  E.moves = function (plan) {
+    return (plan.days || []).filter(function (d) { return d.moved; }).map(function (d) {
+      return { i: plan.days.indexOf(d), from: d.firstDate, to: d.date, n: d.moved, at: d.movedAt || '' };
+    });
+  };
+  // How a topic's mastery came: which try, and the score.
+  E.masteryHow = function (plan, work, topicId) {
+    var w = (work && work.items) || {}, out = null;
+    E.items(plan).forEach(function (x) {
+      if (out || x.item.topic !== topicId || x.item.way !== 'check') return;
+      var rec = w[x.item.id]; if (!rec) return;
+      (rec.attempts || []).some(function (a, i) {
+        if (a.total && a.score >= E.passMark(a.total)) { out = { tries: i + 1, score: a.score, total: a.total, at: a.at }; return true; }
+      });
+      if (!out && E.passed(rec)) out = { tries: rec.tries || 1, score: rec.best, total: rec.total, at: rec.at };
+    });
+    return out;
+  };
+  E.ordinal = function (n) { return n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th'); };
+  E.masteryLine = function (h) { return h ? (h.tries === 1 ? 'first try' : E.ordinal(h.tries) + ' try') + ' (' + h.score + '/' + h.total + ')' : ''; };
+  // What a family should hear about, newest first: each Learning Day as it
+  // comes, days moved, topics mastered.
+  E.highlights = function (plan, work, today) {
+    today = today || E.today();
+    var w = (work && work.items) || {}, out = [];
+    (plan.days || []).forEach(function (d, i) {
+      if (!(d.items || []).length || !d.date || d.date > today) return;
+      var done = d.items.filter(function (it) { return w[it.id] && w[it.id].done; }).length, total = d.items.length, day = E.fmtDate(d.date);
+      var h = d.date === today
+        ? { icon: '📅', text: 'Today is a Learning Day: ' + done + ' of ' + total + ' done so far.' }
+        : done === total ? { icon: '✅', text: day + ': Learning Day done (' + total + ' of ' + total + ').' }
+        : done ? { icon: '🟡', text: day + ': ' + done + ' of ' + total + ' done.' }
+        : { icon: '⚠️', text: day + ': this Learning Day didn’t happen.', warn: true };
+      h.at = d.date + 'T23:59'; out.push(h);
+    });
+    E.moves(plan).forEach(function (m) {
+      out.push({ icon: '🔁', at: m.at || '', warn: m.n > 1, text: 'Day ' + (m.i + 1) + ' moved from ' + E.fmtDate(m.from) + ' to ' + E.fmtDate(m.to) + (m.n > 1 ? ' (moved ' + m.n + ' times).' : '.') });
+    });
+    (plan.topics || []).forEach(function (id) {
+      var h = E.masteryHow(plan, work, id), t = E.topic(id);
+      if (h && t) out.push({ icon: '🏆', at: h.at || '', text: t.name + ' mastered on the ' + E.masteryLine(h) + '.' });
+    });
+    return out.sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; });
   };
 
   /* ---------- checking a typed calculation, exactly ---------- */

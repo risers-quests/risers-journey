@@ -131,3 +131,11 @@
   @page { size: A4; margin: 12mm; }
 }
 @media (max-width: 560px) { .hs-pp { padding: 14px; } .hs-pp-sum { grid-template-columns: repeat(2, 1fr); } }
+
+/* difficulty switch (facilitators only) */
+.hs-level { display: inline-flex; border: 1px solid #d8dee3; border-radius: 999px; overflow: hidden; margin-right: 6px; }
+.hs-lv { border: 0; background: #fff; padding: 6px 12px; font: 600 .8rem Inter, sans-serif; color: #5b6b78; cursor: pointer; }
+.hs-lv.is-on { background: #1f3b4d; color: #fff; }
+.hs-lv.is-on.is-hard { background: #b2475e; }
+.hs-time { margin: 2px 0 0; font-size: .78rem; color: #5b6b78; }
+.hs-time b { color: #b2475e; font-weight: 600; }

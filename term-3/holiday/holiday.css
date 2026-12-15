@@ -674,3 +674,20 @@
 .hl-table.is-phone th, .hl-table.is-phone td { padding: 8px 5px; white-space: nowrap; }
 .hl-table.is-phone td:first-child b { display: block; font-weight: 600; }
 .hl-table.is-phone td:first-child small { color: var(--ink-soft); font-size: .72rem; }
+
+/* parents: pace and results, side by side */
+.hl-hero.is-two { align-items: center; }
+.hl-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; flex: 1; min-width: 0; }
+.hl-part { background: var(--paper); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+.hl-part > span { display: block; font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+.hl-part h2 { margin: 2px 0 2px; font-size: 1.05rem; }
+.hl-part p { margin: 0; font-size: .82rem; color: var(--ink-soft); }
+.hl-part.is-hard { border-color: #e9c46a; background: #fffaf0; }
+.hl-two .hl-hero-sub { grid-column: 1 / -1; margin: 0; }
+@media (max-width: 720px) { .hl-two { grid-template-columns: 1fr; } }
+/* parents: highlights */
+.hl-hl-list { list-style: none; margin: 0; padding: 0; }
+.hl-hl-list li { display: flex; gap: 10px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: .9rem; }
+.hl-hl-list li:last-child { border-bottom: 0; }
+.hl-hl-list li.is-warn { color: #8a5a00; }
+.hl-hl-more summary { cursor: pointer; font-size: .85rem; color: var(--ink-soft); margin-top: 6px; }

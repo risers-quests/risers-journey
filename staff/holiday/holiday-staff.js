@@ -82,7 +82,8 @@
     if (!plan._submitted) { var m = E.meter(plan, a); s.state = 'planning'; s.label = 'Planning · meter ' + m.pct + '%'; s.pct = m.pct; return s; }
     var p = E.progress(plan, d.work), tr = E.track(plan, d.work);
     s.state = p.done === p.total ? 'done' : 'doing'; s.pct = p.pct;
-    s.label = (p.done === p.total ? 'Finished!' : p.done + ' / ' + p.total + ' activities') + ' · ' + tr.overall.icon + ' ' + tr.overall.name;
+    var rs = E.results(plan, d.work), mv = E.moves(plan);
+    s.label = (p.done === p.total ? 'Finished!' : p.done + ' / ' + p.total + ' activities') + ' · ' + tr.overall.icon + ' ' + tr.overall.name + ' · ' + rs.icon + ' ' + rs.name + (mv.length ? ' · 🔁 ' + mv.length + ' moved' : '');
     s.mastered = plan.topics.filter(function (id) { return E.mastered(plan, d.work, id); }).length;
     return s;
   }
@@ -130,12 +131,28 @@
       row.innerHTML = '<div class="hs-kid-name"><span class="hs-av">' + k.name.charAt(0) + '</span><div><b>' + esc(k.name) + (k.slug === 'tester' ? ' <small>(pretend Riser)</small>' : '') + '</b><small>' + (s.topics ? s.topics + ' topic' + (s.topics > 1 ? 's' : '') : 'No topics') + (s.mastered ? ' · 🏆 ' + s.mastered + ' mastered' : '') + (D[k.slug] && D[k.slug].at ? ' · saved ' + esc(when(D[k.slug].at)) : '') + '</small></div></div>' +
         '<div class="hs-kid-state"><span class="hs-pill is-' + s.state + '">' + esc(s.label) + '</span>' + (s.state === 'doing' || s.state === 'done' || s.state === 'planning' ? '<div class="hl-bar"><i style="width:' + Math.min(100, s.pct) + '%"></i></div>' : '') + '</div>';
       var acts = el('div', 'hs-kid-acts');
+      if (s.topics) acts.appendChild(levelSwitch(k.slug));
       var t = el('a', 'hl-btn is-quiet', s.topics ? 'Topics' : 'Set topics'); t.href = '#topics/' + k.slug; acts.appendChild(t);
       if (D[k.slug] && D[k.slug].plan && E.items(D[k.slug].plan).length) { var p = el('a', 'hl-btn', 'Plan & reports'); p.href = '#kid/' + k.slug; acts.appendChild(p); }
       row.appendChild(acts);
       list.appendChild(row);
     });
     app.appendChild(list);
+  }
+
+  // Difficulty: Medium (the default) or Hard. Facilitators only: Risers and
+  // families never see it. Saves straight away.
+  function levelSwitch(slug) {
+    var a = G.kids[slug] || {}, box = el('div', 'hs-level');
+    ['Medium', 'Hard'].forEach(function (name) {
+      var hard = name === 'Hard', on = !!a.challenge === hard;
+      box.appendChild(btn('hs-lv' + (on ? ' is-on' : '') + (hard ? ' is-hard' : ''), name, function () {
+        if (on) return;
+        saveGaps(function (l) { if (l.kids[slug]) l.kids[slug].challenge = hard; }).then(function (ok) { if (ok) { toast(kidOf(slug).name + ': ' + name); overview(); } });
+      }));
+    });
+    box.title = 'Difficulty (only facilitators see this)';
+    return box;
   }
 
   /* ---------- topics for one Riser ---------- */
@@ -197,7 +214,7 @@
     more.innerHTML = '<h3 class="hs-h">💪 Strengths to celebrate</h3><p class="hl-hint">Shown to them in green. Separate with commas.</p><input class="hl-input hs-str" maxlength="300">' +
       '<h3 class="hs-h">💬 A note for them</h3><textarea class="hl-input hs-note" rows="2" maxlength="400" placeholder="e.g. Your fractions are so close! Let’s make them rock solid."></textarea>' +
       '<h3 class="hs-h">At least how many topics must they choose?</h3><select class="hl-input hs-min"></select>' +
-      '<h3 class="hs-h">🚀 Level of the work</h3><label class="hs-chal"><input type="checkbox" class="hs-chal-on"> <b>Challenge</b>: harder questions, extra “going further” ideas, and longer writing. For older or stronger Risers.</label>';
+      '<h3 class="hs-h">🚀 Difficulty <small>(only facilitators see this)</small></h3><label class="hs-chal"><input type="checkbox" class="hs-chal-on"> <b>Hard</b>: harder questions where the topic has them, extra “going further” ideas, longer writing, a 10-question Mastery Check (9 to pass) and 45-second Beat the Clock rounds. Unticked is Medium.</label>';
     more.querySelector('.hs-str').value = a.strengths.join(', ');
     more.querySelector('.hs-note').value = a.note || '';
     var sel = more.querySelector('.hs-min');
@@ -224,8 +241,10 @@
   function kidView(slug) {
     var k = kidOf(slug), d = D[slug], plan = d.plan, a = G.kids[slug];
     var p = E.progress(plan, d.work), tr = E.track(plan, d.work);
-    head(esc(k.name) + '’s Learning Map', plan._submitted ? 'Sent ' + when(plan._submitted) + '. ' + p.done + ' of ' + p.total + ' activities done · ' + tr.overall.icon + ' ' + tr.overall.name + '. Every activity is marked by the app and reported to ' + esc(k.name) + ' and their family straight away.' : 'Still planning: not sent yet.', '<a href="#">&larr; Holiday Plans</a>');
+    head(esc(k.name) + '’s Learning Map', plan._submitted ? 'Sent ' + when(plan._submitted) + '. ' + p.done + ' of ' + p.total + ' activities done · Pace: ' + tr.overall.icon + ' ' + tr.overall.name + ' · Results: ' + E.results(plan, d.work).icon + ' ' + E.results(plan, d.work).name + '. ' + esc(E.results(plan, d.work).line) + ' Every activity is marked by the app and reported to ' + esc(k.name) + ' and their family straight away.' : 'Still planning: not sent yet.', '<a href="#">&larr; Holiday Plans</a>');
     if (plan._submitted) { var pb = el('p', 'hs-printline'); var pl = el('a', 'hl-btn is-quiet', '🖨️ Print ' + esc(k.name) + '’s plan'); pl.href = '#print/' + slug; pb.appendChild(pl); app.appendChild(pb); }
+    var hls = E.highlights(plan, d.work);
+    if (hls.length) app.appendChild(el('section', 'hl-card', '<h3 class="hs-h">Highlights</h3><ul class="hl-hl-list">' + hls.slice(0, 8).map(function (h) { return '<li class="' + (h.warn ? 'is-warn' : '') + '"><span>' + h.icon + '</span>' + esc(h.text) + '</li>'; }).join('') + '</ul>'));
     var tl = el('section', 'hl-card');
     tl.appendChild(el('h3', 'hs-h', 'Topics'));
     var lv = el('div', 'hl-levels');
@@ -283,7 +302,7 @@
     (plan.topics || []).forEach(function (id) { var t = E.topic(id); if (t) (subj[t.subject] = subj[t.subject] || []).push(t); });
     var pg = el('section', 'hs-pp');
     var first = E.fmtDate(dates[0], true), last = E.fmtDate(dates[dates.length - 1], true);
-    pg.innerHTML = '<header class="hs-pp-head"><img src="../../assets/lifehub-logo.png" alt="LifeHub"><div><h2>' + esc(k.name) + '’s Holiday Plan</h2><p>' + first + ' – ' + last + ' · sent ' + esc(when(plan._submitted)) + (a.challenge ? ' · ⚡ Challenge level' : '') + '</p></div></header>' +
+    pg.innerHTML = '<header class="hs-pp-head"><img src="../../assets/lifehub-logo.png" alt="LifeHub"><div><h2>' + esc(k.name) + '’s Holiday Plan</h2><p>' + first + ' – ' + last + ' · sent ' + esc(when(plan._submitted)) + (a.challenge ? ' · Hard' : '') + '</p></div></header>' +
       '<div class="hs-pp-sum"><div><b>' + (plan.topics || []).length + '</b><span>topics</span></div><div><b>' + E.items(plan).length + '</b><span>activities</span></div><div><b>' + used.length + '</b><span>Learning Days</span></div><div><b>' + E.fmtMins(E.totalMins(plan)) + '</b><span>in all</span></div></div>' +
       '<div class="hs-pp-topics">' + Object.keys(E.SUBJECTS).filter(function (s) { return subj[s]; }).map(function (s) {
         return '<div><b>' + E.SUBJECTS[s].icon + ' ' + E.SUBJECTS[s].name + '</b><span>' + subj[s].map(function (t) { return esc(t.name); }).join(' · ') + '</span></div>';
@@ -308,6 +327,16 @@
     return pg;
   }
 
+  // How long the last go took, and how often they left the page. Recorded
+  // quietly: only facilitators see it.
+  function timing(wk, it) {
+    var a = (wk.attempts || []).slice(-1)[0];
+    if (!a || a.secs == null) return '';
+    var mins = Math.max(1, Math.round(a.secs / 60)), expect = E.mins(it.way, it.topic), flags = [];
+    if (a.secs < expect * 60 * 0.3) flags.push('🚩 Rushed (' + mins + ' of about ' + expect + ' min)');
+    if (a.away >= 5 || (a.secs > 60 && a.awaySecs > a.secs * 0.3)) flags.push('🚩 Left the page a lot');
+    return '<p class="hs-time">⏱ ' + mins + ' min' + (a.away ? ' · left the page ' + a.away + '× (' + Math.max(1, Math.round(a.awaySecs / 60)) + ' min away)' : ' · stayed on the page') + (flags.length ? ' <b>' + flags.join(' · ') + '</b>' : '') + '</p>';
+  }
   function workRow(slug, it) {
     var d = D[slug], w = window.HL_way(it.way), t = E.topic(it.topic), wk = d.work.items[it.id];
     var row = el('div', 'hs-work' + (wk && wk.done ? ' is-done' : ''));
@@ -317,7 +346,7 @@
     var score = res ? res.icon + ' ' + res.name + ' · ' + wk.score + '/' + wk.total + (it.way === 'check' ? ' (best ' + wk.best + ')' : '') : '';
     row.innerHTML = '<div class="hs-work-top"><span>' + w.icon + '</span><div><b>' + esc(w.name) + '</b><small>' + esc(t ? t.name : it.topic) + '</small></div><em>' +
       (wk && wk.done ? '✓ ' + when(wk.at) : 'Not yet') + '</em></div>' +
-      (wk && wk.done ? '<p class="hs-meta">' + [score, (wk.attempts || []).length > 1 ? wk.attempts.length + ' goes' : '', feel ? 'Felt ' + feel : ''].filter(Boolean).join(' · ') + '</p>' : '');
+      (wk && wk.done ? '<p class="hs-meta">' + [score, (wk.attempts || []).length > 1 ? wk.attempts.length + ' goes' : '', feel ? 'Felt ' + feel : ''].filter(Boolean).join(' · ') + '</p>' + timing(wk, it) : '');
     if (wk && wk.done) {
       var open = btn('hl-link', '📄 See the report', function () {
         var k = kidOf(slug); open.textContent = 'Loading…';

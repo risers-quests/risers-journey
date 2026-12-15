@@ -383,6 +383,7 @@
         '<b>' + dt.getDate() + '</b><small>' + (taken ? 'Day ' + taken : dt.getDate() === 1 || iso === dates[0] ? dt.toLocaleDateString('en-GB', { month: 'short' }) : '') + '</small>', function () {
           if (taken) { toast('Day ' + taken + ' is on that date already.'); return; }
           if (past) { toast('That day has passed: choose today or later.'); return; }
+          if (S.plan._submitted && d.date && d.date !== iso) { d.moved = (d.moved || 0) + 1; d.firstDate = d.firstDate || d.date; d.movedAt = new Date().toISOString(); }
           var id = d.id; d.date = iso; sortDays(); savePlan(true); close();
           var ni = S.plan.days.map(function (x) { return x.id; }).indexOf(id);
           toast('Day ' + (ni + 1) + ' is on ' + E.fmtDate(iso, true), 'ok');
@@ -583,7 +584,7 @@
         if (out) return;
         var wk = S.work.items[it.id] || {};
         var locked = it.way === 'check' && !wk.done && !E.checkOpen(S.plan, S.work, it.topic);
-        var retry = it.way === 'check' && wk.done && !(wk.best >= E.MASTERY.pass);
+        var retry = it.way === 'check' && wk.done && !E.passed(wk);
         if (!locked && (!wk.done || retry) && window.HL_way(it.way) && E.topic(it.topic)) out = it;
       });
     });
@@ -597,8 +598,17 @@
     var hero = el('section', 'hl-hero' + (PARENT ? '' : ' is-compact'));
     // A Riser sees one short line: the long advice only when it asks them to act.
     var line = PARENT || /behind|missed|passed/i.test(tr.overall.name + tr.overall.line) ? '<p>' + esc(tr.overall.line) + '</p>' : '';
-    hero.innerHTML = ring(p.pct, PARENT ? 96 : 64, 'is-ready') + '<div><h2>' + tr.overall.icon + ' ' + tr.overall.name + '</h2>' + line +
-      '<p class="hl-hero-sub"><b>' + p.done + '</b> of ' + p.total + ' done' + (PARENT ? ' · ' + E.fmtMins(p.mins) + ' of ' + E.fmtMins(p.totalMins) : '') + '</p></div>';
+    if (PARENT) {
+      // Families: two parts, side by side. Pace (are the days happening?) and
+      // results (is it going in?).
+      var rs = E.results(S.plan, S.work);
+      hero.classList.add('is-two');
+      hero.innerHTML = ring(p.pct, 96, 'is-ready') + '<div class="hl-two">' +
+        '<div class="hl-part"><span>Pace</span><h2>' + tr.overall.icon + ' ' + tr.overall.name + '</h2><p>' + esc(tr.overall.line) + '</p></div>' +
+        '<div class="hl-part is-' + rs.key + '"><span>Results</span><h2>' + rs.icon + ' ' + rs.name + '</h2><p>' + esc(rs.line) + '</p></div>' +
+        '<p class="hl-hero-sub"><b>' + p.done + '</b> of ' + p.total + ' activities done · ' + E.fmtMins(p.mins) + ' of ' + E.fmtMins(p.totalMins) + '</p></div>';
+    } else hero.innerHTML = ring(p.pct, 64, 'is-ready') + '<div><h2>' + tr.overall.icon + ' ' + tr.overall.name + '</h2>' + line +
+      '<p class="hl-hero-sub"><b>' + p.done + '</b> of ' + p.total + ' done</p></div>';
     var acts = el('div', 'hl-hero-acts');
     var rp = el('a', 'hl-btn is-quiet', '📄 Reports' + (S.work.log.length ? ' (' + S.work.log.length + ')' : '')); rp.href = '#reports'; acts.appendChild(rp);
     var pdf = el('a', 'hl-btn is-quiet', '⬇️ PDF'); pdf.href = '#print'; acts.appendChild(pdf);
@@ -613,7 +623,7 @@
       app.appendChild(go);
     } else if (!PARENT && p.done === p.total && p.total) app.appendChild(el('section', 'hl-next is-done', '<span>All done</span><b>🏆 Every activity finished!</b>'));
     app.appendChild(hero);
-    if (PARENT) { app.appendChild(topicsBoard()); app.appendChild(waysBoard()); app.appendChild(trackBoard(tr)); }
+    if (PARENT) { var hl = highlightsBoard(); if (hl) app.appendChild(hl); app.appendChild(topicsBoard()); app.appendChild(waysBoard()); app.appendChild(trackBoard(tr)); }
     var grid = el('div', 'hl-mapdays');
     S.plan.days.forEach(function (day, di) {
       if (!day.items.length) return;
@@ -632,7 +642,7 @@
         // The topic's name once, then its activities under it.
         if (it.topic !== lastTopic) { list.appendChild(el('p', 'hl-item-topic', t.icon + ' ' + esc(t.name))); lastTopic = it.topic; }
         var locked = it.way === 'check' && !wk.done && !E.checkOpen(S.plan, S.work, it.topic);
-        var retry = it.way === 'check' && wk.done && !(wk.best >= E.MASTERY.pass);
+        var retry = it.way === 'check' && wk.done && !E.passed(wk);
         var state = retry ? 'retry' : wk.done ? 'done' : locked ? 'locked' : 'todo';
         var res = wk.done && wk.attempts && wk.attempts.length ? E.resultFor(it.way, wk.attempts[wk.attempts.length - 1].score, wk.attempts[wk.attempts.length - 1].total) : null;
         var a = el('a', 'hl-mapitem hl-stage-' + w.stage + ' is-' + state + (it === nextUp ? ' is-next' : ''));
@@ -685,7 +695,7 @@
     mission: ['Uses the skill for real at home, at a shop or in the kitchen, then types the working. Every step is checked.', '🛒 Shopping: 3 × ₹45 = ₹135 ✓'],
     mindmap: ['Builds a mind map from memory, with an example on every branch.', 'Integers → adding · subtracting · on a number line …'],
     write: ['Writes a short piece, checks it against a short list, gets feedback, then makes it better.', '📝 120 words · 5 of 6 checks passed → redraft'],
-    check: ['8 mixed questions with no hints. 7 or more right means the topic is mastered. It can be retried after a short fix-up practice.', '🏆 7 / 8 → Mastered']
+    check: ['A short set of mixed questions with no hints. Nearly all must be right to master the topic. It can be retried after a short fix-up practice, and the map shows which try it was.', '🏆 7 / 8 → Mastered on the first try']
   };
   function waysBoard() {
     var used = {};
@@ -702,6 +712,17 @@
     box.appendChild(grid);
     return box;
   }
+  // Families: what happened, newest first. Five show; the rest fold away.
+  function highlightsBoard() {
+    var list = E.highlights(S.plan, S.work);
+    if (!list.length) return null;
+    var box = el('section', 'hl-card hl-highlights');
+    box.appendChild(el('h2', 'hl-section', 'Highlights'));
+    function li(h) { return '<li class="' + (h.warn ? 'is-warn' : '') + '"><span>' + h.icon + '</span>' + esc(h.text) + '</li>'; }
+    box.appendChild(el('ul', 'hl-hl-list', list.slice(0, 5).map(li).join('')));
+    if (list.length > 5) box.appendChild(el('details', 'hl-hl-more', '<summary>' + (list.length - 5) + ' earlier</summary><ul class="hl-hl-list">' + list.slice(5).map(li).join('') + '</ul>'));
+    return box;
+  }
   function topicsBoard() {
     var box = el('section', 'hl-card hl-topicsboard');
     box.appendChild(el('h2', 'hl-section', 'Topics'));
@@ -711,7 +732,8 @@
       var lv = E.topicLevel(S.plan, S.work, id), L = E.LEVELS[lv];
       var items = E.items(S.plan).filter(function (x) { return x.item.topic === id; });
       var done = items.filter(function (x) { return isDone(x.item); }).length;
-      list.appendChild(el('div', 'hl-level is-' + lv, '<span class="hl-level-ico">' + L.icon + '</span><div><b>' + esc(t.name) + '</b><small>' + L.name + ' · ' + done + ' of ' + items.length + ' activities</small></div>'));
+      var how = lv === 'mastered' ? E.masteryLine(E.masteryHow(S.plan, S.work, id)) : '';
+      list.appendChild(el('div', 'hl-level is-' + lv, '<span class="hl-level-ico">' + L.icon + '</span><div><b>' + esc(t.name) + '</b><small>' + L.name + (how ? ' on the ' + how : ' · ' + done + ' of ' + items.length + ' activities') + '</small></div>'));
     });
     box.appendChild(list);
     var key = el('details', 'hl-key', '<summary>What the levels mean</summary>' + ['mastered', 'confident', 'practising', 'starting', 'none'].map(function (k) { var L = E.LEVELS[k]; return '<p>' + L.icon + ' <b>' + L.name + '</b>: ' + L.line + '</p>'; }).join(''));
@@ -847,11 +869,25 @@
   /* =================== 3. ACTIVITIES =================== */
   function findItem(id) { var x = E.items(S.plan).filter(function (y) { return y.item.id === id; })[0]; return x || null; }
 
+  // How long an activity took, and how often the page was left (another tab
+  // or app). Facilitators see it; Risers and families never do.
+  var clock = (function () {
+    var c = null;
+    function away() { if (c && !c.out) c.out = Date.now(); }
+    function back() { if (c && c.out) { var ms = Date.now() - c.out; if (ms > 2000) { c.n++; c.ms += ms; } c.out = 0; } }
+    document.addEventListener('visibilitychange', function () { if (document.hidden) away(); else back(); });
+    window.addEventListener('blur', away); window.addEventListener('focus', back);
+    return {
+      start: function (id) { c = { id: id, t0: Date.now(), n: 0, ms: 0, out: 0 }; },
+      read: function (id) { if (!c || c.id !== id) return null; back(); return { secs: Math.round((Date.now() - c.t0) / 1000), away: c.n, awaySecs: Math.round(c.ms / 1000) }; }
+    };
+  })();
   function activity(id) {
     var x = findItem(id);
     if (!x) { location.hash = 'map'; return; }
     var it = x.item, w = window.HL_way(it.way), t = E.topic(it.topic);
     if (it.way === 'check' && !(S.work.items[id] || {}).done && !E.checkOpen(S.plan, S.work, it.topic)) { location.hash = 'map'; return; }
+    clock.start(id);
     app.innerHTML = '';
     app.appendChild(el('div', 'eot2-crumb', '<a href="#map">&larr; My Map</a>'));
     var head = el('header', 'hl-acthead hl-stage-' + w.stage, '<span class="hl-act-ico">' + w.icon + '</span><div><p class="hl-eyebrow">Day ' + (x.day + 1) + ' · ' + window.HL_STAGES[w.stage].name + ' · about ' + E.mins(w.id, t.id) + ' min</p><h1>' + esc(w.name) + '</h1><p class="hl-sub">' + t.icon + ' ' + esc(t.name) + '</p></div>');
@@ -899,12 +935,15 @@
     ['score', 'total', 'note', 'rounds', 'kind', 'who', 'ai', 'photo'].forEach(function (k) { if (result[k] !== undefined && result[k] !== null) at[k] = result[k]; });
     if (result.text) at.text = short(result.text, 3000);
     at.qs = (REC ? REC.qs : []).slice(0, 18);
+    var tm = clock.read(it.id);
+    if (tm) { at.secs = tm.secs; at.away = tm.away; at.awaySecs = tm.awaySecs; }
     var sum = { id: at.id, at: now };
+    if (tm) { sum.secs = tm.secs; sum.away = tm.away; sum.awaySecs = tm.awaySecs; }
     if (at.total) { sum.score = at.score; sum.total = at.total; }
     var rec = Object.assign({}, prev, { done: true, at: now, tries: (prev.tries || 0) + 1, attempts: (prev.attempts || []).concat([sum]).slice(-10) });
     if (at.total) { rec.score = at.score; rec.total = at.total; rec.best = Math.max(prev.best || 0, at.score); }
     if (result.bestRound) rec.bestRound = result.bestRound;
-    if (w.id === 'check') rec.fixup = at.score < E.MASTERY.pass && !(prev.best >= E.MASTERY.pass);
+    if (w.id === 'check') rec.fixup = at.score < E.passMark(at.total) && !E.passed(prev);
     delete rec.feel;
     S.work.items[it.id] = rec;
     S.work.log = S.work.log.concat([{ at: now, item: it.id, way: w.id, topic: t.id, score: at.score, total: at.total, id: at.id }]).slice(-400);
@@ -913,7 +952,7 @@
       save('holiday-rep-' + it.id, rep, true);
     });
     saveWork(true);
-    var mastered = w.id === 'check' && at.score >= E.MASTERY.pass;
+    var mastered = w.id === 'check' && at.score >= E.passMark(at.total);
     var bodyEl = document.querySelector('.hl-act');
     bodyEl.innerHTML = '';
     var res = E.resultFor(w.id, at.score, at.total), L = E.LEVELS[E.topicLevel(S.plan, S.work, t.id)];
@@ -1184,7 +1223,7 @@
     var deck = E.questions(t.id, 80), di = 0;
     function intro() {
       body.innerHTML = '';
-      var box = el('section', 'hl-lesson hl-game-intro', '<h2>⏱️ Round ' + (round + 1) + ' of 3</h2><p>Answer as many as you can in <b>60 seconds</b>. A wrong answer just shows you the right one, then you move on.' + (best ? ' Your best round so far: <b>' + best + '</b>.' : '') + '</p>');
+      var box = el('section', 'hl-lesson hl-game-intro', '<h2>⏱️ Round ' + (round + 1) + ' of 3</h2><p>Answer as many as you can in <b>' + E.GAME_SECS + ' seconds</b>. A wrong answer just shows you the right one, then you move on.' + (best ? ' Your best round so far: <b>' + best + '</b>.' : '') + '</p>');
       box.appendChild(btn('hl-btn is-big', 'Go!', play));
       body.appendChild(box);
     }
@@ -1193,9 +1232,9 @@
       return deck[di++];
     }
     function play() {
-      var left = 60, score = 0, timer;
+      var left = E.GAME_SECS, score = 0, timer;
       body.innerHTML = '';
-      var top = el('div', 'hl-gametop', '<span class="hl-clock">60</span><span class="hl-gscore">⭐ 0</span>');
+      var top = el('div', 'hl-gametop', '<span class="hl-clock">' + E.GAME_SECS + '</span><span class="hl-gscore">⭐ 0</span>');
       body.appendChild(top);
       var area = el('div'); body.appendChild(area);
       function ask() {
@@ -1222,7 +1261,7 @@
       var newBest = score > best; if (newBest) best = score;
       body.innerHTML = '';
       var box = el('section', 'hl-lesson', '<h2>' + (newBest ? '🎉 New best: ' : 'Round score: ') + score + '</h2><p>Rounds so far: ' + scores.join(' · ') + '</p>');
-      var finishGame = function () { done({ score: right, total: asked, rounds: scores, bestRound: best, note: 'Rounds: ' + scores.join(' · ') + ' right in 60 seconds' + (newBest ? ' (a new personal best!)' : '') }); };
+      var finishGame = function () { done({ score: right, total: asked, rounds: scores, bestRound: best, note: 'Rounds: ' + scores.join(' · ') + ' right in ' + E.GAME_SECS + ' seconds' + (newBest ? ' (a new personal best!)' : '') }); };
       var nav = el('div', 'hl-navrow');
       if (round < 3) {
         nav.appendChild(btn('hl-btn', 'Play round ' + (round + 1) + ' →', intro));
