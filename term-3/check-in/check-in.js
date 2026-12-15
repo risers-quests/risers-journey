@@ -32,11 +32,11 @@
   var params = new URLSearchParams(location.search);
 
   // School weeks of Term 3: 26 October to 21 January, with the December
-  // holidays (19 December to 4 January) off.
+  // holidays (18 December to 4 January) off.
   var WEEKS = [
     ['2026-10-26', '2026-10-30'], ['2026-11-02', '2026-11-06'], ['2026-11-09', '2026-11-13'],
     ['2026-11-16', '2026-11-20'], ['2026-11-23', '2026-11-27'], ['2026-11-30', '2026-12-04'],
-    ['2026-12-07', '2026-12-11'], ['2026-12-14', '2026-12-18'],
+    ['2026-12-07', '2026-12-11'], ['2026-12-14', '2026-12-17'],
     ['2027-01-05', '2027-01-08'], ['2027-01-11', '2027-01-15'], ['2027-01-18', '2027-01-21']
   ].map(function (w, i) { return { n: i + 1, start: w[0], end: w[1] }; });
   var HOLIDAY_AFTER = 8; // the holidays come after week 8
@@ -226,7 +226,7 @@
       var body = el('div', 'ci-week-body');
       row.appendChild(body);
       box.appendChild(row);
-      if (w.n === HOLIDAY_AFTER) box.appendChild(el('div', 'ci-holiday', 'December holidays &middot; 19 Dec – 4 Jan'));
+      if (w.n === HOLIDAY_AFTER) box.appendChild(el('div', 'ci-holiday', 'December holidays &middot; 18 Dec – 4 Jan'));
 
       function drawSum() {
         var needsMe = open && mine.some(function (p) { return !mark(state, w.start, p.id, staffWeeks); });

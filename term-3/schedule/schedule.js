@@ -479,7 +479,7 @@
   // One school day for every Riser, side by side: today, or the next
   // school day at a weekend; ‹ › move a day. Week 1 days (26–30 Oct) come
   // from the week 1 plans; the holidays and days outside term say so.
-  var TERM = { from: '2026-10-26', to: '2027-01-21', hols: ['2026-12-19', '2027-01-04'], w1: ['2026-10-26', '2026-10-30'] };
+  var TERM = { from: '2026-10-26', to: '2027-01-21', hols: ['2026-12-18', '2027-01-04'], w1: ['2026-10-26', '2026-10-30'] };
   function isoOf(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function todayView(box, kids, usual) {
     var d = new Date(); d.setHours(0, 0, 0, 0);
@@ -521,7 +521,7 @@
       }
       box.appendChild(head);
       if (iso < TERM.from || iso > TERM.to || (iso >= TERM.hols[0] && iso <= TERM.hols[1])) {
-        box.appendChild(el('p', 'sc-note', iso >= TERM.hols[0] && iso <= TERM.hols[1] ? 'School holidays (19 Dec – 4 Jan).' : 'Outside Term 3.'));
+        box.appendChild(el('p', 'sc-note', iso >= TERM.hols[0] && iso <= TERM.hols[1] ? 'School holidays (18 Dec – 4 Jan).' : 'Outside Term 3.'));
         return;
       }
       var src = isW1 ? w1 : usual;

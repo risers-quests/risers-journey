@@ -560,7 +560,6 @@
 
   /* ---------- dates: Learning Days happen on days the Riser chooses ---------- */
   // The break: staff can set start/end on holiday-gaps; otherwise these.
-  // Starts Friday 18 Dec: a Learning Day option the day before the holidays.
   E.WINDOW = { start: '2026-12-18', end: '2027-01-04' };
   E.window = function (gaps) {
     return { start: (gaps && gaps.start) || E.WINDOW.start, end: (gaps && gaps.end) || E.WINDOW.end };
