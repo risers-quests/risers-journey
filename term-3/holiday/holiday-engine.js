@@ -132,20 +132,92 @@
       }
       return out;
     }
-    var bank = shuffle(t.bank || []);
-    for (var i = 0; out.length < n && bank.length; i++) {
-      var b = bank[i % bank.length];
-      out.push({ kind: 'choice', q: b.q, opts: shuffle(b.opts), a: b.a, steps: [b.why] });
-      if (i >= bank.length - 1 && out.length < n) bank = shuffle(t.bank);
+    // Banks: the whole pool, the ones this Riser has seen least first.
+    var pool = E.pool(topicId).slice();
+    pool = shuffle(pool).sort(function (x, y) { return seenCount(x.key) - seenCount(y.key); });
+    for (var i = 0; out.length < n && pool.length; i++) {
+      var b = pool[i % pool.length];
+      out.push({ kind: 'choice', q: b.q, opts: shuffle(b.opts), a: b.a, steps: b.steps, key: b.key });
+      markSeen(b.key);
     }
     return out;
   };
   // A fresh question like this one (for the “try one like it” correction).
+  // Banks: a different question on the same topic, the least seen first.
   E.another = function (topicId, qn) {
     var t = E.topic(topicId);
     if (t && t.gen) { for (var i = 0; i < 30; i++) { var q = t.gen(); if (q.q !== qn.q) return q; } }
+    var pool = shuffle(E.pool(topicId).filter(function (x) { return x.q + '|' + x.a !== qn.q + '|' + qn.a; }))
+      .sort(function (x, y) { return seenCount(x.key) - seenCount(y.key); });
+    if (pool.length) { var b = pool[0]; markSeen(b.key); return { kind: 'choice', q: b.q, opts: shuffle(b.opts), a: b.a, steps: b.steps, key: b.key }; }
     return { kind: qn.kind, q: qn.q, opts: shuffle(qn.opts || []), a: qn.a, steps: qn.steps };
   };
+  // Where the mistake starts in a sentence: as a whole word, so the “a” in
+  // “I ate a apple” is the article, not the a inside “ate”.
+  E.findBad = function (s, bad, strict) {
+    var from = 0, at;
+    while ((at = s.indexOf(bad, from)) >= 0) {
+      var b = s.charAt(at - 1), a = s.charAt(at + bad.length);
+      if (!/[A-Za-z0-9’']/.test(b) && !/[A-Za-z0-9]/.test(a)) return at;
+      from = at + 1;
+    }
+    return strict ? -1 : s.indexOf(bad);
+  };
+  // Every choice question a bank topic has: its bank, plus questions made
+  // from its Mistake Detective sentences (which is correct?), its flash
+  // cards that offer choices (“___ Friday (at / on / in)”) and its key
+  // ideas (which is true?). About 25–30 per topic, so practice, the game
+  // and the Mastery Check don't keep asking the same ten.
+  var POOLS = {};
+  E.pool = function (topicId) {
+    if (POOLS[topicId]) return POOLS[topicId];
+    var t = E.topic(topicId), out = [], have = {};
+    if (!t) return out;
+    function add(q, opts, a, why, src) {
+      opts = opts.filter(function (o, i) { return o && opts.indexOf(o) === i; });
+      if (opts.length < 2 || opts.indexOf(a) === -1 || have[q + '|' + a]) return;
+      have[q + '|' + a] = 1;
+      out.push({ q: q, opts: opts, a: a, steps: why ? [why] : [], key: topicId + ':' + src + ':' + out.length });
+    }
+    (t.bank || []).forEach(function (b, i) { add(b.q, b.opts.slice(), b.a, b.why, 'b' + i); });
+    // Only Language topics, and only where the mistake is one whole word
+    // or phrase that appears once, so the corrected sentence reads right.
+    if (t.subject === 'lang' && !t.noDetectiveQs) (t.detective || []).forEach(function (d, i) {
+      var at = E.findBad(d.s, d.bad, true);
+      if (!d.good || at < 0 || d.s.indexOf(d.bad, at + 1) >= 0) return;
+      var fixedS = d.s.slice(0, at) + d.good + d.s.slice(at + d.bad.length);
+      if (/\b(\w+)\s+\1\b/i.test(fixedS)) return;
+      add('Which sentence is correct?', [fixedS, d.s], fixedS, d.why, 'd' + i);
+    });
+    (t.flash || []).forEach(function (f, i) {
+      var m = /^(.*?)\s*\(([^()]+\/[^()]+)\)\s*$/.exec(f[0]);
+      if (!m) return;
+      var opts = m[2].split('/').map(function (x) { return x.trim(); });
+      if (opts.indexOf(String(f[1]).trim()) === -1) return;
+      add('Choose the right word: “' + m[1].trim() + '”', opts, String(f[1]).trim(), '', 'f' + i);
+    });
+    var ideas = t.ideas || { yes: [], no: [] };
+    ideas.no.forEach(function (no, j) {
+      ideas.yes.forEach(function (yes, i) {
+        if ((i + j) % 2) return; // about half the pairs, so ideas don't crowd out the rest
+        add('Which of these is true?', [yes, no], yes, 'The other one is a common mistake: “' + no + '” is not right.', 'i' + i + '-' + j);
+      });
+    });
+    return (POOLS[topicId] = out);
+  };
+  // Which bank questions this Riser has seen, and how often (kept on the
+  // device, so the next activity starts with ones they haven't had).
+  var SEEN = null;
+  function seenMap() {
+    if (SEEN) return SEEN;
+    try { SEEN = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hl-seen')) || '{}') || {}; } catch (e) { SEEN = {}; }
+    return SEEN;
+  }
+  function seenCount(k) { return seenMap()[k] || 0; }
+  function markSeen(k) {
+    var m = seenMap(); m[k] = (m[k] || 0) + 1;
+    try { if (typeof localStorage !== 'undefined') localStorage.setItem('hl-seen', JSON.stringify(m)); } catch (e) {}
+  }
   // Mistake Detective cases: { kind: 'steps', q, steps, wrong, fix, opts }
   // (Maths: a worked solution with one bad line) or { kind: 'words',
   // parts, wrong, fix, opts, why } (a sentence with one bad bit).
@@ -163,7 +235,7 @@
     }
     var all = (t.detective || []).slice();
     shuffle(all).slice(0, n).forEach(function (d) {
-      var at = d.s.indexOf(d.bad);
+      var at = E.findBad(d.s, d.bad);
       if (at < 0) return;
       var parts = [];
       var before = d.s.slice(0, at), after = d.s.slice(at + d.bad.length);
@@ -235,20 +307,28 @@
       });
     });
     var t = E.topic(topicId), nm = t ? t.name : topicId;
-    if (st.count.learn < need.learn) st.todo.push({ stage: 'learn', text: 'Add a way to learn it (Read & Get It or Watch & Catch)' });
-    if (st.count.practise < need.practise) st.todo.push({ stage: 'practise', text: need.practise - st.count.practise === 1 ? 'Add 1 more practice activity' : 'Add ' + (need.practise - st.count.practise) + ' practice activities' });
-    if (st.count.make < need.make) st.todo.push({ stage: 'make', text: 'Add a way to use it (Teach It Back, a Mission, a Mind Map…)' });
-    if (st.count.check < need.check) st.todo.push({ stage: 'check', text: 'Add the Mastery Check' });
-    else if (need.check && st.checkDay < st.lastDay) st.todo.push({ stage: 'check', text: 'Move the Mastery Check to your last day for this topic', move: true });
-    if (st.days.length < need.days) st.todo.push({ stage: 'days', text: 'Spread it over at least ' + need.days + ' Learning Days (coming back to it helps it stick)' });
-    if (st.mins < need.mins) st.todo.push({ stage: 'time', text: 'Needs about ' + E.fmtMins(need.mins - st.mins) + ' more' });
-    // Score: time 40, each stage 12.5 (learn, practise, make, check) less a bit if short, spacing 10.
-    var pct = 40 * Math.min(1, st.mins / need.mins) +
-      12.5 * Math.min(1, st.count.learn / need.learn) + 12.5 * Math.min(1, st.count.practise / need.practise) +
-      12.5 * Math.min(1, st.count.make / need.make) + 12.5 * (!need.check || (st.count.check >= 1 && st.checkDay >= st.lastDay) ? 1 : st.count.check ? 0.5 : 0) +
-      10 * Math.min(1, st.days.length / need.days);
+    // A plain checklist: what's done, what's missing. Each missing line has
+    // one “Add” button in the meter. No hidden time target: the recipe
+    // itself makes enough time.
+    var checkOk = !need.check || (st.count.check >= 1 && st.checkDay >= st.lastDay);
+    st.checks = [
+      { stage: 'learn', label: 'Learn it', hint: 'Read & Get It or Watch & Catch', have: st.count.learn, need: need.learn, ok: st.count.learn >= need.learn },
+      { stage: 'practise', label: need.practise > 1 ? 'Practise it ' + need.practise + ' times' : 'Practise it', hint: 'Practice Set, Beat the Clock, Mistake Detective or Flashcards', have: st.count.practise, need: need.practise, ok: st.count.practise >= need.practise },
+      { stage: 'make', label: 'Use it', hint: t && t.subject === 'write' ? 'Write & Improve, or another way to use it' : 'Teach It Back, a Story/Song/Comic, a Mission or a Mind Map', have: st.count.make, need: need.make, ok: st.count.make >= need.make }
+    ];
+    if (need.check) st.checks.push({ stage: 'check', label: 'Mastery Check, on your last day for it', hint: 'The test that shows you’ve mastered it', have: st.count.check, need: 1, ok: checkOk, move: st.count.check >= 1 && !checkOk });
+    if (need.days > 1) st.checks.push({ stage: 'days', label: 'Spread over ' + need.days + ' Learning Days', hint: 'Coming back to it on another day helps it stick', have: st.days.length, need: need.days, ok: st.days.length >= need.days });
+    st.checks.forEach(function (c) {
+      if (c.ok) return;
+      var text = c.move ? 'Move the Mastery Check to your last day for this topic' : c.stage === 'days' ? 'Add an activity for it on another day'
+        : c.stage === 'practise' && c.need - c.have > 1 ? 'Add ' + (c.need - c.have) + ' practice activities' : c.stage === 'check' ? 'Add the Mastery Check' : 'Add a way to ' + c.label.toLowerCase().replace(/ \d+ times$/, '');
+      st.todo.push({ stage: c.stage, text: text, move: c.move });
+    });
+    st.done = st.checks.filter(function (c) { return c.ok; }).length;
+    // Part-way counts part-way (1 of 2 practices = half a line).
+    st.score = st.checks.reduce(function (n, c) { return n + (c.ok ? 1 : c.move ? 0.5 : Math.min(1, c.have / c.need) * 0.9); }, 0);
     st.ready = !st.todo.length;
-    st.pct = st.ready ? Math.round(100 * Math.min(1.5, st.mins / need.mins)) : Math.min(99, Math.round(pct));
+    st.pct = st.ready ? Math.round(100 * Math.max(1, Math.min(1.5, st.mins / need.mins))) : Math.round(100 * st.score / st.checks.length);
     st.name = nm;
     return st;
   };
@@ -280,7 +360,7 @@
     var issues = [], big = [];
     ((assigned && assigned.topics) || []).forEach(function (a) {
       if (a.must && (plan.topics || []).indexOf(a.id) === -1) {
-        var t = E.topic(a.id); issues.push({ text: 'Choose “' + (t ? t.name : a.id) + '”: it’s a must-do from your report.' });
+        var t = E.topic(a.id); issues.push({ must: true, text: 'Choose “' + (t ? t.name : a.id) + '”: it’s a must-do from your report.' });
       }
     });
     if ((plan.topics || []).length < minTopics) issues.push({ text: 'Choose at least ' + minTopics + ' topic' + (minTopics > 1 ? 's' : '') + ' to work on (you have ' + (plan.topics || []).length + ').' });
@@ -289,7 +369,6 @@
     if ((plan.days || []).length > L.maxDays) issues.push({ text: 'That’s more than ' + L.maxDays + ' days: keep it to the break.' });
     (plan.days || []).forEach(function (d, i) {
       var m = E.dayMins(d);
-      if (m && m < L.dayMin) issues.push({ day: i, text: 'Day ' + (i + 1) + ' is only ' + m + ' min: add something, or move it to another day.' });
       if (m && !d.date) issues.push({ day: i, text: 'Choose a date for Day ' + (i + 1) + '.' });
       if (m > L.dayMax) issues.push({ day: i, text: 'Day ' + (i + 1) + ' is ' + E.fmtMins(m) + ': too long for one day. Move something to another day.' });
       else if (m > L.dayBig) big.push(i);
@@ -297,11 +376,82 @@
         if ((plan.topics || []).indexOf(it.topic) === -1) issues.push({ day: i, text: 'Day ' + (i + 1) + ' has an activity for a topic you didn’t choose.' });
       });
     });
-    var sum = topics.reduce(function (s, t) { return s + Math.min(100, t.pct); }, 0);
-    var pct = topics.length ? Math.round(sum / Math.max(topics.length, minTopics)) : 0;
-    if (issues.length && pct >= 100) pct = 96;
+    // Every line of every checklist counts the same, so each thing added
+    // moves the meter.
+    var lines = topics.reduce(function (s, t) { return s + t.checks.length; }, 0) + Math.max(0, minTopics - topics.length) * 4;
+    var got = topics.reduce(function (s, t) { return s + t.score; }, 0);
+    var planLines = [
+      { key: 'topics', label: 'Choose at least ' + minTopics + ' topic' + (minTopics > 1 ? 's' : ''), ok: topics.length >= minTopics && !issues.some(function (x) { return x.must; }) },
+      { key: 'days', label: 'Use at least ' + L.minDays + ' Learning Days', ok: used.length >= L.minDays },
+      { key: 'dates', label: 'Pick a date for every Learning Day', ok: used.length > 0 && used.every(function (d) { return d.date; }) },
+      { key: 'long', label: 'No day longer than ' + E.fmtMins(L.dayMax), ok: !(plan.days || []).some(function (d) { return E.dayMins(d) > L.dayMax; }) }
+    ];
+    lines += planLines.length; got += planLines.filter(function (x) { return x.ok; }).length;
+    var pct = topics.length ? Math.round(100 * got / lines) : 0;
     var ready = topics.length >= minTopics && topics.every(function (t) { return t.ready; }) && !issues.length;
-    return { pct: ready ? 100 : Math.min(99, pct), ready: ready, topics: topics, issues: issues, big: big, total: E.totalMins(plan), minTopics: minTopics };
+    return { pct: ready ? 100 : Math.min(99, pct), ready: ready, topics: topics, issues: issues, plan: planLines, big: big, total: E.totalMins(plan), minTopics: minTopics };
+  };
+
+  // “Fill in my plan for me”: adds only what each topic is missing, in a
+  // sensible order (learn and practise first, use it on a later day, the
+  // Mastery Check last), spreading topics over the least busy days.
+  // Never removes or moves anything the Riser already chose.
+  E.DEFAULT_WAY = { learn: function (t) { return t.lesson && t.lesson.length ? 'read' : 'watch'; },
+    practise: ['practice', 'game', 'detective', 'flash'],
+    make: function (t) { return t.subject === 'write' ? 'write' : t.subject === 'lang' ? 'create' : 'teach'; } };
+  E.autofill = function (plan, assigned) {
+    var L = E.LIMITS, added = 0;
+    plan.days = plan.days || [];
+    while (plan.days.length < L.minDays) plan.days.push({ id: E.uid(), items: [] });
+    function load(i) { return E.dayMins(plan.days[i]); }
+    function freeDay(avoid, after) {
+      var best = -1, bestM = Infinity;
+      plan.days.forEach(function (d, i) {
+        if (avoid.indexOf(i) !== -1 || i < after) return;
+        var m = load(i); if (m < bestM) { bestM = m; best = i; }
+      });
+      if (best === -1 || bestM > L.dayBig) { if (plan.days.length >= L.maxDays) return Math.max(after, 0); plan.days.push({ id: E.uid(), items: [] }); best = plan.days.length - 1; }
+      return best;
+    }
+    function placeCheck(id) {
+      // The Mastery Check goes on the last day this topic is worked on.
+      var last = E.topicStatus(plan, assigned, id).lastDay, had = null;
+      plan.days.forEach(function (d) { d.items = d.items.filter(function (it) { if (it.topic === id && it.way === 'check' && !had) { had = it; return false; } return true; }); });
+      plan.days[Math.max(last, 0)].items.push(had || { id: E.uid(), topic: id, way: 'check' });
+      if (!had) added++;
+    }
+    function put(di, topic, way) { plan.days[di].items.push({ id: E.uid(), topic: topic, way: way }); added++; }
+    var nT = Math.max(1, (plan.topics || []).length);
+    (plan.topics || []).forEach(function (id) {
+      var t = E.topic(id); if (!t) return;
+      var ways = E.waysFor(t).map(function (w) { return w.id; });
+      var st = E.topicStatus(plan, assigned, id), need = st.need;
+      // How many days this topic is spread over: what it needs, and more
+      // when there are only a few topics, so the plan uses enough days.
+      var k = nT < L.minDays ? L.minDays : Math.max(need.days, 1);
+      var ds = st.days.slice().sort(function (a, b) { return a - b; });
+      while (ds.length < k) ds.push(freeDay(ds, 0));
+      ds.sort(function (a, b) { return a - b; });
+      var A = ds[0], B = ds[Math.min(1, ds.length - 1)], C = ds[ds.length - 1];
+      if (st.count.learn < need.learn) { var lw = E.DEFAULT_WAY.learn(t); put(A, id, ways.indexOf(lw) !== -1 ? lw : 'watch'); }
+      var pw = E.DEFAULT_WAY.practise.filter(function (w) { return ways.indexOf(w) !== -1 && !st.ways[w]; });
+      for (var j = st.count.practise; j < need.practise; j++) put(j === 0 && k < 3 ? A : B, id, pw[j] || 'practice');
+      if (st.count.make < need.make) { var mw = E.DEFAULT_WAY.make(t); put(C, id, ways.indexOf(mw) !== -1 ? mw : 'teach'); }
+      if (need.check) placeCheck(id);
+    });
+    // Still fewer days than the plan needs (a single topic that was
+    // nearly done already): an extra practice on an empty day.
+    var guard = 0;
+    while (plan.days.filter(function (d) { return d.items.length; }).length < L.minDays && (plan.topics || []).length && guard++ < 5) {
+      var empty = plan.days.map(function (d, i) { return d.items.length ? -1 : i; }).filter(function (i) { return i >= 0; })[0];
+      if (empty === undefined) { plan.days.push({ id: E.uid(), items: [] }); empty = plan.days.length - 1; }
+      var tid = plan.topics[guard % plan.topics.length], tt = E.topic(tid);
+      if (!tt) break;
+      var tw = E.waysFor(tt).map(function (w) { return w.id; });
+      put(empty, tid, ['flash', 'game', 'detective', 'practice'].filter(function (w) { return tw.indexOf(w) !== -1; })[0] || 'watch');
+      if (E.topicStatus(plan, assigned, tid).need.check) placeCheck(tid);
+    }
+    return added;
   };
 
   // The meter's mood: words and colour for a percentage.

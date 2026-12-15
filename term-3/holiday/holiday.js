@@ -173,17 +173,42 @@
   }
 
   /* =================== 1. PLAN =================== */
+  // Two steps, one at a time: 1. choose topics, 2. plan the days (with
+  // the meter as a plain checklist beside it).
   function planView() {
-    shell(S.plan._submitted ? 'Change my plan' : 'My Holiday Learning Map', S.plan._submitted
-      ? 'Move a Learning Day to a new date, add days, or change activities. Activities you’ve finished stay as they are (🔒). Save when the meter is full again.'
-      : 'You choose what to work on, how you learn it, and on which days. The meter tells you when your plan is strong enough to master every topic.',
+    var m0 = E.meter(S.plan, S.assigned);
+    var topicsOk = (S.plan.topics || []).length >= m0.minTopics && !m0.issues.some(function (x) { return x.must; });
+    if (!S.planStep) S.planStep = topicsOk && (E.items(S.plan).length || S.plan._submitted) ? 2 : 1;
+    if (S.planStep === 2 && !topicsOk) S.planStep = 1;
+    var step = S.planStep;
+    shell(S.plan._submitted ? 'Change my plan' : 'My Holiday Learning Map',
+      step === 1 ? 'Step 1 of 2: tap the topics you’ll work on.' : 'Step 2 of 2: fill your Learning Days until every line on the checklist has a ✓.',
       S.plan._submitted ? '<a href="#map">&larr; My Map</a>' : '<a href="../index.html">&larr; Term 3</a>');
+    app.appendChild(stepsBar(step, topicsOk));
+    if (step === 1) {
+      app.appendChild(reportCard());
+      var next = btn('hl-btn is-big hl-step-next', 'Next: plan my days →', function () {
+        if (!topicsOk) { toast('Choose at least ' + m0.minTopics + ' topic' + (m0.minTopics > 1 ? 's' : '') + ' first.'); return; }
+        S.planStep = 2; planView(); window.scrollTo(0, 0);
+      });
+      if (!topicsOk) next.setAttribute('aria-disabled', 'true');
+      app.appendChild(next);
+      return;
+    }
     var grid = el('div', 'hl-plan');
     var main = el('div', 'hl-plan-main'), side = el('aside', 'hl-plan-side');
     grid.appendChild(main); grid.appendChild(side);
     app.appendChild(grid);
-    main.appendChild(stepsBar());
-    main.appendChild(reportCard());
+    if (!m0.ready && !S.plan._submitted) {
+      var fill = el('section', 'hl-fill', '<div><b>Not sure what to add?</b><p>Let the app fill in everything your topics still need. You can change any of it afterwards.</p></div>');
+      fill.appendChild(btn('hl-btn', '✨ Fill in my plan for me', function () {
+        var n = E.autofill(S.plan, S.assigned);
+        savePlan(); planView();
+        var left = E.meter(S.plan, S.assigned);
+        toast(n ? 'Added ' + n + ' activit' + (n > 1 ? 'ies' : 'y') + '. ' + (left.plan.some(function (x) { return x.key === 'dates' && !x.ok; }) ? 'Now pick a date for each day.' : '') : 'Your topics already have what they need.', 'ok');
+      }));
+      main.appendChild(fill);
+    }
     main.appendChild(daysCard());
     side.appendChild(meterCard());
     // Phones: the meter rides along at the bottom, and opens full.
@@ -192,16 +217,20 @@
     paintDock(dock);
   }
 
-  function stepsBar() {
-    var hasTopics = (S.plan.topics || []).length > 0, hasItems = E.items(S.plan).length > 0;
-    var steps = [['Choose topics', hasTopics], ['Plan your days', hasItems], ['Send it in', !!S.plan._submitted]];
-    return el('ol', 'hl-steps', steps.map(function (s, i) { return '<li class="' + (s[1] ? 'is-done' : '') + '"><span>' + (s[1] ? '✓' : i + 1) + '</span>' + s[0] + '</li>'; }).join(''));
+  function stepsBar(step, topicsOk) {
+    var bar = el('ol', 'hl-steps hl-steps-nav');
+    [['Choose topics', 1], ['Plan your days', 2]].forEach(function (x) {
+      var li = el('li', (step === x[1] ? 'is-on' : step > x[1] ? 'is-done' : ''), '<span>' + (step > x[1] ? '✓' : x[1]) + '</span>' + x[0]);
+      if (x[1] !== step) { li.tabIndex = 0; li.setAttribute('role', 'button'); li.addEventListener('click', function () { if (x[1] === 2 && !topicsOk) { toast('Choose your topics first.'); return; } S.planStep = x[1]; planView(); }); }
+      bar.appendChild(li);
+    });
+    return bar;
   }
 
   function reportCard() {
     var a = S.assigned, sec = el('section', 'hl-card');
-    sec.appendChild(el('div', 'hl-card-head', '<h2><span class="hl-num">1</span> What your report says</h2><p>Tap the topics you’ll work on. ' +
-      (E.meter(S.plan, a).minTopics > 1 ? 'Choose at least ' + E.meter(S.plan, a).minTopics + '. ' : '') + 'Topics marked <b>Must do</b> are already in.</p>'));
+    sec.appendChild(el('div', 'hl-card-head', '<h2>Your topics</h2><p>' +
+      (E.meter(S.plan, a).minTopics > 1 ? 'Choose at least ' + E.meter(S.plan, a).minTopics + '. ' : '') + '<b>Must do</b> topics are already ticked.</p>'));
     if ((a.strengths || []).length) sec.appendChild(el('div', 'hl-strengths', '<span class="hl-label">💪 You’re strong at</span>' + a.strengths.map(function (s) { return '<span class="hl-chip is-good">' + esc(s) + '</span>'; }).join('')));
     if (a.note) sec.appendChild(el('p', 'hl-note', '💬 ' + esc(a.note)));
     var groups = {};
@@ -244,7 +273,7 @@
   }
   function daysCard() {
     var sec = el('section', 'hl-card');
-    sec.appendChild(el('div', 'hl-card-head', '<h2><span class="hl-num">2</span> My Learning Days</h2><p>Pick <b>any</b> days of the break, like 23 Dec, then 1, 2 and 3 Jan. Give each Learning Day a date and fill it with activities: you choose the topic and how you learn it. The time adds up for you. Plans change? Move a day to a new date any time.</p>'));
+    sec.appendChild(el('div', 'hl-card-head', '<h2>My Learning Days</h2><p>Any days of the break you like. You can move a day to a new date later.</p>'));
     if (!S.plan.topics.length) { sec.appendChild(el('p', 'hl-hint', '👆 Choose your topics first.')); return sec; }
     var m = E.meter(S.plan, S.assigned);
     var grid = el('div', 'hl-days');
@@ -409,39 +438,49 @@
 
   function meterBody(m) {
     var mood = E.mood(m), box = el('div', 'hl-meter is-' + mood.key);
-    box.appendChild(el('div', 'hl-meter-top', ring(m.pct, 104, 'is-' + mood.key) + '<div><h2>' + mood.title + '</h2><p>' + mood.line + '</p><p class="hl-meter-total">⏱ ' + (m.total ? E.fmtMins(m.total) + ' over ' + S.plan.days.filter(function (d) { return d.items.length; }).length + ' days' : 'No activities yet') + '</p></div>'));
+    box.appendChild(el('div', 'hl-meter-top', ring(m.pct, 84, 'is-' + mood.key) + '<div><h2>' + mood.title + '</h2><p>' + (m.ready ? mood.line : 'Tap a <b>+ Add</b> button for each line without a ✓.') + '</p><p class="hl-meter-total">⏱ ' + (m.total ? E.fmtMins(m.total) + ' in all' : 'No activities yet') + '</p></div>'));
     var list = el('div', 'hl-mtopics');
+    // The whole plan first: topics, days, dates.
+    var pl = el('div', 'hl-mtopic' + (m.plan.every(function (x) { return x.ok; }) ? ' is-ready' : ''));
+    pl.appendChild(el('div', 'hl-mtopic-head', '<span>📅 Your plan</span>'));
+    var ul = el('ul', 'hl-cl');
+    m.plan.forEach(function (x) {
+      if (x.key === 'long' && x.ok) return;
+      var li = el('li', x.ok ? 'is-ok' : '', '<span class="hl-cl-mark">' + (x.ok ? '✓' : '○') + '</span><span class="hl-cl-text">' + esc(x.label) + '</span>');
+      if (!x.ok && x.key === 'dates') {
+        var undated = -1; S.plan.days.forEach(function (d, i) { if (undated < 0 && d.items.length && !d.date) undated = i; });
+        if (undated >= 0) li.appendChild(btn('hl-cl-add', 'Pick Day ' + (undated + 1), function () { datePicker(undated); }));
+      }
+      if (!x.ok && x.key === 'topics') li.appendChild(btn('hl-cl-add', 'Choose', function () { S.planStep = 1; planView(); }));
+      ul.appendChild(li);
+    });
+    pl.appendChild(ul);
+    list.appendChild(pl);
     m.topics.forEach(function (st) {
       var t = E.topic(st.id);
       var row = el('div', 'hl-mtopic' + (st.ready ? ' is-ready' : ''));
-      row.appendChild(el('div', 'hl-mtopic-head', '<span>' + t.icon + ' ' + esc(t.name) + '</span><b>' + (st.ready ? '✓' : st.pct + '%') + '</b>'));
-      row.appendChild(el('div', 'hl-bar', '<i style="width:' + Math.min(100, st.pct) + '%"></i>'));
-      if (st.ready) row.appendChild(el('p', 'hl-praise', esc(E.praise(st))));
-      else {
-        var todo = el('div', 'hl-todos');
-        st.todo.forEach(function (x) {
-          var b = btn('hl-todo', '+ ' + esc(x.text), function () {
-            if (x.stage === 'time' || x.stage === 'days') addSheet(suggestDay(st.id, x.stage), st.id, null);
-            else if (x.move) {
-              // Put the Mastery Check on the last day this topic is worked on.
-              var to = st.lastDay, moved = null;
-              S.plan.days.forEach(function (d) { d.items = d.items.filter(function (y) { if (y.topic === st.id && y.way === 'check' && !moved) { moved = y; return false; } return true; }); });
-              if (moved) { S.plan.days[to].items.push(moved); savePlan(); planView(); toast('Moved the Mastery Check to Day ' + (to + 1), 'ok'); }
-            }
-            else addSheet(suggestDay(st.id, x.stage), st.id, x.stage);
-          });
-          todo.appendChild(b);
-        });
-        row.appendChild(todo);
-      }
+      row.appendChild(el('div', 'hl-mtopic-head', '<span>' + t.icon + ' ' + esc(t.name) + '</span><b>' + (st.ready ? '✓ Ready' : st.done + ' of ' + st.checks.length) + '</b>'));
+      var cl = el('ul', 'hl-cl');
+      st.checks.forEach(function (c) {
+        var li = el('li', c.ok ? 'is-ok' : '', '<span class="hl-cl-mark">' + (c.ok ? '✓' : '○') + '</span><span class="hl-cl-text">' + esc(c.label) + (c.ok ? '' : '<small>' + esc(c.move ? 'It’s on an earlier day than your other activities for this topic' : c.hint) + '</small>') + '</span>');
+        if (!c.ok) li.appendChild(btn('hl-cl-add', c.move ? 'Move it' : '+ Add', function () {
+          if (c.move) {
+            var to = st.lastDay, moved = null;
+            S.plan.days.forEach(function (d) { d.items = d.items.filter(function (y) { if (y.topic === st.id && y.way === 'check' && !moved) { moved = y; return false; } return true; }); });
+            if (moved) { S.plan.days[to].items.push(moved); savePlan(); planView(); toast('Moved the Mastery Check to Day ' + (to + 1), 'ok'); }
+          } else addSheet(suggestDay(st.id, c.stage), st.id, c.stage === 'days' ? null : c.stage);
+        }));
+        cl.appendChild(li);
+      });
+      row.appendChild(cl);
       list.appendChild(row);
     });
-    if (!m.topics.length) list.appendChild(el('p', 'hl-hint', 'Choose topics to see what each one needs.'));
     box.appendChild(list);
-    if (m.issues.length) box.appendChild(el('ul', 'hl-issues', m.issues.map(function (x) { return '<li>' + esc(x.text) + '</li>'; }).join('')));
+    var other = m.issues.filter(function (x) { return !x.must && !/Learning Days \(you have|Choose at least|Choose a date|too long for one day/.test(x.text); });
+    if (other.length) box.appendChild(el('ul', 'hl-issues', other.map(function (x) { return '<li>' + esc(x.text) + '</li>'; }).join('')));
     var editing = !!S.editing;
     var send = btn('hl-send' + (m.ready ? ' is-ready' : ''), (m.ready ? (editing ? '💾 ' : '🚀 ') : '🔒 ') + (editing ? 'Save my changes' : 'Send my plan'), function () {
-      if (!m.ready) { toast('Not yet: follow the + suggestions until the meter is full.'); return; }
+      if (!m.ready) { toast('Not yet: every line on the checklist needs a ✓.'); return; }
       if (editing) {
         S.editing = false; S.saved = null;
         S.plan.history = (S.plan.history || []).concat([{ at: new Date().toISOString(), mins: m.total, topics: S.plan.topics.slice(), changed: true }]);
@@ -458,7 +497,7 @@
     });
     if (!m.ready) send.setAttribute('aria-disabled', 'true');
     box.appendChild(send);
-    box.appendChild(el('p', 'hl-send-why', m.ready ? (editing ? 'Your map updates as soon as you save.' : 'Your family and facilitators will see your plan as soon as you send it.') : 'The button unlocks when every topic is ready.'));
+    box.appendChild(el('p', 'hl-send-why', m.ready ? (editing ? 'Your map updates as soon as you save.' : 'Your family and facilitators will see your plan as soon as you send it.') : 'The button unlocks when every line has a ✓.'));
     if (editing) box.appendChild(btn('hl-link', 'Cancel: keep my plan as it was', function () { location.hash = 'map'; }));
     return box;
   }
@@ -474,7 +513,7 @@
       top.appendChild(btn('hl-x', '✕', close));
       panel.appendChild(top); panel.appendChild(meterBody(m));
       sheet.firstChild.addEventListener('click', close);
-      panel.addEventListener('click', function (e) { if (e.target.closest('.hl-todo')) close(); });
+      panel.addEventListener('click', function (e) { if (e.target.closest('.hl-todo, .hl-cl-add')) close(); });
       document.body.appendChild(sheet); setTimeout(function () { sheet.classList.add('is-in'); }, 10);
     });
     dock.appendChild(bar);
@@ -490,10 +529,10 @@
   function mapView() {
     markSeen();
     var p = E.progress(S.plan, S.work), tr = E.track(S.plan, S.work);
-    shell(who() + ' Holiday Learning Map', PARENT ? 'Everything ' + esc(kid.name) + ' has planned and done over the break, with a report for every activity.' : 'Do your Learning Days on the dates you chose. Plans changed? Move a day to a new date.',
+    shell(who() + ' Holiday Learning Map', PARENT ? 'Everything ' + esc(kid.name) + ' has planned and done over the break, with a report for every activity.' : '',
       PARENT ? '<a href="../../index.html">&larr; Home</a>' : '<a href="../index.html">&larr; Term 3</a>');
     var hero = el('section', 'hl-hero');
-    hero.innerHTML = ring(p.pct, 120, 'is-ready') + '<div><h2>' + tr.overall.icon + ' ' + tr.overall.name + '</h2><p>' + esc(tr.overall.line) + '</p>' +
+    hero.innerHTML = ring(p.pct, 96, 'is-ready') + '<div><h2>' + tr.overall.icon + ' ' + tr.overall.name + '</h2><p>' + esc(tr.overall.line) + '</p>' +
       '<p class="hl-hero-sub"><b>' + p.done + '</b> of ' + p.total + ' activities done · ' + E.fmtMins(p.mins) + ' of ' + E.fmtMins(p.totalMins) + '</p></div>';
     var acts = el('div', 'hl-hero-acts');
     var rp = el('a', 'hl-btn is-quiet', '📄 Reports' + (S.work.log.length ? ' (' + S.work.log.length + ')' : '')); rp.href = '#reports'; acts.appendChild(rp);
@@ -501,8 +540,9 @@
     if (!PARENT) { var ch = el('a', 'hl-btn is-quiet', '✏️ Change my plan'); ch.href = '#plan'; acts.appendChild(ch); }
     hero.appendChild(acts);
     app.appendChild(hero);
-    app.appendChild(topicsBoard());
-    app.appendChild(trackBoard(tr));
+    // Parents get the overview first; Risers get “Up next” and their days,
+    // with the overview folded away below.
+    if (PARENT) { app.appendChild(topicsBoard()); app.appendChild(trackBoard(tr)); }
     var nextUp = null;
     var grid = el('div', 'hl-mapdays');
     S.plan.days.forEach(function (day, di) {
@@ -538,10 +578,15 @@
       var w0 = window.HL_way(nextUp.way), t0 = E.topic(nextUp.topic);
       var go = el('a', 'hl-next', '<span>Up next</span><b>' + w0.icon + ' ' + esc(w0.name) + ': ' + esc(t0.name) + '</b><em>Start →</em>');
       go.href = '#do/' + nextUp.id;
-      app.insertBefore(go, app.querySelector('.hl-topicsboard'));
+      app.appendChild(go);
     }
     app.appendChild(el('h2', 'hl-section', 'Learning Days'));
     app.appendChild(grid);
+    if (!PARENT) {
+      var more = el('details', 'hl-more', '<summary>📊 How am I doing? <small>Topic levels, and my plan vs what I’ve done</small></summary>');
+      more.appendChild(topicsBoard()); more.appendChild(trackBoard(tr));
+      app.appendChild(more);
+    }
   }
 
   // How each topic is going: its level, from the marked work.
@@ -787,6 +832,9 @@
   // opts: { feedback: true|false, onAnswer(ok, given) }
   function questionEl(qn, opts) {
     var box = el('div', 'hl-q');
+    // A finger still resting where the last answer was mustn't make the
+    // new question look already answered.
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     window.__hlQ = qn; // the question on screen (used by the automated tests)
     box.appendChild(el('p', 'hl-q-text', mt(qn.q)));
     var answered = false, input = null;
@@ -949,14 +997,20 @@
     drill(body, E.questions(t.id, 10), t.id, '', function (first, N) { done({ score: first, total: N }); });
   }
 
-  /* ----- Beat the Clock: 3 rounds of 60 seconds ----- */
+  /* ----- Beat the Clock: up to 3 rounds of 60 seconds ----- */
+  // Every question is recorded for the report; finish after any round.
   function runGame(body, t, w, it, done, prev) {
-    var round = 0, scores = [], best = prev.bestRound || 0;
+    var round = 0, scores = [], best = prev.bestRound || 0, right = 0, asked = 0;
+    var deck = E.questions(t.id, 80), di = 0;
     function intro() {
       body.innerHTML = '';
       var box = el('section', 'hl-lesson hl-game-intro', '<h2>⏱️ Round ' + (round + 1) + ' of 3</h2><p>Answer as many as you can in <b>60 seconds</b>. A wrong answer just shows you the right one, then you move on.' + (best ? ' Your best round so far: <b>' + best + '</b>.' : '') + '</p>');
       box.appendChild(btn('hl-btn is-big', 'Go!', play));
       body.appendChild(box);
+    }
+    function nextQ() {
+      if (di >= deck.length) { deck = E.questions(t.id, 80); di = 0; }
+      return deck[di++];
     }
     function play() {
       var left = 60, score = 0, timer;
@@ -966,8 +1020,10 @@
       var area = el('div'); body.appendChild(area);
       function ask() {
         area.innerHTML = '';
-        var qn = E.questions(t.id, 1)[0];
-        var qe = questionEl(qn, { feedback: false, onAnswer: function (ok) {
+        var qn = nextQ();
+        var qe = questionEl(qn, { feedback: false, onAnswer: function (ok, given) {
+          asked++; if (ok) right++;
+          note(qn.q, qn.a, given, ok, (qn.steps || []).join('  '));
           if (ok) { score++; top.querySelector('.hl-gscore').textContent = '⭐ ' + score; qe.classList.add('is-flash'); setTimeout(ask, 250); }
           else { qe.appendChild(el('p', 'hl-q-msg is-no', 'Answer: <b>' + mt(qn.a) + '</b>')); setTimeout(ask, 1300); }
         } });
@@ -985,10 +1041,14 @@
       scores.push(score); round++;
       var newBest = score > best; if (newBest) best = score;
       body.innerHTML = '';
-      var box = el('section', 'hl-lesson', '<h2>' + (newBest ? '🎉 New best: ' : 'Round score: ') + score + '</h2><p>Rounds: ' + scores.join(' · ') + '</p>');
-      box.appendChild(btn('hl-btn', round < 3 ? 'Next round →' : 'Finish', function () {
-        if (round < 3) intro(); else done({ rounds: scores, bestRound: best, note: 'Rounds: ' + scores.join(' · ') + ' right answers in 60 seconds' + (newBest ? ' (a new personal best!)' : '') });
-      }));
+      var box = el('section', 'hl-lesson', '<h2>' + (newBest ? '🎉 New best: ' : 'Round score: ') + score + '</h2><p>Rounds so far: ' + scores.join(' · ') + '</p>');
+      var finishGame = function () { done({ score: right, total: asked, rounds: scores, bestRound: best, note: 'Rounds: ' + scores.join(' · ') + ' right in 60 seconds' + (newBest ? ' (a new personal best!)' : '') }); };
+      var nav = el('div', 'hl-navrow');
+      if (round < 3) {
+        nav.appendChild(btn('hl-btn', 'Play round ' + (round + 1) + ' →', intro));
+        nav.appendChild(btn('hl-btn is-quiet', 'Finish and see my report', finishGame));
+      } else nav.appendChild(btn('hl-btn', 'See my report →', finishGame));
+      box.appendChild(nav);
       body.appendChild(box);
     }
     intro();
@@ -1130,6 +1190,7 @@
   function aiBox(ai) {
     var ok = ai.verdict !== 'try-again';
     return el('div', 'hl-ai ' + (ok ? 'is-ok' : 'is-redo'), '<p class="hl-ai-t">' + (ai.verdict === 'great' ? '🌟 Excellent work' : ai.verdict === 'good' ? '👍 Good work' : '🛠️ Nearly: have another go') + '</p><p>' + esc(ai.feedback) + '</p>' +
+      ((ai.checks || []).length ? '<ul class="hl-ai-checks">' + ai.checks.map(function (c) { return '<li class="' + (c.met ? 'is-ok' : 'is-no') + '">' + (c.met ? '✓ ' : '✗ ') + esc(c.point) + '</li>'; }).join('') + '</ul>' : '') +
       ((ai.tips || []).length ? '<ul>' + ai.tips.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : ''));
   }
   function checking(box) { var c = el('p', 'hl-checking', '<span class="hl-spin"></span> Checking your work…'); box.appendChild(c); return c; }
@@ -1146,34 +1207,49 @@
   // loop. The photo is an optional extra for the report.
   var USE = {
     teach: { calcs: 2, calcTitle: 'Type the examples you taught, with their answers', qs: 3, qLabel: '🙋 Your learner asks you…',
-      steps: ['Explain the big idea in your own words', 'Work through an example together', 'Let them try one on their own', 'Check their answer with them'] },
-    mission: { calcs: 3, calcTitle: 'Type each calculation you did for real, with its answer', qs: 2, qLabel: '🌍 One more like your mission',
-      steps: ['Read the mission', 'Do it for real', 'Write down your working as you go'] },
+      steps: ['Explain the big idea in your own words', 'Work through an example together', 'Let them try one on their own', 'Check their answer with them'],
+      away: 'Do this with someone at home, away from the screen. Come back when you’ve finished teaching.' },
+    mission: { calcs: 3, calcTitle: 'Type each calculation you did, with its answer', qs: 2, qLabel: '🌍 One more like your mission',
+      steps: ['Read the mission above', 'Do it for real, away from the screen', 'Jot down what you did and what you found out'],
+      away: 'This happens in real life, away from the screen. Come back when you’ve done it.' },
     mindmap: { calcs: 3, calcTitle: 'Type one worked example from 3 different branches', qs: 0, tf: true, qLabel: '🗺️ Check your branches',
-      steps: ['Topic in the middle', 'A branch for each big idea', 'An example on every branch', 'Colours and little drawings'] },
+      steps: ['Topic in the middle', 'A branch for each big idea', 'An example on every branch', 'Colours and little drawings'],
+      away: 'Do this on paper. Come back when your mind map is finished.' },
     create: { calcs: 2, calcTitle: 'Type the worked examples that are in your piece', qs: 2, qLabel: '🎵 Check the idea behind it',
-      steps: ['Choose what you’ll make', 'Put the real idea (and real examples) inside it', 'Read it or perform it to someone'] }
+      steps: ['Choose what you’ll make', 'Put the real idea, and real examples of it, inside', 'Read it or perform it to someone'] }
   };
+  // What the AI checker marks, point by point, for each way.
+  function aiPoints(t, w, data) {
+    var n = t.name, maths = t.subject === 'math';
+    if (w.id === 'create') return ['You use ' + n + ' correctly all the way through', 'You include at least 3 clear examples of ' + n, maths ? 'Every number and answer in it is correct' : 'Your examples are correct', 'It is a complete ' + (data.kind || 'piece').replace(' (draw it)', '').toLowerCase() + ' with a clear start and end'];
+    if (w.id === 'mission') return ['You say what you actually did', 'You used ' + n + ' in a real situation', maths ? 'Your numbers and working are correct' : 'Your examples are correct', 'You say what you found out'];
+    if (w.id === 'mindmap') return ['The topic is in the middle', 'There is a branch for each big idea of ' + n, 'Every branch has an example', 'The examples are correct'];
+    return [];
+  }
   function runUse(body, t, w, it, done, prev) {
     var U = USE[w.id], calcs = t.subject === 'math' && t.gen, hasQs = E.questions(t.id, 1).length > 0;
-    var data = { text: '', kind: '', who: '', photo: null, img: null }, score = 0, total = 0;
+    var data = { text: '', kind: '', who: prev.who || '', photo: null, img: null }, score = 0, total = 0, ai = null, aiRounds = 0, calcsDone = false;
+    var task = t[w.id] || ('Use ' + t.name + ' in a ' + w.name.toLowerCase() + '.');
+    var STEPS = ['Do it', 'Show it', 'Quick questions'];
+    function head(box, n, title, line) {
+      box.appendChild(el('ol', 'hl-steps is-small', STEPS.map(function (x, i) { return '<li class="' + (i < n ? 'is-done' : i === n ? 'is-on' : '') + '"><span>' + (i < n ? '✓' : i + 1) + '</span>' + x + '</li>'; }).join('')));
+      box.appendChild(el('h2', '', title));
+      if (line) box.appendChild(el('p', 'hl-sub', line));
+    }
+    // 1. Do it: the task, clearly, and nothing else.
     function one() {
       body.innerHTML = '';
       var box = el('section', 'hl-lesson');
-      box.appendChild(el('ol', 'hl-steps is-small', '<li class="is-on"><span>1</span>Do it</li><li><span>2</span>' + (calcs ? 'Check your working' : 'Show what you know') + '</li><li><span>3</span>Report</li>'));
-      box.appendChild(el('h2', '', w.icon + ' Your task'));
-      var task = t[w.id] || ('Use ' + t.name + ' in a ' + w.name.toLowerCase() + '.');
+      head(box, 0, 'Step 1 of 3: Do it', w.id === 'create' ? 'Make it right here.' : U.away);
       if (w.id === 'mindmap') {
-        box.appendChild(el('p', 'hl-task', 'Make a mind map of <b>' + esc(t.name) + '</b> on paper, <b>from memory</b>. Put the topic in the middle, a branch for each big idea, and an example on every branch.'));
-        var peek = el('details', 'hl-peek', '<summary>Stuck? Peek at the branches</summary><p>' + mt(task) + '</p>');
-        box.appendChild(peek);
-      } else box.appendChild(el('p', 'hl-task', mt(task)));
-      box.appendChild(el('ol', 'hl-todo', U.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('')));
-      if (w.id === 'teach') {
-        box.appendChild(el('p', 'hl-label', 'Who are you teaching?'));
-        box.appendChild(chips(['Mum', 'Dad', 'Brother', 'Sister', 'Grandparent', 'Cousin', 'Friend', 'Someone else'], prev.who || data.who, function (v) { data.who = v; }));
+        box.appendChild(el('p', 'hl-task', 'Make a mind map of <b>' + esc(t.name) + '</b> on paper, <b>from memory</b>.'));
+        box.appendChild(el('ol', 'hl-howto', U.steps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('')));
+        box.appendChild(el('details', 'hl-peek', '<summary>Stuck? Peek at the branches</summary><p>' + mt(task) + '</p>'));
+      } else {
+        box.appendChild(el('p', 'hl-task', mt(task)));
+        box.appendChild(el('ol', 'hl-howto', U.steps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('')));
       }
-      var ta = null;
+      var msg = el('p', 'hl-q-msg');
       if (w.id === 'create') {
         box.appendChild(el('p', 'hl-label', 'What will you make?'));
         var area = el('div');
@@ -1181,47 +1257,96 @@
         box.appendChild(area);
         var paintCreate = function () {
           area.innerHTML = '';
-          if (!data.kind || data.kind === 'Comic (draw it)') { ta = null; if (data.kind) area.appendChild(el('p', 'hl-hint', 'Draw 4–6 panels on paper. A photo of it goes in your report (optional, below).')); return; }
-          ta = el('textarea', 'hl-input hl-writing'); ta.rows = 8; ta.placeholder = 'Write it here…'; ta.value = data.text;
-          var wc = el('p', 'hl-wc'), count = function () { var n = (ta.value.match(/\S+/g) || []).length; wc.textContent = n + ' words' + (n < 40 ? ' (at least 40)' : ' ✓'); wc.classList.toggle('is-ok', n >= 40); };
+          if (!data.kind) return;
+          if (data.kind === 'Comic (draw it)') { area.appendChild(el('p', 'hl-hint', 'Draw 4–6 panels on paper. In the next step you’ll take a photo of it, so the app can check it.')); return; }
+          var ta = el('textarea', 'hl-input hl-writing'); ta.rows = 9; ta.placeholder = 'Write your ' + data.kind.toLowerCase() + ' here…'; ta.value = data.text;
+          var wc = el('p', 'hl-wc'), count = function () { var n = (ta.value.match(/\S+/g) || []).length; wc.textContent = n + ' words' + (n < 60 ? ' (at least 60)' : ' ✓'); wc.classList.toggle('is-ok', n >= 60); };
           ta.addEventListener('input', function () { data.text = ta.value; count(); }); count();
           area.appendChild(ta); area.appendChild(wc);
         };
         paintCreate();
       }
-      if (w.id === 'mission') {
-        box.appendChild(el('p', 'hl-label', 'What did you do, and what did you find out? (a sentence or two)'));
-        ta = el('textarea', 'hl-input'); ta.rows = 2; ta.value = data.text; ta.addEventListener('input', function () { data.text = ta.value; });
-        box.appendChild(ta);
-      }
-      box.appendChild(el('p', 'hl-label', 'A photo for your report <span class="hl-opt-tag">optional</span>'));
-      var ph = photoPicker(function (id) { data.photo = id; data.img = ph.data(); }, data.photo);
-      box.appendChild(ph.el);
-      var msg = el('p', 'hl-q-msg'); box.appendChild(msg);
-      box.appendChild(btn('hl-btn', 'I’ve done it: next →', function () {
+      box.appendChild(msg);
+      box.appendChild(btn('hl-btn is-big', w.id === 'create' ? 'Next: show it →' : 'I’ve done it →', function () {
         var why = '';
-        if (w.id === 'teach' && !(data.who || prev.who)) why = 'Choose who you taught.';
-        if (w.id === 'create' && !data.kind) why = 'Choose what you made.';
-        if (w.id === 'create' && ta && (data.text.match(/\S+/g) || []).length < 40) why = 'Write at least 40 words.';
-        if (w.id === 'mission' && data.text.trim().length < 15) why = 'Write a sentence about what you did and found out.';
+        if (w.id === 'create' && !data.kind) why = 'Choose what you’ll make.';
+        else if (w.id === 'create' && data.kind !== 'Comic (draw it)' && (data.text.match(/\S+/g) || []).length < 60) why = 'Write at least 60 words.';
         if (why) { msg.className = 'hl-q-msg is-near'; msg.textContent = why; return; }
-        data.who = data.who || prev.who || '';
-        if (calcs) two(); else three();
+        two();
       }));
       body.appendChild(box);
     }
-    // Typed working, checked exactly by E.calc.
+    // 2. Show it: the evidence the app (and the AI checker) marks.
     function two() {
       body.innerHTML = '';
-      var need = E.CALC_NEED[t.id] || null, ex = need && need.ex ? [0, need.ex.split('=')[0].trim()] : null;
       var box = el('section', 'hl-lesson');
-      box.appendChild(el('ol', 'hl-steps is-small', '<li class="is-done"><span>1</span>Do it</li><li class="is-on"><span>2</span>Check your working</li><li><span>3</span>Report</li>'));
-      box.appendChild(el('h2', '', '🧮 ' + U.calcTitle));
-      box.appendChild(el('p', 'hl-sub', 'Type the whole sum and its answer, like <b>' + esc(ex ? ex[1] : '3/4 + 1/2') + ' = …</b>. Each one is checked straight away. Show steps with more = signs if you like.'));
+      var comic = data.kind === 'Comic (draw it)';
+      var needPhoto = comic || w.id === 'mindmap';
+      head(box, 1, 'Step 2 of 3: Show it', w.id === 'teach' ? 'Tell the app who you taught' + (calcs ? ', and type the examples you used.' : '.')
+        : w.id === 'mission' ? 'Tell the app what you did' + (calcs ? ', and type your working.' : '.')
+        : w.id === 'create' ? (comic ? 'Take a photo of your comic' : 'Your ' + data.kind.toLowerCase() + ' is saved.') + (calcs ? ' Type the worked examples in it.' : ' The app checks it next.')
+        : 'Take a photo of your mind map' + (calcs ? ' and type 3 examples from it.' : '.'));
+      if (ai) box.appendChild(aiBox(ai));
+      if (w.id === 'teach') {
+        box.appendChild(el('p', 'hl-label', 'Who did you teach?'));
+        box.appendChild(chips(['Mum', 'Dad', 'Brother', 'Sister', 'Grandparent', 'Cousin', 'Friend', 'Someone else'], data.who, function (v) { data.who = v; }));
+      }
+      var ta = null;
+      if (w.id === 'mission') {
+        box.appendChild(el('p', 'hl-label', 'What did you do, and what did you find out?'));
+        ta = el('textarea', 'hl-input'); ta.rows = 4; ta.value = data.text; ta.placeholder = 'I … and I found out that …';
+        ta.addEventListener('input', function () { data.text = ta.value; });
+        box.appendChild(ta);
+      }
+      if (w.id === 'create' && !comic && ai) {
+        ta = el('textarea', 'hl-input hl-writing'); ta.rows = 9; ta.value = data.text; ta.addEventListener('input', function () { data.text = ta.value; });
+        box.appendChild(el('p', 'hl-label', 'Improve it here'));
+        box.appendChild(ta);
+      }
+      if (w.id !== 'teach' && (needPhoto || w.id === 'mission' || w.id === 'create')) {
+        box.appendChild(el('p', 'hl-label', 'A photo' + (needPhoto ? ' of it' : '') + ' <span class="hl-opt-tag">' + (needPhoto ? 'needed' : 'optional') + '</span>'));
+        var ph = photoPicker(function (id) { data.photo = id; data.img = ph.data(); }, data.photo);
+        box.appendChild(ph.el);
+      }
+      var calcBox = el('div');
+      var rows = calcs && !calcsDone ? calcRows(calcBox) : [];
+      box.appendChild(calcBox);
+      var msg = el('p', 'hl-q-msg'); box.appendChild(msg);
+      box.appendChild(btn('hl-btn is-big', 'Check it →', function () {
+        var why = '';
+        if (w.id === 'teach' && !data.who) why = 'Choose who you taught.';
+        else if (w.id === 'mission' && ((data.text.match(/\S+/g) || []).length < 12)) why = 'Write at least two sentences: what you did, and what you found out.';
+        else if (needPhoto && !data.img && !data.photo) why = 'Add a photo, so your work can be checked.';
+        else if (rows.some(function (r) { return !r.ok; })) why = 'Get every calculation checked ✓ first (fix any that aren’t right).';
+        if (why) { msg.className = 'hl-q-msg is-near'; msg.textContent = why; return; }
+        if (rows.length) { calcsDone = true; score += rows.filter(function (r) { return r.first; }).length; total += rows.length; }
+        aiStep(box);
+      }));
+      body.appendChild(box);
+    }
+    // The AI checker marks the piece point by point, when it's set up.
+    // One chance to improve it if it isn't there yet.
+    function aiStep(box) {
+      var points = aiPoints(t, w, data);
+      if (!points.length || !(data.text || data.img)) return three();
+      var c = checking(box);
+      coach(t, w, { task: task, text: data.text, image: data.img || '', checklist: points }).then(function (a) {
+        c.remove();
+        if (!a) return three();
+        ai = a; aiRounds++;
+        if (a.verdict === 'try-again' && aiRounds < 2) { two(); window.scrollTo(0, 0); toast('Have a look at the checker’s comments, improve it, then check again.'); return; }
+        three();
+      });
+    }
+    // Typed working, checked exactly by E.calc.
+    function calcRows(box) {
+      var need = E.CALC_NEED[t.id] || null, ex = need && need.ex ? need.ex.split('=')[0].trim() : '3/4 + 1/2';
+      box.appendChild(el('p', 'hl-label', '🧮 ' + U.calcTitle));
+      box.appendChild(el('p', 'hl-hint', 'Type the whole sum and its answer, like <b>' + esc(ex) + ' = …</b>. Each one is checked straight away.'));
       var rows = [], seen = [];
       for (var k = 0; k < U.calcs; k++) (function (k) {
         var row = el('div', 'hl-calc'), inp = el('input', 'hl-input'), m = el('p', 'hl-q-msg');
-        inp.type = 'text'; inp.autocomplete = 'off'; inp.setAttribute('aria-label', 'Calculation ' + (k + 1)); inp.placeholder = (k + 1) + '.  ' + (ex ? ex[1] : '3/4 + 1/2') + ' = …';
+        inp.type = 'text'; inp.autocomplete = 'off'; inp.setAttribute('aria-label', 'Calculation ' + (k + 1)); inp.placeholder = (k + 1) + '.  ' + ex + ' = …';
         var r = { tries: 0, ok: false, first: null, rec: -1 };
         var go = btn('hl-q-go', 'Check', function () {
           var v = inp.value.trim(), c = E.calc(v, need);
@@ -1245,34 +1370,29 @@
         row.appendChild(keys); row.appendChild(m);
         box.appendChild(row); rows.push(r);
       })(k);
-      var msg = el('p', 'hl-q-msg'); box.appendChild(msg);
-      box.appendChild(btn('hl-btn', 'Next →', function () {
-        if (rows.some(function (r) { return !r.ok; })) { msg.className = 'hl-q-msg is-near'; msg.textContent = 'Get every calculation checked ✓ first (fix any that aren’t right).'; return; }
-        score += rows.filter(function (r) { return r.first; }).length; total += rows.length;
-        three();
-      }));
-      body.appendChild(box);
+      return rows;
     }
-    // Questions on the topic, with the correction loop.
+    // 3. Quick questions on the topic, with the correction loop.
     function three() {
       var n = calcs ? U.qs : Math.max(U.qs, 4);
       var after = function (f, N) { score += f; total += N; end(); };
-      if (U.tf && E.statements(t.id, 6).length) return trueFalse(body, t, done, 'mindmap', U.qLabel, after);
+      var label = 'Step 3 of 3 · ' + U.qLabel;
+      if (U.tf && E.statements(t.id, 6).length) return trueFalse(body, t, done, 'mindmap', label, after);
       if (!n || !hasQs) return end();
-      drill(body, E.questions(t.id, n), t.id, U.qLabel, after);
+      drill(body, E.questions(t.id, n), t.id, label, after);
     }
     function end() {
-      body.innerHTML = '';
-      var c = checking(body);
-      var p = { task: t[w.id] || '', text: data.text, image: data.img || '' };
-      (data.text || data.img ? coach(t, w, p) : Promise.resolve(null)).then(function (ai) {
-        c.remove();
-        var bits = [];
-        if (w.id === 'teach' && data.who) bits.push('Taught: ' + data.who);
-        if (w.id === 'create' && data.kind) bits.push('Made: ' + data.kind.replace(' (draw it)', ''));
-        if (!total) bits.push(t.custom ? 'Your own topic: not auto-marked' : 'Done');
-        done({ score: total ? score : undefined, total: total || undefined, text: data.text, photo: data.photo, who: data.who || undefined, kind: data.kind || undefined, ai: ai, note: bits.join(' · ') });
-      });
+      var bits = [];
+      if (w.id === 'teach' && data.who) bits.push('Taught: ' + data.who);
+      if (w.id === 'create' && data.kind) bits.push('Made: ' + data.kind.replace(' (draw it)', ''));
+      // The checker's points count in the score, like every other answer.
+      if (ai && (ai.checks || []).length) {
+        ai.checks.forEach(function (c) { note('Checker: ' + c.point, '✓', c.met ? '✓' : '✗', !!c.met, ''); });
+        score += ai.checks.filter(function (c) { return c.met; }).length; total += ai.checks.length;
+        bits.push('Checked by the AI checker' + (aiRounds > 1 ? ' (improved once)' : ''));
+      } else if (aiPoints(t, w, data).length && (data.text || data.img)) bits.push('The piece itself wasn’t checked (the checker isn’t available)');
+      if (!total) bits.push(t.custom ? 'Your own topic: not auto-marked' : 'Done');
+      done({ score: total ? score : undefined, total: total || undefined, text: data.text, photo: data.photo, who: data.who || undefined, kind: data.kind || undefined, ai: ai, note: bits.join(' · ') });
     }
     one();
   }
@@ -1361,6 +1481,11 @@
       drill(body, qs, t.id, '🧠 Four quick questions on ' + t.name, function (f, N) { score += f; total += N; end(); });
     }
     function end() {
+      // The checker's points on the final version count in the score too.
+      if (ai && (ai.checks || []).length) {
+        ai.checks.forEach(function (c) { note('Checker: ' + c.point, '✓', c.met ? '✓' : '✗', !!c.met, ''); });
+        score += ai.checks.filter(function (c) { return c.met; }).length; total += ai.checks.length;
+      }
       S.work.items[it.id] = Object.assign({}, S.work.items[it.id], { draft: '' });
       done({ score: score, total: total, text: draft, ai: ai, note: rounds > 1 ? 'Improved after feedback' : (firstText !== draft ? 'Fixed after the rule checks' : '') });
     }

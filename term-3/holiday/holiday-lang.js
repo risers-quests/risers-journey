@@ -38,7 +38,7 @@
     ],
     detective: [
       { s: 'She ran quick to catch the bus.', bad: 'quick', good: 'quickly', why: 'We need an adverb to describe how she ran.' },
-      { s: 'Me and Arjun went to the park.', bad: 'Me', good: 'Arjun and I', why: 'The subject pronoun is “I”, and it is polite to put yourself last.' },
+      { s: 'Me and Arjun went to the park.', bad: 'Me and Arjun', good: 'Arjun and I', why: 'The subject pronoun is “I”, and it is polite to put yourself last.' },
       { s: 'The cake tastes deliciously.', bad: 'deliciously', good: 'delicious', why: '“Tastes” links to the cake, so we need an adjective.' },
       { s: 'He did good in the test.', bad: 'good', good: 'well', why: '“Well” is the adverb that describes how he did.' },
       { s: 'Them books are mine.', bad: 'Them', good: 'Those', why: '“Them” is a pronoun; before a noun we need “those”.' },
@@ -149,7 +149,7 @@
     ],
     detective: [
       { s: 'The cat chased it’s tail.', bad: 'it’s', good: 'its', why: '“Its” (no apostrophe) shows ownership.' },
-      { s: 'I love banana’s and apple’s.', bad: 'banana’s', good: 'bananas', why: 'Plurals don’t need apostrophes.' },
+      { s: 'I love banana’s and mangoes.', bad: 'banana’s', good: 'bananas', why: 'Plurals don’t need apostrophes.' },
       { s: '“Let’s go” said Ana.', bad: 'go”', good: 'go,”', why: 'A comma is needed inside the speech marks.' },
       { s: 'The childrens’ toys were everywhere.', bad: 'childrens’', good: 'children’s', why: '“Children” is already plural, so add ’s.' },
       { s: 'Your going to love this.', bad: 'Your', good: 'You’re', why: '“You’re” = you are.' },
@@ -310,7 +310,7 @@
     mindmap: 'Middle: HOMOPHONES. Branches: their/there/they’re, your/you’re, to/too/two, then/than, whose/who’s, its/it’s, memory tricks.'
   });
 
-  T.push({ id: 'l-figurative', subject: 'lang', band: 'AB', icon: '🌈', name: 'Figurative Language',
+  T.push({ id: 'l-figurative', noDetectiveQs: true, subject: 'lang', band: 'AB', icon: '🌈', name: 'Figurative Language',
     video: 'simile metaphor personification hyperbole for kids',
     lesson: [
       { t: 'Simile and metaphor', b: 'A simile compares using “like” or “as”. A metaphor says something IS something else.', ex: 'Simile: as brave as a lion. Metaphor: The classroom was a zoo.' },
@@ -347,7 +347,7 @@
     mindmap: 'Middle: FIGURATIVE LANGUAGE. Branches: simile, metaphor, personification, hyperbole, alliteration, onomatopoeia, why writers use it.'
   });
 
-  T.push({ id: 'l-reading-main', subject: 'lang', band: 'AB', icon: '🔎', name: 'Reading: Main Idea & Inference',
+  T.push({ id: 'l-reading-main', noDetectiveQs: true, subject: 'lang', band: 'AB', icon: '🔎', name: 'Reading: Main Idea & Inference',
     video: 'main idea and inference reading comprehension',
     lesson: [
       { t: 'The main idea', b: 'The main idea is what the whole passage is mostly about. Details support it. Ask: what is the writer mostly telling me?', ex: 'A paragraph about bees making honey, pollinating flowers and living in hives → main idea: bees are busy, useful insects.' },
@@ -994,6 +994,101 @@
     teach: 'Teach someone at home the difference between “because” and “so” with the rain example.',
     mindmap: 'Middle: CONJUNCTIONS. Branches: and (adds), but / although (contrast), because (reason), so (result), or (choice), never although + but.'
   });
+
+  // More questions for the topics whose sentence checks can't be turned
+  // into questions (Writing, figurative language, reading), so practice,
+  // the game and the Mastery Check have enough different ones.
+  var MORE = {
+    'l-figurative': [
+      { q: 'What is “The wind whispered through the trees”?', opts: ['Personification', 'Simile', 'Hyperbole'], a: 'Personification', why: 'The wind is given a human action: whispering.' },
+      { q: 'What is “Her smile was as bright as the sun”?', opts: ['Simile', 'Metaphor', 'Alliteration'], a: 'Simile', why: 'It compares using “as … as”.' },
+      { q: 'What is “My brother is a couch potato”?', opts: ['Metaphor', 'Simile', 'Onomatopoeia'], a: 'Metaphor', why: 'It says he IS something, without “like” or “as”.' },
+      { q: 'What is “I have told you a million times!”?', opts: ['Hyperbole', 'Personification', 'Simile'], a: 'Hyperbole', why: 'It is a huge exaggeration for effect.' },
+      { q: 'Which is onomatopoeia?', opts: ['The bees buzzed.', 'The bees were busy.', 'The bees flew away.'], a: 'The bees buzzed.', why: '“Buzzed” sounds like the noise it names.' },
+      { q: 'Which is alliteration?', opts: ['Tiny Tina told tall tales.', 'Tina told a story.', 'The story was long.'], a: 'Tiny Tina told tall tales.', why: 'Several words start with the same sound.' }
+    ],
+    'l-reading-main': [
+      { q: '“Rohan yawned, rubbed his eyes and put his head on the desk.” What can you infer?', opts: ['Rohan is tired.', 'Rohan is excited.', 'Rohan is hungry.'], a: 'Rohan is tired.', why: 'Yawning and resting his head are clues that he is tired.' },
+      { q: 'What is the main idea of a passage?', opts: ['What the whole passage is mostly about', 'One small detail', 'The last word'], a: 'What the whole passage is mostly about', why: 'The main idea covers the whole text.' },
+      { q: '“The streets were wet and people carried umbrellas.” What can you infer?', opts: ['It has been raining.', 'It is very hot.', 'It is night.'], a: 'It has been raining.', why: 'Wet streets and umbrellas are the evidence.' },
+      { q: 'A passage describes how bees make honey, carry pollen and help plants grow. What is the main idea?', opts: ['Bees are important to nature.', 'Bees are yellow.', 'Honey is sweet.'], a: 'Bees are important to nature.', why: 'All the details support how useful bees are.' },
+      { q: 'Which is a detail, not the main idea?', opts: ['Camels can drink 100 litres at once.', 'Camels are built for the desert.'], a: 'Camels can drink 100 litres at once.', why: 'It is one fact that supports the bigger idea.' },
+      { q: '“Meera hugged the trophy and couldn’t stop smiling.” How does Meera feel?', opts: ['Proud and happy', 'Bored', 'Scared'], a: 'Proud and happy', why: 'Hugging the trophy and smiling show her feelings.' }
+    ],
+    'w-paragraphs': [
+      { q: 'Which is the best topic sentence for a paragraph about why mangoes are popular?', opts: ['Mangoes are loved across India for many reasons.', 'I ate a mango.', 'Mangoes are yellow.'], a: 'Mangoes are loved across India for many reasons.', why: 'It tells the reader what the whole paragraph will be about.' },
+      { q: 'Which sentence does NOT belong in a paragraph about keeping fit?', opts: ['My cousin lives in Pune.', 'Walking every day keeps your heart strong.', 'Sleep helps your muscles recover.'], a: 'My cousin lives in Pune.', why: 'It has nothing to do with keeping fit.' },
+      { q: 'What does a supporting sentence do?', opts: ['Gives a reason, fact or example', 'Starts a new topic', 'Ends the story'], a: 'Gives a reason, fact or example', why: 'Supporting sentences back up the topic sentence.' },
+      { q: 'Which is the best concluding sentence?', opts: ['So, a little exercise each day makes a big difference.', 'Also, I like cricket.', 'The end.'], a: 'So, a little exercise each day makes a big difference.', why: 'It sums up the paragraph’s main point.' },
+      { q: 'When should you start a new paragraph?', opts: ['When you move to a new idea', 'After every sentence', 'Never'], a: 'When you move to a new idea', why: 'Each paragraph holds one main idea.' },
+      { q: 'Which linking word adds another reason?', opts: ['Also', 'However', 'Finally'], a: 'Also', why: '“Also” adds one more point.' }
+    ],
+    'w-narrative': [
+      { q: 'What should the opening of a story do?', opts: ['Hook the reader and set the scene', 'Tell how the story ends', 'List all the characters’ ages'], a: 'Hook the reader and set the scene', why: 'A good opening makes the reader want more.' },
+      { q: 'What is the problem in a story called?', opts: ['The conflict', 'The setting', 'The title'], a: 'The conflict', why: 'The conflict is what the character must deal with.' },
+      { q: 'Which is better “show, don’t tell”?', opts: ['Her hands shook as she opened the letter.', 'She was nervous.'], a: 'Her hands shook as she opened the letter.', why: 'It shows the feeling through an action.' },
+      { q: 'Which ending is stronger?', opts: ['Arjun smiled. The lost puppy was finally home.', 'And then it was over and that was all.'], a: 'Arjun smiled. The lost puppy was finally home.', why: 'It solves the problem and leaves a feeling.' },
+      { q: 'Which shows time passing in a story?', opts: ['Later that evening,', 'Because of this,', 'For example,'], a: 'Later that evening,', why: 'It moves the story forward in time.' },
+      { q: 'Where is the setting?', opts: ['Where and when the story happens', 'Who the hero is', 'How the story ends'], a: 'Where and when the story happens', why: 'Setting is place and time.' }
+    ],
+    'w-descriptive': [
+      { q: 'Which uses the sense of smell?', opts: ['The air was thick with the scent of jasmine.', 'The sky was blue.', 'The bell rang loudly.'], a: 'The air was thick with the scent of jasmine.', why: '“Scent” appeals to smell.' },
+      { q: 'Which is the most vivid?', opts: ['The old door creaked open slowly.', 'The door opened.'], a: 'The old door creaked open slowly.', why: 'It adds sound, age and movement.' },
+      { q: 'Which word is the strongest choice for “very big”?', opts: ['enormous', 'nice', 'good'], a: 'enormous', why: 'One precise word beats “very” + a weak word.' },
+      { q: 'Which describes sound?', opts: ['Rain drummed on the tin roof.', 'The rain was wet.'], a: 'Rain drummed on the tin roof.', why: '“Drummed” tells us how it sounded.' },
+      { q: 'Which describes touch?', opts: ['The stone was cold and smooth.', 'The stone was grey.'], a: 'The stone was cold and smooth.', why: 'Cold and smooth are how it feels.' },
+      { q: 'A good descriptive piece is organised…', opts: ['in a clear order, like near to far', 'in any random order', 'as one long sentence'], a: 'in a clear order, like near to far', why: 'Order helps the reader picture it.' }
+    ],
+    'w-persuasive': [
+      { q: 'Which is the best opening for a persuasive piece?', opts: ['Imagine a city with no trees: hot, dusty and grey.', 'This is my essay.'], a: 'Imagine a city with no trees: hot, dusty and grey.', why: 'It hooks the reader and sets up the argument.' },
+      { q: 'Which is evidence?', opts: ['A survey found 8 out of 10 students sleep better without screens.', 'Screens are bad, everyone knows it.'], a: 'A survey found 8 out of 10 students sleep better without screens.', why: 'Evidence is a fact that can be checked.' },
+      { q: 'What is a counter-argument?', opts: ['What people on the other side might say', 'Your strongest point', 'Your conclusion'], a: 'What people on the other side might say', why: 'Answering it makes your case stronger.' },
+      { q: 'Which is a rhetorical question?', opts: ['Who wouldn’t want cleaner air?', 'What time is it?'], a: 'Who wouldn’t want cleaner air?', why: 'It makes the reader think, without needing an answer.' },
+      { q: 'Which ending is most persuasive?', opts: ['Plant one tree this month: our city will thank you.', 'That is all I have to say.'], a: 'Plant one tree this month: our city will thank you.', why: 'It ends with a clear call to action.' },
+      { q: 'Which word makes a point sound strongest?', opts: ['Clearly', 'Maybe', 'Perhaps'], a: 'Clearly', why: '“Clearly” sounds confident.' }
+    ],
+    'w-letters': [
+      { q: 'How do you end a formal letter that starts “Dear Sir/Madam”?', opts: ['Yours faithfully,', 'Love,', 'See ya,'], a: 'Yours faithfully,', why: 'When you don’t know the name: “Yours faithfully”.' },
+      { q: 'How do you end a formal letter that starts “Dear Mrs Rao”?', opts: ['Yours sincerely,', 'Yours faithfully,', 'Cheers,'], a: 'Yours sincerely,', why: 'When you know the name: “Yours sincerely”.' },
+      { q: 'Which is a good subject line for an email?', opts: ['Request for a library card', 'Hi', 'Read this'], a: 'Request for a library card', why: 'It tells the reader exactly what it is about.' },
+      { q: 'Which belongs in an informal letter to a cousin?', opts: ['Guess what happened at school today!', 'I am writing to complain about the service.'], a: 'Guess what happened at school today!', why: 'Informal letters are chatty and friendly.' },
+      { q: 'What goes in the first paragraph of a formal letter?', opts: ['Why you are writing', 'A joke', 'Your full life story'], a: 'Why you are writing', why: 'Get to the point straight away.' },
+      { q: 'Which is more polite and formal?', opts: ['I would be grateful if you could reply soon.', 'Reply fast.'], a: 'I would be grateful if you could reply soon.', why: 'Formal letters use polite, complete sentences.' }
+    ],
+    'w-summary': [
+      { q: 'What should a summary leave out?', opts: ['Small details and examples', 'The main idea', 'The key events'], a: 'Small details and examples', why: 'A summary keeps only what matters most.' },
+      { q: 'Whose words should a summary mostly use?', opts: ['Your own words', 'The author’s exact sentences', 'Nobody’s'], a: 'Your own words', why: 'Summarising means retelling it briefly yourself.' },
+      { q: 'Which is the best one-sentence summary of “The Hare and the Tortoise”?', opts: ['A slow, steady tortoise beats a boastful hare in a race.', 'There is a hare.', 'The hare sleeps under a tree near some grass.'], a: 'A slow, steady tortoise beats a boastful hare in a race.', why: 'It covers who, what and the outcome.' },
+      { q: 'Should a summary include your opinion?', opts: ['No', 'Yes, lots'], a: 'No', why: 'A summary reports what the text says.' },
+      { q: 'A good first step before summarising is to…', opts: ['find the main idea of each paragraph', 'count the words', 'copy the first line'], a: 'find the main idea of each paragraph', why: 'The main ideas become your summary.' },
+      { q: 'A summary is usually…', opts: ['much shorter than the original', 'longer than the original', 'the same length'], a: 'much shorter than the original', why: 'It gives only the key points.' }
+    ],
+    'w-sentence-craft': [
+      { q: 'Which sentence starts with an adverb?', opts: ['Carefully, she lifted the lid.', 'She lifted the lid carefully.'], a: 'Carefully, she lifted the lid.', why: 'It opens with “Carefully”.' },
+      { q: 'Which joins the two ideas best? “The rain stopped. We went out.”', opts: ['When the rain stopped, we went out.', 'The rain stopped we went out.'], a: 'When the rain stopped, we went out.', why: 'A joining word makes one smooth sentence.' },
+      { q: 'Why mix short and long sentences?', opts: ['To keep the writing lively', 'To make it harder to read', 'To use more words'], a: 'To keep the writing lively', why: 'Variety keeps the reader interested.' },
+      { q: 'Which sentence starts with a place?', opts: ['Behind the old shed, a cat was hiding.', 'A cat was hiding.'], a: 'Behind the old shed, a cat was hiding.', why: 'It opens with where it happened.' },
+      { q: 'Which short sentence adds drama?', opts: ['Silence.', 'It was very quiet and nobody said anything at all.'], a: 'Silence.', why: 'A very short sentence can create tension.' },
+      { q: 'Which uses an -ing opener correctly?', opts: ['Running to the gate, Priya waved.', 'Running to the gate, the bus left.'], a: 'Running to the gate, Priya waved.', why: 'Priya is the one running.' }
+    ],
+    'w-editing': [
+      { q: 'Which is correct?', opts: ['Their house is next to ours.', 'There house is next to ours.'], a: 'Their house is next to ours.', why: '“Their” means belonging to them.' },
+      { q: 'Which is correctly punctuated?', opts: ['We bought rice, dal and onions.', 'We bought rice dal, and, onions.'], a: 'We bought rice, dal and onions.', why: 'Commas separate items in a list.' },
+      { q: 'Which word is spelt correctly?', opts: ['beautiful', 'beutiful', 'beautifull'], a: 'beautiful', why: 'b-e-a-u-t-i-f-u-l.' },
+      { q: 'Which sentence has the right tense?', opts: ['Yesterday we played chess.', 'Yesterday we play chess.'], a: 'Yesterday we played chess.', why: '“Yesterday” needs the past tense.' },
+      { q: 'What is the best way to spot mistakes?', opts: ['Read your work aloud slowly', 'Read it once very fast', 'Don’t read it again'], a: 'Read your work aloud slowly', why: 'Reading aloud helps you hear mistakes.' },
+      { q: 'Which is correct?', opts: ['The dog wagged its tail.', 'The dog wagged it’s tail.'], a: 'The dog wagged its tail.', why: '“Its” shows ownership.' }
+    ],
+    'w-informational': [
+      { q: 'Which is a good subheading for a report on tigers?', opts: ['Where Tigers Live', 'I Love Tigers', 'The End'], a: 'Where Tigers Live', why: 'It tells the reader what the section is about.' },
+      { q: 'Which technical word fits a report on plants?', opts: ['photosynthesis', 'awesome', 'stuff'], a: 'photosynthesis', why: 'Reports use precise, technical words.' },
+      { q: 'Which is written in the present tense?', opts: ['Penguins live in cold places.', 'Penguins lived in cold places.'], a: 'Penguins live in cold places.', why: 'Facts that are always true use the present tense.' },
+      { q: 'Which is the best introduction?', opts: ['Volcanoes are openings in the Earth where hot lava escapes.', 'This is about something.'], a: 'Volcanoes are openings in the Earth where hot lava escapes.', why: 'It tells the reader the topic clearly.' },
+      { q: 'Which phrase explains a result?', opts: ['As a result,', 'Once upon a time,', 'In my opinion,'], a: 'As a result,', why: 'It shows what happened because of something.' },
+      { q: 'Which belongs in an explanation of how rain forms?', opts: ['Water vapour cools and forms clouds.', 'Rainy days are boring.'], a: 'Water vapour cools and forms clouds.', why: 'It is a fact that explains a step.' }
+    ]
+  };
+  T.forEach(function (t) { if (MORE[t.id]) t.bank = (t.bank || []).concat(MORE[t.id]); });
 
   window.HL_LANG = T;
 })();

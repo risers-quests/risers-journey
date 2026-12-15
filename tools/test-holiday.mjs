@@ -38,6 +38,10 @@ for (const t of HL.all()) {
     for (const d of t.detective || []) if (!d.s.includes(d.bad)) fail(t.id, 'detective bad not in s', d.s);
     if ((t.detective || []).length < 5) fail(t.id, 'detective few');
     if (HL.cases(t.id, 5).length < 5) fail(t.id, 'cases');
+    const pool = HL.pool(t.id);
+    if (pool.length < 15) fail(t.id, 'question pool small', pool.length);
+    for (const b of pool) { if (!b.opts.includes(b.a)) fail(t.id, 'pool answer', b.q); if (new Set(b.opts).size !== b.opts.length || b.opts.length < 2) fail(t.id, 'pool opts', b.q); }
+    for (const c of HL.cases(t.id, 6)) if (c.kind === 'words' && c.parts[c.wrong].t !== (t.detective.find(d => d.s === c.s) || {}).bad) fail(t.id, 'detective marks the wrong bit', c.s);
   }
   if (HL.questions(t.id, 10).length !== 10) fail(t.id, 'questions(10)');
   if (HL.statements(t.id, 6).length !== 6) fail(t.id, 'statements', HL.statements(t.id, 6).length);
@@ -78,6 +82,32 @@ if (HL.meter(p2, assigned).ready) fail('check before practice accepted');
 // Over-long day
 const p3 = JSON.parse(JSON.stringify(plan)); for (let i = 0; i < 9; i++) p3.days[0].items.push({ id: 'x' + i, topic: 'm-decimals', way: 'mission' });
 if (HL.meter(p3, assigned).ready) fail('5h day accepted');
+// “Fill in my plan for me”: any mix of topics ends up ready once dates are picked
+{
+  const allIds = HL.all().filter(t => !t.custom).map(t => t.id);
+  for (let r = 0; r < 300; r++) {
+    const n = 1 + Math.floor(Math.random() * 6), pick = HL.shuffle(allIds).slice(0, n);
+    const asg = { topics: pick.map(id => ({ id, level: Math.random() < 0.5 ? 'gap' : 'nearly' })) };
+    const pl = HL.blankPlan(); pl.topics = pick.slice();
+    if (r % 3 === 0) pl.days[1].items.push({ id: 'pre', topic: pick[0], way: 'check' }); // a check placed too early
+    if (r % 4 === 0) pl.days[0].items.push({ id: 'pre2', topic: pick[0], way: 'flash' });
+    HL.autofill(pl, asg);
+    pl.days = pl.days.filter(d => d.items.length);
+    pl.days.forEach((d, i) => { d.date = HL.iso(new Date(2026, 11, 19 + i)); });
+    const mm = HL.meter(pl, asg);
+    if (!mm.ready) { fail('autofill not ready', JSON.stringify(mm.topics.map(t => [t.id, t.todo]).concat(mm.issues, mm.plan.filter(x => !x.ok)))); break; }
+    const again = HL.autofill(pl, asg);
+    if (again) { fail('autofill adds to a ready plan', again); break; }
+  }
+  // Every line added moves the meter up
+  const asg = { topics: [{ id: 'm-decimals', level: 'gap' }, { id: 'l-tenses', level: 'gap' }, { id: 'w-paragraphs', level: 'nearly' }] };
+  const pl = HL.blankPlan(); pl.topics = ['m-decimals', 'l-tenses', 'w-paragraphs'];
+  let last = HL.meter(pl, asg).pct;
+  for (const [d, t, w] of [[0, 'm-decimals', 'read'], [0, 'm-decimals', 'practice'], [1, 'm-decimals', 'game'], [1, 'm-decimals', 'teach'], [1, 'm-decimals', 'check']]) {
+    pl.days[d].items.push({ id: HL.uid(), topic: t, way: w });
+    const now = HL.meter(pl, asg).pct; if (now <= last) fail('meter did not move', t, w, last, now); last = now;
+  }
+}
 // Typed working (exact)
 const calcs = [['3/4 + 1/2 = 5/4', true], ['3/4 + 1/2 = 4/6', false], ['35% of 80 = 28', true], ['1 1/2 × 4 = 6', true], ['(12 + 8) ÷ 4 = 5', true],
   ['2^5 = 32', true], ['₹1,200 - 15% of 1200 = ₹1,020', true], ['3/4+1/2=6/8+4/8=10/6', false], ['10 ÷ 3 = 3.33', true], ['10 ÷ 3 = 3.4', false],
