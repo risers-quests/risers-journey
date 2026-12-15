@@ -2870,4 +2870,35 @@
     }
   ]));
 
+  deepen('l-figurative', [5, 7, 9, 15], [
+    Q('“The classroom was a beehive of activity.” What does it tell you?', ['The classroom was busy and noisy.', 'There were bees in the classroom.', 'The classroom was empty.', 'The classroom was sweet.'], 'A metaphor: busy like a beehive, not real bees.'),
+    Q('Which is a simile, not a metaphor?', ['Her voice was like honey.', 'Her voice was honey.', 'Her honey voice filled the room.', 'Honey poured from her lips.'], 'A simile says “like” or “as”.'),
+    Q('“The sun smiled down on us.” Which device is this, and what does it suggest?', ['Personification: a warm, pleasant day', 'Simile: a hot day', 'Hyperbole: a scary day', 'Alliteration: a cloudy day'], 'Giving the sun a human smile makes the day feel friendly.'),
+    Q('Which sentence uses hyperbole?', ['I’m so tired I could sleep for a year.', 'I am very tired today.', 'I slept for eight hours.', 'Sleep is good for you.'], 'Sleeping for a year is an exaggeration.'),
+    Q('Which is NOT a simile, even though it uses “like”?', ['I like ice cream.', 'She sings like a bird.', 'He ran like a cheetah.', 'It shone like gold.'], '“Like” here means “enjoy”, not a comparison.'),
+    Q('“Snap! The twig broke.” Which word is onomatopoeia?', ['Snap', 'twig', 'broke', 'The'], '“Snap” sounds like the noise.'),
+    Q('What does “He has a heart of stone” mean?', ['He is unkind and unfeeling.', 'He is very strong.', 'He has a heart problem.', 'He likes rocks.'], 'Stone is hard and cold: so is his attitude.'),
+    Q('Which uses alliteration to make a slogan stick?', ['Fresh fruit for fabulous families', 'Good food at a fair price', 'Buy our tasty fruit', 'Fruit is healthy'], 'Repeating the “f” sound makes it memorable.'),
+    Q('Turn into a simile: “The baby’s skin was silk.”', ['The baby’s skin was as soft as silk.', 'The baby’s skin was silk.', 'Silk was the baby.', 'The baby wore silk.'], 'Add “as … as” or “like”.'),
+    Q('“The car coughed and spluttered.” Why is this personification?', ['A car can’t really cough: it is given a human action.', 'It compares using “like”.', 'It exaggerates.', 'It repeats a sound.'], 'Coughing is something people do.'),
+    Q('What does the idiom “a piece of cake” mean?', ['very easy', 'a tasty snack', 'a small part', 'a birthday'], 'Idioms don’t mean what their words say.'),
+    Q('Which is a metaphor?', ['The stars were diamonds in the sky.', 'The stars were like diamonds.', 'The stars shone brightly.', 'The stars twinkled as diamonds do.'], 'It says the stars ARE diamonds.')
+  ], [
+    Q('“Her laugh was a song that filled the room.” What does the metaphor suggest about her laugh?', ['It was pleasant and lifted everyone’s mood.', 'It was very loud and annoying.', 'She was singing a song.', 'Nobody heard it.'], 'A song filling a room is joyful and shared.'),
+    Q('Which line uses personification to create a scary mood?', ['The shadows crept closer, reaching for my feet.', 'The shadows were dark.', 'It was as dark as night.', 'Shadows, shadows everywhere.'], 'Shadows that creep and reach feel alive and threatening.'),
+    Q('Which is an extended metaphor?', ['Life is a river: sometimes calm, sometimes rough, always moving on.', 'Life is good.', 'Life is like a box of sweets.', 'Life, life, life.'], 'The metaphor is carried on over several ideas.'),
+    Q('“Jumbo shrimp” is an example of…', ['an oxymoron', 'a simile', 'onomatopoeia', 'alliteration'], '“Jumbo” (huge) and “shrimp” (tiny) contradict each other.'),
+    Q('“The fire station burned down.” Why is this funny?', ['It is ironic: the opposite of what you expect.', 'It uses alliteration.', 'It is a simile.', 'It is onomatopoeia.'], 'A fire station should be the last place to burn: situational irony.'),
+    Q('Which sentence uses TWO devices?', ['The bitter, biting wind bullied the trees.', 'The wind was cold.', 'It was windy.', 'The trees moved.'], 'Alliteration (b…) and personification (bullied).'),
+    Q('Why might a poet write “The moon was a ghostly galleon” instead of “The moon was pale”?', ['To create a vivid, mysterious picture', 'Because it is shorter', 'To give a fact', 'To make it rhyme with “pale”'], 'A ghostly ship gives mood and image, not just a fact.'),
+    Q('What is the effect of the short sentence and onomatopoeia: “Bang. Then silence.”?', ['It shocks the reader and builds tension.', 'It makes the text longer.', 'It explains a science fact.', 'It shows the writer is happy.'], 'The sudden sound and pause create suspense.')
+  ], [
+    D('“The trees whispered secrets” is a simile.', 'a simile', 'personification', 'Trees whispering is a human action: personification.'),
+    D('“As light as a feather” is a metaphor.', 'a metaphor', 'a simile', 'It uses “as”: a simile.'),
+    D('“I like pizza” is a simile because it uses “like”.', 'is a simile', 'is not a simile', '“Like” here means enjoy, not a comparison.'),
+    D('“Deafening silence” is alliteration.', 'alliteration', 'an oxymoron', 'Deafening and silence are opposites.'),
+    D('“Break a leg” means to hurt yourself.', 'to hurt yourself', 'good luck', 'It is an idiom: its meaning isn’t literal.'),
+    D('“The school was a prison” means the school had bars.', 'the school had bars', 'the students felt trapped', 'A metaphor carries a feeling, not a literal fact.')
+  ]);
+
 })();
