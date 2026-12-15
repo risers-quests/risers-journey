@@ -636,7 +636,7 @@
       : behind > 0 ? (behind <= 2 && missedDays <= 1
         ? { key: 'slightly', icon: '🟡', name: 'A little behind', line: behind + ' activit' + (behind > 1 ? 'ies' : 'y') + ' from earlier days still to do. Catch up, or move that day to a new date.' }
         : { key: 'behind', icon: '🔴', name: 'Behind', line: behind + ' activities from ' + missedDays + ' earlier day' + (missedDays > 1 ? 's' : '') + ' still to do. Move those days to new dates so the plan still fits the break.' })
-      : ahead > 0 ? { key: 'ahead', icon: '🚀', name: 'Ahead of plan', line: 'You’ve done ' + ahead + ' activit' + (ahead > 1 ? 'ies' : 'y') + ' before their planned day.' }
+      : ahead > 0 ? { key: 'ahead', icon: '🚀', name: 'Ahead of plan', line: ahead + ' activit' + (ahead > 1 ? 'ies' : 'y') + ' done before the planned day.' }
       : { key: 'ontrack', icon: '🟢', name: 'On track', line: 'Everything planned up to today is done.' };
     return { days: days, overall: overall, behind: Math.max(0, behind), ahead: ahead };
   };
