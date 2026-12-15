@@ -31,7 +31,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   // Maths text: {3/4} as a stacked fraction, 2^5 as a power.
   function mt(s) {
-    return esc(s).replace(/(\d*)\{(-?\d+)\/(\d+)\}/g, function (_, w, p, q) {
+    return esc(s).replace(/(\d*)\{([−-]?(?:\d+|\?))\/([−-]?(?:\d+|\?))\}/g, function (_, w, p, q) {
       return (w ? '<span class="hl-whole">' + w + '</span>' : '') + '<span class="hl-frac"><span>' + p + '</span><span>' + q + '</span></span>';
     }).replace(/([0-9a-z])\^(\d+)/gi, '$1<sup>$2</sup>').replace(/\n/g, '<br>');
   }

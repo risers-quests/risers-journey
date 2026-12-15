@@ -874,4 +874,245 @@
         trap: { i: 0, text: 'Together: 3x + ' + d + ' = 180.' } }; }
   ]));
 
+  /* ================= Batch 4 helpers ================= */
+  function sg(n) { return n < 0 ? '−' + Math.abs(n) : String(n); }
+  function br(n) { return n < 0 ? '(−' + Math.abs(n) + ')' : String(n); }
+  function nz(a, b) { var x; do { x = ri(a, b); } while (!x); return x; }
+  function mixd(f) { if (f.q === 1) return sg(f.p); var neg = f.p < 0, p = Math.abs(f.p), w = Math.floor(p / f.q), r = p % f.q; return (neg ? '−' : '') + (w ? w : '') + '{' + r + '/' + f.q + '}'; }
+  function fadd(a, b) { return fr(a.p * b.q + b.p * a.q, a.q * b.q); }
+  function fsub(a, b) { return fr(a.p * b.q - b.p * a.q, a.q * b.q); }
+  function fmul(a, b) { return fr(a.p * b.p, a.q * b.q); }
+  function fdiv(a, b) { return fr(a.p * b.q, a.q * b.p); }
+  function fsame(a, b) { return a.p * b.q === b.p * a.q; }
+  function fval(f) { return f.p / f.q; }
+  function rfrac(maxQ) { var q = ri(2, maxQ || 9), p = ri(1, q - 1); return fr(p, q); }
+  function fneg(f) { return fr(-f.p, f.q); }
+  function fbr(f) { return f.p < 0 ? '(' + fm(f) + ')' : fm(f); }
+
+  /* ================= Integers ================= */
+  set('m-integers', mix([
+    function () { var a = nz(-15, 15), b = ri(2, 15), c = nz(-12, 12), ans = a + b + c;
+      return { kind: 'num', q: 'Work out ' + sg(a) + ' − (−' + b + ') + ' + br(c) + '.', a: String(ans),
+        steps: ['Taking away a negative is adding: ' + sg(a) + ' + ' + b + ' = ' + sg(a + b) + '.', sg(a + b) + ' + ' + br(c) + ' = ' + sg(ans), '= ' + sg(ans)],
+        trap: { i: 0, text: 'Taking away a negative is taking away: ' + sg(a) + ' − ' + b + ' = ' + sg(a - b) + '.' } }; },
+    function () { var t0 = ri(-12, -2), up = ri(8, 20), down = ri(10, 25), ans = t0 + up - down;
+      return { kind: 'num', q: 'At 6 a.m. the temperature in a hill town was ' + sg(t0) + '°C. By noon it had risen by ' + up + '°C. By midnight it had fallen ' + down + '°C from noon. What was the temperature at midnight (in °C)?', a: String(ans),
+        steps: ['Noon: ' + sg(t0) + ' + ' + up + ' = ' + sg(t0 + up) + '°C.', 'Midnight: ' + sg(t0 + up) + ' − ' + down + ' = ' + sg(ans) + '°C.'],
+        trap: { i: 0, text: 'Noon: ' + sg(t0) + ' − ' + up + ' = ' + sg(t0 - up) + '°C (rising makes a negative more negative).' } }; },
+    function () { var a = ri(2, 9), b = ri(2, 9), c = pick([2, 3, 6]), s1 = pick([-1, 1]), s2 = pick([-1, 1]), s3 = pick([-1, 1]); if ((a * b) % c) return byId('m-integers').gen();
+      var A = s1 * a, B = s2 * b, C = s3 * c, ans = A * B / C;
+      return { kind: 'num', q: 'Work out ' + br(A) + ' × ' + br(B) + ' ÷ ' + br(C) + '.', a: String(ans),
+        steps: [br(A) + ' × ' + br(B) + ' = ' + sg(A * B) + ' (' + (s1 === s2 ? 'same signs → positive' : 'different signs → negative') + ').', sg(A * B) + ' ÷ ' + br(C) + ' = ' + sg(ans) + '.', 'Answer: ' + sg(ans)],
+        trap: { i: 0, text: br(A) + ' × ' + br(B) + ' = ' + sg(-A * B) + ' (' + (s1 === s2 ? 'two negatives make a negative' : 'the bigger number decides the sign') + ').' } }; },
+    function () { var xs = [], w = pick(['smallest', 'biggest']); while (xs.length < 4) { var x = ri(-30, 15); if (xs.indexOf(x) === -1) xs.push(x); } if (xs.filter(function (v) { return v < 0; }).length < 3) return byId('m-integers').gen();
+      var srt = xs.slice().sort(function (p, q) { return p - q; }), ans = w === 'smallest' ? srt[0] : srt[3];
+      return { kind: 'choice', q: 'Which is the ' + w + '?', opts: opts(sg(ans), xs.filter(function (v) { return v !== ans; }).map(sg)), a: sg(ans),
+        steps: ['Picture a number line: the further left, the smaller.', 'Order: ' + srt.map(sg).join(' < ') + '.', 'The ' + w + ' is ' + sg(ans) + '.'],
+        trap: { i: 0, text: 'With negatives, the bigger digit is the bigger number.' } }; }
+  ]), mix([
+    function () { var a = ri(2, 12), b = ri(2, 12), c = ri(2, 12), d = ri(2, 12), ans = a * b + c * d;
+      return { kind: 'num', q: 'Work out (−' + a + ') × (−' + b + ') − ' + c + ' × (−' + d + ').', a: String(ans),
+        steps: ['(−' + a + ') × (−' + b + ') = ' + a * b + ' (two negatives → positive).', c + ' × (−' + d + ') = −' + c * d + ', and taking away −' + c * d + ' means adding ' + c * d + '.', a * b + ' + ' + c * d + ' = ' + ans],
+        trap: { i: 1, text: c + ' × (−' + d + ') = −' + c * d + ', so ' + a * b + ' − ' + c * d + ' = ' + (a * b - c * d) + '.' } }; },
+    function () { var x = nz(-12, 12), b = nz(-9, 9); if (Math.abs(b) < 2 || Math.abs(x) < 2) return byId('m-integers').hard.gen();
+      var mult = Math.random() < 0.5;
+      return mult ? { kind: 'num', q: 'What number goes in the box? □ × ' + br(b) + ' = ' + sg(x * b), a: String(x),
+          steps: ['□ = ' + sg(x * b) + ' ÷ ' + br(b) + '.', 'Signs: ' + (x * b < 0 === b < 0 ? 'same → positive' : 'different → negative') + '.', '□ = ' + sg(x)],
+          trap: { i: 1, text: 'Signs: the answer takes the sign of the bigger number.' } }
+        : { kind: 'num', q: 'What number goes in the box? ' + sg(x * b) + ' ÷ □ = ' + sg(x), a: String(b),
+          steps: ['□ = ' + sg(x * b) + ' ÷ ' + br(x) + '.', 'Signs: ' + ((x * b < 0) === (x < 0) ? 'same → positive' : 'different → negative') + '.', '□ = ' + sg(b)],
+          trap: { i: 1, text: 'Signs: a negative divided by anything stays negative.' } }; },
+    function () { var n = ri(5, 30), m = ri(n + 3, n + 30), ans = (n + 1 + m) * (m - n) / 2;
+      return { kind: 'num', q: 'Add up every integer from −' + n + ' to ' + m + ' (−' + n + ' + (−' + (n - 1) + ') + … + ' + (m - 1) + ' + ' + m + ').', a: String(ans),
+        steps: ['Pair them up: −' + n + ' with ' + n + ', −' + (n - 1) + ' with ' + (n - 1) + ' … each pair makes 0 (and 0 adds nothing).', 'What is left: ' + (n + 1) + ' + … + ' + m + '.', 'That is ' + (m - n) + ' numbers, average ' + (n + 1 + m) / 2 + ': ' + (m - n) + ' × ' + (n + 1 + m) / 2 + ' = ' + ans],
+        trap: { i: 1, text: 'Nothing cancels, so add all ' + (n + m + 1) + ' numbers as if they were positive.' } }; },
+    function () { var n = pick([20, 25, 30]), c = ri(Math.ceil(n / 3), n - 2), w = n - c, S = 4 * c - w;
+      return { kind: 'num', q: 'In a quiz, a right answer scores +4 and a wrong answer scores −1. Ali answered all ' + n + ' questions and scored ' + S + '. How many did Ali get right?', a: String(c),
+        steps: ['If all ' + n + ' were right: ' + 4 * n + ' points.', 'Each wrong answer changes +4 into −1: a loss of 5. Lost: ' + 4 * n + ' − ' + S + ' = ' + (4 * n - S) + ', so ' + (4 * n - S) + ' ÷ 5 = ' + w + ' wrong.', 'Right: ' + n + ' − ' + w + ' = ' + c],
+        trap: { i: 1, text: 'Each wrong answer loses 1 point: ' + (4 * n - S) + ' wrong.' } }; },
+    function () { var d = ri(40, 120), up = ri(3, 9), t = ri(3, 8), dn = ri(10, 60), ans = -d + up * t - dn;
+      return { kind: 'num', q: 'A submarine is at −' + d + ' m (below sea level). It rises ' + up + ' m every minute for ' + t + ' minutes, then dives ' + dn + ' m. Where is it now (in m)?', a: String(ans),
+        steps: ['It rises ' + up + ' × ' + t + ' = ' + up * t + ' m: −' + d + ' + ' + up * t + ' = ' + sg(-d + up * t) + ' m.', 'Then dives: ' + sg(-d + up * t) + ' − ' + dn + ' = ' + sg(ans) + ' m.'],
+        trap: { i: 0, text: 'It rises ' + up * t + ' m: −' + d + ' − ' + up * t + ' = −' + (d + up * t) + ' m.' } }; },
+    function () { var neg = ri(3, 16), pos = ri(1, 9), z = Math.random() < 0.25, ans = z ? 'zero' : (neg % 2 ? 'negative' : 'positive');
+      return { kind: 'choice', q: 'You multiply ' + neg + ' negative numbers and ' + pos + ' positive numbers' + (z ? ', and one 0' : '') + '. Is the answer positive, negative or zero?', opts: opts(ans, ['positive', 'negative', 'zero'].filter(function (x) { return x !== ans; })), a: ans,
+        steps: [z ? 'Anything times 0 is 0.' : 'Positive numbers never change the sign.', z ? 'The signs don’t matter any more.' : 'Every PAIR of negatives makes a positive. ' + neg + ' negatives = ' + Math.floor(neg / 2) + ' pairs' + (neg % 2 ? ' + 1 left over' : '') + '.', 'So it is ' + ans + '.'],
+        trap: { i: 1, text: z ? 'Zero doesn’t change a product.' : 'There are more negatives than positives, so it is negative.' } }; }
+  ]));
+
+  /* ================= Fraction operations ================= */
+  var fracOld = byId('m-frac-ops') && byId('m-frac-ops').gen;
+  set('m-frac-ops', mix([
+    function () { return fracOld.call(byId('m-frac-ops')); },
+    function () { var srv = fr(1, pick([3, 4, 6, 8])), n = ri(5, 20), tot = fmul(srv, fr(n, 1));
+      return { kind: 'num', q: 'A jug holds ' + mixd(tot) + ' litres of juice. Each glass takes ' + fm(srv) + ' litre. How many glasses can be filled?', a: String(n),
+        steps: ['Write as an improper fraction: ' + fm(tot) + '.', fm(tot) + ' ÷ ' + fm(srv) + ' = ' + fm(tot) + ' × ' + srv.q + '.', '= ' + n + ' glasses'],
+        trap: { i: 1, text: fm(tot) + ' × ' + fm(srv) + '.' } }; },
+    function () { var a = rfrac(5), b = rfrac(6), base = a.q * b.q * ri(2, 6) * 10, ans = base * a.p * b.p / (a.q * b.q);
+      return { kind: 'num', q: 'What is ' + fm(a) + ' of ' + fm(b) + ' of ₹' + comma(base) + '?', a: String(ans),
+        steps: [fm(b) + ' of ₹' + comma(base) + ' = ₹' + comma(base * b.p / b.q) + '.', fm(a) + ' of ₹' + comma(base * b.p / b.q) + ' = ₹' + comma(ans) + '.', 'Answer: ₹' + comma(ans)],
+        trap: { i: 0, text: '“Of” means add: ' + fm(a) + ' + ' + fm(b) + '.' } }; }
+  ]), mix([
+    function () { var f1, f2, d; do { f1 = rfrac(6); f2 = rfrac(6); d = fsub(f1, f2); } while (d.p <= 0); var cap = d.q * ri(2, 12) * 10, used = cap * d.p / d.q;
+      return { kind: 'num', q: 'A water tank is ' + fm(f1) + ' full. After ' + used + ' litres are used, it is ' + fm(f2) + ' full. How many litres does the full tank hold?', a: String(cap),
+        steps: ['The water used is ' + fm(f1) + ' − ' + fm(f2) + ' = ' + fm(d) + ' of the tank.', fm(d) + ' of the tank = ' + used + ' L, so ' + (d.p > 1 ? '1/' + d.q + ' = ' + used / d.p + ' L' : 'the whole tank = ' + used + ' × ' + d.q) + '.', 'Full tank = ' + cap + ' L'],
+        trap: { i: 1, text: fm(d) + ' of the tank = ' + used + ' L, so the full tank = ' + used + ' × ' + fm(d) + '.' } }; },
+    function () { var a = rfrac(6), b = rfrac(5), c = rfrac(5), ans = fadd(a, fmul(b, c)), wrong = fmul(fadd(a, b), c);
+      if (fsame(ans, wrong)) return byId('m-frac-ops').hard.gen();
+      return { kind: 'num', simplest: true, q: 'Work out ' + fm(a) + ' + ' + fm(b) + ' × ' + fm(c) + '. Give your answer in its simplest form.', a: fs(ans),
+        steps: ['Multiply first: ' + fm(b) + ' × ' + fm(c) + ' = ' + fm(fmul(b, c)) + '.', 'Then add: ' + fm(a) + ' + ' + fm(fmul(b, c)) + '.', '= ' + fm(ans) + (ans.p > ans.q ? ' = ' + mixd(ans) : '')],
+        trap: { i: 0, text: 'Go left to right: ' + fm(a) + ' + ' + fm(b) + ' = ' + fm(fadd(a, b)) + ', then × ' + fm(c) + '.' } }; },
+    function () { var a = fr(ri(4, 19), ri(2, 6)), x = fr(ri(2, 15), ri(2, 5)), p = fmul(a, x);
+      if (a.q === 1 || x.q === 1 || p.q === 1) return byId('m-frac-ops').hard.gen();
+      return { kind: 'num', simplest: true, q: 'What number, multiplied by ' + mixd(a) + ', gives ' + mixd(p) + '? Give your answer in its simplest form.', a: fs(x),
+        steps: ['Undo the multiplying: divide. ' + fm(p) + ' ÷ ' + fm(a) + '.', 'Flip and multiply: ' + fm(p) + ' × {' + a.q + '/' + a.p + '}.', '= ' + fm(x) + (x.p > x.q ? ' = ' + mixd(x) : '')],
+        trap: { i: 0, text: 'Undo the multiplying: take away. ' + fm(p) + ' − ' + fm(a) + '.' } }; },
+    function () { var L = fr(ri(13, 47), pick([2, 4])), pc = fr(ri(1, 3), pick([3, 4, 5])); if (pc.p >= pc.q) return byId('m-frac-ops').hard.gen();
+      var n = Math.floor(fval(L) / fval(pc)), left = fsub(L, fmul(pc, fr(n, 1)));
+      if (left.p <= 0 || n < 3) return byId('m-frac-ops').hard.gen();
+      return { kind: 'num', simplest: true, q: 'A ribbon is ' + mixd(L) + ' m long. You cut as many ' + fm(pc) + ' m pieces as you can. How many metres are left over? (simplest form)', a: fs(left),
+        steps: [fm(L) + ' ÷ ' + fm(pc) + ' = ' + mixd(fdiv(L, pc)) + ', so ' + n + ' whole pieces.', n + ' pieces use ' + n + ' × ' + fm(pc) + ' = ' + mixd(fmul(pc, fr(n, 1))) + ' m.', 'Left: ' + mixd(L) + ' − ' + mixd(fmul(pc, fr(n, 1))) + ' = ' + fm(left) + ' m'],
+        trap: { i: 2, text: 'Left: the fraction part of ' + mixd(fdiv(L, pc)) + ' pieces, in metres.' } }; },
+    function () { var a = fr(ri(3, 11), 2), b = rfrac(4), c = fr(ri(5, 13), ri(3, 4)); if (c.q === 1) return byId('m-frac-ops').hard.gen();
+      var ans = fdiv(fadd(a, b), c);
+      return { kind: 'num', simplest: true, q: 'Work out (' + mixd(a) + ' + ' + fm(b) + ') ÷ ' + mixd(c) + '. Give your answer in its simplest form.', a: fs(ans),
+        steps: ['Brackets first: ' + fm(a) + ' + ' + fm(b) + ' = ' + fm(fadd(a, b)) + '.', 'Divide: ' + fm(fadd(a, b)) + ' × {' + c.q + '/' + c.p + '}.', '= ' + fm(ans) + (ans.p > ans.q && ans.q > 1 ? ' = ' + mixd(ans) : '')],
+        trap: { i: 1, text: 'Divide: ' + fm(fadd(a, b)) + ' × ' + fm(c) + '.' } }; }
+  ]));
+
+  /* ================= Rational numbers ================= */
+  set('m-rational', mix([
+    function () { var f = rfrac(9), k = ri(2, 7), s = pick([[-1, 1], [1, -1], [-1, -1]]), P = s[0] * f.p * k, Q = s[1] * f.q * k, ans = fr(P, Q);
+      return { kind: 'num', simplest: true, q: 'Write {' + sg(P) + '/' + sg(Q) + '} in standard form (positive denominator, fully simplified).', a: fs(ans),
+        steps: ['Make the denominator positive' + (Q < 0 ? ': multiply top and bottom by −1 → {' + sg(-P) + '/' + -Q + '}.' : ': it already is.'), 'Divide top and bottom by their HCF, ' + k + '.', '= ' + fm(ans)],
+        trap: { i: 1, text: 'Divide only the top by ' + k + '.' } }; },
+    function () { var a = fneg(rfrac(9)), b = fneg(rfrac(9)); if (fsame(a, b)) return byId('m-rational').gen();
+      var big = fval(a) > fval(b) ? a : b, L = lcm(a.q, b.q);
+      return { kind: 'choice', q: 'Which is bigger: ' + fm(a) + ' or ' + fm(b) + '?', opts: shuffle([fm(a), fm(b)]), a: fm(big),
+        steps: ['Same denominator: ' + fm(a) + ' = −{' + -a.p * L / a.q + '/' + L + '}, ' + fm(b) + ' = −{' + -b.p * L / b.q + '/' + L + '}.', 'For negatives, the one closer to 0 is bigger.', fm(big) + ' is bigger.'],
+        trap: { i: 1, text: 'For negatives, the bigger top number is bigger.' } }; },
+    function () { var a = fneg(rfrac(8)), b = rfrac(8), ans = fadd(a, b); if (!ans.p) return byId('m-rational').gen();
+      return { kind: 'num', simplest: true, q: 'Work out ' + fm(a) + ' + ' + fm(b) + '. Give your answer in simplest form.', a: fs(ans),
+        steps: ['Common denominator: ' + lcm(a.q, b.q) + '.', '{' + sg(a.p * lcm(a.q, b.q) / a.q) + '/' + lcm(a.q, b.q) + '} + {' + b.p * lcm(a.q, b.q) / b.q + '/' + lcm(a.q, b.q) + '}', '= ' + fm(ans)],
+        trap: { i: 1, text: 'Add the tops and the bottoms: {' + sg(a.p + b.p) + '/' + (a.q + b.q) + '}.' } }; },
+    function () { var f = fneg(rfrac(9)), k = ri(2, 6) * pick([-1, 1]), top = Math.random() < 0.5;
+      return top ? { kind: 'num', q: fm(f) + ' = {?/' + sg(f.q * k) + '}. What is the missing number?', a: String(f.p * k),
+          steps: ['The bottom was multiplied by ' + br(k) + ' (' + f.q + ' × ' + br(k) + ' = ' + sg(f.q * k) + ').', 'Do the same to the top: ' + sg(f.p) + ' × ' + br(k) + '.', '= ' + sg(f.p * k)],
+          trap: { i: 1, text: 'Multiply the top by ' + Math.abs(k) + ' and keep its sign: ' + sg(f.p * Math.abs(k)) + '.' } }
+        : { kind: 'num', q: fm(f) + ' = {' + sg(f.p * k) + '/?}. What is the missing number?', a: String(f.q * k),
+          steps: ['The top was multiplied by ' + br(k) + ' (' + sg(f.p) + ' × ' + br(k) + ' = ' + sg(f.p * k) + ').', 'Do the same to the bottom: ' + f.q + ' × ' + br(k) + '.', '= ' + sg(f.q * k)],
+          trap: { i: 1, text: 'Multiply the bottom by ' + Math.abs(k) + ': ' + f.q * Math.abs(k) + '.' } }; }
+  ]), mix([
+    function () { var a = fr(-ri(5, 40), ri(2, 7)), b = fr(ri(5, 40), ri(2, 7)), lo = Math.floor(fval(a)) + 1, hi = Math.ceil(fval(b)) - 1, n = hi - lo + 1;
+      if (a.q === 1 || b.q === 1) return byId('m-rational').hard.gen();
+      return { kind: 'num', q: 'How many integers are there between ' + fm(a) + ' and ' + fm(b) + '?', a: String(n),
+        steps: [fm(a) + ' = ' + mixd(a) + ', so the first integer above it is ' + sg(lo) + '.', fm(b) + ' = ' + mixd(b) + ', so the last integer below it is ' + hi + '.', 'From ' + sg(lo) + ' to ' + hi + ' (0 included): ' + n],
+        trap: { i: 2, text: 'From ' + sg(lo) + ' to ' + hi + ': ' + hi + ' − ' + br(lo) + ' = ' + (hi - lo) + ' (forgetting one end).' } }; },
+    function () { var a = fneg(rfrac(8)), b = rfrac(8), m = fmul(fadd(a, b), fr(1, 2));
+      return { kind: 'num', simplest: true, q: 'What rational number is exactly halfway between ' + fm(a) + ' and ' + fm(b) + '? (simplest form)', a: fs(m),
+        steps: ['Halfway = (first + second) ÷ 2.', fm(a) + ' + ' + fm(b) + ' = ' + fm(fadd(a, b)) + '.', fm(fadd(a, b)) + ' ÷ 2 = ' + fm(m)],
+        trap: { i: 0, text: 'Halfway = (second − first) ÷ 2.' } }; },
+    function () { var a = fneg(rfrac(7)), b = fr(-ri(2, 9), ri(2, 9)); if (b.p % b.q === 0) return byId('m-rational').hard.gen();
+      var addInv = fneg(a), mulInv = fr(b.q, b.p), ans = fadd(addInv, mulInv);
+      return { kind: 'num', simplest: true, q: 'Add the additive inverse of ' + fm(a) + ' to the multiplicative inverse (reciprocal) of ' + fm(b) + '. (simplest form)', a: fs(ans),
+        steps: ['Additive inverse of ' + fm(a) + ' (what adds to make 0): ' + fm(addInv) + '.', 'Multiplicative inverse of ' + fm(b) + ' (what multiplies to make 1): ' + fm(mulInv) + '.', fm(addInv) + ' + ' + fbr(mulInv) + ' = ' + fm(ans)],
+        trap: { i: 1, text: 'Multiplicative inverse of ' + fm(b) + ': ' + fm(fr(-b.q, b.p)) + ' (flip it AND change the sign).' } }; },
+    function () { var a = fr(-ri(1, 9), ri(2, 9)), b = rfrac(9), ans = fsub(b, a); if (a.q === 1) return byId('m-rational').hard.gen();
+      return { kind: 'num', simplest: true, q: 'What must be added to ' + fm(a) + ' to get ' + fm(b) + '? (simplest form)', a: fs(ans),
+        steps: ['Missing number = target − start.', fm(b) + ' − ' + fbr(a) + ' = ' + fm(b) + ' + ' + fm(fneg(a)) + '.', '= ' + fm(ans)],
+        trap: { i: 1, text: fm(b) + ' − ' + fbr(a) + ' = ' + fm(b) + ' − ' + fm(fneg(a)) + ' = ' + fm(fsub(b, fneg(a))) + '.' } }; },
+    function () { var a = fneg(rfrac(6)), b = rfrac(6), c = fneg(rfrac(6)), ans = fdiv(fmul(a, b), c); if (fsame(a, c) || fsame(fneg(c), b)) return byId('m-rational').hard.gen();
+      return { kind: 'num', simplest: true, q: 'Work out ' + fbr(a) + ' × ' + fm(b) + ' ÷ ' + fbr(c) + '. (simplest form)', a: fs(ans),
+        steps: [fbr(a) + ' × ' + fm(b) + ' = ' + fm(fmul(a, b)) + '.', 'Dividing by ' + fbr(c) + ' means multiplying by ' + fbr(fr(c.q, c.p)) + '.', '= ' + fm(ans) + ' (two negatives → positive)'],
+        trap: { i: 1, text: 'Dividing by ' + fbr(c) + ' means multiplying by ' + fm(fr(-c.q, c.p)) + '.' } }; },
+    function () { var xs = [], k = 0; while (xs.length < 4 && k++ < 50) { var f = fr(ri(-9, 9), ri(2, 9)); if (f.p && !xs.some(function (y) { return fsame(y, f); })) xs.push(f); }
+      var srt = xs.slice().sort(function (p, q) { return fval(p) - fval(q); }); if (xs.length < 4 || Math.abs(fval(srt[2]) - fval(srt[3])) < 0.02 || Math.abs(fval(srt[1]) - fval(srt[2])) < 0.02) return byId('m-rational').hard.gen();
+      var ans = fm(srt[2]);
+      return { kind: 'choice', q: 'Which is the SECOND biggest: ' + xs.map(fm).join(', ') + '?', opts: opts(ans, xs.filter(function (f) { return fm(f) !== ans; }).map(fm)), a: ans,
+        steps: ['Negatives are smaller than positives.', 'Compare by turning each into a decimal or using a common denominator.', 'In order: ' + srt.map(fm).join(' < ') + ', so the second biggest is ' + ans + '.'],
+        trap: { i: 2, text: 'The second biggest is the second one on the list.' } }; }
+  ]));
+
+  /* ================= Multiplying & Dividing Decimals ================= */
+  var decOld = byId('m-decimal-ops') && byId('m-decimal-ops').gen;
+  set('m-decimal-ops', mix([
+    function () { return decOld.call(byId('m-decimal-ops')); },
+    function () { var kg = pick([1.5, 2.5, 3.5, 0.5, 1.25, 2.25, 0.75]), per = ri(40, 180), tot = kg * per;
+      return { kind: 'num', q: kg + ' kg of grapes costs ₹' + tot.toFixed(2) + '. What does 1 kg cost (in ₹)?', a: String(per),
+        steps: ['1 kg costs ₹' + tot.toFixed(2) + ' ÷ ' + kg + '.', 'Make the divisor whole: multiply both by 100 → ' + dp(tot * 100, 2) + ' ÷ ' + kg * 100 + '.', '= ₹' + per],
+        trap: { i: 0, text: '1 kg costs ₹' + tot.toFixed(2) + ' × ' + kg + '.' } }; },
+    function () { var b = pick([0.12, 0.15, 0.25, 0.4, 0.6, 0.8, 1.2, 2.5]), q = ri(6, 60), a = +(b * q).toFixed(4), sc = b < 1 ? 100 : 10;
+      return { kind: 'num', q: 'Work out ' + dp(a) + ' ÷ ' + b + '.', a: String(q),
+        steps: ['Multiply both by ' + sc + ' so you divide by a whole number.', dp(a * sc) + ' ÷ ' + dp(b * sc) + '.', '= ' + q],
+        trap: { i: 0, text: 'Multiply only ' + b + ' by ' + sc + '.' } }; }
+  ]), mix([
+    function () { var x = ri(12, 99), y = ri(12, 99), p = x * y, d1 = ri(1, 2), d2 = ri(1, 3), A = x / Math.pow(10, d1), B = y / Math.pow(10, d2);
+      return { kind: 'num', q: 'Given ' + x + ' × ' + y + ' = ' + comma(p) + ', what is ' + dp(A) + ' × ' + dp(B) + '?', a: dp(A * B, 6),
+        steps: [dp(A) + ' has ' + d1 + ' decimal place' + (d1 === 1 ? '' : 's') + ', ' + dp(B) + ' has ' + d2 + '.', 'So the answer has ' + d1 + ' + ' + d2 + ' = ' + (d1 + d2) + ' decimal places.', comma(p) + ' → ' + dp(A * B, 6)],
+        trap: { i: 1, text: 'Line up the points, so the answer has only ' + Math.max(d1, d2) + ' decimal place' + (Math.max(d1, d2) > 1 ? 's' : '') + '.' } }; },
+    function () { var per100 = pick([5.5, 6.5, 7.5, 8, 4.5]), km = pick([120, 160, 240, 280, 320, 360]), price = pick([95.5, 98, 102.5, 104, 106.5]), L = per100 * km / 100, cost = L * price;
+      return { kind: 'num', q: 'A car uses ' + per100 + ' litres of petrol for every 100 km. Petrol costs ₹' + price + ' a litre. What does the petrol cost for a ' + km + ' km trip (in ₹)?', a: dp(cost, 2),
+        steps: ['Litres: ' + per100 + ' × ' + km + ' ÷ 100 = ' + dp(L) + ' L.', 'Cost: ' + dp(L) + ' × ' + price + '.', '= ₹' + dp(cost, 2)],
+        trap: { i: 0, text: 'Litres: ' + per100 + ' × ' + km + ' = ' + dp(per100 * km) + ' L.' } }; },
+    function () { var b = pick([0.25, 0.4, 0.75, 1.5, 0.8, 0.05]), x = ri(12, 99) / 10, p = +(x * b).toFixed(4);
+      return { kind: 'num', q: 'What number goes in the box? □ × ' + b + ' = ' + dp(p), a: dp(x),
+        steps: ['□ = ' + dp(p) + ' ÷ ' + b + '.', 'Multiply both by 100: ' + dp(p * 100) + ' ÷ ' + dp(b * 100) + '.', '□ = ' + dp(x)],
+        trap: { i: 0, text: '□ = ' + dp(p) + ' × ' + b + ' = ' + dp(p * b) + '.' } }; },
+    function () { var a = ri(2, 9) / 10, b = ri(2, 9) / 10; if (a === b) return byId('m-decimal-ops').hard.gen();
+      var vals = [['a × b', a * b], ['a ÷ b', a / b], ['a + b', a + b], ['b ÷ a', b / a]], srt = vals.slice().sort(function (p, q) { return q[1] - p[1]; }), lab = function (v) { return v[0].replace(/a/g, a).replace(/b/g, b); };
+      if (Math.abs(srt[0][1] - srt[1][1]) < 0.01) return byId('m-decimal-ops').hard.gen();
+      return { kind: 'choice', q: 'Without a calculator: which is the biggest?', opts: shuffle(vals.map(lab)), a: lab(srt[0]),
+        steps: ['Multiplying by a number less than 1 makes it smaller: ' + a + ' × ' + b + ' = ' + dp(a * b) + '.', 'Dividing by a number less than 1 makes it bigger: ' + a + ' ÷ ' + b + ' ≈ ' + dp(a / b, 2) + ', ' + b + ' ÷ ' + a + ' ≈ ' + dp(b / a, 2) + '. And ' + a + ' + ' + b + ' = ' + dp(a + b) + '.', 'Biggest: ' + lab(srt[0]) + '.'],
+        trap: { i: 0, text: 'Multiplying always makes a number bigger.' } }; },
+    function () { var n = ri(3, 7), avg = ri(3000, 8000), ps = [], t = 0; for (var i = 0; i < n - 1; i++) { var x = avg + ri(-2500, 2500); ps.push(x); t += x; } var last = n * avg - t; if (last < 800) return byId('m-decimal-ops').hard.gen(); ps.push(last);
+      var tot = n * avg, R = function (x) { return (x / 100).toFixed(2); };
+      return { kind: 'num', q: n + ' friends spent ₹' + ps.map(R).join(', ₹') + ' on snacks. If they split the total equally, how much does each pay (in ₹)?', a: dp(avg / 100, 2),
+        steps: ['Total: ₹' + R(tot) + '.', 'Split ' + n + ' ways: ' + R(tot) + ' ÷ ' + n + '.', '= ₹' + R(avg)],
+        trap: { i: 1, text: 'Split ' + (n - 1) + ' ways: ' + R(tot) + ' ÷ ' + (n - 1) + '.' } }; }
+  ]));
+
+  /* ================= Ratio & Proportion ================= */
+  set('m-ratio', mix([
+    function () { var r = [ri(1, 5), ri(1, 5), ri(1, 5)], s = r[0] + r[1] + r[2], u = ri(5, 40) * 5, who = ri(0, 2), nm = ['Anu', 'Ben', 'Chitra'];
+      return { kind: 'num', q: '₹' + comma(s * u) + ' is shared between Anu, Ben and Chitra in the ratio ' + r.join(' : ') + '. How much does ' + nm[who] + ' get (in ₹)?', a: String(r[who] * u),
+        steps: ['Total parts: ' + r.join(' + ') + ' = ' + s + '.', '1 part = ' + comma(s * u) + ' ÷ ' + s + ' = ₹' + u + '.', nm[who] + ': ' + r[who] + ' × ' + u + ' = ₹' + r[who] * u],
+        trap: { i: 1, text: '1 part = ' + comma(s * u) + ' ÷ 3 people = ₹' + dp(s * u / 3, 2) + '.' } }; },
+    function () { var n1 = ri(3, 9), each = ri(6, 45), n2 = ri(10, 25);
+      return { kind: 'num', q: n1 + ' notebooks cost ₹' + n1 * each + '. How much do ' + n2 + ' notebooks cost (in ₹)?', a: String(n2 * each),
+        steps: ['1 notebook: ' + n1 * each + ' ÷ ' + n1 + ' = ₹' + each + '.', n2 + ' notebooks: ' + n2 + ' × ' + each + '.', '= ₹' + n2 * each],
+        trap: { i: 0, text: '1 notebook: ' + n1 * each + ' − ' + n1 + ' = ₹' + (n1 * each - n1) + '.' } }; },
+    function () { var u = pick([['cm', 'm', 100], ['g', 'kg', 1000], ['min', 'h', 60], ['paise', '₹', 100]]), a, b, g;
+      do { a = ri(1, 9) * (u[2] === 60 ? 5 : 10); b = ri(1, 4); g = gcd(a, b * u[2]); } while (a >= b * u[2]);
+      var lab = u[1] === '₹' ? '₹' + b : b + ' ' + u[1];
+      return { kind: 'ratio', q: 'Write the ratio ' + a + ' ' + u[0] + ' : ' + lab + ' in its simplest form. (Type it like 2:3)', a: a / g + ':' + b * u[2] / g,
+        steps: ['Use the same units: ' + lab + ' = ' + b * u[2] + ' ' + u[0] + '.', a + ' : ' + b * u[2] + '. HCF = ' + g + '.', '= ' + a / g + ' : ' + b * u[2] / g],
+        trap: { i: 0, text: 'Units don’t matter: ' + a + ' : ' + b + '.' } }; }
+  ]), mix([
+    function () { var a = ri(2, 6), b = ri(a + 1, a + 5), k = ri(2, 8), d = (b - a) * k; if (gcd(a, b) > 1) return byId('m-ratio').hard.gen();
+      return { kind: 'num', q: 'In a club, boys and girls are in the ratio ' + a + ' : ' + b + '. When ' + d + ' more boys join, there are equal numbers of boys and girls. How many girls are there?', a: String(b * k),
+        steps: ['The gap is ' + (b - a) + ' parts, and ' + d + ' boys fill it.', '1 part = ' + d + ' ÷ ' + (b - a) + ' = ' + k + '.', 'Girls = ' + b + ' × ' + k + ' = ' + b * k],
+        trap: { i: 1, text: '1 part = ' + d + ' ÷ ' + (a + b) + ' (all the parts) = ' + dp(d / (a + b), 2) + '.' } }; },
+    function () { var a = ri(2, 7), b = ri(a + 1, 12), k = ri(3, 15); if (gcd(a, b) > 1) return byId('m-ratio').hard.gen();
+      return { kind: 'num', q: 'Two numbers are in the ratio ' + a + ' : ' + b + '. Their difference is ' + (b - a) * k + '. What is their sum?', a: String((a + b) * k),
+        steps: ['The difference is ' + (b - a) + ' parts = ' + (b - a) * k + ', so 1 part = ' + k + '.', 'The numbers are ' + a * k + ' and ' + b * k + '.', 'Sum = ' + (a + b) * k],
+        trap: { i: 0, text: 'The difference is ' + (b - a) + ' parts, so 1 part = ' + (b - a) * k + ' ÷ ' + (a + b) + '.' } }; },
+    function () { var a = ri(1, 5), b = ri(2, 7), c = ri(2, 7), d = ri(2, 9); if (gcd(a, b) > 1 || gcd(c, d) > 1) return byId('m-ratio').hard.gen();
+      var A = a * c, C = b * d, g = gcd(A, C);
+      return { kind: 'ratio', q: 'A : B = ' + a + ' : ' + b + ' and B : C = ' + c + ' : ' + d + '. What is A : C in simplest form? (Type it like 2:3)', a: A / g + ':' + C / g,
+        steps: ['Make B the same in both: B = ' + b * c + ' (LCM-style: × ' + c + ' and × ' + b + ').', 'A : B : C = ' + a * c + ' : ' + b * c + ' : ' + b * d + '.', 'A : C = ' + A + ' : ' + C + ' = ' + A / g + ' : ' + C / g],
+        trap: { i: 0, text: 'Just put A and C together: ' + a + ' : ' + d + '.' } }; },
+    function () { var w1 = pick([4, 6, 8, 10, 12]), d1 = pick([6, 9, 10, 12, 15]), w2 = pick([2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20]); if (w2 === w1 || (w1 * d1) % w2) return byId('m-ratio').hard.gen();
+      return { kind: 'num', q: w1 + ' workers take ' + d1 + ' days to paint a school. How many days would ' + w2 + ' workers take, working at the same speed?', a: String(w1 * d1 / w2),
+        steps: ['The whole job is ' + w1 + ' × ' + d1 + ' = ' + w1 * d1 + ' worker-days.', 'More workers → fewer days (inverse proportion).', w1 * d1 + ' ÷ ' + w2 + ' = ' + w1 * d1 / w2 + ' days'],
+        trap: { i: 1, text: 'More workers → more days: ' + d1 + ' × ' + w2 + ' ÷ ' + w1 + ' = ' + dp(d1 * w2 / w1, 2) + '.' } }; },
+    function () { var sc = pick([25000, 50000, 100000, 200000]), cm = pick([2.5, 3, 4.5, 6, 7.5, 8, 12]), km = cm * sc / 100000;
+      return { kind: 'num', q: 'A map has a scale of 1 : ' + comma(sc) + '. Two towns are ' + cm + ' cm apart on the map. How far apart are they really (in km)?', a: dp(km),
+        steps: ['1 cm on the map = ' + comma(sc) + ' cm in real life.', cm + ' × ' + comma(sc) + ' = ' + comma(cm * sc) + ' cm.', comma(cm * sc) + ' cm ÷ 100,000 = ' + dp(km) + ' km'],
+        trap: { i: 2, text: comma(cm * sc) + ' cm ÷ 1,000 = ' + dp(cm * sc / 1000) + ' km' } }; },
+    function () { var a = 1, b = ri(2, 4), c = ri(b + 1, b + 3), u = ri(1, 6) * 50, conc = a * u, water = b * u, need = c * conc - water;
+      return { kind: 'num', q: 'A drink is made of juice and water in the ratio 1 : ' + b + '. There are ' + (conc + water) + ' mL of it. How much more water (in mL) must be added to make the ratio 1 : ' + c + '?', a: String(need),
+        steps: ['Total parts now: 1 + ' + b + ' = ' + (b + 1) + ', so juice = ' + (conc + water) + ' ÷ ' + (b + 1) + ' = ' + conc + ' mL, water = ' + water + ' mL.', 'The juice stays the same. For 1 : ' + c + ', water must be ' + c + ' × ' + conc + ' = ' + c * conc + ' mL.', 'Add ' + c * conc + ' − ' + water + ' = ' + need + ' mL'],
+        trap: { i: 1, text: 'Keep the total the same and re-share it 1 : ' + c + '.' } }; }
+  ]));
+
 })();
