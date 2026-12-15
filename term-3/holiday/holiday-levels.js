@@ -3508,4 +3508,118 @@
     }
   ]);
 
+  /* ===== Batch 21: more hard types for fraction ops, rational numbers, Pythagoras, simultaneous equations, linear graphs ===== */
+  addHard('m-frac-ops', [
+    function () { // bottles to fill
+      var c = pick([[3, 4], [2, 3], [3, 5], [5, 6], [4, 5]]), n = ri(5, 14), tot = fmul(fr(c[0], c[1]), fr(n, 1));
+      return nm('A bottle holds ' + fq(c[0], c[1]) + ' litre. How many bottles can be filled from ' + mixd(tot) + ' litres?', n,
+        ['Bottles = ' + mixd(tot) + ' ÷ ' + fq(c[0], c[1]) + '.', 'Make it improper: ' + fm(tot) + ' ÷ ' + fq(c[0], c[1]) + ' = ' + fm(tot) + ' × ' + fq(c[1], c[0]) + '.', '= ' + n + ' bottles'],
+        { i: 1, text: 'Make it improper: ' + fm(tot) + ' × ' + fq(c[0], c[1]) + '.' });
+    },
+    function () { // which is bigger: × or ÷ by a proper fraction
+      var a = rfrac(6), c = rfrac(5), mul = fmul(a, c), div = fdiv(a, c);
+      return ch('Which is bigger: ' + fm(a) + ' × ' + fm(c) + ' or ' + fm(a) + ' ÷ ' + fm(c) + '?', fm(a) + ' ÷ ' + fm(c), [fm(a) + ' × ' + fm(c), 'They are equal'],
+        ['Multiplying by a fraction less than 1 makes a number smaller: ' + fm(mul) + '.', 'Dividing by a fraction less than 1 makes it bigger: ' + fm(div) + '.', 'So the division is bigger.'],
+        { i: 0, text: 'Multiplying always makes a number bigger: ' + fm(mul) + '.' });
+    },
+    function () { // order of operations with fractions
+      var a = pick([[2, 3], [3, 4], [1, 2]]), b = pick([[3, 4], [2, 5], [5, 6]]), c = pick([[1, 2], [1, 3], [3, 4]]), d = pick([[2, 3], [3, 4], [1, 4]]);
+      var res = fadd(fmul(fr(a[0], a[1]), fr(b[0], b[1])), fdiv(fr(c[0], c[1]), fr(d[0], d[1])));
+      var wrong = fdiv(fadd(fmul(fr(a[0], a[1]), fr(b[0], b[1])), fr(c[0], c[1])), fr(d[0], d[1]));
+      if (fsame(res, wrong)) return byId('m-frac-ops').hard.gen();
+      return nm('Work out ' + fq(a[0], a[1]) + ' × ' + fq(b[0], b[1]) + ' + ' + fq(c[0], c[1]) + ' ÷ ' + fq(d[0], d[1]) + '. (simplest form)', fs(res),
+        ['Do × and ÷ before +.', fq(a[0], a[1]) + ' × ' + fq(b[0], b[1]) + ' = ' + fm(fmul(fr(a[0], a[1]), fr(b[0], b[1]))) + ' and ' + fq(c[0], c[1]) + ' ÷ ' + fq(d[0], d[1]) + ' = ' + fm(fdiv(fr(c[0], c[1]), fr(d[0], d[1]))) + '.', 'Add: ' + fm(res)],
+        { i: 0, text: 'Work left to right: (' + fq(a[0], a[1]) + ' × ' + fq(b[0], b[1]) + ' + ' + fq(c[0], c[1]) + ') ÷ ' + fq(d[0], d[1]) + ' = ' + fm(wrong) + '.' });
+    }
+  ]);
+
+  addHard('m-rational', [
+    function () { // between two negatives
+      var a, b, c, d; do { b = ri(2, 6); a = ri(1, b - 1); d = ri(2, 7); c = ri(1, d - 1); } while (gcd(a, b) !== 1 || gcd(c, d) !== 1 || a * d <= c * b);
+      var lo = '−' + fq(a, b), hi = '−' + fq(c, d), mid = fr(a + c, b + d), right = '−' + fq(mid.p, mid.q);
+      return ch('Which rational number lies between ' + lo + ' and ' + hi + '?', right, ['−' + fq(a + 1 < b ? a + 1 : b, b === a + 1 ? b + 1 : b), fq(c, d), '−' + fq(c, d + 1)].filter(function (w) { return w !== right; }),
+        ['On the number line, ' + lo + ' is further left than ' + hi + '.', 'Add tops and add bottoms of the sizes: {' + (a + c) + '/' + (b + d) + '} lies between ' + fq(a, b) + ' and ' + fq(c, d) + '.', 'So ' + right + ' lies between them.'],
+        { i: 0, text: 'On the number line, ' + hi + ' is further left than ' + lo + '.' });
+    },
+    function () { // solve x × (−p/q) = r/s
+      var p, q, x; do { q = ri(2, 7); p = ri(1, 6); } while (gcd(p, q) !== 1); x = fneg(rfrac(7));
+      var rhs = fmul(x, fr(-p, q));
+      return nm('Solve: x × (−' + fq(p, q) + ') = ' + (rhs.p < 0 ? '−' : '') + fq(Math.abs(rhs.p), rhs.q) + '. (simplest form)', fs(x),
+        ['Divide both sides by −' + fq(p, q) + ': multiply by its reciprocal, −' + fq(q, p) + '.', 'x = ' + (rhs.p < 0 ? '−' : '') + fq(Math.abs(rhs.p), rhs.q) + ' × (−' + fq(q, p) + ') = ' + fm(x)],
+        { i: 0, text: 'Divide both sides by −' + fq(p, q) + ': multiply by ' + fq(q, p) + '.' });
+    },
+    function () { // reciprocal of a negative mixed number
+      var w = ri(1, 3), q = ri(2, 7), p = ri(1, q - 1); if (gcd(p, q) !== 1) p = 1;
+      var imp = fr(w * q + p, q), rec = fr(-q, w * q + p);
+      return nm('What is the reciprocal of −' + w + '{' + p + '/' + q + '}? (simplest form)', fs(rec),
+        ['Make it improper: −' + w + '{' + p + '/' + q + '} = −' + fm(imp) + '.', 'Flip it (the sign stays): −' + fq(q, w * q + p)],
+        { i: 1, text: 'Flip it and the sign changes: +' + fq(q, w * q + p) });
+    }
+  ]);
+
+  addHard('m-pythagoras', [
+    function () { // sliding ladder
+      var L = pick([[25, 7, 24, 15, 20], [50, 14, 48, 30, 40], [65, 16, 63, 25, 60], [85, 13, 84, 36, 77]]);
+      return nm('A ' + L[0] + ' dm ladder leans against a wall with its foot ' + L[1] + ' dm from the wall. The foot slips out to ' + L[3] + ' dm from the wall. How far does the top slide down (in dm)?', L[2] - L[4],
+        ['Height at first: √(' + L[0] + '² − ' + L[1] + '²) = √' + (L[0] * L[0] - L[1] * L[1]) + ' = ' + L[2] + ' dm.', 'Height after: √(' + L[0] + '² − ' + L[3] + '²) = √' + (L[0] * L[0] - L[3] * L[3]) + ' = ' + L[4] + ' dm.', 'It slides ' + L[2] + ' − ' + L[4] + ' = ' + (L[2] - L[4]) + ' dm'],
+        { i: 2, text: 'It slides the same as the foot moved: ' + (L[3] - L[1]) + ' dm.' });
+    },
+    function () { // is it right-angled?
+      var t = triple(60), near = Math.random() < 0.5, c = near ? t[2] + 1 : t[2], yes = !near;
+      return ch('Is a triangle with sides ' + t[0] + ' cm, ' + t[1] + ' cm and ' + c + ' cm right-angled?', yes ? 'Yes' : 'No', [yes ? 'No' : 'Yes', 'You can’t tell without drawing it'],
+        [t[0] + '² + ' + t[1] + '² = ' + (t[0] * t[0]) + ' + ' + (t[1] * t[1]) + ' = ' + (t[0] * t[0] + t[1] * t[1]) + '.', c + '² = ' + (c * c) + '.', yes ? 'They are equal, so yes.' : 'They are not equal, so no.'],
+        { i: 2, text: 'The sides are close to a triple, so ' + (yes ? 'no' : 'yes') + '.' });
+    },
+    function () { // space diagonal of a cuboid
+      var Q = pick([[2, 3, 6, 7], [1, 4, 8, 9], [2, 6, 9, 11], [4, 4, 7, 9], [6, 6, 7, 11], [2, 10, 11, 15]]), k = ri(1, 3);
+      var a = Q[0] * k, b = Q[1] * k, c = Q[2] * k, d = Q[3] * k;
+      return nm('A box is ' + a + ' cm × ' + b + ' cm × ' + c + ' cm. How long is the longest straight stick that fits inside, corner to opposite corner (in cm)?', d,
+        ['Diagonal of the base: √(' + a + '² + ' + b + '²) = √' + (a * a + b * b) + '.', 'Then up to the top corner: √(' + (a * a + b * b) + ' + ' + c + '²) = √' + (d * d) + '.', '= ' + d + ' cm'],
+        { i: 1, text: 'Then add the height: √' + (a * a + b * b) + ' + ' + c + '.' });
+    }
+  ]);
+
+  addHard('m-simultaneous', [
+    function () { // pens and books trick
+      var p = ri(5, 30), b = ri(20, 80), x = 3 * p + 2 * b, y = 2 * p + 3 * b;
+      return nm('3 pens and 2 books cost ₹' + x + '. 2 pens and 3 books cost ₹' + y + '. How much do 1 pen and 1 book cost together, in ₹?', p + b,
+        ['Add the two: 5 pens and 5 books cost ₹' + (x + y) + '.', 'So 1 pen and 1 book cost ' + (x + y) + ' ÷ 5 = ₹' + (p + b)],
+        { i: 1, text: 'So 1 pen and 1 book cost ' + (x + y) + ' ÷ 10 = ₹' + dp((x + y) / 10, 1) });
+    },
+    function () { // two-digit number puzzle
+      var t = ri(1, 8), u = ri(t + 1, 9), n = 10 * t + u, rev = 10 * u + t;
+      return nm('A two-digit number has digits that add up to ' + (t + u) + '. Swapping the digits makes it ' + (rev - n) + ' bigger. What is the number?', n,
+        ['Let the number be 10t + u. Then t + u = ' + (t + u) + '.', 'Swapped: 10u + t. Difference = 9u − 9t = ' + (rev - n) + ', so u − t = ' + (u - t) + '.', 'u = ' + u + ', t = ' + t + ', so the number is ' + n],
+        { i: 1, text: 'Swapped: 10u + t. Difference = u − t = ' + (rev - n) + '.' });
+    },
+    function () { // solve for x + y
+      var x = ri(-5, 9), y = ri(-5, 9), a = ri(2, 5), b = ri(1, 4); if (a === b) a++;
+      var e1 = a * x + b * y, e2 = b * x + a * y;
+      return nm(a + 'x + ' + b + 'y = ' + sg(e1) + ' and ' + b + 'x + ' + a + 'y = ' + sg(e2) + '. What is x + y?', sgn(x + y),
+        ['Add the two equations: ' + (a + b) + 'x + ' + (a + b) + 'y = ' + sg(e1 + e2) + '.', 'Divide by ' + (a + b) + ': x + y = ' + sg(x + y)],
+        { i: 1, text: 'Divide by 2: x + y = ' + dp((e1 + e2) / 2, 1) });
+    }
+  ]);
+
+  addHard('m-linear-graphs', [
+    function () { // parallel line through a point
+      var m = nz(-4, 4), c = nz(-6, 6), p = nz(-4, 4), q = ri(-8, 8), c2 = q - m * p;
+      return nm('A line is parallel to ' + lin(m, c) + ' and goes through (' + sg(p) + ', ' + sg(q) + '). Where does it cross the y-axis? (Give the y value.)', sgn(c2),
+        ['Parallel lines have the same gradient: ' + sg(m) + '.', 'y = ' + sg(m) + 'x + c. Put in the point: ' + sg(q) + ' = ' + sg(m) + ' × ' + br(p) + ' + c.', 'c = ' + sg(q) + ' − ' + br(m * p) + ' = ' + sg(c2)],
+        { i: 0, text: 'Parallel lines have the same y-intercept: ' + sg(c) + '.' });
+    },
+    function () { // is the point on the line
+      var m = nz(-3, 4), c = ri(-6, 6), x = nz(-5, 5), on = Math.random() < 0.5, y = m * x + c + (on ? 0 : pick([-1, 1, 2]));
+      return ch('Does the point (' + sg(x) + ', ' + sg(y) + ') lie on the line ' + lin(m, c) + '?', on ? 'Yes' : 'No', [on ? 'No' : 'Yes', 'Only if the line is extended upwards'],
+        ['Put x = ' + sg(x) + ' into the equation: y = ' + sg(m) + ' × ' + br(x) + (c ? (c < 0 ? ' − ' + -c : ' + ' + c) : '') + ' = ' + sg(m * x + c) + '.', 'The point has y = ' + sg(y) + '.', on ? 'They match, so yes.' : 'They don’t match, so no.'],
+        { i: 0, text: 'Put y = ' + sg(y) + ' in place of x.' });
+    },
+    function () { // gradient from two points (whole number)
+      var m = nz(-5, 5), x1 = ri(-6, 3), dx = ri(1, 5), y1 = ri(-8, 8), x2 = x1 + dx, y2 = y1 + m * dx;
+      return nm('What is the gradient of the line through (' + sg(x1) + ', ' + sg(y1) + ') and (' + sg(x2) + ', ' + sg(y2) + ')?', sgn(m),
+        ['Gradient = change in y ÷ change in x.', 'Change in y = ' + sg(y2) + ' − ' + br(y1) + ' = ' + sg(y2 - y1) + '. Change in x = ' + sg(x2) + ' − ' + br(x1) + ' = ' + dx + '.', sg(y2 - y1) + ' ÷ ' + dx + ' = ' + sg(m)],
+        { i: 0, text: 'Gradient = change in x ÷ change in y.' });
+    }
+  ]);
+
 })();
