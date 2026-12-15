@@ -93,6 +93,8 @@
     if ((m = /^topics\/(.+)$/.exec(h)) && kidOf(m[1])) return topicsView(m[1]);
     if ((m = /^kid\/(.+)$/.exec(h)) && kidOf(m[1])) return kidView(m[1]);
     if (h === 'import') return importView();
+    if (h === 'print') return printView(sentSlugs());
+    if ((m = /^print\/(.+)$/.exec(h)) && kidOf(m[1])) return printView([m[1]]);
     overview();
   }
   function head(title, sub, crumb) {
@@ -114,6 +116,8 @@
     }));
     top.appendChild(open);
     var ia = el('a', 'hs-tile', '<b>📋</b><span>Import topics from the report</span>'); ia.href = '#import'; top.appendChild(ia);
+    var sent = sentSlugs().length;
+    var pr = el('a', 'hs-tile', '<b>🖨️</b><span>Print sent plans<small>' + (sent ? sent + ' sent so far: one page each, every day of the break' : 'None sent yet') + '</small></span>'); pr.href = '#print'; top.appendChild(pr);
     var pa = el('a', 'hs-tile', '<b>👀</b><span>Preview as a Riser<small>Sample topics. Nothing is saved, so it won’t show here. To test the whole thing, sign in as Aarav.</small></span>'); pa.href = '../../term-3/holiday/index.html?view=staff'; pa.target = '_blank'; top.appendChild(pa);
     app.appendChild(top);
 
@@ -220,6 +224,7 @@
     var k = kidOf(slug), d = D[slug], plan = d.plan, a = G.kids[slug];
     var p = E.progress(plan, d.work), tr = E.track(plan, d.work);
     head(esc(k.name) + '’s Learning Map', plan._submitted ? 'Sent ' + when(plan._submitted) + '. ' + p.done + ' of ' + p.total + ' activities done · ' + tr.overall.icon + ' ' + tr.overall.name + '. Every activity is marked by the app and reported to ' + esc(k.name) + ' and their family straight away.' : 'Still planning: not sent yet.', '<a href="#">&larr; Holiday Plans</a>');
+    if (plan._submitted) { var pb = el('p', 'hs-printline'); var pl = el('a', 'hl-btn is-quiet', '🖨️ Print ' + esc(k.name) + '’s plan'); pl.href = '#print/' + slug; pb.appendChild(pl); app.appendChild(pb); }
     var tl = el('section', 'hl-card');
     tl.appendChild(el('h3', 'hs-h', 'Topics'));
     var lv = el('div', 'hl-levels');
@@ -247,6 +252,59 @@
       grid.appendChild(c);
     });
     app.appendChild(grid);
+  }
+
+  /* ---------- print: a one-page holiday schedule per Riser ---------- */
+  function sentSlugs() {
+    return KIDS.filter(function (k) { var d = D[k.slug]; return d && d.plan && d.plan._submitted && E.items(d.plan).length; }).map(function (k) { return k.slug; });
+  }
+  function printView(slugs) {
+    var one = slugs.length === 1;
+    head(one ? 'Print ' + esc(kidOf(slugs[0]).name) + '’s plan' : 'Print sent plans', slugs.length ? 'One page per Riser: every day of the break, what they planned for it, and a box to tick. Use “Save as PDF” in the print window to keep a copy.' : 'No Riser has sent a plan yet.', '<a href="' + (one ? '#kid/' + slugs[0] : '#') + '">&larr; ' + (one ? 'Back' : 'Holiday Plans') + '</a>');
+    if (!slugs.length) return;
+    var bar = el('div', 'hs-printbar no-print');
+    bar.appendChild(btn('hl-btn', '🖨️ Print ' + (one ? '' : slugs.length + ' plans'), function () { window.print(); }));
+    app.appendChild(bar);
+    var dates = E.dates(E.window(G));
+    slugs.forEach(function (slug) { app.appendChild(printPage(slug, dates)); });
+    document.body.classList.add('hl-printing');
+    window.addEventListener('hashchange', function off() { document.body.classList.remove('hl-printing'); window.removeEventListener('hashchange', off); });
+  }
+  function printPage(slug, dates) {
+    var k = kidOf(slug), d = D[slug], plan = d.plan, a = G.kids[slug] || {};
+    var byDate = {}, undated = [];
+    plan.days.forEach(function (day, di) {
+      if (!day.items.length) return;
+      if (day.date) (byDate[day.date] = byDate[day.date] || []).push(day); else undated.push(day);
+    });
+    var used = plan.days.filter(function (x) { return x.items.length; });
+    var subj = {};
+    (plan.topics || []).forEach(function (id) { var t = E.topic(id); if (t) (subj[t.subject] = subj[t.subject] || []).push(t); });
+    var pg = el('section', 'hs-pp');
+    var first = E.fmtDate(dates[0], true), last = E.fmtDate(dates[dates.length - 1], true);
+    pg.innerHTML = '<header class="hs-pp-head"><img src="../../assets/lifehub-logo.png" alt="LifeHub"><div><h2>' + esc(k.name) + '’s Holiday Plan</h2><p>' + first + ' – ' + last + ' · sent ' + esc(when(plan._submitted)) + (a.challenge ? ' · ⚡ Challenge level' : '') + '</p></div></header>' +
+      '<div class="hs-pp-sum"><div><b>' + (plan.topics || []).length + '</b><span>topics</span></div><div><b>' + E.items(plan).length + '</b><span>activities</span></div><div><b>' + used.length + '</b><span>Learning Days</span></div><div><b>' + E.fmtMins(E.totalMins(plan)) + '</b><span>in all</span></div></div>' +
+      '<div class="hs-pp-topics">' + Object.keys(E.SUBJECTS).filter(function (s) { return subj[s]; }).map(function (s) {
+        return '<div><b>' + E.SUBJECTS[s].icon + ' ' + E.SUBJECTS[s].name + '</b><span>' + subj[s].map(function (t) { return esc(t.name); }).join(' · ') + '</span></div>';
+      }).join('') + '</div>';
+    function itemsHtml(days) {
+      return days.map(function (day) { return day.items.map(function (it) {
+        var w = window.HL_way(it.way), t = E.topic(it.topic);
+        return '<li><i class="hs-box"></i>' + (w ? w.icon + ' ' + esc(w.name) : esc(it.way)) + ' <span>· ' + esc(t ? t.name : it.topic) + '</span><em>' + E.fmtMins(E.mins(it.way, it.topic)) + '</em></li>';
+      }).join(''); }).join('');
+    }
+    var rows = dates.map(function (iso) {
+      var days = byDate[iso], dt = E.parseDate(iso), wk = dt.getDay() === 0 || dt.getDay() === 6;
+      if (!days) return '<tr class="is-free' + (wk ? ' is-wkend' : '') + '"><td>' + E.fmtDate(iso) + '</td><td class="hs-pp-free">Free day</td><td></td></tr>';
+      var mins = days.reduce(function (s, x) { return s + E.dayMins(x); }, 0);
+      return '<tr><td><b>' + E.fmtDate(iso) + '</b></td><td><ul>' + itemsHtml(days) + '</ul></td><td>' + E.fmtMins(mins) + '</td></tr>';
+    });
+    undated.forEach(function (day) {
+      rows.push('<tr><td><b>No date yet</b></td><td><ul>' + itemsHtml([day]) + '</ul></td><td>' + E.fmtMins(E.dayMins(day)) + '</td></tr>');
+    });
+    pg.appendChild(el('table', 'hs-pp-table', '<thead><tr><th>Day</th><th>Plan</th><th>Time</th></tr></thead><tbody>' + rows.join('') + '</tbody>'));
+    pg.appendChild(el('p', 'hs-pp-foot', 'Tick each box when it’s done. Every activity is marked by the app on risers.lifehub.in, and the Mastery Check shows when a topic is learned. Days and dates can be moved in the app if plans change.'));
+    return pg;
   }
 
   function workRow(slug, it) {
