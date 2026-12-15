@@ -923,5 +923,77 @@
     mindmap: 'Middle: INFORMATION WRITING. Branches: title, introduction, subheadings, facts not opinions, present tense, cause and effect, conclusion.'
   });
 
+  T.push({ id: 'l-prepositions', subject: 'lang', band: 'A', icon: '📍', name: 'Prepositions: in, on, at, for, since…',
+    video: 'prepositions of time and place in on at',
+    lesson: [
+      { t: 'Prepositions show how things are linked', b: 'A preposition tells us where, when or how something is, in relation to something else: in, on, at, under, between, across, during, since, for.', ex: 'The keys are under the cushion. We left after lunch.' },
+      { t: 'Time: at, on, in', b: '“At” for a clock time, “on” for a day or date, “in” for months, years, seasons and parts of the day.', ex: 'at 7 o’clock, on Monday, on 25 December, in July, in 2027, in the morning' },
+      { t: 'For or since? Between or among?', b: '“For” + a length of time, “since” + a starting point. “Between” for two, “among” for more than two.', ex: 'for three hours, since Tuesday; between the two trees, among the crowd' }
+    ],
+    ideas: { yes: ['“On Monday” is correct.', '“Since 2024” gives a starting point.', '“Between” is used for two things.', 'A preposition is usually followed by a noun or pronoun.'],
+      no: ['“In Sunday” is correct.', '“I have lived here since five years” is correct.'] },
+    flash: [['___ 6 o’clock (at / on / in)', 'at'], ['___ Friday (at / on / in)', 'on'], ['___ March (at / on / in)', 'in'], ['___ two hours (for / since)', 'for'], ['___ last week (for / since)', 'since'], ['Two people or a crowd?', 'between two, among many']],
+    bank: [
+      { q: 'Choose: “The film starts ___ 8 p.m.”', opts: ['at', 'on', 'in'], a: 'at', why: 'Use “at” with a clock time.' },
+      { q: 'Choose: “My birthday is ___ 3 May.”', opts: ['on', 'in', 'at'], a: 'on', why: 'Use “on” with a date.' },
+      { q: 'Choose: “We go to the hills ___ summer.”', opts: ['in', 'on', 'at'], a: 'in', why: 'Use “in” with seasons.' },
+      { q: 'Choose: “She has been waiting ___ an hour.”', opts: ['for', 'since'], a: 'for', why: '“An hour” is a length of time.' },
+      { q: 'Choose: “He has played chess ___ 2022.”', opts: ['since', 'for'], a: 'since', why: '2022 is the starting point.' },
+      { q: 'Choose: “Divide the cake ___ the two sisters.”', opts: ['between', 'among'], a: 'between', why: 'Two people: “between”.' },
+      { q: 'Choose: “The prize was shared ___ all the class.”', opts: ['among', 'between'], a: 'among', why: 'More than two: “among”.' },
+      { q: 'Choose: “The cat jumped ___ the wall.”', opts: ['over', 'since', 'during'], a: 'over', why: '“Over” shows movement from one side to the other.' },
+      { q: 'Choose: “Please don’t talk ___ the exam.”', opts: ['during', 'between', 'since'], a: 'during', why: '“During” means while something is happening.' },
+      { q: 'Choose: “The book is ___ the shelf.”', opts: ['on', 'at', 'since'], a: 'on', why: 'Resting on top of a surface: “on”.' }
+    ],
+    detective: [
+      { s: 'We will meet in Saturday.', bad: 'in', good: 'on', why: 'Days take “on”.' },
+      { s: 'The bus leaves on 9 o’clock.', bad: 'on', good: 'at', why: 'Clock times take “at”.' },
+      { s: 'I have known Meera since six years.', bad: 'since', good: 'for', why: '“Six years” is a length of time: “for”.' },
+      { s: 'The secret stayed among Raj and me.', bad: 'among', good: 'between', why: 'Two people: “between”.' },
+      { s: 'My grandparents visit us at December.', bad: 'at', good: 'in', why: 'Months take “in”.' },
+      { s: 'She is good in drawing.', bad: 'in', good: 'at', why: 'We say “good at” something.' }
+    ],
+    mission: 'Hide a small toy somewhere at home and write 6 clues for someone to find it, each using a different preposition (under, behind, between, next to…). Snap your clues.',
+    create: 'Write a short adventure where a lost ant travels through your house, using at least 10 different prepositions. Underline them.',
+    teach: 'Teach someone at home when to use at, on and in for times, with an example of each.',
+    mindmap: 'Middle: PREPOSITIONS. Branches: place (in, on, under, between), time (at, on, in), for or since, between or among, fixed pairs (good at, afraid of).'
+  });
+
+  T.push({ id: 'l-conjunctions', subject: 'lang', band: 'A', icon: '🔗', name: 'Conjunctions & Connectives',
+    video: 'conjunctions and but so because although',
+    lesson: [
+      { t: 'Conjunctions join ideas', b: 'A conjunction joins words or clauses. Each one has a meaning: “and” adds, “but” contrasts, “so” gives a result, “because” gives a reason, “or” gives a choice.', ex: 'I was hungry, so I made a sandwich.' },
+      { t: 'Because or so?', b: '“Because” comes before the reason; “so” comes before the result. They point in opposite directions.', ex: 'I stayed in because it rained. It rained, so I stayed in.' },
+      { t: 'Contrast words', b: '“Although”, “even though”, “but” and “however” show something surprising. Use “although” or “but”, never both together.', ex: 'Although it was late, we kept playing.' }
+    ],
+    ideas: { yes: ['“So” introduces a result.', '“Because” introduces a reason.', '“Although” shows a contrast.', '“Or” gives a choice.'],
+      no: ['“Although it was cold, but we swam” is correct.', '“And” shows a contrast.'] },
+    flash: [['Adds an idea', 'and'], ['Shows a contrast', 'but, although'], ['Gives a reason', 'because'], ['Gives a result', 'so'], ['Gives a choice', 'or'], ['Never together', 'although + but']],
+    bank: [
+      { q: 'Choose: “I was tired, ___ I went to bed early.”', opts: ['so', 'because', 'but'], a: 'so', why: 'Going to bed is the result.' },
+      { q: 'Choose: “I went to bed early ___ I was tired.”', opts: ['because', 'so', 'or'], a: 'because', why: 'Being tired is the reason.' },
+      { q: 'Choose: “She practised hard, ___ she lost the match.”', opts: ['but', 'so', 'because'], a: 'but', why: 'Losing is surprising after practising: a contrast.' },
+      { q: 'Choose: “Would you like tea ___ juice?”', opts: ['or', 'but', 'so'], a: 'or', why: 'A choice between two things.' },
+      { q: 'Choose: “___ it was raining, we played outside.”', opts: ['Although', 'Because', 'So'], a: 'Although', why: 'Playing outside in rain is a contrast.' },
+      { q: 'Choose: “He likes cricket ___ football.”', opts: ['and', 'but', 'although'], a: 'and', why: 'Adding a second thing he likes.' },
+      { q: 'Which sentence is correct?', opts: ['Although it was cold, we swam.', 'Although it was cold, but we swam.'], a: 'Although it was cold, we swam.', why: 'Use “although” or “but”, not both.' },
+      { q: 'Choose: “The road was blocked, ___ we took another way.”', opts: ['so', 'because', 'or'], a: 'so', why: 'Taking another way is the result.' },
+      { q: 'Choose: “Wear a jacket ___ you will feel cold.”', opts: ['or', 'and', 'because'], a: 'or', why: '“Or” here means “otherwise”.' },
+      { q: 'Choose: “The shop was closed ___ it was a holiday.”', opts: ['because', 'so', 'but'], a: 'because', why: 'The holiday is the reason.' }
+    ],
+    detective: [
+      { s: 'It was raining, because we took umbrellas.', bad: 'because', good: 'so', why: 'Taking umbrellas is the result: “so”.' },
+      { s: 'Although he was ill, but he came to school.', bad: 'but he', good: 'he', why: 'Use “although” or “but”, not both.' },
+      { s: 'I like mangoes so I don’t like papaya.', bad: 'so', good: 'but', why: 'This is a contrast, not a result.' },
+      { s: 'We stayed home so it was too hot.', bad: 'so', good: 'because', why: 'Being too hot is the reason.' },
+      { s: 'You can have rice but chapati for dinner.', bad: 'but', good: 'or', why: 'This is a choice: “or”.' },
+      { s: 'She was happy and she failed the test.', bad: 'and', good: 'but', why: 'Failing is a surprise, so use a contrast word.' }
+    ],
+    mission: 'Read a page of any storybook and hunt for 8 conjunctions. Write each one with its job (adds, contrast, reason, result, choice). Snap your list.',
+    create: 'Write a “because… so… but…” chain story: each sentence must use one of these and lead into the next, for at least 8 sentences.',
+    teach: 'Teach someone at home the difference between “because” and “so” with the rain example.',
+    mindmap: 'Middle: CONJUNCTIONS. Branches: and (adds), but / although (contrast), because (reason), so (result), or (choice), never although + but.'
+  });
+
   window.HL_LANG = T;
 })();

@@ -115,4 +115,5 @@ commas in numbers. Right value but not simplified gets a nudge, not a cross.
 | 02:50 IST | Every Maths topic now says what its typed working must show (`CALC_NEED`, with a tested example); angles must start from 180/360/90 |
 | 02:50 IST | Checker fixes: a typed fraction is one number (1 1/2 ÷ 3/4 = 2, was 0.125); numbers with commas count as big numbers; 0 at the bottom of a fraction is refused |
 | 02:50 IST | Report import: exact words beat partial ones (“Factorisation” → Expanding & Factorising); names for every new topic |
-| Next | Prepositions, conjunctions; any gaps from the Drive folder if it's connected |
+| 07:50 IST | +2 Language topics: Prepositions, Conjunctions & Connectives. Catalogue: 56 topics. Import names added (prepositions, connectives, linking/joining words) and tested with made-up report lines |
+| 07:50 IST | Final run: engine checks and the full browser test (desktop and phone) pass. Overnight passes switched off |

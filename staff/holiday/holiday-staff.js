@@ -285,6 +285,7 @@
     'm-linear-graphs': 'linear graphs gradient slope straight line coordinates intercept', 'm-factorise': 'factorising factorise factorisation expanding expansion brackets expressions algebraic manipulation',
     'l-pronouns': 'pronouns subject object possessive who whom', 'l-articles': 'articles determiners a an the much many few little quantifiers', 'l-comparatives': 'comparative superlative adjectives degrees comparison',
     'l-spelling': 'spelling rules plurals suffixes ing ed endings', 'l-clauses': 'clauses complex sentences relative subordinate main clause', 'l-conditionals': 'conditionals if clauses conditional sentences',
+    'l-prepositions': 'prepositions preposition time place in on at since for', 'l-conjunctions': 'conjunctions conjunction connectives connecting words joining words linking words because although',
     'w-informational': 'information writing report non chronological explanation expository informative factual',
     'w-paragraphs': 'paragraph structure topic sentence', 'w-narrative': 'narrative story writing', 'w-descriptive': 'descriptive writing', 'w-persuasive': 'persuasive argument opinion writing',
     'w-letters': 'letter email formal informal writing', 'w-summary': 'summary summarising', 'w-sentence-craft': 'sentence variety craft openers', 'w-editing': 'editing proofreading revising' };
