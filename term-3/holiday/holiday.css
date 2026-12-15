@@ -577,3 +577,10 @@
 .hl-quality { margin-top: 10px; }
 .hl-quality .hl-rules li small { display: block; color: var(--ink-2, #555); margin: 2px 0 0 1.2em; }
 .hl-quality .hl-peek { margin-top: 6px; }
+.hl-help { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: #fff8e6; border: 1px solid #f1d58a; }
+.hl-help-t { font-weight: 700; margin: 0 0 6px; }
+.hl-help ol { margin: 6px 0 4px 1.1em; padding: 0; }
+.hl-help li { margin: 0 0 8px; line-height: 1.45; }
+.hl-help li small { color: var(--ink-soft); }
+.hl-help li i { color: var(--ink-soft); }
+.hl-help .hl-btn { margin-top: 6px; }

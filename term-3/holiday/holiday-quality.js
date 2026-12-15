@@ -178,6 +178,7 @@
         if (!names[w.replace(/'s$/, '')] && !real(w, D, extra)) bad.push(w);
       });
       var share = 1 - bad.length / ws.length;
+      opts.realShare = share;
       var uniqBad = bad.filter(function (w, i) { return bad.indexOf(w) === i; });
       add('Real words (spelt so they can be read)', share >= 0.88, uniqBad.length + ' word' + (uniqBad.length > 1 ? 's' : '') + ' we couldn’t find: ' + uniqBad.slice(0, 6).join(', ') + '. Check the spelling, or use real words.', true);
       opts.unknown = uniqBad;
@@ -235,7 +236,48 @@
     // Passing the rules isn't enough: thin work (short, samey sentences
     // with nothing of the topic) has to reach half the quality points too.
     out.push({ label: 'Good enough to send (at least ' + need + ' of the ' + pts.length + ' quality points)', ok: got >= need, note: got >= need ? '' : 'You have ' + got + '. Improve the points marked ✗.', must: true, gate: true });
-    return { checks: out, ready: musts && got >= need, score: got, total: pts.length, unknown: opts.unknown || [] };
+    // Close enough that a rule may be misjudging good work: every hard rule
+    // passes, the words are mostly real, and it's at most one point short.
+    var hard = must.every(function (c) { return c.ok || /^Real words/.test(c.label); });
+    var near = hard && (opts.realShare == null || opts.realShare >= 0.75) && got >= need - 1;
+    return { checks: out, ready: musts && got >= need, near: near, score: got, total: pts.length, unknown: opts.unknown || [] };
+  };
+  /* After 3 tries that didn't pass: exactly what's expected, with an
+     example, for every ✗. soft = a rule that could misjudge good work
+     (an unusual real word, a thin-looking but right piece). */
+  var HELP = [
+    [/^At least \d+ words/, 'Add more: another example, a reason (“because …”), or what happened next.', 'e.g. “After that, we counted the coins again, because …”'],
+    [/^No (sentence written twice|line used more)/, 'Every sentence must say something new. Delete the copy and write a new idea instead.', 'e.g. instead of saying the same thing again, add who, where, when or why.'],
+    [/^Not the same words over and over/, 'The same group of words keeps coming back. Say each idea once, then move on to a new one.', ''],
+    [/^Real words/, 'Some words aren’t in our word list. Fix the spelling of the words shown. If a word is a name, start it with a capital letter.', 'e.g. “frend” → “friend”, “arjun” → “Arjun”'],
+    [/^In your own words/, 'Close the lesson and write it the way you would say it to a friend.', ''],
+    [/^Good enough to send/, 'Fix at least the number of ✗ points shown. The easiest ones to fix are usually the topic words, sentence starts and time words.', ''],
+    [/^The word “I” is a capital/, 'Always write “I” as a capital letter when it means you.', 'e.g. “Then i went” → “Then I went”'],
+    [/^Varied words/, 'Swap repeated words for new ones.', 'e.g. good → brilliant, tasty, helpful; went → walked, rushed, wandered'],
+    [/^Sentences of a good length/, 'Aim for sentences of about 8–15 words. Join very short ones with and, but, because; split very long ones.', ''],
+    [/^Sentences start in different ways/, 'Start some sentences with a time, a place or a feeling word.', 'e.g. “After lunch, …”, “Under the table, …”, “Suddenly, …”'],
+    [/^Capital letters and full stops/, 'Each sentence starts with a capital letter and ends with . ? or !', ''],
+    [/^Spelling/, 'Check the words shown, letter by letter.', ''],
+    [/^Has characters/, 'Give someone in it a name, or use he, she or they.', 'e.g. “Meera picked up the …”'],
+    [/^Uses time words/, 'Use at least 2 words that move it along in time.', 'e.g. one day, then, suddenly, after that, finally'],
+    [/^Told in the past tense/, 'Tell it as something that already happened.', 'e.g. go → went, see → saw, jump → jumped'],
+    [/^At least 8 lines/, 'Press Enter after every line, so each line is on its own.', ''],
+    [/^Rhymes/, 'Make the last words of two lines next to each other sound the same at the end.', 'e.g. “day / play”, “four / more”'],
+    [/^Says what you did/, 'Say what you did, starting with I or We.', 'e.g. “I measured the table with a tape.”'],
+    [/^Says what you found out/, 'Finish with what you learnt.', 'e.g. “I found out that …”, “I realised …”'],
+    [/^At least 4 panels/, 'Type one line for each panel: at least 4 lines.', 'e.g. “Riya: Look at that kite!”'],
+    [/^Every panel says something/, 'Each panel needs at least 4 words: who speaks and what they say.', ''],
+    [/^At least 4 branches/, 'Put each branch on its own line, then a colon, then an example of at least 3 words.', 'e.g. “Adjectives: a tall, green tree”'],
+    [/^Has at least 3 numbers/, 'Put the real maths in: the numbers you used and your answers.', 'e.g. “1/2 + 1/4 = 3/4 of a cup”']
+  ];
+  E.qualityHelp = function (c, t) {
+    var h = null;
+    for (var i = 0; i < HELP.length; i++) if (HELP[i][0].test(c.label)) { h = { what: HELP[i][1], ex: HELP[i][2] }; break; }
+    var ev = t && E.EVIDENCE[t.id];
+    if (!h && ev && c.label === ev.label) h = { what: 'This piece is about ' + t.name + ': show it.', ex: ev.words ? 'Words that count: ' + ev.words.slice(0, 12).join(', ') : '' };
+    if (!h) h = { what: c.note || '', ex: '' };
+    h.soft = /^Real words|^Good enough to send/.test(c.label);
+    return h;
   };
   // What the result is called.
   E.qualityName = function (q) {

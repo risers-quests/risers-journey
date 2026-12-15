@@ -151,6 +151,9 @@ if (HL.track(plan, work, '2026-12-24').overall.key !== 'ahead') fail('track: ahe
   if (!q('Riya: Can I sit beside you on the bus?\nArjun: Yes, the seat near the window is free.\nRiya: Look, a kite is flying over the river!\nArjun: It landed between the two trees.', { topic: T('l-prepositions'), form: 'comic', min: 30 }).ready) fail('quality: a good comic is refused');
   if (q('Riya: hi\nArjun: hi\nRiya: hi\nArjun: hi', { form: 'comic', min: 30 }).ready) fail('quality: an empty comic passes');
   if (!q('Fractions here and fractions there,\nHalves and quarters everywhere.\nCut a pizza into four,\nOne slice each and then no more.\nThree over four is more than half,\nCount the pieces, do the maths.\nTwo eighths make a quarter too,\nSimplify and see it through.', { topic: T('m-frac-equiv'), form: 'song', min: 40 }).ready) fail('quality: a good song is refused');
+  if (q('I like maths. Maths is good. I like maths a lot. Maths is very good. I like it. Maths is fun. I like maths so much. Maths is very very good. I like maths and maths is good. Maths is good and I like it. I like maths very much.', { topic: T('m-frac-equiv'), min: 40 }).near) fail('quality: padding can be sent anyway');
+  if (q('The cat sat on the mat and it was very happy. '.repeat(20), {}).near) fail('quality: repeats can be sent anyway');
+  for (const c of q('x', {}).checks) if (!HL.qualityHelp(c, T('l-prepositions')).what) fail('quality: no help for', c.label);
   for (const t of HL.all()) if (!q(good, { topic: t }).checks.length) fail('quality: no checks for', t.id);
 }
 console.log(bad ? bad + ' problem(s)' : 'All holiday checks passed', '·', HL.all().length, 'topics');

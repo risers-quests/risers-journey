@@ -1295,6 +1295,33 @@
     return el('div', 'hl-quality', '<ul class="hl-rules">' + bad.map(li).join('') + '</ul>' +
       (ok.length ? '<details class="hl-peek"><summary>✓ ' + ok.length + ' check' + (ok.length > 1 ? 's' : '') + ' passed</summary><ul class="hl-rules">' + ok.map(li).join('') + '</ul></details>' : ''));
   }
+  // After 3 tries that didn't pass: what's missing and what's expected,
+  // with an example for each. If only a rule that could misjudge good work
+  // is left (an unusual word, one point short), the Riser can send it;
+  // the report says so. Repeats, copying and too-short work never get through.
+  function triesHelp(st, q, t, out, send) {
+    st.tries = (st.tries || 0) + 1;
+    if (st.tries < 3) {
+      out.appendChild(el('p', 'hl-hint', st.tries === 1 ? 'Fix the ✗ ones above. Stuck? After 3 tries you’ll get step-by-step help.' : 'One more try, then step-by-step help appears.'));
+      return;
+    }
+    var bad = q.checks.filter(function (c) { return !c.ok && !c.gate; });
+    var gate = q.checks.filter(function (c) { return c.gate && !c.ok; })[0];
+    var rows = bad.map(function (c) {
+      var h = E.qualityHelp(c, t);
+      var specific = c.note && /\d|“|Check these|couldn’t/.test(c.note);
+      return '<li><b>' + esc(c.label) + '</b>' + (specific ? ' <small>' + esc(c.note) + '</small>' : '') + '<br>' + esc(h.what) + (h.ex ? '<br><i>' + esc(h.ex) + '</i>' : '') + (c.must ? '' : ' <span class="hl-opt-tag">a point</span>') + '</li>';
+    }).join('');
+    // The help replaces the plain ✗ list, so nothing is said twice.
+    var plain = out.querySelector('.hl-quality > .hl-rules'); if (plain) plain.remove();
+    var box = el('div', 'hl-help', '<p class="hl-help-t">💡 Here’s exactly what’s still needed</p>' +
+      (gate ? '<p>' + esc(gate.note.replace('Improve the points marked ✗.', '')) + 'Each one marked “a point” counts.</p>' : '') + '<ol>' + rows + '</ol>');
+    if (q.near && send) {
+      box.appendChild(el('p', 'hl-hint', 'Sure your work is right? You can send it as it is. Your report will show which checks weren’t met.'));
+      box.appendChild(btn('hl-btn is-quiet', 'My work is right: send it', function () { st.sentAnyway = q.checks.filter(function (c) { return !c.ok && !c.gate; }).map(function (c) { return c.label; }); send(); }));
+    }
+    out.appendChild(box);
+  }
   // Every quality point goes in the report; musts fixed on the way are marked fixed.
   function noteQuality(q, failedMust) {
     q.checks.forEach(function (c) {
@@ -1348,11 +1375,13 @@
     // Does this way need typed text checked? (Maths teach is checked by its typed sums.)
     function needsText() { return w.id === 'create' || w.id === 'mission' || w.id === 'mindmap' || (w.id === 'teach' && !calcs); }
     // Run the quality checks; show them; true when it can go.
-    function judge(out) {
+    var tries = {};
+    function judge(out, step, send) {
       var q = quality(t, data.text, formFor(), minFor(), task, evid);
       q.checks.forEach(function (c) { if (c.must && !c.ok) failed[c.label] = 1; });
       out.innerHTML = ''; out.appendChild(qualityList(q));
       data.q = q;
+      if (!q.ready) triesHelp(tries[step] = tries[step] || {}, q, t, out, send);
       return q.ready;
     }
     var task = t[w.id] || ('Use ' + t.name + ' in a ' + w.name.toLowerCase() + '.');
@@ -1403,7 +1432,7 @@
         if (w.id === 'create' && !data.kind) { msg.className = 'hl-q-msg is-near'; msg.textContent = 'Choose what you’ll make.'; return; }
         if (w.id !== 'create') return two();
         loadWords().then(function () {
-          if (!judge(qout)) { msg.className = 'hl-q-msg is-near'; msg.textContent = 'Not ready yet: fix the ones marked ✗, then check again.'; return; }
+          if (!judge(qout, 1, two)) { msg.className = 'hl-q-msg is-near'; msg.textContent = 'Not ready yet: fix the ones marked ✗, then check again.'; return; }
           two();
         });
       }));
@@ -1451,8 +1480,11 @@
         else if (rows.some(function (r) { return !r.ok; })) why = 'Get every calculation checked ✓ first (fix any that aren’t right).';
         if (why) { msg.className = 'hl-q-msg is-near'; msg.textContent = why; return; }
         loadWords().then(function () {
-          if (needsText() && w.id !== 'create' && !judge(qout)) { msg.className = 'hl-q-msg is-near'; msg.textContent = 'Not ready yet: fix the ones marked ✗, then check again.'; return; }
-          if (w.id === 'create' && ai && !judge(qout)) { msg.className = 'hl-q-msg is-near'; msg.textContent = 'Not ready yet: fix the ones marked ✗, then check again.'; return; }
+          var go = function () {
+            if (rows.length) { calcsDone = true; score += rows.filter(function (r) { return r.first; }).length; total += rows.length; rows = []; }
+            aiStep(box);
+          };
+          if (((needsText() && w.id !== 'create') || (w.id === 'create' && ai)) && !judge(qout, 2, go)) { msg.className = 'hl-q-msg is-near'; msg.textContent = 'Not ready yet: fix the ones marked ✗, then check again.'; return; }
           if (rows.length) { calcsDone = true; score += rows.filter(function (r) { return r.first; }).length; total += rows.length; rows = []; }
           aiStep(box);
         });
@@ -1524,6 +1556,8 @@
       if (data.q) {
         var qs = noteQuality(data.q, failed); score += qs.score; total += qs.total;
         bits.push('Quality checks: ' + qs.score + ' / ' + qs.total + ' (' + E.qualityName(data.q).name + ')');
+        var anyway = [].concat((tries[1] || {}).sentAnyway || [], (tries[2] || {}).sentAnyway || []);
+        if (anyway.length) bits.push('Sent after 3 tries without: ' + anyway.join(', '));
       }
       // The AI checker's points too, when it's switched on.
       if (ai && (ai.checks || []).length) {
@@ -1561,7 +1595,7 @@
   }
   function runWrite(body, t, w, it, done, prev) {
     var task = t.task || { prompt: 'Write a short piece (at least 100 words) that shows you can use ' + t.name + ' well.', checklist: ['Uses ' + t.name + ' correctly', 'Clear beginning, middle and end', 'Capitals and full stops', 'Checked it by reading aloud'], min: 100 };
-    var draft = prev.draft || '', firstChecks = null, ai = null, firstText = '', rounds = 0, score = 0, total = 0, finalQ = null, failed = {};
+    var draft = prev.draft || '', firstChecks = null, ai = null, firstText = '', rounds = 0, score = 0, total = 0, finalQ = null, failed = {}, wtries = {};
     loadWords();
     function paint() {
       body.innerHTML = '';
@@ -1587,7 +1621,11 @@
         if (!firstChecks) { firstChecks = q; firstText = ta.value; }
         q.checks.forEach(function (c) { if (c.must && !c.ok) failed[c.label] = 1; });
         list.innerHTML = ''; list.appendChild(qualityList(q));
-        if (!q.ready) { msg.className = 'hl-q-msg is-near'; msg.textContent = 'Not ready yet: fix the ones marked ✗, then check again.'; return; }
+        if (!q.ready) {
+          msg.className = 'hl-q-msg is-near'; msg.textContent = 'Not ready yet: fix the ones marked ✗, then check again.';
+          triesHelp(wtries, q, t, list, function () { finalQ = q; draft = ta.value; questions(); });
+          return;
+        }
         finalQ = q;
         msg.className = 'hl-q-msg is-ok'; msg.textContent = '✓ It passes: ' + q.score + ' of ' + q.total + ' quality points. ' + (q.score < q.total ? 'You can still improve the ✗ ones, or go on.' : 'Brilliant!');
         b.disabled = true;
@@ -1624,7 +1662,7 @@
         score += ai.checks.filter(function (c) { return c.met; }).length; total += ai.checks.length;
       }
       S.work.items[it.id] = Object.assign({}, S.work.items[it.id], { draft: '' });
-      done({ score: score, total: total, text: draft, ai: ai, note: 'Quality checks: ' + finalQ.score + ' / ' + finalQ.total + ' (' + E.qualityName(finalQ).name + ')' + (rounds > 1 ? ' · Improved after feedback' : (firstText !== draft ? ' · Fixed after the checks' : '')) });
+      done({ score: score, total: total, text: draft, ai: ai, note: 'Quality checks: ' + finalQ.score + ' / ' + finalQ.total + ' (' + E.qualityName(finalQ).name + ')' + (wtries.sentAnyway ? ' · Sent after 3 tries without: ' + wtries.sentAnyway.join(', ') : '') + (rounds > 1 ? ' · Improved after feedback' : (firstText !== draft ? ' · Fixed after the checks' : '')) });
     }
     paint();
   }
