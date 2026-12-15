@@ -70,18 +70,23 @@
     status.className = 'hl-save ' + (S.failed ? 'is-err' : S.saving ? 'is-busy' : 'is-ok');
     status.textContent = S.failed ? 'Not saved: check your internet' : S.saving ? 'Saving…' : 'Saved';
   }
-  var timers = {};
+  // One pending save per key: a newer save replaces a waiting one, and the
+  // replaced one settles with the newer result (so "Saving…" never sticks).
+  var timers = {}, waiting = {};
   function save(key, state, now) {
     if (PREVIEW || PARENT) return Promise.resolve(true);
-    clearTimeout(timers[key]);
+    if (timers[key]) { clearTimeout(timers[key]); timers[key] = null; S.saving = Math.max(0, S.saving - 1); }
+    var before = waiting[key] || [];
     S.saving++; setStatus();
     return new Promise(function (resolve) {
+      var all = waiting[key] = before.concat([resolve]);
       timers[key] = setTimeout(function () {
-        window.eot2Save(kid.group, kid.slug, key, state).then(function (r) {
-          S.saving = Math.max(0, S.saving - 1); S.failed = !r.ok; setStatus();
+        timers[key] = null; waiting[key] = [];
+        var done = function (ok) { S.saving = Math.max(0, S.saving - 1); S.failed = !ok; setStatus(); all.forEach(function (f) { f(ok); }); };
+        Promise.resolve(window.eot2Save(kid.group, kid.slug, key, state)).then(function (r) {
           try { window.eot2SaveLocal(key, kid.slug, state); } catch (e) {}
-          resolve(r.ok);
-        });
+          done(!!(r && r.ok));
+        }, function () { done(false); });
       }, now ? 0 : 600);
     });
   }
