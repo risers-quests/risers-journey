@@ -1246,8 +1246,17 @@
   }
 
   /* ----- AI check (api/holiday.ts); null when it isn't set up ----- */
+  var aiOn = null;
+  function aiReady() {
+    if (!aiOn) aiOn = fetch('/api/holiday/status', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (d) { return d.checker === 'on'; }).catch(function () { return false; });
+    return aiOn;
+  }
   function aiCheck(t, w, p) {
     if (PREVIEW && !params.get('ai')) return Promise.resolve(null);
+    return aiReady().then(function (on) { return on ? aiPost(t, w, p) : null; });
+  }
+  function aiPost(t, w, p) {
     var body = { kid: kid.slug, topic: t.name, subject: t.subject, way: w.id, task: p.task || '', checklist: p.checklist || [], text: p.text || '', image: p.image || '', ideas: (t.ideas && t.ideas.yes) || [] };
     return fetch('/api/holiday/check', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { return d && d.verdict ? d : null; }).catch(function () { return null; });
@@ -1257,6 +1266,43 @@
     return el('div', 'hl-ai ' + (ok ? 'is-ok' : 'is-redo'), '<p class="hl-ai-t">' + (ai.verdict === 'great' ? '🌟 Excellent work' : ai.verdict === 'good' ? '👍 Good work' : '🛠️ Nearly: have another go') + '</p><p>' + esc(ai.feedback) + '</p>' +
       ((ai.checks || []).length ? '<ul class="hl-ai-checks">' + ai.checks.map(function (c) { return '<li class="' + (c.met ? 'is-ok' : 'is-no') + '">' + (c.met ? '✓ ' : '✗ ') + esc(c.point) + '</li>'; }).join('') + '</ul>' : '') +
       ((ai.tips || []).length ? '<ul>' + ai.tips.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : ''));
+  }
+  /* ----- The app's own quality checks (holiday-quality.js) ----- */
+  var wordsP = null;
+  function loadWords() {
+    if (window.HL_WORDS) return Promise.resolve();
+    if (!wordsP) wordsP = new Promise(function (res) {
+      var sc = document.createElement('script'); sc.src = 'holiday-words.js';
+      sc.onload = res; sc.onerror = function () { wordsP = null; res(); };
+      document.head.appendChild(sc);
+    });
+    return wordsP;
+  }
+  // Typed, not pasted: the piece has to be the Riser's own.
+  function noPaste(ta) {
+    ['paste', 'drop'].forEach(function (ev) {
+      ta.addEventListener(ev, function (e) { e.preventDefault(); toast('Type it yourself: pasting isn’t allowed here.'); });
+    });
+  }
+  function srcText(t, task) { return [task || '', JSON.stringify(t.lesson || ''), JSON.stringify((t.ideas && t.ideas.yes) || []), JSON.stringify(t.task || '')].join(' '); }
+  function quality(t, text, form, min, task, evidence) {
+    return E.quality ? E.quality(text, { topic: t, form: form, min: min, source: srcText(t, task), evidence: evidence }) : { checks: [], ready: true, score: 0, total: 0 };
+  }
+  // Must-pass rules first, then the quality points; the passing ones folded away.
+  function qualityList(q) {
+    var bad = q.checks.filter(function (c) { return !c.ok; }), ok = q.checks.filter(function (c) { return c.ok && !c.gate; });
+    var li = function (c) { return '<li class="' + (c.ok ? 'is-ok' : 'is-no') + '">' + (c.ok ? '✓ ' : '✗ ') + esc(c.label) + (c.ok || !c.note ? '' : ' <small>' + esc(c.note) + '</small>') + '</li>'; };
+    return el('div', 'hl-quality', '<ul class="hl-rules">' + bad.map(li).join('') + '</ul>' +
+      (ok.length ? '<details class="hl-peek"><summary>✓ ' + ok.length + ' check' + (ok.length > 1 ? 's' : '') + ' passed</summary><ul class="hl-rules">' + ok.map(li).join('') + '</ul></details>' : ''));
+  }
+  // Every quality point goes in the report; musts fixed on the way are marked fixed.
+  function noteQuality(q, failedMust) {
+    q.checks.forEach(function (c) {
+      if (c.gate) return;
+      var i = note('Quality: ' + c.label, '✓', c.ok ? '✓' : (c.note || '✗'), c.ok, '');
+      if (c.must && failedMust && failedMust[c.label]) fixed(i);
+    });
+    return { score: q.score, total: q.total };
   }
   function checking(box) { var c = el('p', 'hl-checking', '<span class="hl-spin"></span> Checking your work…'); box.appendChild(c); return c; }
 
@@ -1286,14 +1332,29 @@
   // What the AI checker marks, point by point, for each way.
   function aiPoints(t, w, data) {
     var n = t.name, maths = t.subject === 'math';
-    if (w.id === 'create') return ['You use ' + n + ' correctly all the way through', 'You include at least 3 clear examples of ' + n, maths ? 'Every number and answer in it is correct' : 'Your examples are correct', 'It is a complete ' + (data.kind || 'piece').replace(' (draw it)', '').toLowerCase() + ' with a clear start and end'];
+    if (w.id === 'create') return ['You use ' + n + ' correctly all the way through', 'You include at least 3 clear examples of ' + n, maths ? 'Every number and answer in it is correct' : 'Your examples are correct', 'It is a complete ' + (data.kind || 'piece').toLowerCase() + ' with a clear start and end'];
     if (w.id === 'mission') return ['You say what you actually did', 'You used ' + n + ' in a real situation', maths ? 'Your numbers and working are correct' : 'Your examples are correct', 'You say what you found out'];
     if (w.id === 'mindmap') return ['The topic is in the middle', 'There is a branch for each big idea of ' + n, 'Every branch has an example', 'The examples are correct'];
     return [];
   }
   function runUse(body, t, w, it, done, prev) {
     var U = USE[w.id], calcs = t.subject === 'math' && t.gen, hasQs = E.questions(t.id, 1).length > 0;
-    var data = { text: '', kind: '', who: prev.who || '', photo: null, img: null }, score = 0, total = 0, ai = null, aiRounds = 0, calcsDone = false;
+    var data = { text: '', kind: '', who: prev.who || '', photo: null, img: null, q: null }, score = 0, total = 0, ai = null, aiRounds = 0, calcsDone = false, failed = {};
+    loadWords();
+    var lang = t.subject !== 'math', evid = t.id.indexOf('w-') !== 0;
+    var FORM = { 'Story': 'story', 'Song or rap': 'song', 'Poem': 'poem', 'Comic': 'comic' };
+    function minFor() { return w.id === 'create' ? (data.kind === 'Story' ? 60 : data.kind === 'Comic' ? 30 : 40) : w.id === 'mission' ? 25 : w.id === 'mindmap' ? 15 : 15; }
+    function formFor() { return w.id === 'create' ? FORM[data.kind] || 'story' : w.id; }
+    // Does this way need typed text checked? (Maths teach is checked by its typed sums.)
+    function needsText() { return w.id === 'create' || w.id === 'mission' || w.id === 'mindmap' || (w.id === 'teach' && !calcs); }
+    // Run the quality checks; show them; true when it can go.
+    function judge(out) {
+      var q = quality(t, data.text, formFor(), minFor(), task, evid);
+      q.checks.forEach(function (c) { if (c.must && !c.ok) failed[c.label] = 1; });
+      out.innerHTML = ''; out.appendChild(qualityList(q));
+      data.q = q;
+      return q.ready;
+    }
     var task = t[w.id] || ('Use ' + t.name + ' in a ' + w.name.toLowerCase() + '.');
     var STEPS = ['Do it', 'Show it', 'Quick questions'];
     function head(box, n, title, line) {
@@ -1318,26 +1379,33 @@
       if (w.id === 'create') {
         box.appendChild(el('p', 'hl-label', 'What will you make?'));
         var area = el('div');
-        box.appendChild(chips(['Story', 'Song or rap', 'Poem', 'Comic (draw it)'], data.kind, function (v) { data.kind = v; paintCreate(); }));
+        box.appendChild(chips(['Story', 'Song or rap', 'Poem', 'Comic'], data.kind, function (v) { data.kind = v; paintCreate(); }));
         box.appendChild(area);
         var paintCreate = function () {
           area.innerHTML = '';
           if (!data.kind) return;
-          if (data.kind === 'Comic (draw it)') { area.appendChild(el('p', 'hl-hint', 'Draw 4–6 panels on paper. In the next step you’ll take a photo of it, so the app can check it.')); return; }
-          var ta = el('textarea', 'hl-input hl-writing'); ta.rows = 9; ta.placeholder = 'Write your ' + data.kind.toLowerCase() + ' here…'; ta.value = data.text;
-          var wc = el('p', 'hl-wc'), count = function () { var n = (ta.value.match(/\S+/g) || []).length; wc.textContent = n + ' words' + (n < 60 ? ' (at least 60)' : ' ✓'); wc.classList.toggle('is-ok', n >= 60); };
+          var comic = data.kind === 'Comic', song = data.kind !== 'Story' && !comic, min = minFor();
+          if (comic) area.appendChild(el('p', 'hl-hint', 'Type your comic: <b>one line for each panel</b> (at least 4), with who speaks and what they say. You can draw it on paper too.'));
+          else if (song) area.appendChild(el('p', 'hl-hint', 'Put <b>each line on a new line</b>: at least 8 lines, and make some of them rhyme.'));
+          var ta = el('textarea', 'hl-input hl-writing'); ta.rows = 9; ta.value = data.text;
+          ta.placeholder = comic ? 'Riya: Look, the kite is stuck in the tree!\nArjun: …' : 'Write your ' + data.kind.toLowerCase() + ' here…';
+          noPaste(ta);
+          var wc = el('p', 'hl-wc'), count = function () { var n = (ta.value.match(/\S+/g) || []).length; wc.textContent = n + ' words' + (n < min ? ' (at least ' + min + ')' : ' ✓'); wc.classList.toggle('is-ok', n >= min); };
           ta.addEventListener('input', function () { data.text = ta.value; count(); }); count();
           area.appendChild(ta); area.appendChild(wc);
         };
         paintCreate();
       }
+      var qout = el('div');
+      box.appendChild(qout);
       box.appendChild(msg);
-      box.appendChild(btn('hl-btn is-big', w.id === 'create' ? 'Next: show it →' : 'I’ve done it →', function () {
-        var why = '';
-        if (w.id === 'create' && !data.kind) why = 'Choose what you’ll make.';
-        else if (w.id === 'create' && data.kind !== 'Comic (draw it)' && (data.text.match(/\S+/g) || []).length < 60) why = 'Write at least 60 words.';
-        if (why) { msg.className = 'hl-q-msg is-near'; msg.textContent = why; return; }
-        two();
+      box.appendChild(btn('hl-btn is-big', w.id === 'create' ? 'Check it →' : 'I’ve done it →', function () {
+        if (w.id === 'create' && !data.kind) { msg.className = 'hl-q-msg is-near'; msg.textContent = 'Choose what you’ll make.'; return; }
+        if (w.id !== 'create') return two();
+        loadWords().then(function () {
+          if (!judge(qout)) { msg.className = 'hl-q-msg is-near'; msg.textContent = 'Not ready yet: fix the ones marked ✗, then check again.'; return; }
+          two();
+        });
       }));
       body.appendChild(box);
     }
@@ -1345,31 +1413,31 @@
     function two() {
       body.innerHTML = '';
       var box = el('section', 'hl-lesson');
-      var comic = data.kind === 'Comic (draw it)';
-      var needPhoto = comic || w.id === 'mindmap';
-      head(box, 1, 'Step 2 of 3: Show it', w.id === 'teach' ? 'Tell the app who you taught' + (calcs ? ', and type the examples you used.' : '.')
+      head(box, 1, 'Step 2 of 3: Show it', w.id === 'teach' ? 'Tell the app who you taught' + (calcs ? ', and type the examples you used.' : ', and type the examples you taught.')
         : w.id === 'mission' ? 'Tell the app what you did' + (calcs ? ', and type your working.' : '.')
-        : w.id === 'create' ? (comic ? 'Take a photo of your comic' : 'Your ' + data.kind.toLowerCase() + ' is saved.') + (calcs ? ' Type the worked examples in it.' : ' The app checks it next.')
-        : 'Take a photo of your mind map' + (calcs ? ' and type 3 examples from it.' : '.'));
+        : w.id === 'create' ? '✓ Your ' + data.kind.toLowerCase() + ' passed the checks.' + (calcs ? ' Now type the worked examples in it.' : '')
+        : 'Type your mind map’s branches' + (calcs ? ', and 3 examples from it.' : '.'));
       if (ai) box.appendChild(aiBox(ai));
       if (w.id === 'teach') {
         box.appendChild(el('p', 'hl-label', 'Who did you teach?'));
         box.appendChild(chips(['Mum', 'Dad', 'Brother', 'Sister', 'Grandparent', 'Cousin', 'Friend', 'Someone else'], data.who, function (v) { data.who = v; }));
       }
-      var ta = null;
-      if (w.id === 'mission') {
-        box.appendChild(el('p', 'hl-label', 'What did you do, and what did you find out?'));
-        ta = el('textarea', 'hl-input'); ta.rows = 4; ta.value = data.text; ta.placeholder = 'I … and I found out that …';
+      var ta = null, qout = el('div');
+      var ask = w.id === 'mission' ? ['What did you do, and what did you find out?', 'I … and I found out that …', 'Write at least ' + minFor() + ' words: what you did, how, and what you found out.']
+        : w.id === 'mindmap' ? ['Type your branches', 'Nouns: the dog, Delhi\nVerbs: run, think\n…', 'One branch on each line, like this: <b>Branch name: an example</b>. At least 4 branches.']
+        : w.id === 'teach' && !calcs ? ['Type 3 example sentences you taught', 'One example on each line…', 'The examples you used to teach it, each a full sentence.']
+        : (w.id === 'create' && ai) ? ['Improve it here', '', ''] : null;
+      if (ask) {
+        box.appendChild(el('p', 'hl-label', ask[0]));
+        if (ask[2]) box.appendChild(el('p', 'hl-hint', ask[2]));
+        ta = el('textarea', 'hl-input' + (w.id === 'create' ? ' hl-writing' : '')); ta.rows = w.id === 'create' ? 9 : 5; ta.value = data.text; ta.placeholder = ask[1];
+        noPaste(ta);
         ta.addEventListener('input', function () { data.text = ta.value; });
         box.appendChild(ta);
       }
-      if (w.id === 'create' && !comic && ai) {
-        ta = el('textarea', 'hl-input hl-writing'); ta.rows = 9; ta.value = data.text; ta.addEventListener('input', function () { data.text = ta.value; });
-        box.appendChild(el('p', 'hl-label', 'Improve it here'));
-        box.appendChild(ta);
-      }
-      if (w.id !== 'teach' && (needPhoto || w.id === 'mission' || w.id === 'create')) {
-        box.appendChild(el('p', 'hl-label', 'A photo' + (needPhoto ? ' of it' : '') + ' <span class="hl-opt-tag">' + (needPhoto ? 'needed' : 'optional') + '</span>'));
+      box.appendChild(qout);
+      if (w.id !== 'teach') {
+        box.appendChild(el('p', 'hl-label', 'A photo <span class="hl-opt-tag">optional</span>'));
         var ph = photoPicker(function (id) { data.photo = id; data.img = ph.data(); }, data.photo);
         box.appendChild(ph.el);
       }
@@ -1380,12 +1448,14 @@
       box.appendChild(btn('hl-btn is-big', 'Check it →', function () {
         var why = '';
         if (w.id === 'teach' && !data.who) why = 'Choose who you taught.';
-        else if (w.id === 'mission' && ((data.text.match(/\S+/g) || []).length < 12)) why = 'Write at least two sentences: what you did, and what you found out.';
-        else if (needPhoto && !data.img && !data.photo) why = 'Add a photo, so your work can be checked.';
         else if (rows.some(function (r) { return !r.ok; })) why = 'Get every calculation checked ✓ first (fix any that aren’t right).';
         if (why) { msg.className = 'hl-q-msg is-near'; msg.textContent = why; return; }
-        if (rows.length) { calcsDone = true; score += rows.filter(function (r) { return r.first; }).length; total += rows.length; }
-        aiStep(box);
+        loadWords().then(function () {
+          if (needsText() && w.id !== 'create' && !judge(qout)) { msg.className = 'hl-q-msg is-near'; msg.textContent = 'Not ready yet: fix the ones marked ✗, then check again.'; return; }
+          if (w.id === 'create' && ai && !judge(qout)) { msg.className = 'hl-q-msg is-near'; msg.textContent = 'Not ready yet: fix the ones marked ✗, then check again.'; return; }
+          if (rows.length) { calcsDone = true; score += rows.filter(function (r) { return r.first; }).length; total += rows.length; rows = []; }
+          aiStep(box);
+        });
       }));
       body.appendChild(box);
     }
@@ -1393,7 +1463,7 @@
     // One chance to improve it if it isn't there yet.
     function aiStep(box) {
       var points = aiPoints(t, w, data);
-      if (!points.length || !(data.text || data.img)) return three();
+      if (!points.length || !data.text) return three();
       var c = checking(box);
       coach(t, w, { task: task, text: data.text, image: data.img || '', checklist: points }).then(function (a) {
         c.remove();
@@ -1449,13 +1519,18 @@
     function end() {
       var bits = [];
       if (w.id === 'teach' && data.who) bits.push('Taught: ' + data.who);
-      if (w.id === 'create' && data.kind) bits.push('Made: ' + data.kind.replace(' (draw it)', ''));
-      // The checker's points count in the score, like every other answer.
+      if (w.id === 'create' && data.kind) bits.push('Made: ' + data.kind);
+      // The app's quality points count in the score, like every other answer.
+      if (data.q) {
+        var qs = noteQuality(data.q, failed); score += qs.score; total += qs.total;
+        bits.push('Quality checks: ' + qs.score + ' / ' + qs.total + ' (' + E.qualityName(data.q).name + ')');
+      }
+      // The AI checker's points too, when it's switched on.
       if (ai && (ai.checks || []).length) {
         ai.checks.forEach(function (c) { note('Checker: ' + c.point, '✓', c.met ? '✓' : '✗', !!c.met, ''); });
         score += ai.checks.filter(function (c) { return c.met; }).length; total += ai.checks.length;
         bits.push('Checked by the AI checker' + (aiRounds > 1 ? ' (improved once)' : ''));
-      } else if (aiPoints(t, w, data).length && (data.text || data.img)) bits.push('The piece itself wasn’t checked (the checker isn’t available)');
+      }
       if (!total) bits.push(t.custom ? 'Your own topic: not auto-marked' : 'Done');
       done({ score: total ? score : undefined, total: total || undefined, text: data.text, photo: data.photo, who: data.who || undefined, kind: data.kind || undefined, ai: ai, note: bits.join(' · ') });
     }
@@ -1477,25 +1552,17 @@
   // The app checks the rules it can check exactly (length, sentences,
   // capitals, end marks, “i”, run-ons) and must-fix them; the AI coach,
   // when set up, adds comments and a chance to improve. It never marks.
-  function writeChecks(text, min) {
-    var words = (text.match(/\S+/g) || []).length;
-    var sents = (text.replace(/\s+/g, ' ').trim().match(/[^.!?]+[.!?]+["”’)]*|[^.!?]+$/g) || []).map(function (x) { return x.trim(); }).filter(function (x) { return /[a-z0-9]/i.test(x); });
-    var out = [];
-    out.push({ label: 'At least ' + min + ' words', ok: words >= min, note: 'You have ' + words + '.' });
-    out.push({ label: 'At least 4 sentences', ok: sents.length >= 4, note: 'You have ' + sents.length + '.' });
-    var low = sents.filter(function (x) { return /^["“‘(]?[a-z]/.test(x.trim()); })[0];
-    out.push({ label: 'Every sentence starts with a capital letter', ok: !low, note: low ? 'Look at: “' + short(low, 40) + '”' : '' });
-    var lastCh = text.trim().slice(-1);
-    out.push({ label: 'Ends with a full stop, ? or !', ok: /[.!?"”’)]/.test(lastCh), note: 'Check the very end.' });
+  function writeChecks(t, task, text) {
+    var q = quality(t, text, 'write', task.min, task.prompt, true);
     var i = /(^|[\s"“(])i([\s,.'’!?]|$)/.exec(text);
-    out.push({ label: 'The word “I” is a capital', ok: !i, note: 'You wrote a small “i”.' });
-    var long = sents.filter(function (x) { return (x.match(/\S+/g) || []).length > 40; })[0];
-    out.push({ label: 'No run-on sentences (over 40 words)', ok: !long, note: long ? 'Split: “' + short(long, 40) + '”' : '' });
-    return out;
+    q.checks.splice(q.checks.length - 1, 0, { label: 'The word “I” is a capital', ok: !i, note: i ? 'You wrote a small “i”.' : '', must: true });
+    if (i) q.ready = false;
+    return q;
   }
   function runWrite(body, t, w, it, done, prev) {
     var task = t.task || { prompt: 'Write a short piece (at least 100 words) that shows you can use ' + t.name + ' well.', checklist: ['Uses ' + t.name + ' correctly', 'Clear beginning, middle and end', 'Capitals and full stops', 'Checked it by reading aloud'], min: 100 };
-    var draft = prev.draft || '', firstChecks = null, ai = null, firstText = '', rounds = 0, score = 0, total = 0;
+    var draft = prev.draft || '', firstChecks = null, ai = null, firstText = '', rounds = 0, score = 0, total = 0, finalQ = null, failed = {};
+    loadWords();
     function paint() {
       body.innerHTML = '';
       var box = el('section', 'hl-lesson');
@@ -1505,21 +1572,25 @@
       box.appendChild(el('details', 'hl-peek', '<summary>What makes it good</summary><ul>' + task.checklist.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>'));
       if (ai) box.appendChild(aiBox(ai));
       var ta = el('textarea', 'hl-input hl-writing'); ta.rows = 12; ta.value = draft; ta.placeholder = 'Start writing here…';
+      noPaste(ta);
       var wc = el('p', 'hl-wc');
       var count = function () { var n = (ta.value.match(/\S+/g) || []).length; wc.textContent = n + ' words' + (n < task.min ? ' (at least ' + task.min + ')' : ' ✓'); wc.classList.toggle('is-ok', n >= task.min); };
       ta.addEventListener('input', function () { draft = ta.value; count(); if (!PARENT) { S.work.items[it.id] = Object.assign({}, S.work.items[it.id], { draft: draft }); saveWork(); } });
       count();
       box.appendChild(ta); box.appendChild(wc);
-      var list = el('ul', 'hl-rules'); box.appendChild(list);
+      var list = el('div'); box.appendChild(list);
       var msg = el('p', 'hl-q-msg'); box.appendChild(msg);
       box.appendChild(btn('hl-btn', 'Check my writing', function (e) {
-        var cks = writeChecks(ta.value, task.min);
-        if (!firstChecks) { firstChecks = cks; firstText = ta.value; cks.forEach(function (c) { note(c.label, '✓', c.ok ? '✓' : c.note || '✗', c.ok, ''); }); }
-        else cks.forEach(function (c, k) { if (c.ok && !firstChecks[k].ok) fixed(k); });
-        list.innerHTML = cks.map(function (c) { return '<li class="' + (c.ok ? 'is-ok' : 'is-no') + '">' + (c.ok ? '✓ ' : '✗ ') + esc(c.label) + (c.ok ? '' : ' <small>' + esc(c.note) + '</small>') + '</li>'; }).join('');
-        if (cks.some(function (c) { return !c.ok; })) { msg.className = 'hl-q-msg is-near'; msg.textContent = 'Fix the ones marked ✗, then check again.'; return; }
-        msg.className = 'hl-q-msg is-ok'; msg.textContent = 'All the rule checks pass!';
-        e.currentTarget.disabled = true;
+        var b = e.currentTarget;
+        loadWords().then(function () {
+        var q = writeChecks(t, task, ta.value);
+        if (!firstChecks) { firstChecks = q; firstText = ta.value; }
+        q.checks.forEach(function (c) { if (c.must && !c.ok) failed[c.label] = 1; });
+        list.innerHTML = ''; list.appendChild(qualityList(q));
+        if (!q.ready) { msg.className = 'hl-q-msg is-near'; msg.textContent = 'Not ready yet: fix the ones marked ✗, then check again.'; return; }
+        finalQ = q;
+        msg.className = 'hl-q-msg is-ok'; msg.textContent = '✓ It passes: ' + q.score + ' of ' + q.total + ' quality points. ' + (q.score < q.total ? 'You can still improve the ✗ ones, or go on.' : 'Brilliant!');
+        b.disabled = true;
         rounds++;
         var c = checking(box);
         coach(t, w, { text: ta.value, task: task.prompt, checklist: task.checklist }).then(function (a2) {
@@ -1536,11 +1607,12 @@
           if (a2) ai = a2;
           questions();
         });
+        });
       }));
       body.appendChild(box);
     }
     function questions() {
-      score = firstChecks.filter(function (c) { return c.ok; }).length; total = firstChecks.length;
+      var qs0 = noteQuality(finalQ, failed); score = qs0.score; total = qs0.total;
       var qs = E.questions(t.id, 4);
       if (!qs.length) return end();
       drill(body, qs, t.id, '🧠 Four quick questions on ' + t.name, function (f, N) { score += f; total += N; end(); });
@@ -1552,7 +1624,7 @@
         score += ai.checks.filter(function (c) { return c.met; }).length; total += ai.checks.length;
       }
       S.work.items[it.id] = Object.assign({}, S.work.items[it.id], { draft: '' });
-      done({ score: score, total: total, text: draft, ai: ai, note: rounds > 1 ? 'Improved after feedback' : (firstText !== draft ? 'Fixed after the rule checks' : '') });
+      done({ score: score, total: total, text: draft, ai: ai, note: 'Quality checks: ' + finalQ.score + ' / ' + finalQ.total + ' (' + E.qualityName(finalQ).name + ')' + (rounds > 1 ? ' · Improved after feedback' : (firstText !== draft ? ' · Fixed after the checks' : '')) });
     }
     paint();
   }

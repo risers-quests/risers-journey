@@ -572,3 +572,8 @@
 .hl-vtab.is-on { border-color: var(--accent); background: var(--accent-soft); }
 .hl-check.is-auto { color: var(--good); font-weight: 600; }
 .hl-flash-again { display: block; font-style: normal; font-size: .75rem; font-weight: 700; color: var(--ink-faint); margin-bottom: 6px; }
+
+/* The app's own quality checks */
+.hl-quality { margin-top: 10px; }
+.hl-quality .hl-rules li small { display: block; color: var(--ink-2, #555); margin: 2px 0 0 1.2em; }
+.hl-quality .hl-peek { margin-top: 6px; }

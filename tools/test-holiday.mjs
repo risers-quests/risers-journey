@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const dir = new URL('../term-3/holiday/', import.meta.url);
 const ctx = { console, Math, Date, String, Number, Array, Object, JSON };
 ctx.window = ctx; vm.createContext(ctx);
-for (const f of ['holiday-ways.js', 'holiday-math.js', 'holiday-lang.js', 'holiday-videos.js', 'holiday-engine.js']) vm.runInContext(fs.readFileSync(new URL(f, dir), 'utf8'), ctx, { filename: f });
+for (const f of ['holiday-ways.js', 'holiday-math.js', 'holiday-lang.js', 'holiday-videos.js', 'holiday-engine.js', 'holiday-words.js', 'holiday-quality.js']) vm.runInContext(fs.readFileSync(new URL(f, dir), 'utf8'), ctx, { filename: f });
 const HL = ctx.HL; let bad = 0;
 const fail = (...a) => { bad++; if (bad < 60) console.log('FAIL', ...a); };
 const ids = new Set();
@@ -134,5 +134,24 @@ tr = HL.track(plan, work, '2026-12-24');
 if (tr.overall.key !== 'ontrack') fail('track: on track', tr.overall.key);
 plan.days[2].items.slice(0, 1).forEach(it => { work.items[it.id] = { done: true }; });
 if (HL.track(plan, work, '2026-12-24').overall.key !== 'ahead') fail('track: ahead');
+// ---- the app's own quality checks (no AI) ----
+{
+  const T = id => HL.all().find(t => t.id === id);
+  const q = (txt, o) => HL.quality(txt, Object.assign({ min: 60, form: 'story' }, o));
+  const good = 'One day, Meera went to the market with her grandmother. They walked along the busy road and stopped beside a small fruit stall. Under a big umbrella, an old man was selling mangoes and bananas. Meera picked a mango from the top of the pile, but it slipped through her fingers and rolled into a puddle! Her grandmother laughed and bought two more. After lunch, they sat on the bench near the temple and shared the sweet fruit. Finally, they walked home before the rain started.';
+  if (!q(good, { topic: T('l-prepositions') }).ready) fail('quality: a good story is refused');
+  if (q('The cat sat on the mat and it was very happy. '.repeat(20), { topic: T('l-prepositions') }).ready) fail('quality: one sentence repeated passes');
+  if (q('asdf jkl qwer tyui zxcv bnm. Plop zorg wibble. '.repeat(8), {}).ready) fail('quality: gibberish passes');
+  if (q('I like maths. Maths is good. I like maths a lot. Maths is very good. I like it. Maths is fun. I like maths so much. Maths is very very good. I like maths and maths is good. Maths is good and I like it. I like maths very much.', { topic: T('m-frac-equiv'), min: 40 }).ready) fail('quality: padding passes');
+  const lesson = JSON.stringify(T('l-prepositions').lesson);
+  if (q(lesson.replace(/[[\]"{}]/g, ' ').slice(0, 700), { topic: T('l-prepositions'), source: lesson }).checks.find(c => /own words/.test(c.label)).ok) fail('quality: copied lesson passes');
+  const typos = q('Yesterday me and my frend went to the park. We plaid cricket near the big tree and my frend hit the ball over the wall. It was realy funny. Then we ate samosas at the shop beside the gate. I liked it becuase the samosas were hot and spicy. After that we went home on our cycles before it got dark.', { topic: T('l-prepositions') });
+  if (!typos.ready) fail('quality: a few spelling slips block a real piece');
+  if (!typos.unknown.includes('becuase')) fail('quality: misspelling not pointed out');
+  if (!q('Riya: Can I sit beside you on the bus?\nArjun: Yes, the seat near the window is free.\nRiya: Look, a kite is flying over the river!\nArjun: It landed between the two trees.', { topic: T('l-prepositions'), form: 'comic', min: 30 }).ready) fail('quality: a good comic is refused');
+  if (q('Riya: hi\nArjun: hi\nRiya: hi\nArjun: hi', { form: 'comic', min: 30 }).ready) fail('quality: an empty comic passes');
+  if (!q('Fractions here and fractions there,\nHalves and quarters everywhere.\nCut a pizza into four,\nOne slice each and then no more.\nThree over four is more than half,\nCount the pieces, do the maths.\nTwo eighths make a quarter too,\nSimplify and see it through.', { topic: T('m-frac-equiv'), form: 'song', min: 40 }).ready) fail('quality: a good song is refused');
+  for (const t of HL.all()) if (!q(good, { topic: t }).checks.length) fail('quality: no checks for', t.id);
+}
 console.log(bad ? bad + ' problem(s)' : 'All holiday checks passed', '·', HL.all().length, 'topics');
 process.exit(bad ? 1 : 0);
