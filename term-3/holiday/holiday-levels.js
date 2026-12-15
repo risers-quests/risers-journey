@@ -915,6 +915,7 @@
         steps: ['(−' + a + ') × (−' + b + ') = ' + a * b + ' (two negatives → positive).', c + ' × (−' + d + ') = −' + c * d + ', and taking away −' + c * d + ' means adding ' + c * d + '.', a * b + ' + ' + c * d + ' = ' + ans],
         trap: { i: 1, text: c + ' × (−' + d + ') = −' + c * d + ', so ' + a * b + ' − ' + c * d + ' = ' + (a * b - c * d) + '.' } }; },
     function () { var x = nz(-12, 12), b = nz(-9, 9); if (Math.abs(b) < 2 || Math.abs(x) < 2) return byId('m-integers').hard.gen();
+      if (x > 0 && b > 0) b = -b;
       var mult = Math.random() < 0.5;
       return mult ? { kind: 'num', q: 'What number goes in the box? □ × ' + br(b) + ' = ' + sg(x * b), a: String(x),
           steps: ['□ = ' + sg(x * b) + ' ÷ ' + br(b) + '.', 'Signs: ' + (x * b < 0 === b < 0 ? 'same → positive' : 'different → negative') + '.', '□ = ' + sg(x)],
@@ -3289,6 +3290,112 @@
       return nm('Two parallel lines are crossed by another line. Two co-interior angles (on the same side, between the lines) are x° and (' + m + 'x + ' + c + ')°. What is x?', x,
         ['Co-interior angles add up to 180°.', 'x + ' + m + 'x + ' + c + ' = 180, so ' + (m + 1) + 'x = ' + (180 - c) + '.', 'x = ' + x],
         { i: 0, text: 'Co-interior angles are equal.' });
+    }
+  ]);
+
+  /* ===== Batch 19: more hard types for adding/subtracting, fractions, percent, integers, ratio, sets ===== */
+  addHard('m-add-sub', [
+    function () { // missing digits in a subtraction
+      var a = ri(4000, 9999), b = ri(1000, a - 1000), c = a - b, s = String(a), k = ri(1, 3), shown = s.slice(0, k) + '□' + s.slice(k + 1);
+      return nm('A digit is missing: ' + shown.replace(/\B(?=(\d|□){3}$)/, ',') + ' − ' + comma(b) + ' = ' + comma(c) + '. What is the missing digit?', s.charAt(k),
+        ['Undo the subtraction: ' + comma(c) + ' + ' + comma(b) + ' = ' + comma(a) + '.', 'Compare ' + comma(a) + ' with ' + shown + ': the missing digit is ' + s.charAt(k) + '.'],
+        { i: 0, text: 'Undo the subtraction: ' + comma(b) + ' − ' + comma(c) + ' = ' + comma(b - c) + '.' });
+    },
+    function () { // three numbers, sums of pairs
+      var x = ri(200, 900), y = ri(200, 900), z = ri(200, 900), ab = x + y, bc = y + z, ac = x + z, tot = x + y + z;
+      return nm('A + B = ' + comma(ab) + ', B + C = ' + comma(bc) + ' and A + C = ' + comma(ac) + '. What is A + B + C?', tot,
+        ['Add all three: (A + B) + (B + C) + (A + C) = ' + comma(ab + bc + ac) + '.', 'That counts each number twice.', 'So A + B + C = ' + comma(ab + bc + ac) + ' ÷ 2 = ' + comma(tot)],
+        { i: 2, text: 'So A + B + C = ' + comma(ab + bc + ac) + '.' });
+    },
+    function () { // compensation
+      var a = ri(2000, 9000), b = pick([998, 1999, 2997, 4995, 3998]), round = Math.ceil(b / 1000) * 1000, d = round - b;
+      return nm('Work out ' + comma(a) + ' − ' + comma(b) + ' in your head.', a - b,
+        [comma(b) + ' is ' + d + ' less than ' + comma(round) + '.', comma(a) + ' − ' + comma(round) + ' = ' + comma(a - round) + '.', 'You took away ' + d + ' too many, so add it back: ' + comma(a - round) + ' + ' + d + ' = ' + comma(a - b)],
+        { i: 2, text: 'You took away ' + d + ' too many, so take ' + d + ' more: ' + comma(a - round - d) });
+    }
+  ]);
+
+  addHard('m-frac-addsub', [
+    function () { // missing fraction
+      var b, d, a, c, have, x, sumF;
+      do { b = pick([3, 4, 5, 6, 8, 9]); d = pick([3, 4, 6, 10, 12]); a = ri(1, b - 1); c = ri(1, d - 1); have = fr(a, b); x = fr(c, d); sumF = fadd(have, x); }
+      while (b === d || have.q < 3 || x.q < 3 || sumF.q < 3 || sumF.q === 1);
+      return nm(fm(have) + ' + □ = ' + mixd(sumF) + '. What fraction goes in the box? (simplest form)', fs(x),
+        ['□ = ' + mixd(sumF) + ' − ' + fm(have) + '.', 'Use a common denominator of ' + lcm(have.q, sumF.q) + ' and subtract.', '□ = ' + fm(x)],
+        { i: 0, text: '□ = ' + mixd(sumF) + ' + ' + fm(have) + '.' });
+    },
+    function () { // fraction of a day
+      var s = pick([[1, 3], [3, 8], [1, 4], [5, 12]]), sc = pick([[1, 4], [1, 6], [1, 8], [1, 3]]), pl = pick([[1, 6], [1, 8], [1, 12]]);
+      var used = fadd(fadd(fr(s[0], s[1]), fr(sc[0], sc[1])), fr(pl[0], pl[1])); if (used.p >= used.q) return byId('m-frac-addsub').hard.gen();
+      var left = fsub(fr(1, 1), used), hrs = left.p * 24 / left.q; if (!Number.isInteger(hrs)) return byId('m-frac-addsub').hard.gen();
+      return nm('Mira sleeps for ' + fq(s[0], s[1]) + ' of the day, is at school for ' + fq(sc[0], sc[1]) + ' and plays for ' + fq(pl[0], pl[1]) + '. How many hours of the day are left?', hrs,
+        ['Add the parts: ' + fq(s[0], s[1]) + ' + ' + fq(sc[0], sc[1]) + ' + ' + fq(pl[0], pl[1]) + ' = ' + fm(used) + '.', 'Left: 1 − ' + fm(used) + ' = ' + fm(left) + ' of the day.', fm(left) + ' of 24 hours = ' + hrs + ' hours'],
+        { i: 1, text: 'Left: ' + fm(used) + ' of the day.' });
+    }
+  ]);
+
+  addHard('m-percent', [
+    function () { // reverse percentage
+      var p = pick([10, 20, 25, 40, 15, 30]), up = Math.random() < 0.5, orig = ri(4, 40) * 20, now = orig * (100 + (up ? p : -p)) / 100;
+      return nm('After a ' + p + '% ' + (up ? 'increase' : 'discount') + ', a jacket costs ₹' + comma(now) + '. What was the price before, in ₹?', orig,
+        ['₹' + comma(now) + ' is ' + (100 + (up ? p : -p)) + '% of the old price.', '1% = ' + comma(now) + ' ÷ ' + (100 + (up ? p : -p)) + ' = ' + dp(now / (100 + (up ? p : -p))) + '.', '100% = ₹' + comma(orig)],
+        { i: 0, text: (up ? 'Take away' : 'Add') + ' ' + p + '% of ₹' + comma(now) + '.' });
+    },
+    function () { // percent of a percent
+      var a = pick([10, 20, 25, 50]), b = pick([10, 20, 40, 50]), N = pick([200, 400, 500, 800, 1000]), v = N * a * b / 10000;
+      return nm('What is ' + a + '% of ' + b + '% of ' + comma(N) + '?', dp(v),
+        [b + '% of ' + comma(N) + ' = ' + dp(N * b / 100) + '.', a + '% of ' + dp(N * b / 100) + ' = ' + dp(v) + '.'],
+        { i: 1, text: a + '% + ' + b + '% = ' + (a + b) + '%, so ' + (a + b) + '% of ' + comma(N) + ' = ' + dp(N * (a + b) / 100) + '.' });
+    },
+    function () { // what percent
+      var tot = pick([40, 50, 80, 120, 160, 200, 250]), p = pick([5, 15, 35, 45, 65, 85]), part = tot * p / 100;
+      if (!Number.isInteger(part)) { tot = 200; part = 2 * p; }
+      return nm(part + ' out of ' + tot + ' students walk to school. What percentage is that?', p,
+        ['Write it as a fraction: {' + part + '/' + tot + '}.', 'Multiply by 100: ' + part + ' × 100 ÷ ' + tot + ' = ' + p + '%'],
+        { i: 1, text: 'Multiply by 100: ' + part + ' × ' + tot + ' ÷ 100 = ' + dp(part * tot / 100) + '%' });
+    }
+  ]);
+
+  addHard('m-integers', [
+    function () { // temperature range
+      var lo = -ri(5, 25), hi = ri(5, 40);
+      return nm('In a desert, the night temperature was ' + sg(lo) + '°C and the day temperature was ' + hi + '°C. By how many degrees did it rise?', hi - lo,
+        ['Rise = ' + hi + ' − (' + sg(lo) + ').', 'Subtracting a negative means adding: ' + hi + ' + ' + (-lo) + ' = ' + (hi - lo)],
+        { i: 1, text: 'Subtracting a negative: ' + hi + ' − ' + (-lo) + ' = ' + (hi + lo) });
+    },
+    function () { // sign of a long product with powers
+      var n = ri(2, 9), e = ri(3, 12), neg = e % 2 === 1;
+      return ch('Without working it out: is (−' + n + ')^' + e + ' positive or negative?', neg ? 'negative' : 'positive', [neg ? 'positive' : 'negative', 'zero'],
+        ['(−' + n + ') is multiplied by itself ' + e + ' times.', 'Pairs of negatives make positives. ' + e + ' is ' + (neg ? 'odd, so one negative is left over' : 'even, so every negative is paired') + '.', 'So it is ' + (neg ? 'negative' : 'positive') + '.'],
+        { i: 1, text: 'A negative number to any power is negative.' });
+    },
+    function () { // order of operations with negatives
+      var a = ri(2, 9), b = ri(2, 6), c = ri(2, 5), ans = -a - b * (-c);
+      return nm('Work out −' + a + ' − ' + b + ' × (−' + c + ').', sgn(ans),
+        ['Multiply first: ' + b + ' × (−' + c + ') = −' + (b * c) + '.', '−' + a + ' − (−' + (b * c) + ') = −' + a + ' + ' + (b * c) + ' = ' + sg(ans)],
+        { i: 0, text: 'Left to right: −' + a + ' − ' + b + ' = −' + (a + b) + ', then × (−' + c + ') = ' + ((a + b) * c) + '.' });
+    }
+  ]);
+
+  addHard('m-ratio', [
+    function () { // three-part ratio
+      var a, b, c; do { a = ri(1, 4); b = ri(2, 5); c = ri(2, 6); } while (gcd(gcd(a, b), c) !== 1); var u = ri(5, 30), tot = (a + b + c) * u;
+      return nm('₹' + comma(tot) + ' is shared between Asha, Bina and Chetan in the ratio ' + a + ' : ' + b + ' : ' + c + '. How much does Chetan get, in ₹?', c * u,
+        ['Total parts = ' + a + ' + ' + b + ' + ' + c + ' = ' + (a + b + c) + '.', '1 part = ' + comma(tot) + ' ÷ ' + (a + b + c) + ' = ₹' + u + '.', 'Chetan = ' + c + ' × ' + u + ' = ₹' + (c * u)],
+        { i: 1, text: '1 part = ' + comma(tot) + ' ÷ ' + c + ' = ₹' + dp(tot / c, 2) + '.' });
+    },
+    function () { // combine two ratios
+      var a, b, c, d; do { a = ri(1, 5); b = ri(2, 6); c = ri(2, 6); d = ri(1, 5); } while (gcd(a, b) !== 1 || gcd(c, d) !== 1 || a === b || c === d); var L = lcm(b, c), A = a * L / b, B = L, C = d * L / c, g = gcd(gcd(A, B), C);
+      return ch('A : B = ' + a + ' : ' + b + ' and B : C = ' + c + ' : ' + d + '. What is A : B : C?', (A / g) + ' : ' + (B / g) + ' : ' + (C / g),
+        [a + ' : ' + b + ' : ' + d, a + ' : ' + (b + c) + ' : ' + d, (a * c) + ' : ' + (b * c) + ' : ' + (d * b + 1)],
+        ['Make B the same in both: the LCM of ' + b + ' and ' + c + ' is ' + L + '.', 'A : B = ' + A + ' : ' + L + ' and B : C = ' + L + ' : ' + C + '.', 'A : B : C = ' + A + ' : ' + L + ' : ' + C + (g > 1 ? ' = ' + (A / g) + ' : ' + (B / g) + ' : ' + (C / g) : '')],
+        { i: 0, text: 'Just join them: ' + a + ' : ' + b + ' : ' + d + '.' });
+    },
+    function () { // unitary method, inverse proportion
+      var w, d, w2; do { w = ri(3, 8); d = ri(4, 12); w2 = ri(2, 12); } while (w2 === w || (w * d) % w2);
+      return nm(w + ' workers take ' + d + ' days to build a wall. At the same speed, how many days would ' + w2 + ' workers take?', w * d / w2,
+        ['Total work = ' + w + ' × ' + d + ' = ' + (w * d) + ' worker-days.', 'With ' + w2 + ' workers: ' + (w * d) + ' ÷ ' + w2 + ' = ' + (w * d / w2) + ' days.'],
+        { i: 1, text: 'More workers, more days: ' + d + ' × ' + w2 + ' ÷ ' + w + ' = ' + dp(d * w2 / w, 2) + ' days.' });
     }
   ]);
 
