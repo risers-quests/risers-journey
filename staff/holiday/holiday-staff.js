@@ -50,6 +50,7 @@
         read(k, 'holiday-work')
       ]).then(function (r) {
         D[k.slug] = { plan: r[0] && r[0].state, work: (r[1] && r[1].state) || { items: {} }, at: r[0] && r[0].updatedAt };
+        var pl = D[k.slug].plan; if (pl) { pl.topics = Array.isArray(pl.topics) ? pl.topics.filter(function (id) { return E.topic(id); }) : []; pl.days = (Array.isArray(pl.days) ? pl.days : []).filter(function (x) { return x && typeof x === 'object'; }); pl.days.forEach(function (x) { x.items = (Array.isArray(x.items) ? x.items : []).filter(function (it) { return it && E.topic(it.topic) && window.HL_way(it.way); }); }); }
         D[k.slug].work.items = D[k.slug].work.items || {}; D[k.slug].work.log = D[k.slug].work.log || [];
       }));
     });

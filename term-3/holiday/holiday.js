@@ -105,10 +105,40 @@
     window.eot2Fetch(kid.group, kid.slug, 'holiday-plan'),
     window.eot2Fetch(kid.group, kid.slug, 'holiday-work')
   ];
+  // Never spin forever: a read that hangs gives up after 20 s.
+  loads = loads.map(function (p) { return Promise.race([p, new Promise(function (res) { setTimeout(function () { res({ timeout: true }); }, 20000); })]); });
   Promise.all(loads).then(function (r) {
+    if (r.some(function (x) { return x && x.timeout; })) return loadFailed('The map took too long to load. Check the internet and try again.');
+    try { start(r); } catch (e) {
+      // Bad saved data: tidy the plan and try once more before giving up.
+      try { start(r, true); toast('Your map had a small problem: it’s fixed now.', 'ok'); } catch (e2) { loadFailed('Something went wrong opening the map.', e2); }
+    }
+  });
+  function loadFailed(msg, err) {
+    app.innerHTML = '';
+    var box = el('section', 'hl-empty', '<div class="hl-empty-art">🛠️</div><h2>' + msg + '</h2><p>Your work is saved. Press the button to try again. If it keeps happening, show this to a facilitator.</p>' + (err ? '<p style="font-size:.8rem;color:#7d8c99">Error: ' + esc(String((err && err.message) || err)).slice(0, 200) + '</p>' : ''));
+    box.appendChild(btn('hl-btn', '↻ Try again', function () { location.reload(); }));
+    app.appendChild(box);
+    try { if (err && window.RJ_logError) window.RJ_logError('holiday load: ' + (err.message || err)); } catch (x) {}
+  }
+  // Make a saved plan safe to show: real days, real items, known topics and ways.
+  function tidy(plan) {
+    if (!plan || typeof plan !== 'object' || Array.isArray(plan)) plan = E.blankPlan();
+    plan.topics = (Array.isArray(plan.topics) ? plan.topics : []).filter(function (id) { return typeof id === 'string' && E.topic(id); });
+    plan.days = (Array.isArray(plan.days) ? plan.days : []).filter(function (d) { return d && typeof d === 'object'; });
+    plan.days.forEach(function (d) {
+      if (!d.id) d.id = E.uid();
+      if (d.date && !/^\d{4}-\d{2}-\d{2}$/.test(d.date)) delete d.date;
+      d.items = (Array.isArray(d.items) ? d.items : []).filter(function (it) { return it && it.id && E.topic(it.topic) && window.HL_way(it.way) && plan.topics.indexOf(it.topic) !== -1; });
+    });
+    if (!plan.days.length) plan.days = E.blankPlan().days;
+    return plan;
+  }
+  function start(r, fix) {
     S.gaps = (r[0] && r[0].state) || {};
     S.assigned = (S.gaps.kids || {})[kid.slug] || null;
     if (PREVIEW || (kid.slug === 'tester' && !(S.assigned && (S.assigned.topics || []).length))) { S.assigned = SAMPLE; S.gaps.open = true; }
+    if (fix && S.assigned) { S.assigned.custom = (Array.isArray(S.assigned.custom) ? S.assigned.custom : []).filter(function (c) { return c && c.id && c.name; }); S.assigned.topics = (Array.isArray(S.assigned.topics) ? S.assigned.topics : []).filter(function (t) { return t && t.id; }); }
     E.setChallenge(!!(S.assigned && S.assigned.challenge));
     E.addCustom((S.assigned && S.assigned.custom) || []);
     S.plan = (r[1] && r[1].state) || (!PREVIEW && window.eot2LoadLocal('holiday-plan', kid.slug)) || E.blankPlan();
@@ -119,9 +149,14 @@
     // Topics staff took away since the plan was made.
     var have = ((S.assigned && S.assigned.topics) || []).map(function (t) { return t.id; });
     if (!S.plan._submitted) S.plan.topics = (S.plan.topics || []).filter(function (id) { return have.indexOf(id) !== -1 && E.topic(id); });
-    window.addEventListener('hashchange', route);
+    if (fix) {
+      S.plan = tidy(S.plan);
+      if (S.assigned) S.assigned.topics = S.assigned.topics.filter(function (t) { return E.topic(t.id); });
+    }
+    if (!started) { started = true; window.addEventListener('hashchange', route); }
     route();
-  });
+  }
+  var started = false;
 
   function shell(title, sub, crumb) {
     app.innerHTML = '';
