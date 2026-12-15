@@ -584,3 +584,13 @@
 .hl-help li small { color: var(--ink-soft); }
 .hl-help li i { color: var(--ink-soft); }
 .hl-help .hl-btn { margin-top: 6px; }
+
+/* Less on screen at once */
+.hl-calc .hl-keys { display: none; }
+.hl-calc:focus-within:not(.is-right) .hl-keys { display: flex; }
+.hl-photofold { margin: 12px 0; }
+.hl-photofold > summary { cursor: pointer; font-weight: 600; color: var(--ink-soft); padding: 8px 0; list-style: none; }
+.hl-photofold > summary::-webkit-details-marker { display: none; }
+.hl-photofold[open] > summary { margin-bottom: 6px; }
+.hl-dayfold > summary { cursor: pointer; font-size: .9rem; color: var(--ink-soft); padding: 6px 0 2px; }
+.hl-mapday.is-folded { padding-bottom: 10px; }

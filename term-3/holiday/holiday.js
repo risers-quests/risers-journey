@@ -571,7 +571,12 @@
         if (!nextUp && (state === 'todo' || state === 'retry')) nextUp = it;
         list.appendChild(a);
       });
-      card.appendChild(list);
+      // A finished day folds away, so the days still to do stand out.
+      if (doneN === day.items.length) {
+        card.classList.add('is-folded');
+        var fold = el('details', 'hl-dayfold', '<summary>Show its ' + day.items.length + ' activities and reports</summary>');
+        fold.appendChild(list); card.appendChild(fold);
+      } else card.appendChild(list);
       grid.appendChild(card);
     });
     if (nextUp && !PARENT) {
@@ -1466,14 +1471,16 @@
       }
       box.appendChild(qout);
       if (w.id !== 'teach') {
-        box.appendChild(el('p', 'hl-label', 'A photo <span class="hl-opt-tag">optional</span>'));
+        var phBox = el('details', 'hl-photofold', '<summary>📷 Add a photo <span class="hl-opt-tag">optional</span></summary>');
+        if (data.photo) phBox.open = true;
         var ph = photoPicker(function (id) { data.photo = id; data.img = ph.data(); }, data.photo);
-        box.appendChild(ph.el);
+        phBox.appendChild(ph.el); box.appendChild(phBox);
       }
       var calcBox = el('div');
       var rows = calcs && !calcsDone ? calcRows(calcBox) : [];
       box.appendChild(calcBox);
       var msg = el('p', 'hl-q-msg'); box.appendChild(msg);
+      calcBox.addEventListener('calcok', function () { if (rows.every(function (r) { return r.ok; })) { msg.className = 'hl-q-msg'; msg.textContent = ''; } });
       box.appendChild(btn('hl-btn is-big', 'Check it →', function () {
         var why = '';
         if (w.id === 'teach' && !data.who) why = 'Choose who you taught.';
@@ -1526,6 +1533,7 @@
           if (c.ok) {
             seen[k] = lhs; r.ok = true; if (r.first === false) { fixed(r.rec); if (REC && REC.qs[r.rec]) REC.qs[r.rec].a = v; }
             row.classList.add('is-right'); inp.disabled = true; go.disabled = true;
+            box.dispatchEvent(new Event('calcok'));
             m.className = 'hl-q-msg is-ok'; m.textContent = '✓ Correct' + (r.first ? '' : ': fixed!');
           } else { m.className = 'hl-q-msg is-no'; m.textContent = c.note + ' Fix it and check again.'; }
         });
