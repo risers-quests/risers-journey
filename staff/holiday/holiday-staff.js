@@ -31,15 +31,25 @@
   }
 
   /* ---------- load / save ---------- */
+  // Like eot2Fetch, but a refused or failed read is noted, so "nothing
+  // saved yet" and "couldn't read it" never look the same.
+  var FAILED = [];
+  function read(k, week) {
+    return fetch(eot2SyncUrl(k.group, k.slug, week), { headers: { 'X-Site-Key': window.EOT2_SITE_KEY } })
+      .then(function (r) { if (!r.ok) { FAILED.push(k.name + ' (' + r.status + ')'); return null; } return r.json(); })
+      .then(function (d) { return d && d.found && d.data ? d.data : null; })
+      .catch(function () { FAILED.push(k.name + ' (no internet)'); return null; });
+  }
   function loadAll() {
     app.innerHTML = '<div class="hl-loading"><div class="hl-spin"></div><p>Loading everyone’s maps…</p></div>';
     var jobs = [window.eot2Fetch('term-3', 'staff', 'holiday-gaps').then(function (r) { G = (r && r.state) || { open: false, kids: {} }; G.kids = G.kids || {}; })];
+    FAILED = [];
     KIDS.forEach(function (k) {
       jobs.push(Promise.all([
-        window.eot2Fetch(k.group, k.slug, 'holiday-plan'),
-        window.eot2Fetch(k.group, k.slug, 'holiday-work')
+        read(k, 'holiday-plan'),
+        read(k, 'holiday-work')
       ]).then(function (r) {
-        D[k.slug] = { plan: r[0] && r[0].state, work: (r[1] && r[1].state) || { items: {} } };
+        D[k.slug] = { plan: r[0] && r[0].state, work: (r[1] && r[1].state) || { items: {} }, at: r[0] && r[0].updatedAt };
         D[k.slug].work.items = D[k.slug].work.items || {}; D[k.slug].work.log = D[k.slug].work.log || [];
       }));
     });
@@ -104,14 +114,15 @@
     }));
     top.appendChild(open);
     var ia = el('a', 'hs-tile', '<b>📋</b><span>Import topics from the report</span>'); ia.href = '#import'; top.appendChild(ia);
-    var pa = el('a', 'hs-tile', '<b>👀</b><span>Try it as a Riser (sample topics)</span>'); pa.href = '../../term-3/holiday/index.html?view=staff'; pa.target = '_blank'; top.appendChild(pa);
+    var pa = el('a', 'hs-tile', '<b>👀</b><span>Preview as a Riser<small>Sample topics. Nothing is saved, so it won’t show here. To test the whole thing, sign in as Aarav.</small></span>'); pa.href = '../../term-3/holiday/index.html?view=staff'; pa.target = '_blank'; top.appendChild(pa);
     app.appendChild(top);
 
+    if (FAILED.length) app.appendChild(el('p', 'hs-warn', '⚠ Couldn’t read the maps of ' + esc(FAILED.filter(function (x, i, a) { return a.indexOf(x) === i; }).join(', ')) + '. What’s shown for them may be out of date: sign in again or reload.'));
     var list = el('section', 'hl-card hs-kids');
     KIDS.forEach(function (k) {
       var s = summary(k.slug);
       var row = el('div', 'hs-kid is-' + s.state);
-      row.innerHTML = '<div class="hs-kid-name"><span class="hs-av">' + k.name.charAt(0) + '</span><div><b>' + esc(k.name) + (k.slug === 'tester' ? ' <small>(pretend Riser)</small>' : '') + '</b><small>' + (s.topics ? s.topics + ' topic' + (s.topics > 1 ? 's' : '') : 'No topics') + (s.mastered ? ' · 🏆 ' + s.mastered + ' mastered' : '') + '</small></div></div>' +
+      row.innerHTML = '<div class="hs-kid-name"><span class="hs-av">' + k.name.charAt(0) + '</span><div><b>' + esc(k.name) + (k.slug === 'tester' ? ' <small>(pretend Riser)</small>' : '') + '</b><small>' + (s.topics ? s.topics + ' topic' + (s.topics > 1 ? 's' : '') : 'No topics') + (s.mastered ? ' · 🏆 ' + s.mastered + ' mastered' : '') + (D[k.slug] && D[k.slug].at ? ' · saved ' + esc(when(D[k.slug].at)) : '') + '</small></div></div>' +
         '<div class="hs-kid-state"><span class="hs-pill is-' + s.state + '">' + esc(s.label) + '</span>' + (s.state === 'doing' || s.state === 'done' || s.state === 'planning' ? '<div class="hl-bar"><i style="width:' + Math.min(100, s.pct) + '%"></i></div>' : '') + '</div>';
       var acts = el('div', 'hs-kid-acts');
       var t = el('a', 'hl-btn is-quiet', s.topics ? 'Topics' : 'Set topics'); t.href = '#topics/' + k.slug; acts.appendChild(t);
@@ -176,12 +187,14 @@
     var more = el('section', 'hl-card');
     more.innerHTML = '<h3 class="hs-h">💪 Strengths to celebrate</h3><p class="hl-hint">Shown to them in green. Separate with commas.</p><input class="hl-input hs-str" maxlength="300">' +
       '<h3 class="hs-h">💬 A note for them</h3><textarea class="hl-input hs-note" rows="2" maxlength="400" placeholder="e.g. Your fractions are so close! Let’s make them rock solid."></textarea>' +
-      '<h3 class="hs-h">At least how many topics must they choose?</h3><select class="hl-input hs-min"></select>';
+      '<h3 class="hs-h">At least how many topics must they choose?</h3><select class="hl-input hs-min"></select>' +
+      '<h3 class="hs-h">🚀 Level of the work</h3><label class="hs-chal"><input type="checkbox" class="hs-chal-on"> <b>Challenge</b>: harder questions, extra “going further” ideas, and longer writing. For older or stronger Risers.</label>';
     more.querySelector('.hs-str').value = a.strengths.join(', ');
     more.querySelector('.hs-note').value = a.note || '';
     var sel = more.querySelector('.hs-min');
     [1, 2, 3, 4, 5, 6].forEach(function (n) { var o = el('option', '', n === 3 ? '3 (default)' : String(n)); o.value = n; sel.appendChild(o); });
     sel.value = a.minTopics || 3;
+    more.querySelector('.hs-chal-on').checked = !!a.challenge;
     app.appendChild(more);
 
     var bar = el('div', 'hs-savebar');
@@ -190,6 +203,7 @@
       a.strengths = more.querySelector('.hs-str').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 10);
       a.note = more.querySelector('.hs-note').value.trim();
       a.minTopics = +sel.value;
+      a.challenge = more.querySelector('.hs-chal-on').checked;
       a.custom = a.custom.filter(function (c) { return a.topics.some(function (x) { return x.id === c.id; }); });
       if (a.topics.length && a.topics.length < a.minTopics) return toast('They only have ' + a.topics.length + ' topics: lower “at least how many” or add more.');
       saveGaps(function (l) { l.kids[slug] = a; }).then(function (ok) { if (ok) location.hash = ''; });
@@ -283,6 +297,10 @@
     'l-prepositions': 'prepositions preposition time place in on at since for', 'l-conjunctions': 'conjunctions conjunction connectives connecting words joining words linking words because although',
     'w-informational': 'information writing report non chronological explanation expository informative factual',
     'w-paragraphs': 'paragraph structure topic sentence', 'w-narrative': 'narrative story writing', 'w-descriptive': 'descriptive writing', 'w-persuasive': 'persuasive argument opinion writing',
+    'm-indian-system': 'indian international number system lakh lakhs crore crores million numeration', 'm-roman': 'roman numerals',
+    'm-shapes': 'shapes points lines rays segments polygons circles solids plane geometry', 'm-rational': 'rational numbers number line',
+    'm-sets': 'sets union intersection subsets venn', 'l-capitals': 'capital letters capitalisation capitalization proper nouns',
+    'l-verbals': 'verbals participles gerunds infinitives verb forms', 'w-notice': 'notice writing notices',
     'w-letters': 'letter email formal informal writing', 'w-summary': 'summary summarising', 'w-sentence-craft': 'sentence variety craft openers', 'w-editing': 'editing proofreading revising' };
   var LEVEL_WORDS = /\b(gap|gaps|weak|not yet|red|struggl\w*|missing|needs?|work|poor|low|fragile|nearly|partial|partly|amber|yellow|developing|almost|emerging|shaky|some|errors|secure|strong|strength|mastered|excellent|green|confident|good|ok|topic)\b/gi;
   function matchTopic(text) {
@@ -316,6 +334,8 @@
       if (who) cur = who;
       var rest = raw;
       if (who) rest = raw.replace(new RegExp('\\b(' + who.name + '|' + who.slug + ')\\b[:\\-–,]*', 'i'), '').trim();
+      // “Benjamin (challenge): …” puts the Riser on the Challenge level.
+      if (who && /^\(?challenge\)?\s*[:\-–,]*/i.test(rest)) { rows.push({ kid: who.slug, text: 'Challenge level', topic: '', level: 'challenge' }); rest = rest.replace(/^\(?challenge\)?\s*[:\-–,]*/i, '').trim(); }
       // A line can list several topics: split on ; or |
       rest.split(/[;|]/).forEach(function (bit) {
         bit = bit.trim(); if (!bit || !cur) return;
@@ -327,7 +347,7 @@
     return rows;
   }
   function importView() {
-    head('Import topics from the report', 'Paste the assessment report (or your notes) below: any layout. Each line that names a Riser switches to them; each topic line is matched to the catalogue. Words like <i>gap / weak</i>, <i>fragile / nearly</i>, <i>secure / strong</i> set the level. You check every row before anything is saved.', '<a href="#">&larr; Holiday Plans</a>');
+    head('Import topics from the report', 'Paste the assessment report (or your notes) below: any layout. Each line that names a Riser switches to them; each topic line is matched to the catalogue. Words like <i>gap / weak</i>, <i>fragile / nearly</i>, <i>secure / strong</i> set the level. “Benjamin (challenge): …” also puts that Riser on the Challenge level. You check every row before anything is saved.', '<a href="#">&larr; Holiday Plans</a>');
     var c = el('section', 'hl-card');
     c.innerHTML = '<textarea class="hl-input hs-paste" rows="10" placeholder="Michael\nAdding fractions – gap\nPercentages – fragile\nPunctuation: commas – gap\nPlace value – secure\n\nKaris: Paragraph writing (weak); Verb tenses (nearly)"></textarea>';
     c.appendChild(btn('hl-btn', 'Find the topics', function () {
@@ -336,6 +356,7 @@
       if (!rows.length) { out.appendChild(el('p', 'hl-hint', 'Nothing found. Make sure each Riser’s name appears before their topics.')); return; }
       var table = el('div', 'hs-imp');
       rows.forEach(function (r) {
+        if (r.level === 'challenge') { table.appendChild(el('div', 'hs-imp-row', '<b>' + esc(kidOf(r.kid).name) + '</b><span class="hs-imp-src">🚀 Challenge level: harder work</span>')); return; }
         var line = el('div', 'hs-imp-row' + (r.topic ? '' : ' is-miss'));
         var opts = '<option value="">— not matched: choose —</option>' + E.all().map(function (t) { return '<option value="' + t.id + '"' + (t.id === r.topic ? ' selected' : '') + '>' + esc(E.SUBJECTS[t.subject].name + ': ' + t.name) + '</option>'; }).join('');
         line.innerHTML = '<b>' + esc(kidOf(r.kid).name) + '</b><span class="hs-imp-src">' + esc(r.text) + '</span><select class="hl-input">' + opts + '</select><select class="hl-input hs-lvl"><option value="gap">🧱 Build it</option><option value="nearly">✨ Polish it</option><option value="strength">💪 Strength</option><option value="skip">Skip</option></select>';
@@ -351,6 +372,7 @@
           rows.forEach(function (r) {
             if (r.level === 'skip') return;
             var a = l.kids[r.kid] = l.kids[r.kid] || { topics: [], strengths: [], note: '', custom: [] };
+            if (r.level === 'challenge') { a.challenge = true; return; }
             a.topics = a.topics || []; a.strengths = a.strengths || [];
             if (r.level === 'strength') { var nm = r.topic ? E.topic(r.topic).name : r.text.replace(/[-–:(].*$/, '').trim(); if (nm && a.strengths.indexOf(nm) === -1) a.strengths.push(nm); return; }
             if (!r.topic) return;

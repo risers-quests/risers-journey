@@ -5,6 +5,14 @@
    Each one was checked to exist and to allow playing inside other sites.
    { topicId: [{ id: YouTube video id, title, ch: channel }] } */
 window.HL_VIDEOS = {
+  "m-indian-system": [{ id: "6bMZC4VMGiQ", title: "Indian System and International System of Numeration", ch: "Macmillan Education India" }, { id: "q1T7Wa8YUQQ", title: "Indian and International Number System | Lakh, Crore, Million", ch: "Tiny Tales Tree" }],
+  "m-roman": [{ id: "P_qD1GJ1dR8", title: "Math Antics - Roman Numerals", ch: "mathantics" }, { id: "IuioW-43Vtg", title: "Roman Numerals | Math is Fun", ch: "Mathematics is Fun" }],
+  "m-shapes": [{ id: "ZqwxaAnze8c", title: "Lines, Line Segments, and Rays for Kids | Elementary Geometry", ch: "Homeschool Pop" }, { id: "hzhBa_1OaKE", title: "Points, Lines, and Rays - Parallel, Perpendicular, and Intersecting Lines", ch: "Miacademy & MiaPrep Learning Channel" }],
+  "m-rational": [{ id: "iqZau6EeDKc", title: "Finding Rational Numbers Between Two Rational Numbers - Theory", ch: "Pocket Classroom" }, { id: "pfBeaA-F0uI", title: "How to Find the Rational Numbers Between Two Rational Numbers", ch: "PSM" }],
+  "m-sets": [{ id: "WP1dc7Q_F6w", title: "Sets & Set Operations (Introduction)", ch: "Houston Math Prep" }, { id: "xZELQc11ACY", title: "Intersection of Sets, Union of Sets and Venn Diagrams", ch: "The Organic Chemistry Tutor" }],
+  "l-capitals": [{ id: "p8lhetSxPaU", title: "Capitalization for Kids", ch: "Homeschool Pop" }, { id: "TuRaDxoej2A", title: "Capitalization Rules for Kids | 6 Capital Letter Rules", ch: "GRASPhopper" }],
+  "l-verbals": [{ id: "8c2b-zhk1DQ", title: "Verbals: Gerunds, Infinitives, and Participles", ch: "ereading worksheets" }, { id: "ft9ltWHZiv8", title: "How to Recognize Verbals: Gerunds, Infinitives, and Participles", ch: "Cozy Grammar" }],
+  "w-notice": [{ id: "NZg7Dx5gIY4", title: "How to Write a Notice | Notice Writing Format, Examples & Tips", ch: "MA- Meditate parenting" }, { id: "kvXVL2FE5Us", title: "Notice Writing Format - How to write a Notice? examples, topics", ch: "English Academy" }],
   "m-place-value": [{ id: "8Qwugoey0dQ", title: "Rounding Numbers for Kids | Place Value & Rounding", ch: "Homeschool Pop" }],
   "m-add-sub": [{ id: "mAvuom42NyY", title: "Math Antics - Multi-Digit Addition", ch: "mathantics" }, { id: "Y6M89-6106I", title: "Math Antics - Multi-Digit Subtraction", ch: "mathantics" }],
   "m-multiply": [{ id: "PZjIT9CH6bM", title: "2-Digit by 2-Digit Multiplication | Math with Mr. J", ch: "Math with Mr. J" }, { id: "RVYwunbpMHA", title: "Math Antics - Multi-Digit Multiplication Pt 2", ch: "mathantics" }],

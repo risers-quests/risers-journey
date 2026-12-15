@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const dir = new URL('../term-3/holiday/', import.meta.url);
 const ctx = { console, Math, Date, String, Number, Array, Object, JSON };
 ctx.window = ctx; vm.createContext(ctx);
-for (const f of ['holiday-ways.js', 'holiday-math.js', 'holiday-lang.js', 'holiday-videos.js', 'holiday-engine.js', 'holiday-words.js', 'holiday-quality.js']) vm.runInContext(fs.readFileSync(new URL(f, dir), 'utf8'), ctx, { filename: f });
+for (const f of ['holiday-ways.js', 'holiday-math.js', 'holiday-lang.js', 'holiday-more.js', 'holiday-videos.js', 'holiday-engine.js', 'holiday-words.js', 'holiday-quality.js']) vm.runInContext(fs.readFileSync(new URL(f, dir), 'utf8'), ctx, { filename: f });
 const HL = ctx.HL; let bad = 0;
 const fail = (...a) => { bad++; if (bad < 60) console.log('FAIL', ...a); };
 const ids = new Set();
@@ -164,6 +164,29 @@ if (HL.track(plan, work, '2026-12-24').overall.key !== 'ahead') fail('track: ahe
   if (o.map(x => x.id).join() !== 'm-place-value,m-multiply,m-frac-equiv,m-frac-addsub') fail('order: wrong order', o.map(x => x.id));
   if (o[3].after.join() !== 'm-frac-equiv') fail('order: builds-on should be the nearest only', o[3].after);
   if (HL.meter({ topics: ['m-decimals'], days: [] }, { topics: [{ id: 'm-frac-addsub', level: 'gap', must: true }, { id: 'm-decimals', level: 'gap' }] }).issues.some(x => /must/i.test(x.text))) fail('order: a must-do is still enforced');
+}
+// Challenge level: every topic still works, and the hard parts are sound.
+{
+  HL.setChallenge(true);
+  for (const base of HL.all()) {
+    const t = HL.topic(base.id);
+    if (!t.challenge) fail(base.id, 'challenge view missing');
+    if (base.hard && base.hard.gen) for (let i = 0; i < 3000; i++) {
+      const q = base.hard.gen(), txt = JSON.stringify(q);
+      if (/NaN|undefined|Infinity|null/.test(txt)) { fail(base.id, 'hard: bad text', txt); break; }
+      if (!q.steps || !q.trap || q.trap.i >= q.steps.length || q.trap.text === q.steps[q.trap.i]) { fail(base.id, 'hard: steps/trap', txt); break; }
+      if (q.kind === 'choice' && (!q.opts.includes(q.a) || new Set(q.opts).size !== q.opts.length || q.opts.length < 2)) { fail(base.id, 'hard: opts', txt); break; }
+      if (q.kind === 'num' && !HL.check(q, q.a).ok) { fail(base.id, 'hard: key fails own check', txt); break; }
+    }
+    if (base.hard && base.hard.bank) for (const b of base.hard.bank) { if (!b.opts.includes(b.a) || !b.why || new Set(b.opts).size !== b.opts.length) fail(base.id, 'hard bank', b.q); }
+    if (base.hard && base.hard.detective) for (const d of base.hard.detective) if (!d.s.includes(d.bad)) fail(base.id, 'hard detective', d.s);
+    if (!t.gen) { if (HL.pool(t.id).length < 15) fail(base.id, 'hard pool small', HL.pool(t.id).length); if (HL.cases(t.id, 5).length < 5) fail(base.id, 'hard cases'); }
+    if (HL.questions(t.id, 10).length !== 10) fail(base.id, 'hard questions(10)');
+    if (HL.statements(t.id, 6).length !== 6) fail(base.id, 'hard statements');
+    if (base.task && !(t.task.min > base.task.min)) fail(base.id, 'hard task not longer');
+  }
+  HL.setChallenge(false);
+  if (HL.topic('m-exponents').challenge) fail('challenge did not switch off');
 }
 console.log(bad ? bad + ' problem(s)' : 'All holiday checks passed', '·', HL.all().length, 'topics');
 process.exit(bad ? 1 : 0);

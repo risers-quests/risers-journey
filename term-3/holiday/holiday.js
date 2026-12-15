@@ -104,6 +104,7 @@
     S.gaps = (r[0] && r[0].state) || {};
     S.assigned = (S.gaps.kids || {})[kid.slug] || null;
     if (PREVIEW || (kid.slug === 'tester' && !(S.assigned && (S.assigned.topics || []).length))) { S.assigned = SAMPLE; S.gaps.open = true; }
+    E.setChallenge(!!(S.assigned && S.assigned.challenge));
     E.addCustom((S.assigned && S.assigned.custom) || []);
     S.plan = (r[1] && r[1].state) || (!PREVIEW && window.eot2LoadLocal('holiday-plan', kid.slug)) || E.blankPlan();
     S.work = (r[2] && r[2].state) || { items: {} };
@@ -182,17 +183,23 @@
     if (S.planStep === 2 && !topicsOk) S.planStep = 1;
     var step = S.planStep;
     shell(S.plan._submitted ? 'Change my plan' : 'My Holiday Learning Map',
-      step === 1 ? 'Step 1 of 2: tap the topics you’ll work on.' : 'Step 2 of 2: fill your Learning Days until every line on the checklist has a ✓.',
+      '',
       S.plan._submitted ? '<a href="#map">&larr; My Map</a>' : '<a href="../index.html">&larr; Term 3</a>');
     app.appendChild(stepsBar(step, topicsOk));
     if (step === 1) {
       app.appendChild(reportCard());
-      var next = btn('hl-btn is-big hl-step-next', 'Next: plan my days →', function () {
-        if (!topicsOk) { toast('Choose at least ' + m0.minTopics + ' topic' + (m0.minTopics > 1 ? 's' : '') + ' first.'); return; }
+      // A bar that stays on screen: how many are picked (as dots), and the
+      // way on once there are enough.
+      var have = (S.plan.topics || []).length, need = m0.minTopics;
+      var bar = el('div', 'hl-pickbar' + (topicsOk ? ' is-ready' : ''));
+      bar.appendChild(el('span', 'hl-pickdots', Array.apply(null, Array(Math.max(need, have))).map(function (x, i) { return '<i' + (i < have ? ' class="is-on"' : '') + '></i>'; }).join('') + '<b>' + have + (topicsOk ? ' picked' : ' of ' + need) + '</b>'));
+      var next = btn('hl-btn is-big hl-step-next', topicsOk ? 'Plan my days →' : 'Pick ' + (need - have) + ' more', function () {
+        if (!topicsOk) { toast('Tap ' + (need - have) + ' more topic' + (need - have > 1 ? 's' : '') + '.'); return; }
         S.planStep = 2; planView(); window.scrollTo(0, 0);
       });
       if (!topicsOk) next.setAttribute('aria-disabled', 'true');
-      app.appendChild(next);
+      bar.appendChild(next);
+      app.appendChild(bar);
       return;
     }
     var grid = el('div', 'hl-plan');
@@ -200,7 +207,9 @@
     grid.appendChild(main); grid.appendChild(side);
     app.appendChild(grid);
     if (!m0.ready && !S.plan._submitted) {
-      var fill = el('section', 'hl-fill', '<div><b>Not sure what to add?</b><p>Let the app fill in everything your topics still need. You can change any of it afterwards.</p></div>');
+      // Before anything is planned: the big helper. After: a small button.
+      var started = E.items(S.plan).length > 0;
+      var fill = el('section', 'hl-fill' + (started ? ' is-small' : ''), started ? '' : '<div><b>Not sure what to add?</b><p>The app can plan it for you. You can change anything after.</p></div>');
       fill.appendChild(btn('hl-btn', '✨ Fill in my plan for me', function () {
         var n = E.autofill(S.plan, S.assigned);
         savePlan(); planView();
@@ -229,8 +238,7 @@
 
   function reportCard() {
     var a = S.assigned, sec = el('section', 'hl-card'), min = E.meter(S.plan, a).minTopics;
-    sec.appendChild(el('div', 'hl-card-head', '<h2>Your topics</h2><p>These are all the topics from your report. ' +
-      'You choose which ones to work on' + (min > 1 ? ' (at least ' + min + ')' : '') + '. In each subject they go from the ground up: the ones at the top help with the ones below.</p>'));
+    sec.appendChild(el('div', 'hl-card-head', '<h2>Your topics</h2><p>All the topics from your report. You choose' + (min > 1 ? ' (at least ' + min + ')' : '') + '. Top ones help with the ones below.</p>'));
     if ((a.strengths || []).length) sec.appendChild(el('div', 'hl-strengths', '<span class="hl-label">💪 You’re strong at</span>' + a.strengths.map(function (s) { return '<span class="hl-chip is-good">' + esc(s) + '</span>'; }).join('')));
     if (a.note) sec.appendChild(el('p', 'hl-note', '💬 ' + esc(a.note)));
     var groups = {}, lv = {};
@@ -239,7 +247,7 @@
       if (!groups[sub]) return;
       var S2 = E.SUBJECTS[sub];
       sec.appendChild(el('h3', 'hl-subject', '<span style="background:' + S2.soft + ';color:' + S2.color + '">' + S2.icon + '</span>' + S2.name));
-      var list = el('div', 'hl-topics');
+      var list = el('div', 'hl-topics hl-path');
       E.inOrder(groups[sub]).forEach(function (o) {
         var t = E.topic(o.id), on = S.plan.topics.indexOf(o.id) !== -1, need = E.NEEDS[lv[o.id] === 'nearly' ? 'nearly' : 'gap'];
         var used = E.items(S.plan).some(function (y) { return y.item.topic === o.id; });
@@ -525,69 +533,96 @@
     var last = S.work.log[S.work.log.length - 1];
     if (PARENT && last) try { localStorage.setItem('hl-parent-seen-' + kid.slug, last.at); } catch (e) {}
   }
+  // The first activity still to do, in day order (a locked Mastery Check
+  // is skipped; one to try again counts).
+  function nextTodo() {
+    var out = null;
+    S.plan.days.forEach(function (day) {
+      day.items.forEach(function (it) {
+        if (out) return;
+        var wk = S.work.items[it.id] || {};
+        var locked = it.way === 'check' && !wk.done && !E.checkOpen(S.plan, S.work, it.topic);
+        var retry = it.way === 'check' && wk.done && !(wk.best >= E.MASTERY.pass);
+        if (!locked && (!wk.done || retry) && window.HL_way(it.way) && E.topic(it.topic)) out = it;
+      });
+    });
+    return out;
+  }
   function mapView() {
     markSeen();
     var p = E.progress(S.plan, S.work), tr = E.track(S.plan, S.work);
     shell(who() + ' Holiday Learning Map', PARENT ? 'Everything ' + esc(kid.name) + ' has planned and done over the break, with a report for every activity.' : '',
       PARENT ? '<a href="../../index.html">&larr; Home</a>' : '<a href="../index.html">&larr; Term 3</a>');
-    var hero = el('section', 'hl-hero');
-    hero.innerHTML = ring(p.pct, 96, 'is-ready') + '<div><h2>' + tr.overall.icon + ' ' + tr.overall.name + '</h2><p>' + esc(tr.overall.line) + '</p>' +
-      '<p class="hl-hero-sub"><b>' + p.done + '</b> of ' + p.total + ' activities done · ' + E.fmtMins(p.mins) + ' of ' + E.fmtMins(p.totalMins) + '</p></div>';
+    var hero = el('section', 'hl-hero' + (PARENT ? '' : ' is-compact'));
+    // A Riser sees one short line: the long advice only when it asks them to act.
+    var line = PARENT || /behind|missed|passed/i.test(tr.overall.name + tr.overall.line) ? '<p>' + esc(tr.overall.line) + '</p>' : '';
+    hero.innerHTML = ring(p.pct, PARENT ? 96 : 64, 'is-ready') + '<div><h2>' + tr.overall.icon + ' ' + tr.overall.name + '</h2>' + line +
+      '<p class="hl-hero-sub"><b>' + p.done + '</b> of ' + p.total + ' done' + (PARENT ? ' · ' + E.fmtMins(p.mins) + ' of ' + E.fmtMins(p.totalMins) : '') + '</p></div>';
     var acts = el('div', 'hl-hero-acts');
     var rp = el('a', 'hl-btn is-quiet', '📄 Reports' + (S.work.log.length ? ' (' + S.work.log.length + ')' : '')); rp.href = '#reports'; acts.appendChild(rp);
     var pdf = el('a', 'hl-btn is-quiet', '⬇️ PDF'); pdf.href = '#print'; acts.appendChild(pdf);
-    if (!PARENT) { var ch = el('a', 'hl-btn is-quiet', '✏️ Change my plan'); ch.href = '#plan'; acts.appendChild(ch); }
+    if (!PARENT) { var ch = el('a', 'hl-btn is-quiet', '✏️ Plan'); ch.href = '#plan'; acts.appendChild(ch); }
     hero.appendChild(acts);
+    // Risers: the next thing to do comes first, as one big button.
+    var nextUp = PARENT ? null : nextTodo();
+    if (nextUp) {
+      var w0 = window.HL_way(nextUp.way), t0n = E.topic(nextUp.topic);
+      var go = el('a', 'hl-next', '<span>Up next</span><b>' + w0.icon + ' ' + esc(w0.name) + '</b><small>' + t0n.icon + ' ' + esc(t0n.name) + ' · ' + E.mins(nextUp.way, nextUp.topic) + ' min</small><em>Start →</em>');
+      go.href = '#do/' + nextUp.id;
+      app.appendChild(go);
+    } else if (!PARENT && p.done === p.total && p.total) app.appendChild(el('section', 'hl-next is-done', '<span>All done</span><b>🏆 Every activity finished!</b>'));
     app.appendChild(hero);
-    // Parents get the overview first; Risers get “Up next” and their days,
-    // with the overview folded away below.
     if (PARENT) { app.appendChild(topicsBoard()); app.appendChild(trackBoard(tr)); }
-    var nextUp = null;
     var grid = el('div', 'hl-mapdays');
     S.plan.days.forEach(function (day, di) {
       if (!day.items.length) return;
       var t0 = tr.days.filter(function (x) { return x.i === di; })[0] || {};
-      var doneN = day.items.filter(isDone).length;
-      var card = el('section', 'hl-mapday is-' + t0.state);
+      var doneN = day.items.filter(isDone).length, all = doneN === day.items.length;
+      var here = nextUp && day.items.indexOf(nextUp) !== -1;
+      var card = el('section', 'hl-mapday is-' + t0.state + (here ? ' is-here' : ''));
       card.id = 'day-' + di;
-      card.appendChild(el('div', 'hl-mapday-head', '<h3>Day ' + (di + 1) + '<small>' + (day.date ? E.fmtDate(day.date, true) : 'No date yet') + '</small></h3><span class="hl-pill">' + (doneN === day.items.length ? '✓ Done' : doneN + ' / ' + day.items.length) + ' · ' + E.fmtMins(E.dayMins(day)) + '</span>'));
-      if (!PARENT && doneN < day.items.length) card.appendChild(btn('hl-move' + (t0.state === 'missed' ? ' is-urgent' : ''), t0.state === 'missed' ? '📅 This day has passed: move it to a new date' : '📅 Move to another date', function () { reschedule(di); }));
-      var list = el('div', 'hl-mapitems');
+      // Progress as dots: one per activity, filled when done.
+      var dots = '<span class="hl-dots" aria-label="' + doneN + ' of ' + day.items.length + ' done">' + day.items.map(function (x) { return '<i' + (isDone(x) ? ' class="is-on"' : '') + '></i>'; }).join('') + '</span>';
+      var head = '<h3>Day ' + (di + 1) + '<small>' + (day.date ? E.fmtDate(day.date, true) : 'No date yet') + '</small></h3>' + (all ? '<span class="hl-pill is-done">✓ Done</span>' : dots);
+      var list = el('div', 'hl-mapitems'), lastTopic = null;
       day.items.forEach(function (it) {
         var w = window.HL_way(it.way), t = E.topic(it.topic), wk = S.work.items[it.id] || {};
         if (!w || !t) return;
+        // The topic's name once, then its activities under it.
+        if (it.topic !== lastTopic) { list.appendChild(el('p', 'hl-item-topic', t.icon + ' ' + esc(t.name))); lastTopic = it.topic; }
         var locked = it.way === 'check' && !wk.done && !E.checkOpen(S.plan, S.work, it.topic);
         var retry = it.way === 'check' && wk.done && !(wk.best >= E.MASTERY.pass);
         var state = retry ? 'retry' : wk.done ? 'done' : locked ? 'locked' : 'todo';
         var res = wk.done && wk.attempts && wk.attempts.length ? E.resultFor(it.way, wk.attempts[wk.attempts.length - 1].score, wk.attempts[wk.attempts.length - 1].total) : null;
-        var a = el('a', 'hl-mapitem hl-stage-' + w.stage + ' is-' + state);
+        var a = el('a', 'hl-mapitem hl-stage-' + w.stage + ' is-' + state + (it === nextUp ? ' is-next' : ''));
         a.href = wk.done && (PARENT || !retry) ? '#report/' + it.id : PARENT || locked ? '#map' : '#do/' + it.id;
-        a.innerHTML = '<span class="hl-item-ico">' + w.icon + '</span><span class="hl-item-text"><b>' + esc(w.name) + '</b><small>' + esc(t.name) + ' · ' + E.mins(it.way, it.topic) + ' min</small>' +
+        a.innerHTML = '<span class="hl-item-ico">' + w.icon + '</span><span class="hl-item-text"><b>' + esc(w.name) + '</b><small>' + E.mins(it.way, it.topic) + ' min</small>' +
           (res ? '<small class="hl-res is-' + res.key + '">' + res.icon + ' ' + res.name + (it.way === 'check' ? ' · best ' + wk.best + '/' + wk.total : '') + '</small>' : '') + '</span>' +
-          '<span class="hl-state">' + { done: '✓', retry: PARENT ? '↻' : '↻ Try again', locked: '🔒', todo: PARENT ? '·' : '▶' }[state] + '</span>';
-        if (locked && !PARENT) a.addEventListener('click', function (e) { e.preventDefault(); toast('Finish this topic’s other activities first, then the Mastery Check opens.'); });
+          '<span class="hl-state">' + { done: '✓', retry: PARENT ? '↻' : '↻', locked: '🔒', todo: PARENT ? '·' : '▶' }[state] + '</span>';
+        if (locked && !PARENT) a.addEventListener('click', function (e) { e.preventDefault(); toast('🔒 Do this topic’s other activities first.'); });
         if (PARENT && !wk.done) a.addEventListener('click', function (e) { e.preventDefault(); });
-        if (!nextUp && (state === 'todo' || state === 'retry')) nextUp = it;
         list.appendChild(a);
       });
-      // A finished day folds away, so the days still to do stand out.
-      if (doneN === day.items.length) {
+      var move = !PARENT && !all ? btn('hl-move' + (t0.state === 'missed' ? ' is-urgent' : ''), t0.state === 'missed' ? '📅 This day has passed: pick a new date' : '📅 Change the date', function () { reschedule(di); }) : null;
+      // Open: the day with the next activity, and any missed day (it needs a
+      // new date). Every other day folds to one line; tap to open it.
+      var open = PARENT ? !all : here || t0.state === 'missed';
+      if (open) {
+        card.appendChild(el('div', 'hl-mapday-head', head));
+        if (move) card.appendChild(move);
+        card.appendChild(list);
+      } else {
         card.classList.add('is-folded');
-        var fold = el('details', 'hl-dayfold', '<summary>Show its ' + day.items.length + ' activities and reports</summary>');
+        var fold = el('details', 'hl-dayfold', '<summary class="hl-mapday-head">' + head + '<span class="hl-fold-ico">▾</span></summary>');
+        if (move) fold.appendChild(move);
         fold.appendChild(list); card.appendChild(fold);
-      } else card.appendChild(list);
+      }
       grid.appendChild(card);
     });
-    if (nextUp && !PARENT) {
-      var w0 = window.HL_way(nextUp.way), t0 = E.topic(nextUp.topic);
-      var go = el('a', 'hl-next', '<span>Up next</span><b>' + w0.icon + ' ' + esc(w0.name) + ': ' + esc(t0.name) + '</b><em>Start →</em>');
-      go.href = '#do/' + nextUp.id;
-      app.appendChild(go);
-    }
     app.appendChild(el('h2', 'hl-section', 'Learning Days'));
     app.appendChild(grid);
     if (!PARENT) {
-      var more = el('details', 'hl-more', '<summary>📊 How am I doing? <small>Topic levels, and my plan vs what I’ve done</small></summary>');
+      var more = el('details', 'hl-more', '<summary>📊 How am I doing?</summary>');
       more.appendChild(topicsBoard()); more.appendChild(trackBoard(tr));
       app.appendChild(more);
     }
@@ -821,12 +856,19 @@
       }));
     });
     top.appendChild(feels);
-    var nav = el('div', 'hl-navrow');
-    var back = el('a', 'hl-btn', 'Back to my map →'); back.href = '#map'; nav.appendChild(back);
+    // One big way on: straight into the next activity. The map is the
+    // quiet second choice; the full report folds away below.
+    var nav = el('div', 'hl-navrow hl-onward'), nx = nextTodo();
+    if (nx) {
+      var nw = window.HL_way(nx.way), nt = E.topic(nx.topic);
+      var go = el('a', 'hl-btn hl-go', '<span>Next</span>' + nw.icon + ' ' + esc(nw.name) + ' <small>' + nt.icon + ' ' + esc(nt.name) + '</small><em>→</em>'); go.href = '#do/' + nx.id; nav.appendChild(go);
+    }
+    var back = el('a', 'hl-btn' + (nx ? ' is-quiet' : ''), '🗺️ My map'); back.href = '#map'; nav.appendChild(back);
     top.appendChild(nav);
     bodyEl.appendChild(top);
-    bodyEl.appendChild(el('h2', 'hl-section', 'Your report'));
-    bodyEl.appendChild(reportBody(it, at));
+    var repFold = el('details', 'hl-repfold', '<summary>📄 See my report</summary>');
+    repFold.appendChild(reportBody(it, at));
+    bodyEl.appendChild(repFold);
     if (mastered || E.progress(S.plan, S.work).done === E.items(S.plan).length) confetti();
     window.scrollTo(0, 0);
     REC = null;
@@ -1374,7 +1416,7 @@
     loadWords();
     var lang = t.subject !== 'math', evid = t.id.indexOf('w-') !== 0;
     var FORM = { 'Story': 'story', 'Song or rap': 'song', 'Poem': 'poem', 'Comic': 'comic' };
-    function minFor() { return w.id === 'create' ? (data.kind === 'Story' ? 60 : data.kind === 'Comic' ? 30 : 40) : w.id === 'mission' ? 25 : w.id === 'mindmap' ? 15 : 15; }
+    function minFor() { return Math.round((w.id === 'create' ? (data.kind === 'Story' ? 60 : data.kind === 'Comic' ? 30 : 40) : w.id === 'mission' ? 25 : 15) * (t.challenge ? 1.5 : 1)); }
     function formFor() { return w.id === 'create' ? FORM[data.kind] || 'story' : w.id; }
     // Does this way need typed text checked? (Maths teach is checked by its typed sums.)
     function needsText() { return w.id === 'create' || w.id === 'mission' || w.id === 'mindmap' || (w.id === 'teach' && !calcs); }

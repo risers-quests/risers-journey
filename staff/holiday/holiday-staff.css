@@ -85,3 +85,8 @@
   .hs-add { grid-template-columns: 1fr; }
 }
 .hs-rep { margin-top: 8px; border-top: 1px solid var(--border); padding-top: 8px; font-size: .9rem; }
+
+.hs-warn { background: #fde8e6; color: #7a2117; border-radius: 12px; padding: 10px 14px; font-size: .88rem; margin: 0 0 14px; }
+.hs-tile small { display: block; font-size: .74rem; font-weight: 500; color: var(--ink-soft); margin-top: 3px; line-height: 1.35; }
+.hs-chal { display: flex; gap: 8px; align-items: flex-start; font-size: .88rem; line-height: 1.4; cursor: pointer; }
+.hs-chal input { margin-top: 3px; }

@@ -45,8 +45,32 @@
   };
   E.topic = function (id) {
     if (custom[id]) return custom[id];
-    return E.all().filter(function (t) { return t.id === id; })[0] || null;
+    var t = E.all().filter(function (x) { return x.id === id; })[0] || null;
+    return t && E.CHALLENGE ? challengeView(t) : t;
   };
+  // Challenge level (staff switch it on per Riser, for older or stronger
+  // ones): the same topic, but harder. A topic's `hard` part adds to it or
+  // replaces it: { gen, bank, detective, lesson, ideas, flash, task,
+  // mission, create, teach, mindmap }. Writing asks for half as many words
+  // again. Without a `hard` part a topic stays as it is, writing longer.
+  E.CHALLENGE = false;
+  var VIEWS = {};
+  E.setChallenge = function (on) { E.CHALLENGE = !!on; POOLS = {}; };
+  function challengeView(t) {
+    if (VIEWS[t.id]) return VIEWS[t.id];
+    var h = t.hard || {}, v = {}, k;
+    for (k in t) v[k] = t[k];
+    v.challenge = true;
+    if (h.gen) v.gen = function () { return Math.random() < 0.8 ? h.gen() : t.gen(); };
+    if (h.bank) v.bank = h.bank.length >= 10 ? h.bank : h.bank.concat(t.bank || []);
+    if (h.detective) v.detective = h.detective;
+    if (h.lesson) v.lesson = t.lesson.concat(h.lesson);
+    if (h.ideas) v.ideas = { yes: h.ideas.yes.concat(t.ideas.yes), no: h.ideas.no.concat(t.ideas.no) };
+    if (h.flash) v.flash = h.flash.concat(t.flash);
+    v.task = h.task || (t.task && { prompt: t.task.prompt, checklist: t.task.checklist, min: Math.round(t.task.min * 1.5) });
+    ['mission', 'create', 'teach', 'mindmap'].forEach(function (x) { if (h[x]) v[x] = h[x]; });
+    return (VIEWS[t.id] = v);
+  }
   // Ways a topic can be done with: built-in content decides it.
   E.waysFor = function (topic) {
     if (!topic) return [];
@@ -171,13 +195,13 @@
   var POOLS = {};
   E.pool = function (topicId) {
     if (POOLS[topicId]) return POOLS[topicId];
-    var t = E.topic(topicId), out = [], have = {};
+    var t = E.topic(topicId), out = [], have = {}, pre = E.CHALLENGE ? 'h' : '';
     if (!t) return out;
     function add(q, opts, a, why, src) {
       opts = opts.filter(function (o, i) { return o && opts.indexOf(o) === i; });
       if (opts.length < 2 || opts.indexOf(a) === -1 || have[q + '|' + a]) return;
       have[q + '|' + a] = 1;
-      out.push({ q: q, opts: opts, a: a, steps: why ? [why] : [], key: topicId + ':' + src + ':' + out.length });
+      out.push({ q: q, opts: opts, a: a, steps: why ? [why] : [], key: topicId + ':' + pre + src + ':' + out.length });
     }
     (t.bank || []).forEach(function (b, i) { add(b.q, b.opts.slice(), b.a, b.why, 'b' + i); });
     // Only Language topics, and only where the mistake is one whole word
@@ -275,7 +299,9 @@
   // they're best learnt: the ones at the top help with the ones below. Only
   // an order to help them choose; nothing is required.
   E.BUILDS = {
-    'm-place-value': [], 'm-add-sub': ['m-place-value'], 'm-multiply': ['m-add-sub'], 'm-divide': ['m-multiply'],
+    'm-place-value': [], 'm-indian-system': ['m-place-value'], 'm-roman': ['m-place-value'], 'm-shapes': [],
+    'm-rational': ['m-integers', 'm-frac-ops'], 'm-sets': [], 'l-capitals': [], 'l-verbals': ['l-tenses'], 'w-notice': ['w-paragraphs'],
+    'm-add-sub': ['m-place-value'], 'm-multiply': ['m-add-sub'], 'm-divide': ['m-multiply'],
     'm-bar-models': ['m-add-sub', 'm-multiply'], 'm-factors': ['m-multiply', 'm-divide'], 'm-frac-equiv': ['m-factors'],
     'm-frac-addsub': ['m-frac-equiv'], 'm-frac-multiply': ['m-frac-equiv'], 'm-decimals': ['m-place-value', 'm-frac-equiv'],
     'm-measure-time': ['m-multiply', 'm-decimals'], 'm-perimeter-area': ['m-multiply'], 'm-integers': ['m-add-sub'],
@@ -296,14 +322,14 @@
     'w-informational': ['w-paragraphs'], 'w-persuasive': ['w-paragraphs'], 'w-summary': ['w-paragraphs', 'l-reading-main']
   };
   // The order topics are best learnt in, each after everything it builds on.
-  E.SEQ = ['m-place-value', 'm-add-sub', 'm-multiply', 'm-divide', 'm-bar-models', 'm-factors', 'm-frac-equiv', 'm-frac-addsub',
-    'm-frac-multiply', 'm-decimals', 'm-measure-time', 'm-perimeter-area', 'm-angles', 'm-area-volume', 'm-integers', 'm-frac-ops',
+  E.SEQ = ['m-place-value', 'm-indian-system', 'm-roman', 'm-add-sub', 'm-multiply', 'm-divide', 'm-bar-models', 'm-factors', 'm-frac-equiv', 'm-frac-addsub',
+    'm-frac-multiply', 'm-decimals', 'm-measure-time', 'm-perimeter-area', 'm-shapes', 'm-angles', 'm-area-volume', 'm-integers', 'm-frac-ops', 'm-rational',
     'm-decimal-ops', 'm-ratio', 'm-percent', 'm-exponents', 'm-algebra', 'm-equations', 'm-factorise', 'm-linear-graphs',
-    'm-simultaneous', 'm-data', 'm-probability', 'm-pythagoras', 'm-speed',
-    'l-parts-of-speech', 'l-spelling', 'l-vocabulary', 'l-pronouns', 'l-articles', 'l-prepositions', 'l-conjunctions', 'l-comparatives',
-    'l-homophones', 'l-tenses', 'l-agreement', 'l-sentences', 'l-punctuation', 'l-clauses', 'l-conditionals', 'l-voice-speech',
+    'm-simultaneous', 'm-sets', 'm-data', 'm-probability', 'm-pythagoras', 'm-speed',
+    'l-capitals', 'l-parts-of-speech', 'l-spelling', 'l-vocabulary', 'l-pronouns', 'l-articles', 'l-prepositions', 'l-conjunctions', 'l-comparatives',
+    'l-homophones', 'l-tenses', 'l-agreement', 'l-verbals', 'l-sentences', 'l-punctuation', 'l-clauses', 'l-conditionals', 'l-voice-speech',
     'l-figurative', 'l-reading-main',
-    'w-sentence-craft', 'w-paragraphs', 'w-editing', 'w-narrative', 'w-descriptive', 'w-letters', 'w-informational', 'w-persuasive', 'w-summary'];
+    'w-sentence-craft', 'w-paragraphs', 'w-editing', 'w-narrative', 'w-descriptive', 'w-letters', 'w-notice', 'w-informational', 'w-persuasive', 'w-summary'];
   // Topics that come (directly or further back) before this one.
   E.before = function (id, acc) {
     acc = acc || {};
@@ -728,6 +754,11 @@
     'm-probability': { re: /\d\s*\/\s*\d/, hint: 'Write a probability as a fraction sum, like 1 - 3/8 = 5/8.', ex: '1 - 3/8 = 5/8' },
     'm-simultaneous': { re: /[×xX*]/, hint: 'Check your x and y in an equation, like 2 × 4 + 3 = 11.', ex: '2 × 4 + 3 = 11' },
     'm-linear-graphs': { re: /[÷\/]|[×xX*]/, hint: 'Work out a gradient or a y value, like (10 - 4) ÷ (3 - 1) = 3.', ex: '(10 - 4) ÷ (3 - 1) = 3' },
+    'm-indian-system': { re: /\d{6,}|\d{1,3}(,\d{3}){2,}/, hint: 'Use a number of a lakh or more, like 2500000 ÷ 100000 = 25 (lakh).', ex: '2500000 ÷ 100000 = 25' },
+    'm-roman': { re: /\b(1000|500|100|50|10|5)\b\s*[+−–-]/, hint: 'Add or take away the Roman letter values, like 50 + 10 + 4 = 64 for LXIV.', ex: '50 + 10 + 4 = 64' },
+    'm-shapes': { re: /[×xX*÷]/, hint: 'Show a circle or solid sum, like 2 × 7 = 14 (radius to diameter).', ex: '2 × 7 = 14' },
+    'm-rational': { re: /-\s*\d+\s*\/\s*\d|\d\s*\/\s*\d+\s*[+\-−–×÷]/, hint: 'Use rational numbers, like -3/4 + 1/2.', ex: '-3/4 + 1/2 = -1/4' },
+    'm-sets': { re: /[+\-−–]/, hint: 'Count with the union rule, like 30 + 20 - 8 = 42.', ex: '30 + 20 - 8 = 42' },
     'm-factorise': { re: /\(/, hint: 'Check it with a number in place of x, like 3 × (2 × 4 + 3) = 33.', ex: '3 × (2 × 4 + 3) = 33' }
   };
 
