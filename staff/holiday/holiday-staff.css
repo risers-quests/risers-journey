@@ -90,3 +90,6 @@
 .hs-tile small { display: block; font-size: .74rem; font-weight: 500; color: var(--ink-soft); margin-top: 3px; line-height: 1.35; }
 .hs-chal { display: flex; gap: 8px; align-items: flex-start; font-size: .88rem; line-height: 1.4; cursor: pointer; }
 .hs-chal input { margin-top: 3px; }
+.hs-others { margin: 8px 0 4px; }
+.hs-others > summary { cursor: pointer; font-weight: 600; font-size: .88rem; color: var(--ink-soft); padding: 6px 0; }
+.hs-others[open] > summary { margin-bottom: 8px; }

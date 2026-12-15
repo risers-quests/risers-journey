@@ -153,6 +153,8 @@
         var S = E.SUBJECTS[sub];
         box.appendChild(el('h3', 'hl-subject', '<span style="background:' + S.soft + ';color:' + S.color + '">' + S.icon + '</span>' + S.name));
         var list = el('div', 'hs-tlist');
+        // Their topics first; the rest of the catalogue folded away below.
+        var others = el('div', 'hs-tlist'), fold = el('details', 'hs-others', '<summary>＋ Add another ' + S.name + ' topic</summary>');
         E.all().concat(a.custom.map(function (c) { return E.topic(c.id); }).filter(Boolean)).filter(function (t) { return t.subject === sub; }).forEach(function (t) {
           var x = find(t.id), lvl = x ? (x.level === 'nearly' ? 'nearly' : 'gap') : 'off';
           var row = el('div', 'hs-trow is-' + lvl);
@@ -163,9 +165,11 @@
             paint();
           });
           row.appendChild(main);
-          list.appendChild(row);
+          (x ? list : others).appendChild(row);
         });
+        if (!list.children.length) list.appendChild(el('p', 'hl-hint', 'None yet.'));
         box.appendChild(list);
+        fold.appendChild(others); box.appendChild(fold);
       });
       // Extra topics not in the catalogue.
       box.appendChild(el('h3', 'hl-subject', '<span style="background:#f3f0e8">⭐</span>A topic that isn’t here'));
