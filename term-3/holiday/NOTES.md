@@ -90,7 +90,10 @@ commas in numbers. Right value but not simplified gets a nudge, not a cross.
 
 - Name: "My Holiday Learning Map"; days are "Learning Days", each on a date the Riser chooses.
 - Topics come from staff (from tomorrow's reports), not chosen freely: the
-  Riser chooses *among* their gaps, and staff can make some "must do".
+  Riser sees every gap from their report and chooses which to work on (at
+  least 3, changeable per Riser). Nothing is "must do". Each subject's
+  topics are shown in learning order (`E.SEQ`, `E.BUILDS` in
+  holiday-engine.js): foundations first, each saying what it builds on.
 - Bands: A = grades 4–6 topics, B = grades 6–8. Staff pick per Riser.
 - Closed until a facilitator presses "Open it" on Staff → Holiday Plans.
 - The pretend Riser (Aarav / tester) gets sample topics, so it can be tried

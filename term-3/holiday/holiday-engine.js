@@ -4,7 +4,7 @@
 
    Records (all through the data store's /sync, end-of-term-2/shared/eot2-sync.js):
      term-3 / staff / holiday-gaps     staff: { open, start, end, kids: { <slug>:
-                                        { topics: [{ id, level: 'gap'|'nearly', must }],
+                                        { topics: [{ id, level: 'gap'|'nearly' }],
                                           strengths: [text], note, minTopics, custom: [topic] } },
                                         by, at }   (Risers read it)
      <group> / <kid> / holiday-plan    the Riser's plan: { topics: [ids], days:
@@ -271,6 +271,57 @@
   };
   E.LIMITS = { minDays: 3, maxDays: 14, dayMin: 20, dayBig: 150, dayMax: 240, minTopics: 3 };
 
+  // What each topic builds on, so a child's topics can be shown in the order
+  // they're best learnt: the ones at the top help with the ones below. Only
+  // an order to help them choose; nothing is required.
+  E.BUILDS = {
+    'm-place-value': [], 'm-add-sub': ['m-place-value'], 'm-multiply': ['m-add-sub'], 'm-divide': ['m-multiply'],
+    'm-bar-models': ['m-add-sub', 'm-multiply'], 'm-factors': ['m-multiply', 'm-divide'], 'm-frac-equiv': ['m-factors'],
+    'm-frac-addsub': ['m-frac-equiv'], 'm-frac-multiply': ['m-frac-equiv'], 'm-decimals': ['m-place-value', 'm-frac-equiv'],
+    'm-measure-time': ['m-multiply', 'm-decimals'], 'm-perimeter-area': ['m-multiply'], 'm-integers': ['m-add-sub'],
+    'm-frac-ops': ['m-frac-addsub', 'm-frac-multiply'], 'm-decimal-ops': ['m-decimals', 'm-divide'],
+    'm-percent': ['m-frac-multiply', 'm-decimals'], 'm-ratio': ['m-frac-equiv', 'm-divide'], 'm-exponents': ['m-factors'],
+    'm-algebra': ['m-integers'], 'm-equations': ['m-algebra'], 'm-factorise': ['m-algebra', 'm-factors'],
+    'm-simultaneous': ['m-equations'], 'm-linear-graphs': ['m-equations'], 'm-angles': ['m-add-sub'],
+    'm-area-volume': ['m-perimeter-area'], 'm-pythagoras': ['m-exponents', 'm-angles'], 'm-data': ['m-divide', 'm-decimals'],
+    'm-speed': ['m-ratio', 'm-decimal-ops'], 'm-probability': ['m-frac-equiv'],
+    'l-parts-of-speech': [], 'l-spelling': [], 'l-vocabulary': [], 'l-pronouns': ['l-parts-of-speech'],
+    'l-articles': ['l-parts-of-speech'], 'l-prepositions': ['l-parts-of-speech'], 'l-conjunctions': ['l-parts-of-speech'],
+    'l-comparatives': ['l-parts-of-speech'], 'l-homophones': ['l-spelling'], 'l-tenses': ['l-parts-of-speech'],
+    'l-agreement': ['l-tenses'], 'l-sentences': ['l-parts-of-speech'], 'l-punctuation': ['l-sentences'],
+    'l-clauses': ['l-sentences', 'l-conjunctions'], 'l-conditionals': ['l-tenses', 'l-clauses'],
+    'l-voice-speech': ['l-tenses', 'l-punctuation'], 'l-figurative': ['l-vocabulary'], 'l-reading-main': ['l-vocabulary'],
+    'w-sentence-craft': ['l-sentences'], 'w-paragraphs': ['w-sentence-craft'], 'w-editing': ['w-sentence-craft', 'l-punctuation'],
+    'w-narrative': ['w-paragraphs'], 'w-descriptive': ['w-paragraphs'], 'w-letters': ['w-paragraphs'],
+    'w-informational': ['w-paragraphs'], 'w-persuasive': ['w-paragraphs'], 'w-summary': ['w-paragraphs', 'l-reading-main']
+  };
+  // The order topics are best learnt in, each after everything it builds on.
+  E.SEQ = ['m-place-value', 'm-add-sub', 'm-multiply', 'm-divide', 'm-bar-models', 'm-factors', 'm-frac-equiv', 'm-frac-addsub',
+    'm-frac-multiply', 'm-decimals', 'm-measure-time', 'm-perimeter-area', 'm-angles', 'm-area-volume', 'm-integers', 'm-frac-ops',
+    'm-decimal-ops', 'm-ratio', 'm-percent', 'm-exponents', 'm-algebra', 'm-equations', 'm-factorise', 'm-linear-graphs',
+    'm-simultaneous', 'm-data', 'm-probability', 'm-pythagoras', 'm-speed',
+    'l-parts-of-speech', 'l-spelling', 'l-vocabulary', 'l-pronouns', 'l-articles', 'l-prepositions', 'l-conjunctions', 'l-comparatives',
+    'l-homophones', 'l-tenses', 'l-agreement', 'l-sentences', 'l-punctuation', 'l-clauses', 'l-conditionals', 'l-voice-speech',
+    'l-figurative', 'l-reading-main',
+    'w-sentence-craft', 'w-paragraphs', 'w-editing', 'w-narrative', 'w-descriptive', 'w-letters', 'w-informational', 'w-persuasive', 'w-summary'];
+  // Topics that come (directly or further back) before this one.
+  E.before = function (id, acc) {
+    acc = acc || {};
+    (E.BUILDS[id] || []).forEach(function (x) { if (!acc[x]) { acc[x] = 1; E.before(x, acc); } });
+    return acc;
+  };
+  // A child's topic ids, foundations first; each with the ones on the same
+  // list it builds on directly (`after`; empty = a good place to start).
+  E.inOrder = function (ids) {
+    var at = function (id) { var i = E.SEQ.indexOf(id); return i === -1 ? 999 : i; };
+    var list = ids.slice().sort(function (a, b) { return at(a) - at(b); });
+    return list.map(function (id) {
+      var back = E.before(id), on = list.filter(function (x) { return x !== id && back[x]; });
+      // Only the nearest: drop any that another one already builds on.
+      return { id: id, after: on.filter(function (x) { return !on.some(function (y) { return y !== x && E.before(y)[x]; }); }) };
+    });
+  };
+
   E.uid = function () { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); };
   E.blankPlan = function () { return { topics: [], days: [{ id: E.uid(), items: [] }, { id: E.uid(), items: [] }, { id: E.uid(), items: [] }] }; };
   E.dayMins = function (day) {
@@ -282,9 +333,6 @@
   E.levelOf = function (assigned, topicId) {
     var a = ((assigned && assigned.topics) || []).filter(function (x) { return x.id === topicId; })[0];
     return a && a.level === 'nearly' ? 'nearly' : 'gap';
-  };
-  E.isMust = function (assigned, topicId) {
-    return ((assigned && assigned.topics) || []).some(function (x) { return x.id === topicId && x.must; });
   };
 
   // One topic's standing in a plan.
@@ -358,11 +406,6 @@
     var minTopics = Math.min(L.minTopics, Math.max(1, avail));
     var topics = (plan.topics || []).map(function (id) { return E.topicStatus(plan, assigned, id); });
     var issues = [], big = [];
-    ((assigned && assigned.topics) || []).forEach(function (a) {
-      if (a.must && (plan.topics || []).indexOf(a.id) === -1) {
-        var t = E.topic(a.id); issues.push({ must: true, text: 'Choose “' + (t ? t.name : a.id) + '”: it’s a must-do from your report.' });
-      }
-    });
     if ((plan.topics || []).length < minTopics) issues.push({ text: 'Choose at least ' + minTopics + ' topic' + (minTopics > 1 ? 's' : '') + ' to work on (you have ' + (plan.topics || []).length + ').' });
     var used = (plan.days || []).filter(function (d) { return (d.items || []).length; });
     if (used.length < L.minDays) issues.push({ text: 'Plan at least ' + L.minDays + ' Learning Days (you have ' + used.length + ').' });
@@ -381,7 +424,7 @@
     var lines = topics.reduce(function (s, t) { return s + t.checks.length; }, 0) + Math.max(0, minTopics - topics.length) * 4;
     var got = topics.reduce(function (s, t) { return s + t.score; }, 0);
     var planLines = [
-      { key: 'topics', label: 'Choose at least ' + minTopics + ' topic' + (minTopics > 1 ? 's' : ''), ok: topics.length >= minTopics && !issues.some(function (x) { return x.must; }) },
+      { key: 'topics', label: 'Choose at least ' + minTopics + ' topic' + (minTopics > 1 ? 's' : ''), ok: topics.length >= minTopics },
       { key: 'days', label: 'Use at least ' + L.minDays + ' Learning Days', ok: used.length >= L.minDays },
       { key: 'dates', label: 'Pick a date for every Learning Day', ok: used.length > 0 && used.every(function (d) { return d.date; }) },
       { key: 'long', label: 'No day longer than ' + E.fmtMins(L.dayMax), ok: !(plan.days || []).some(function (d) { return E.dayMins(d) > L.dayMax; }) }

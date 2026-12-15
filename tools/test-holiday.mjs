@@ -156,5 +156,14 @@ if (HL.track(plan, work, '2026-12-24').overall.key !== 'ahead') fail('track: ahe
   for (const c of q('x', {}).checks) if (!HL.qualityHelp(c, T('l-prepositions')).what) fail('quality: no help for', c.label);
   for (const t of HL.all()) if (!q(good, { topic: t }).checks.length) fail('quality: no checks for', t.id);
 }
+// Learning order: every topic placed, after everything it builds on; no must-do left.
+{
+  for (const t of HL.all()) if (!HL.BUILDS[t.id] || HL.SEQ.indexOf(t.id) === -1) fail('order: topic not placed', t.id);
+  for (const [id, b] of Object.entries(HL.BUILDS)) for (const x of b) if (HL.SEQ.indexOf(x) > HL.SEQ.indexOf(id)) fail('order:', id, 'comes before', x, 'which it builds on');
+  const o = HL.inOrder(['m-frac-addsub', 'm-place-value', 'm-frac-equiv', 'm-multiply']);
+  if (o.map(x => x.id).join() !== 'm-place-value,m-multiply,m-frac-equiv,m-frac-addsub') fail('order: wrong order', o.map(x => x.id));
+  if (o[3].after.join() !== 'm-frac-equiv') fail('order: builds-on should be the nearest only', o[3].after);
+  if (HL.meter({ topics: ['m-decimals'], days: [] }, { topics: [{ id: 'm-frac-addsub', level: 'gap', must: true }, { id: 'm-decimals', level: 'gap' }] }).issues.some(x => /must/i.test(x.text))) fail('order: a must-do is still enforced');
+}
 console.log(bad ? bad + ' problem(s)' : 'All holiday checks passed', '·', HL.all().length, 'topics');
 process.exit(bad ? 1 : 0);

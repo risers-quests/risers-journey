@@ -18,7 +18,7 @@
   var PREVIEW = params.get('view') === 'staff';
   // A Riser's parent (signed in as the family): everything to read, nothing to change.
   var PARENT = !PREVIEW && (!!(window.RJ_SESSION && window.RJ_SESSION.role === 'parent') || (function () { try { return localStorage.getItem('rj-parent') === '1'; } catch (e) { return false; } })());
-  var SAMPLE = { topics: [{ id: 'm-frac-addsub', level: 'gap', must: true }, { id: 'm-decimals', level: 'nearly' }, { id: 'l-punctuation', level: 'gap' }, { id: 'w-paragraphs', level: 'gap' }, { id: 'l-tenses', level: 'nearly' }],
+  var SAMPLE = { topics: [{ id: 'm-frac-addsub', level: 'gap' }, { id: 'm-decimals', level: 'nearly' }, { id: 'l-punctuation', level: 'gap' }, { id: 'w-paragraphs', level: 'gap' }, { id: 'l-tenses', level: 'nearly' }],
     strengths: ['Place value', 'Reading for the main idea', 'Times tables'], note: 'Sample topics, to try it out.' };
   var kid = window.EOT2_signedInKid && window.EOT2_signedInKid();
   if (!kid && !PREVIEW) { window.EOT2_leaveWithoutKid('index.html?view=staff', '../../index.html'); return; }
@@ -177,7 +177,7 @@
   // the meter as a plain checklist beside it).
   function planView() {
     var m0 = E.meter(S.plan, S.assigned);
-    var topicsOk = (S.plan.topics || []).length >= m0.minTopics && !m0.issues.some(function (x) { return x.must; });
+    var topicsOk = (S.plan.topics || []).length >= m0.minTopics;
     if (!S.planStep) S.planStep = topicsOk && (E.items(S.plan).length || S.plan._submitted) ? 2 : 1;
     if (S.planStep === 2 && !topicsOk) S.planStep = 1;
     var step = S.planStep;
@@ -228,35 +228,34 @@
   }
 
   function reportCard() {
-    var a = S.assigned, sec = el('section', 'hl-card');
-    sec.appendChild(el('div', 'hl-card-head', '<h2>Your topics</h2><p>' +
-      (E.meter(S.plan, a).minTopics > 1 ? 'Choose at least ' + E.meter(S.plan, a).minTopics + '. ' : '') + '<b>Must do</b> topics are already ticked.</p>'));
+    var a = S.assigned, sec = el('section', 'hl-card'), min = E.meter(S.plan, a).minTopics;
+    sec.appendChild(el('div', 'hl-card-head', '<h2>Your topics</h2><p>These are all the topics from your report. ' +
+      'You choose which ones to work on' + (min > 1 ? ' (at least ' + min + ')' : '') + '. In each subject they go from the ground up: the ones at the top help with the ones below.</p>'));
     if ((a.strengths || []).length) sec.appendChild(el('div', 'hl-strengths', '<span class="hl-label">💪 You’re strong at</span>' + a.strengths.map(function (s) { return '<span class="hl-chip is-good">' + esc(s) + '</span>'; }).join('')));
     if (a.note) sec.appendChild(el('p', 'hl-note', '💬 ' + esc(a.note)));
-    var groups = {};
-    a.topics.forEach(function (x) { var t = E.topic(x.id); if (!t) return; (groups[t.subject] = groups[t.subject] || []).push(x); });
+    var groups = {}, lv = {};
+    a.topics.forEach(function (x) { var t = E.topic(x.id); if (!t) return; lv[x.id] = x.level; (groups[t.subject] = groups[t.subject] || []).push(x.id); });
     ['math', 'lang', 'write'].forEach(function (sub) {
       if (!groups[sub]) return;
       var S2 = E.SUBJECTS[sub];
       sec.appendChild(el('h3', 'hl-subject', '<span style="background:' + S2.soft + ';color:' + S2.color + '">' + S2.icon + '</span>' + S2.name));
       var list = el('div', 'hl-topics');
-      groups[sub].forEach(function (x) {
-        var t = E.topic(x.id), on = S.plan.topics.indexOf(x.id) !== -1, must = !!x.must;
-        if (must && !on) { S.plan.topics.push(x.id); on = true; savePlan(); }
-        var used = E.items(S.plan).some(function (y) { return y.item.topic === x.id; });
-        var card = btn('hl-topic' + (on ? ' is-on' : '') + (must ? ' is-must' : ''),
+      E.inOrder(groups[sub]).forEach(function (o) {
+        var t = E.topic(o.id), on = S.plan.topics.indexOf(o.id) !== -1, need = E.NEEDS[lv[o.id] === 'nearly' ? 'nearly' : 'gap'];
+        var used = E.items(S.plan).some(function (y) { return y.item.topic === o.id; });
+        var base = o.after.length ? 'Builds on ' + o.after.map(function (id) { return E.topic(id).name; }).join(' and ') : (groups[sub].length > 1 ? 'A good place to start' : '');
+        var card = btn('hl-topic' + (on ? ' is-on' : ''),
           '<span class="hl-topic-ico">' + t.icon + '</span><span class="hl-topic-text"><b>' + esc(t.name) + '</b><small>' +
-          E.NEEDS[x.level === 'nearly' ? 'nearly' : 'gap'].icon + ' ' + E.NEEDS[x.level === 'nearly' ? 'nearly' : 'gap'].label + ' · <span class="hl-nw">about ' + E.fmtMins(E.NEEDS[x.level === 'nearly' ? 'nearly' : 'gap'].mins) + '</span></small></span>' +
-          (must ? '<em class="hl-must">Must do</em>' : '') + '<span class="hl-tick">' + (on ? '✓' : '+') + '</span>');
+          need.icon + ' ' + need.label + ' · <span class="hl-nw">about ' + E.fmtMins(need.mins) + '</span></small>' +
+          (base ? '<small class="hl-base">' + (o.after.length ? '↳ ' : '🌱 ') + esc(base) + '</small>' : '') + '</span><span class="hl-tick">' + (on ? '✓' : '+') + '</span>');
         card.setAttribute('aria-pressed', on);
         card.addEventListener('click', function () {
-          if (must) { toast('This one is a must-do from your report.'); return; }
-          if (on && E.items(S.plan).some(function (y) { return y.item.topic === x.id && isDone(y.item); })) { toast('You’ve already done work on this topic, so it stays on your map.'); return; }
+          if (on && E.items(S.plan).some(function (y) { return y.item.topic === o.id && isDone(y.item); })) { toast('You’ve already done work on this topic, so it stays on your map.'); return; }
           if (on && used && !confirm('Take “' + t.name + '” off your map? Its activities on your Learning Days will be removed too.')) return;
           if (on) {
-            S.plan.topics = S.plan.topics.filter(function (id) { return id !== x.id; });
-            S.plan.days.forEach(function (d) { d.items = d.items.filter(function (it) { return it.topic !== x.id; }); });
-          } else S.plan.topics.push(x.id);
+            S.plan.topics = S.plan.topics.filter(function (id) { return id !== o.id; });
+            S.plan.days.forEach(function (d) { d.items = d.items.filter(function (it) { return it.topic !== o.id; }); });
+          } else S.plan.topics.push(o.id);
           savePlan(); planView();
         });
         list.appendChild(card);
@@ -476,7 +475,7 @@
       list.appendChild(row);
     });
     box.appendChild(list);
-    var other = m.issues.filter(function (x) { return !x.must && !/Learning Days \(you have|Choose at least|Choose a date|too long for one day/.test(x.text); });
+    var other = m.issues.filter(function (x) { return !/Learning Days \(you have|Choose at least|Choose a date|too long for one day/.test(x.text); });
     if (other.length) box.appendChild(el('ul', 'hl-issues', other.map(function (x) { return '<li>' + esc(x.text) + '</li>'; }).join('')));
     var editing = !!S.editing;
     var send = btn('hl-send' + (m.ready ? ' is-ready' : ''), (m.ready ? (editing ? '💾 ' : '🚀 ') : '🔒 ') + (editing ? 'Save my changes' : 'Send my plan'), function () {

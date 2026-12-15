@@ -2,7 +2,7 @@
 
    Overview   every Riser: topics set?, plan sent?, how far they've got
    #topics/x  choose a Riser's topics from the catalogue (gap / nearly
-              there, must-do), their strengths, a note, extra topics
+              there), their strengths, a note, extra topics
    #kid/x     their plan vs progress, topic levels, and every activity's
               report (all marked by the app: nothing waits for staff)
    #import    paste the assessment report; it finds the Risers and topics
@@ -128,7 +128,7 @@
     var a = JSON.parse(JSON.stringify(G.kids[slug] || { topics: [], strengths: [], note: '', custom: [] }));
     a.topics = a.topics || []; a.strengths = a.strengths || []; a.custom = a.custom || [];
     var sent = D[slug] && D[slug].plan && D[slug].plan._submitted;
-    head(esc(k.name) + '’s topics', 'Tap a topic once for <b>🧱 Build it</b> (a gap to build from the ground up), twice for <b>✨ Polish it</b> (nearly there), again to take it off. <b>Must do</b> topics are on their map whatever they choose. Aim for 3–5 topics: the map asks about 1¾ hours to build a topic and 1¼ to polish one.',
+    head(esc(k.name) + '’s topics', 'Tap a topic once for <b>🧱 Build it</b> (a gap to build from the ground up), twice for <b>✨ Polish it</b> (nearly there), again to take it off. Add every gap from their report: the Riser chooses which to work on, and sees them in learning order (what helps with what). Building a topic takes about 1¾ hours, polishing one about 1¼.',
       '<a href="#">&larr; Holiday Plans</a>');
     if (sent) app.appendChild(el('p', 'hl-banner', '⚠️ ' + esc(k.name) + ' has already sent their plan. Changing topics now won’t change it: open their plan again (on Plan &amp; work) if they need to redo it.'));
     function find(id) { return a.topics.filter(function (x) { return x.id === id; })[0]; }
@@ -152,11 +152,6 @@
             paint();
           });
           row.appendChild(main);
-          if (x) {
-            var must = el('label', 'hs-must', '<input type="checkbox"' + (x.must ? ' checked' : '') + '> Must do');
-            must.querySelector('input').addEventListener('change', function (e) { x.must = e.target.checked; });
-            row.appendChild(must);
-          }
           list.appendChild(row);
         });
         box.appendChild(list);
@@ -289,7 +284,7 @@
     'w-informational': 'information writing report non chronological explanation expository informative factual',
     'w-paragraphs': 'paragraph structure topic sentence', 'w-narrative': 'narrative story writing', 'w-descriptive': 'descriptive writing', 'w-persuasive': 'persuasive argument opinion writing',
     'w-letters': 'letter email formal informal writing', 'w-summary': 'summary summarising', 'w-sentence-craft': 'sentence variety craft openers', 'w-editing': 'editing proofreading revising' };
-  var LEVEL_WORDS = /\b(must|must-do|gap|gaps|weak|not yet|red|struggl\w*|missing|needs?|work|poor|low|fragile|nearly|partial|partly|amber|yellow|developing|almost|emerging|shaky|some|errors|secure|strong|strength|mastered|excellent|green|confident|good|ok|topic)\b/gi;
+  var LEVEL_WORDS = /\b(gap|gaps|weak|not yet|red|struggl\w*|missing|needs?|work|poor|low|fragile|nearly|partial|partly|amber|yellow|developing|almost|emerging|shaky|some|errors|secure|strong|strength|mastered|excellent|green|confident|good|ok|topic)\b/gi;
   function matchTopic(text) {
     var have = words(String(text).replace(LEVEL_WORDS, ' ')), best = null, bestS = 0;
     if (!have.length) return null;
@@ -326,13 +321,13 @@
         bit = bit.trim(); if (!bit || !cur) return;
         var t = matchTopic(bit);
         if (!t && words(bit).length < 2) return;
-        rows.push({ kid: cur.slug, text: bit, topic: t ? t.id : '', level: levelIn(bit), must: /\bmust\b/i.test(bit) });
+        rows.push({ kid: cur.slug, text: bit, topic: t ? t.id : '', level: levelIn(bit) });
       });
     });
     return rows;
   }
   function importView() {
-    head('Import topics from the report', 'Paste the assessment report (or your notes) below: any layout. Each line that names a Riser switches to them; each topic line is matched to the catalogue. Words like <i>gap / weak</i>, <i>fragile / nearly</i>, <i>secure / strong</i> set the level; <i>must</i> makes it a must-do. You check every row before anything is saved.', '<a href="#">&larr; Holiday Plans</a>');
+    head('Import topics from the report', 'Paste the assessment report (or your notes) below: any layout. Each line that names a Riser switches to them; each topic line is matched to the catalogue. Words like <i>gap / weak</i>, <i>fragile / nearly</i>, <i>secure / strong</i> set the level. You check every row before anything is saved.', '<a href="#">&larr; Holiday Plans</a>');
     var c = el('section', 'hl-card');
     c.innerHTML = '<textarea class="hl-input hs-paste" rows="10" placeholder="Michael\nAdding fractions – gap\nPercentages – fragile\nPunctuation: commas – gap\nPlace value – secure\n\nKaris: Paragraph writing (weak); Verb tenses (nearly)"></textarea>';
     c.appendChild(btn('hl-btn', 'Find the topics', function () {
@@ -343,11 +338,10 @@
       rows.forEach(function (r) {
         var line = el('div', 'hs-imp-row' + (r.topic ? '' : ' is-miss'));
         var opts = '<option value="">— not matched: choose —</option>' + E.all().map(function (t) { return '<option value="' + t.id + '"' + (t.id === r.topic ? ' selected' : '') + '>' + esc(E.SUBJECTS[t.subject].name + ': ' + t.name) + '</option>'; }).join('');
-        line.innerHTML = '<b>' + esc(kidOf(r.kid).name) + '</b><span class="hs-imp-src">' + esc(r.text) + '</span><select class="hl-input">' + opts + '</select><select class="hl-input hs-lvl"><option value="gap">🧱 Build it</option><option value="nearly">✨ Polish it</option><option value="strength">💪 Strength</option><option value="skip">Skip</option></select><label class="hs-must"><input type="checkbox" class="hs-imust"' + (r.must ? ' checked' : '') + '> Must do</label>';
+        line.innerHTML = '<b>' + esc(kidOf(r.kid).name) + '</b><span class="hs-imp-src">' + esc(r.text) + '</span><select class="hl-input">' + opts + '</select><select class="hl-input hs-lvl"><option value="gap">🧱 Build it</option><option value="nearly">✨ Polish it</option><option value="strength">💪 Strength</option><option value="skip">Skip</option></select>';
         line.querySelector('.hs-lvl').value = r.level;
         line.querySelector('select').addEventListener('change', function (e) { r.topic = e.target.value; line.classList.toggle('is-miss', !r.topic); });
         line.querySelector('.hs-lvl').addEventListener('change', function (e) { r.level = e.target.value; });
-        line.querySelector('.hs-imust').addEventListener('change', function (e) { r.must = e.target.checked; });
         table.appendChild(line);
       });
       out.appendChild(table);
@@ -361,7 +355,7 @@
             if (r.level === 'strength') { var nm = r.topic ? E.topic(r.topic).name : r.text.replace(/[-–:(].*$/, '').trim(); if (nm && a.strengths.indexOf(nm) === -1) a.strengths.push(nm); return; }
             if (!r.topic) return;
             var x = a.topics.filter(function (y) { return y.id === r.topic; })[0];
-            if (x) { x.level = r.level; if (r.must) x.must = true; } else a.topics.push({ id: r.topic, level: r.level, must: !!r.must });
+            if (x) x.level = r.level; else a.topics.push({ id: r.topic, level: r.level });
           });
         }).then(function (ok) { if (ok) location.hash = ''; });
       }));
