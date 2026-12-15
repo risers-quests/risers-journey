@@ -2545,4 +2545,329 @@
     D('Whoever wins they get a medal.', 'Whoever wins they get', 'Whoever wins gets', 'The noun clause is already the subject: don’t add “they”.')
   ]);
 
+  /* ===== Batch 14: algebra, factorising, equations, exponents ===== */
+  function poly(terms) {
+    var s = '';
+    terms.forEach(function (t) {
+      var c = t[0], v = t[1]; if (!c) return;
+      var a = Math.abs(c), body = (a === 1 && v) ? v : a + v;
+      if (!s) s = (c < 0 ? '−' : '') + body; else s += (c < 0 ? ' − ' : ' + ') + body;
+    });
+    return s || '0';
+  }
+  function pm(n) { return n < 0 ? ' − ' + Math.abs(n) : ' + ' + n; }   // " + 3" / " − 3"
+  function ch(q, right, wrongs, steps, trap) {
+    return { kind: 'choice', q: q, opts: opts(right, wrongs.filter(function (w) { return w !== right; })), a: right, steps: steps, trap: trap };
+  }
+  function nm(q, a, steps, trap) { return { kind: 'num', q: q, a: String(a), steps: steps, trap: trap }; }
+  function sgn(n) { return n < 0 ? '-' + Math.abs(n) : String(n); }   // ASCII for typed answers
+
+  /* ---------- Algebra ---------- */
+  set('m-algebra', mix([
+    function () { // substitution with a square and a negative
+      var a = ri(2, 4), b = ri(2, 7), x = -ri(2, 5), val = a * x * x - b * x;
+      return nm('Find the value of ' + a + 'x² − ' + b + 'x when x = ' + sg(x) + '.', sgn(val),
+        ['x² = ' + br(x) + ' × ' + br(x) + ' = ' + (x * x) + ', so ' + a + 'x² = ' + (a * x * x) + '.', b + 'x = ' + b + ' × ' + br(x) + ' = ' + sg(b * x) + '.', (a * x * x) + ' − ' + br(b * x) + ' = ' + sg(val)],
+        { i: 0, text: 'x² = ' + br(x) + ' × ' + br(x) + ' = ' + sg(-x * x) + ', so ' + a + 'x² = ' + sg(-a * x * x) + '.' });
+    },
+    function () { // collect three kinds of term
+      var a = ri(2, 9), b = ri(2, 9), c = ri(2, 9), d = ri(2, 9), e = ri(2, 9);
+      var X = a - c, Y = b + d, right = poly([[X, 'a'], [Y, 'b'], [-e, '']]);
+      return ch('Simplify ' + a + 'a + ' + b + 'b − ' + c + 'a + ' + d + 'b − ' + e, right,
+        [poly([[a + c, 'a'], [Y, 'b'], [-e, '']]), poly([[X, 'a'], [b - d, 'b'], [-e, '']]), poly([[X + Y - e, 'ab']]), poly([[X, 'a'], [Y, 'b'], [e, '']])],
+        ['Group the a terms: ' + a + 'a − ' + c + 'a = ' + poly([[X, 'a']]) + '.', 'Group the b terms: ' + b + 'b + ' + d + 'b = ' + Y + 'b.', 'The number stays: −' + e + '.', '= ' + right],
+        { i: 0, text: 'Group the a terms: ' + a + 'a − ' + c + 'a = ' + (a + c) + 'a.' });
+    },
+    function () { // expand two brackets and add
+      var a = ri(2, 5), b = ri(1, 4), c = ri(1, 9), d = ri(2, 5), e = ri(1, 9);
+      var X = a * b + d, K = -a * c + d * e, right = poly([[X, 'x'], [K, '']]);
+      return ch('Expand and simplify: ' + a + '(' + b + 'x − ' + c + ') + ' + d + '(x + ' + e + ')', right,
+        [poly([[X, 'x'], [-a * c - d * e, '']]), poly([[b + 1, 'x'], [-c + e, '']]), poly([[X, 'x'], [-c + d * e, '']]), poly([[X, 'x'], [K + 2 * a * c, '']])],
+        ['Expand: ' + poly([[a * b, 'x'], [-a * c, '']]) + ' + ' + poly([[d, 'x'], [d * e, '']]) + '.', 'Collect: ' + right],
+        { i: 0, text: 'Expand: ' + poly([[a * b, 'x'], [-c, '']]) + ' + ' + poly([[d, 'x'], [e, '']]) + '.' });
+    },
+    function () { // write an expression from words
+      var k = ri(2, 4), m = ri(2, 9), n = ri(2, 4);
+      var right = poly([[n + k, 'x'], [m, '']]);
+      return ch('A pen costs ₹x. A book costs ₹' + m + ' more than ' + k + ' times the pen. What is the cost of ' + n + ' pens and 1 book?', right,
+        [poly([[n * k, 'x'], [m, '']]), poly([[n + k, 'x'], [n * m, '']]), poly([[n + 1, 'x'], [m, '']]), poly([[k, 'x'], [m + n, '']])],
+        ['The book costs ' + k + 'x + ' + m + '.', n + ' pens cost ' + n + 'x.', 'Total: ' + n + 'x + ' + k + 'x + ' + m + ' = ' + right],
+        { i: 2, text: 'Total: ' + n + ' × (' + k + 'x + ' + m + ') = ' + poly([[n * k, 'x'], [n * m, '']]) });
+    },
+    function () { // perimeter of a rectangle with expression sides
+      var a = ri(2, 5), b = ri(1, 9), c = ri(1, 4), d = ri(1, 3);
+      var right = poly([[2 * (a + c), 'x'], [2 * (b - d), '']]);
+      return ch('A rectangle is (' + a + 'x + ' + b + ') cm long and (' + poly([[c, 'x']]) + ' − ' + d + ') cm wide. What is its perimeter?', right,
+        [poly([[a + c, 'x'], [b - d, '']]), poly([[2 * (a + c), 'x'], [2 * (b + d), '']]), poly([[a * c, 'x²'], [b * d, '']]), poly([[2 * a + c, 'x'], [2 * b - d, '']])],
+        ['Perimeter = 2 × (length + width).', 'Length + width = ' + poly([[a + c, 'x'], [b - d, '']]) + '.', '× 2 = ' + right],
+        { i: 0, text: 'Perimeter = length + width.' });
+    }
+  ]), mix([
+    function () { // a(bx + c) − d(ex − f), clean signs
+      var a = ri(2, 6), b = ri(2, 5), c = nz(-9, 9), d = ri(2, 6), e = ri(1, 5), f = ri(1, 9);
+      var X = a * b - d * e, K = a * c + d * f; if (!X) X = 0;
+      var right = poly([[X, 'x'], [K, '']]);
+      return ch('Simplify: ' + a + '(' + b + 'x' + pm(c) + ') − ' + d + '(' + poly([[e, 'x']]) + ' − ' + f + ')', right,
+        [poly([[X, 'x'], [a * c - d * f, '']]), poly([[a * b + d * e, 'x'], [K, '']]), poly([[X, 'x'], [c + f, '']]), poly([[X, 'x'], [-K, '']])],
+        ['Expand: ' + poly([[a * b, 'x'], [a * c, '']]) + ' − ' + poly([[d * e, 'x']]) + ' + ' + (d * f) + ' (minus times minus is plus).', 'Collect: ' + right],
+        { i: 0, text: 'Expand: ' + poly([[a * b, 'x'], [a * c, '']]) + ' − ' + poly([[d * e, 'x']]) + ' − ' + (d * f) + '.' });
+    },
+    function () { // (pa − qb)² with negatives
+      var p = ri(2, 3), q = ri(1, 3), A = -ri(1, 4), B = ri(1, 5), inside = p * A - q * B, val = inside * inside;
+      return nm('Find the value of (' + poly([[p, 'a'], [-q, 'b']]) + ')² when a = ' + sg(A) + ' and b = ' + B + '.', val,
+        ['Inside the bracket first: ' + p + ' × ' + br(A) + (q === 1 ? ' − ' + B : ' − ' + q + ' × ' + B) + ' = ' + sg(inside) + '.', 'Square it: ' + br(inside) + ' × ' + br(inside) + ' = ' + val],
+        { i: 1, text: 'Square it: ' + br(inside) + ' × ' + br(inside) + ' = ' + sg(-val) });
+    },
+    function () { // x(x + a) − a(x − b)
+      var a = ri(2, 9), b = ri(2, 9), right = 'x² + ' + (a * b);
+      return ch('Expand and simplify: x(x + ' + a + ') − ' + a + '(x − ' + b + ')', right,
+        ['x² + ' + (2 * a) + 'x + ' + (a * b), 'x² − ' + (a * b), 'x² + ' + (2 * a) + 'x − ' + (a * b), '2x + ' + (a * b)],
+        ['x(x + ' + a + ') = x² + ' + a + 'x.', a + '(x − ' + b + ') = ' + a + 'x − ' + (a * b) + ', and the minus in front changes both signs: −' + a + 'x + ' + (a * b) + '.', a + 'x − ' + a + 'x = 0, so the answer is ' + right],
+        { i: 1, text: a + '(x − ' + b + ') = ' + a + 'x − ' + (a * b) + ', and the minus in front changes only the first sign: −' + a + 'x − ' + (a * b) + '.' });
+    },
+    function () { // think-of-a-number puzzle
+      var m = ri(2, 5), k = ri(2, 9);
+      return nm('Think of any number n. Multiply it by ' + m + ', add ' + (m * k) + ', divide by ' + m + ', then subtract n. Whatever n you start with, what is the answer?', k,
+        ['n × ' + m + ' = ' + m + 'n.', 'Add ' + (m * k) + ': ' + m + 'n + ' + (m * k) + '.', 'Divide by ' + m + ': n + ' + k + '.', 'Subtract n: ' + k],
+        { i: 2, text: 'Divide by ' + m + ': n + ' + (m * k) + '.' });
+    },
+    function () { // area: rectangle minus a square
+      var a = ri(2, 9), b = ri(1, 8), right = poly([[a + b, 'x'], [a * b, '']]);
+      return ch('A rectangle is (x + ' + a + ') cm by (x + ' + b + ') cm. A square of side x cm is cut out of it. What area is left?', right,
+        ['x² + ' + right, poly([[a * b, 'x'], [a + b, '']]), poly([[a + b, 'x']]), poly([[2, 'x'], [a + b, '']])],
+        ['Rectangle area: (x + ' + a + ')(x + ' + b + ') = x² + ' + (a + b) + 'x + ' + (a * b) + '.', 'Take away the square, x²: ' + right],
+        { i: 0, text: 'Rectangle area: (x + ' + a + ')(x + ' + b + ') = x² + ' + (a * b) + '.' });
+    },
+    function () { // find the missing number in an identity
+      var a = ri(2, 5), k = ri(2, 8), c = ri(1, 6), X = a - 1, K = a * k + c;
+      return nm('Find the missing number: ' + a + '(x + ?) − (x − ' + c + ') = ' + poly([[X, 'x'], [K, '']]), k,
+        ['Expand: ' + a + 'x + ' + a + ' × ? − x + ' + c + '.', 'The x terms already match: ' + poly([[X, 'x']]) + '.', 'Numbers: ' + a + ' × ? + ' + c + ' = ' + K + ', so ' + a + ' × ? = ' + (a * k) + '.', '? = ' + k],
+        { i: 0, text: 'Expand: ' + a + 'x + ' + a + ' × ? − x − ' + c + '.' });
+    }
+  ]));
+
+  /* ---------- Factorising ---------- */
+  set('m-factorise', mix([
+    function () { // HCF includes x
+      var h = ri(2, 6), p = ri(2, 5), q; do { q = ri(1, 7); } while (gcd(p, q) !== 1);
+      var right = h + 'x(' + p + 'x + ' + q + ')';
+      return ch('Factorise fully: ' + (h * p) + 'x² + ' + (h * q) + 'x', right,
+        [h + '(' + p + 'x² + ' + q + 'x)', 'x(' + (h * p) + 'x + ' + (h * q) + ')', h + 'x(' + p + 'x + ' + (h * q) + ')', h + 'x²(' + p + ' + ' + q + 'x)'],
+        ['The HCF of ' + (h * p) + ' and ' + (h * q) + ' is ' + h + ', and both terms have x.', 'So take out ' + h + 'x: ' + right],
+        { i: 1, text: 'So take out ' + h + ': ' + h + '(' + p + 'x² + ' + q + 'x)' });
+    },
+    function () { // three terms
+      var h = ri(2, 6), p = ri(2, 5), q = ri(2, 5);
+      var right = h + '(x + ' + p + 'y − ' + q + ')';
+      return ch('Factorise fully: ' + h + 'x + ' + (h * p) + 'y − ' + (h * q), right,
+        [h + '(x + ' + p + 'y + ' + q + ')', h + '(x + ' + (h * p) + 'y − ' + (h * q) + ')', 'x(' + h + ' + ' + (h * p) + 'y − ' + (h * q) + ')', h + '(' + p + 'y − ' + q + ')'],
+        ['The HCF of ' + h + ', ' + (h * p) + ' and ' + (h * q) + ' is ' + h + '.', 'Divide each term by ' + h + ': x, ' + p + 'y, −' + q + '.', '= ' + right],
+        { i: 1, text: 'Divide each term by ' + h + ': x, ' + p + 'y, +' + q + '.' });
+    },
+    function () { // x² + bx + c, both positive
+      var m = ri(1, 7), n = ri(m + 1, 9), right = '(x + ' + m + ')(x + ' + n + ')';
+      return ch('Factorise: x² + ' + (m + n) + 'x + ' + (m * n), right,
+        ['(x + ' + (m + n) + ')(x + 1)', '(x − ' + m + ')(x − ' + n + ')', 'x(x + ' + (m + n + m * n) + ')', '(x + ' + (m * n) + ')(x + ' + (m + n) + ')'],
+        ['Find two numbers that multiply to ' + (m * n) + ' and add to ' + (m + n) + '.', 'They are ' + m + ' and ' + n + '.', '= ' + right],
+        { i: 1, text: 'They are ' + (m + n) + ' and 1.' });
+    },
+    function () { // difference of two squares
+      var a = ri(3, 12), right = '(x + ' + a + ')(x − ' + a + ')';
+      return ch('Factorise: x² − ' + (a * a), right,
+        ['(x − ' + a + ')²', '(x + ' + a + ')²', 'x(x − ' + (a * a) + ')', '(x − ' + (a * a) + ')(x + 1)'],
+        [(a * a) + ' = ' + a + '², so this is a difference of two squares.', 'x² − ' + a + '² = (x + ' + a + ')(x − ' + a + ')'],
+        { i: 1, text: 'x² − ' + a + '² = (x − ' + a + ')²' });
+    },
+    function () { // expand (x + a)(x − b)
+      var a = ri(2, 9), b = ri(2, 9); if (a === b) b = a + 1;
+      var right = poly([[1, 'x²'], [a - b, 'x'], [-a * b, '']]);
+      return ch('Expand and simplify: (x + ' + a + ')(x − ' + b + ')', right,
+        [poly([[1, 'x²'], [a + b, 'x'], [-a * b, '']]), poly([[1, 'x²'], [a - b, 'x'], [a * b, '']]), poly([[1, 'x²'], [-a * b, '']]), poly([[1, 'x²'], [b - a, 'x'], [-a * b, '']])],
+        ['x × x = x², x × (−' + b + ') = −' + b + 'x, ' + a + ' × x = ' + a + 'x, ' + a + ' × (−' + b + ') = −' + (a * b) + '.', 'Collect: ' + right],
+        { i: 0, text: 'x × x = x², x × (−' + b + ') = −' + b + 'x, ' + a + ' × x = ' + a + 'x, ' + a + ' × (−' + b + ') = +' + (a * b) + '.' });
+    }
+  ]), mix([
+    function () { // x² + bx − c / x² − bx − c
+      var m = ri(1, 9), n; do { n = ri(1, 9); } while (n === m);
+      var b = m - n, right = '(x + ' + m + ')(x − ' + n + ')';
+      return ch('Factorise: ' + poly([[1, 'x²'], [b, 'x'], [-m * n, '']]), right,
+        ['(x − ' + m + ')(x + ' + n + ')', '(x + ' + m + ')(x + ' + n + ')', '(x − ' + m + ')(x − ' + n + ')', '(x + ' + (m * n) + ')(x − 1)'],
+        ['Find two numbers that multiply to −' + (m * n) + ' and add to ' + sg(b) + '.', 'They are +' + m + ' and −' + n + '.', '= ' + right],
+        { i: 1, text: 'They are −' + m + ' and +' + n + '.' });
+    },
+    function () { // a²x² − b²y²
+      var p = ri(2, 7), q; do { q = ri(1, 9); } while (q === p || gcd(p, q) !== 1);
+      var right = '(' + p + 'x + ' + q + 'y)(' + p + 'x − ' + q + 'y)';
+      return ch('Factorise: ' + (p * p) + 'x² − ' + (q * q) + 'y²', right,
+        ['(' + p + 'x − ' + q + 'y)²', '(' + (p * p) + 'x + ' + (q * q) + 'y)(x − y)', '(' + p + 'x + ' + q + 'y)²', '(' + (p * p) + 'x − ' + q + 'y)(x + ' + q + 'y)'],
+        [(p * p) + 'x² = (' + p + 'x)² and ' + (q * q) + 'y² = (' + q + 'y)².', 'A² − B² = (A + B)(A − B).', '= ' + right],
+        { i: 1, text: 'A² − B² = (A − B)².' });
+    },
+    function () { // common factor, then a quadratic
+      var h = ri(2, 5), m = ri(1, 5), n = ri(m + 1, 7), right = h + '(x + ' + m + ')(x + ' + n + ')';
+      return ch('Factorise fully: ' + h + 'x² + ' + (h * (m + n)) + 'x + ' + (h * m * n), right,
+        [h + '(x² + ' + (m + n) + 'x + ' + (m * n) + ')', '(' + h + 'x + ' + m + ')(x + ' + n + ')', '(x + ' + (h * m) + ')(x + ' + (h * n) + ')', h + '(x + ' + (m + n) + ')(x + ' + (m * n) + ')'],
+        ['Take out the common factor ' + h + ': ' + h + '(x² + ' + (m + n) + 'x + ' + (m * n) + ').', 'Factorise the bracket: ' + m + ' × ' + n + ' = ' + (m * n) + ' and ' + m + ' + ' + n + ' = ' + (m + n) + '.', '= ' + right],
+        { i: 1, text: 'Factorise the bracket: (x + ' + (m + n) + ')(x + 1).' });
+    },
+    function () { // use a² − b² to calculate
+      var c = pick([50, 60, 70, 80, 100]), d = ri(1, 9), A = c + d, B = c - d, val = (A + B) * (A - B);
+      return nm('Without a calculator, use factorising to work out ' + A + '² − ' + B + '².', val,
+        ['a² − b² = (a + b)(a − b).', '(' + A + ' + ' + B + ')(' + A + ' − ' + B + ') = ' + (A + B) + ' × ' + (A - B) + '.', '= ' + val],
+        { i: 1, text: '(' + A + ' − ' + B + ')² = ' + (A - B) + '² = ' + ((A - B) * (A - B)) + '.' });
+    },
+    function () { // (x + a)²
+      var a = ri(2, 9), right = 'x² + ' + (2 * a) + 'x + ' + (a * a);
+      return ch('Expand: (x + ' + a + ')²', right,
+        ['x² + ' + (a * a), 'x² + ' + a + 'x + ' + (a * a), '2x + ' + (2 * a), 'x² + ' + (2 * a) + 'x + ' + (2 * a)],
+        ['(x + ' + a + ')² = (x + ' + a + ')(x + ' + a + ').', 'x² + ' + a + 'x + ' + a + 'x + ' + (a * a) + '.', '= ' + right],
+        { i: 0, text: '(x + ' + a + ')² = x² + ' + a + '².' });
+    },
+    function () { // 2x² + bx + c
+      var m = ri(1, 5), n = ri(1, 5), right = '(2x + ' + m + ')(x + ' + n + ')';
+      if (m % 2 === 0) m += 1; right = '(2x + ' + m + ')(x + ' + n + ')';
+      var b = 2 * n + m, c = m * n;
+      return ch('Factorise: 2x² + ' + b + 'x + ' + c, right,
+        ['(2x + ' + n + ')(x + ' + m + ')', '(x + ' + m + ')(x + ' + n + ')', '2(x + ' + m + ')(x + ' + n + ')', '(2x + ' + c + ')(x + 1)'],
+        ['It must be (2x + ?)(x + ?), and the two numbers multiply to ' + c + '.', 'Check the middle: 2x × ' + n + ' + ' + m + ' × x = ' + b + 'x. ✓', '= ' + right],
+        { i: 1, text: 'Check the middle: ' + m + ' + ' + n + ' = ' + (m + n) + ', so it fits.' });
+    }
+  ]));
+
+  /* ---------- Equations ---------- */
+  var eqMed = byId('m-equations') && byId('m-equations').gen, eqHard = byId('m-equations') && byId('m-equations').hard && byId('m-equations').hard.gen;
+  set('m-equations', mix([
+    function () { return eqMed.call(byId('m-equations')); },
+    function () { // x/a + b = c
+      var a = ri(2, 6), x = a * ri(2, 9), b = ri(2, 12), c = x / a + b;
+      return nm('Solve x/' + a + ' + ' + b + ' = ' + c + '. What is x?', x,
+        ['Take ' + b + ' from both sides: x/' + a + ' = ' + (c - b) + '.', 'Multiply both sides by ' + a + ': x = ' + x],
+        { i: 1, text: 'Divide both sides by ' + a + ': x = ' + (c - b) / a });
+    },
+    function () { // unknown on both sides, negative answer
+      var x = -ri(1, 6), a = ri(4, 8), c = ri(1, a - 2), b = nz(-9, 9), d = (a - c) * x + b;
+      return nm('Solve ' + a + 'x' + pm(b) + ' = ' + c + 'x' + pm(d) + '. What is x?', sgn(x),
+        ['Take ' + c + 'x from both sides: ' + (a - c) + 'x' + pm(b) + ' = ' + sg(d) + '.', (a - c) + 'x = ' + sg(d - b) + '.', 'x = ' + sg(x)],
+        { i: 0, text: 'Take ' + c + 'x from both sides: ' + (a + c) + 'x' + pm(b) + ' = ' + sg(d) + '.' });
+    },
+    function () { // ages
+      var k = ri(2, 4), s = ri(4, 12); var sum = s + k * s;
+      return nm('Meera is ' + k + ' times as old as her brother. Together their ages add up to ' + sum + '. How old is her brother?', s,
+        ['Let the brother be x. Meera is ' + k + 'x.', 'x + ' + k + 'x = ' + sum + ', so ' + (k + 1) + 'x = ' + sum + '.', 'x = ' + s],
+        { i: 1, text: 'x + ' + k + 'x = ' + sum + ', so ' + k + 'x = ' + sum + '.' });
+    },
+    function () { // perimeter equation
+      var w = ri(3, 12), e = ri(2, 6), P = 2 * (w + w + e);
+      return nm('A rectangle is ' + e + ' cm longer than it is wide. Its perimeter is ' + P + ' cm. How wide is it?', w,
+        ['Let the width be x. The length is x + ' + e + '.', '2(x + x + ' + e + ') = ' + P + ', so 4x + ' + (2 * e) + ' = ' + P + '.', '4x = ' + (P - 2 * e) + ', x = ' + w],
+        { i: 1, text: '2x + ' + e + ' = ' + P + '.' });
+    }
+  ]), mix([
+    function () { return eqHard.call(byId('m-equations')); },
+    function () { // (x + a)/p = (x − b)/q
+      var q = pick([2, 3, 4]), p = q + ri(1, 3), k = ri(3, 8), a = ri(1, k * (p - q) - 1), x = k * p - a, b = k * (p - q) - a;
+      return nm('Solve (x + ' + a + ')/' + p + ' = (x − ' + b + ')/' + q + '. What is x?', x,
+        ['Cross-multiply: ' + q + '(x + ' + a + ') = ' + p + '(x − ' + b + ').', poly([[q, 'x'], [q * a, '']]) + ' = ' + poly([[p, 'x'], [-p * b, '']]) + '.', 'Collect: ' + poly([[q - p, 'x']]) + ' = ' + sg(-p * b - q * a) + ', so x = ' + x],
+        { i: 0, text: 'Cross-multiply: ' + p + '(x + ' + a + ') = ' + q + '(x − ' + b + ').' });
+    },
+    function () { // x/a + x/b = c
+      var pr = pick([[2, 3], [3, 4], [2, 5], [4, 6], [3, 6]]), a = pr[0], b = pr[1], L = lcm(a, b), x = L * ri(1, 6), c = x / a + x / b;
+      return nm('Solve x/' + a + ' + x/' + b + ' = ' + c + '. What is x?', x,
+        ['Multiply every term by ' + L + ' (the LCM of ' + a + ' and ' + b + ').', (L / a) + 'x + ' + (L / b) + 'x = ' + (c * L) + '.', ((L / a) + (L / b)) + 'x = ' + (c * L) + ', so x = ' + x],
+        { i: 1, text: 'x + x = ' + (c * L) + '.' });
+    },
+    function () { // give-and-take puzzle
+      var s = ri(5, 20), k = 3, r = k * s, g; g = (r - s) / 2;
+      return nm('Ravi has 3 times as many marbles as Sam. If Ravi gives Sam ' + g + ' marbles, they will have the same number. How many does Sam have now?', s,
+        ['Let Sam have x. Ravi has 3x.', 'After giving: 3x − ' + g + ' = x + ' + g + '.', '2x = ' + (2 * g) + ', so x = ' + s],
+        { i: 1, text: 'After giving: 3x − ' + g + ' = x.' });
+    },
+    function () { // angles in a triangle
+      var p, q, c, x, sum;
+      do { p = ri(2, 3); q = ri(2, 4); x = ri(10, 30); sum = 1 + p + q; c = 180 - sum * x; } while (c < 5 || c > 60);
+      return nm('The angles of a triangle are x°, ' + p + 'x° and (' + q + 'x + ' + c + ')°. What is x?', x,
+        ['Angles in a triangle add up to 180°.', sum + 'x + ' + c + ' = 180.', sum + 'x = ' + (180 - c) + ', so x = ' + x],
+        { i: 0, text: 'Angles in a triangle add up to 360°.' });
+    },
+    function () { // brackets on both sides, negative answer
+      var x, a, c, b, d, tries = 0;
+      do { x = -ri(1, 9); a = ri(3, 6); c = ri(2, a - 1); b = ri(1, 9); d = ((a - c) * x + a * b) / c; tries++; }
+      while ((!Number.isInteger(d) || !d) && tries < 200);
+      if (!Number.isInteger(d) || !d) { a = 3; c = 2; x = -2; b = 4; d = 5; }
+      return nm('Solve ' + a + '(x + ' + b + ') = ' + c + '(x' + pm(d) + '). What is x?', sgn(x),
+        ['Expand: ' + poly([[a, 'x'], [a * b, '']]) + ' = ' + poly([[c, 'x'], [c * d, '']]) + '.', (a - c === 1 ? '' : (a - c)) + 'x = ' + sg(c * d - a * b) + '.', 'x = ' + sg(x)],
+        { i: 0, text: 'Expand: ' + poly([[a, 'x'], [b, '']]) + ' = ' + poly([[c, 'x'], [d, '']]) + '.' });
+    }
+  ]));
+
+  /* ---------- Exponents ---------- */
+  var exMed = byId('m-exponents') && byId('m-exponents').gen, exHard = byId('m-exponents') && byId('m-exponents').hard && byId('m-exponents').hard.gen;
+  set('m-exponents', mix([
+    function () { return exMed.call(byId('m-exponents')); },
+    function () { // (−a)² vs −a²
+      var a = ri(2, 9), neg = Math.random() < 0.5;
+      return neg ? nm('Work out −' + a + '² (only the ' + a + ' is squared).', sgn(-a * a), ['The power belongs to ' + a + ' only: ' + a + '² = ' + (a * a) + '.', 'Then the minus: −' + (a * a)], { i: 1, text: 'Then the minus: +' + (a * a) })
+        : nm('Work out (−' + a + ')².', a * a, ['(−' + a + ') × (−' + a + ').', 'Minus times minus is plus: ' + (a * a)], { i: 1, text: 'Minus times minus is minus: −' + (a * a) });
+    },
+    function () { // 2^? = N
+      var b = pick([2, 3, 5]), n = b === 2 ? ri(6, 10) : b === 3 ? ri(4, 7) : ri(3, 5), N = Math.pow(b, n);
+      return nm(b + '^? = ' + comma(N) + '. What is the missing power?', n,
+        ['Keep multiplying by ' + b + ' and count: ' + Array.apply(null, Array(n)).map(function (_, i) { return Math.pow(b, i + 1); }).join(', ') + '.', 'That is ' + n + ' ' + b + 's, so the power is ' + n],
+        { i: 1, text: N + ' ÷ ' + b + ' = ' + (N / b) + ', so the power is ' + (N / b) });
+    },
+    function () { // a^n × b^n = (ab)^n
+      var n = ri(2, 4), a = 2, b = 5;
+      return nm('Work out ' + a + '^' + n + ' × ' + b + '^' + n + ' without working each power out first.', Math.pow(10, n),
+        ['Same power, so multiply the bases: (' + a + ' × ' + b + ')^' + n + ' = 10^' + n + '.', '= ' + comma(Math.pow(10, n))],
+        { i: 0, text: 'Add the bases and powers: 7^' + (2 * n) + '.' });
+    },
+    function () { // anything to the power 0
+      var a = ri(2, 99), b = ri(2, 9);
+      return nm('Work out ' + a + '^0 + ' + b + '^1.', 1 + b, [a + '^0 = 1 (any non-zero number to the power 0 is 1).', b + '^1 = ' + b + '.', '1 + ' + b + ' = ' + (1 + b)],
+        { i: 0, text: a + '^0 = 0.' });
+    }
+  ]), mix([
+    function () { return exHard.call(byId('m-exponents')); },
+    function () { // 2^x × 4 = 2^n
+      var k = pick([[4, 2], [8, 3], [16, 4]]), x = ri(2, 8), n = x + k[1];
+      return nm('2^x × ' + k[0] + ' = 2^' + n + '. What is x?', x,
+        ['Write ' + k[0] + ' as a power of 2: ' + k[0] + ' = 2^' + k[1] + '.', '2^x × 2^' + k[1] + ' = 2^(x + ' + k[1] + ').', 'x + ' + k[1] + ' = ' + n + ', so x = ' + x],
+        { i: 1, text: '2^x × 2^' + k[1] + ' = 2^(x × ' + k[1] + ').' });
+    },
+    function () { // 8^a = 2^?
+      var p = pick([[4, 2], [8, 3], [16, 4], [9, 2], [27, 3]]), base = p[0] === 9 || p[0] === 27 ? 3 : 2, e = ri(2, 4);
+      return nm(p[0] + '^' + e + ' = ' + base + '^?. What is the missing power?', p[1] * e,
+        [p[0] + ' = ' + base + '^' + p[1] + '.', '(' + base + '^' + p[1] + ')^' + e + ' = ' + base + '^(' + p[1] + ' × ' + e + ').', '= ' + base + '^' + (p[1] * e)],
+        { i: 1, text: '(' + base + '^' + p[1] + ')^' + e + ' = ' + base + '^(' + p[1] + ' + ' + e + ').' });
+    },
+    function () { // (p/q)^−2
+      var p = ri(2, 5), q; do { q = ri(2, 7); } while (gcd(p, q) !== 1);
+      return nm('Work out ({' + p + '/' + q + '})^−2 as a fraction.', (q * q) + '/' + (p * p),
+        ['A negative power flips the fraction: ({' + q + '/' + p + '})^2.', 'Square top and bottom: {' + (q * q) + '/' + (p * p) + '}'],
+        { i: 0, text: 'A negative power makes it negative: −({' + p + '/' + q + '})^2.' });
+    },
+    function () { // last digit of 7^n
+      var b = pick([2, 3, 7, 8]), n = ri(13, 49), cyc = [], v = 1;
+      for (var i = 0; i < 4; i++) { v = (v * b) % 10; cyc.push(v); }
+      var d = cyc[(n - 1) % 4];
+      return nm('What is the last digit of ' + b + '^' + n + '?', d,
+        ['Last digits of ' + b + '^1, ' + b + '^2, ' + b + '^3, ' + b + '^4: ' + cyc.join(', ') + ', then they repeat every 4.', n + ' ÷ 4 leaves remainder ' + (n % 4) + ', so use position ' + ((n - 1) % 4 + 1) + ' in the cycle (remainder 0 means position 4).', 'The last digit is ' + d],
+        { i: 1, text: 'Use the last digit of ' + n + ': ' + (n % 10) + '.' });
+    },
+    function () { // 25^a ÷ 5^b
+      var a = ri(2, 5), b = ri(1, 2 * a - 1);
+      return nm('25^' + a + ' ÷ 5^' + b + ' = 5^?. What is the missing power?', 2 * a - b,
+        ['25 = 5², so 25^' + a + ' = 5^' + (2 * a) + '.', '5^' + (2 * a) + ' ÷ 5^' + b + ' = 5^' + (2 * a - b)],
+        { i: 0, text: '25 = 5², so 25^' + a + ' = 5^' + (2 * a + 2) + '.' });
+    },
+    function () { // which is bigger
+      var pairs = [['2^10', '10^3', '2^10'], ['3^5', '5^3', '3^5'], ['2^7', '7^2', '2^7'], ['4^3', '3^4', '3^4']], p = pick(pairs);
+      var other = p[2] === p[0] ? p[1] : p[0];
+      var val = function (s) { var t = s.split('^'); return Math.pow(+t[0], +t[1]); };
+      return ch('Which is bigger: ' + p[0] + ' or ' + p[1] + '?', p[2], [other, 'They are equal', 'You can’t tell without a calculator'],
+        [p[0] + ' = ' + comma(val(p[0])) + '.', p[1] + ' = ' + comma(val(p[1])) + '.', 'So ' + p[2] + ' is bigger.'],
+        { i: 0, text: p[0] + ' = ' + p[0].split('^')[0] + ' × ' + p[0].split('^')[1] + ' = ' + (+p[0].split('^')[0] * +p[0].split('^')[1]) + '.' });
+    }
+  ]));
+
 })();
