@@ -1710,4 +1710,220 @@
         trap: { i: 0, text: 'Check each set: does it have the same NUMBER of elements as A?' } }; }
   ]));
 
+  /* ================= Pythagoras ================= */
+  var TRIPLES = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [9, 40, 41]];
+  function triple(maxC) { var t, k; do { t = pick(TRIPLES); k = ri(1, 4); } while (t[2] * k > (maxC || 100)); return [t[0] * k, t[1] * k, t[2] * k]; }
+  set('m-pythagoras', mix([
+    function () { var t = triple(60);
+      return { kind: 'num', q: 'A right-angled triangle has shorter sides of ' + t[0] + ' cm and ' + t[1] + ' cm. How long is the hypotenuse (in cm)?', a: String(t[2]),
+        steps: ['c² = ' + t[0] + '² + ' + t[1] + '² = ' + t[0] * t[0] + ' + ' + t[1] * t[1] + ' = ' + t[2] * t[2] + '.', 'c = √' + t[2] * t[2] + '.', '= ' + t[2] + ' cm'],
+        trap: { i: 0, text: 'c = ' + t[0] + ' + ' + t[1] + ' = ' + (t[0] + t[1]) + '.' } }; },
+    function () { var t = triple(60), w = ri(0, 1);
+      return { kind: 'num', q: 'A right-angled triangle has a hypotenuse of ' + t[2] + ' m and one shorter side of ' + t[1 - w] + ' m. How long is the other side (in m)?', a: String(t[w]),
+        steps: ['For a shorter side, take away: a² = ' + t[2] + '² − ' + t[1 - w] + '².', '= ' + t[2] * t[2] + ' − ' + t[1 - w] * t[1 - w] + ' = ' + t[w] * t[w] + '.', 'a = √' + t[w] * t[w] + ' = ' + t[w] + ' m'],
+        trap: { i: 0, text: 'Add as usual: a² = ' + t[2] + '² + ' + t[1 - w] + '².' } }; },
+    function () { var t = triple(50), yes = Math.random() < 0.5, s = yes ? t : [t[0], t[1], t[2] + 1], a = yes ? 'Yes' : 'No';
+      return { kind: 'choice', q: 'A triangle has sides of ' + s[0] + ', ' + s[1] + ' and ' + s[2] + ' cm. Is it right-angled?', opts: ['Yes', 'No'], a: a,
+        steps: ['Check: does (shorter)² + (shorter)² = (longest)²?', s[0] * s[0] + ' + ' + s[1] * s[1] + ' = ' + (s[0] * s[0] + s[1] * s[1]) + ', and ' + s[2] + '² = ' + s[2] * s[2] + '.', yes ? 'They match, so yes.' : 'They don’t match, so no.'],
+        trap: { i: 0, text: 'Check: is the longest side shorter than the other two added together?' } }; },
+    function () { var t = triple(30);
+      return { kind: 'num', q: 'A ' + t[2] + ' m ladder leans against a wall. Its foot is ' + t[0] + ' m from the wall. How high up the wall does it reach (in m)?', a: String(t[1]),
+        steps: ['The ladder is the hypotenuse (opposite the right angle at the wall).', 'height² = ' + t[2] + '² − ' + t[0] + '² = ' + t[2] * t[2] + ' − ' + t[0] * t[0] + ' = ' + t[1] * t[1] + '.', 'height = ' + t[1] + ' m'],
+        trap: { i: 0, text: 'The wall is the hypotenuse.' } }; }
+  ]), mix([
+    function () { var t = triple(60);
+      return { kind: 'num', q: 'A rectangle has a diagonal of ' + t[2] + ' cm and a side of ' + t[0] + ' cm. What is its area (in cm²)?', a: String(t[0] * t[1]),
+        steps: ['The diagonal cuts it into two right-angled triangles: other side² = ' + t[2] + '² − ' + t[0] + '² = ' + t[1] * t[1] + '.', 'Other side = ' + t[1] + ' cm.', 'Area = ' + t[0] + ' × ' + t[1] + ' = ' + t[0] * t[1] + ' cm²'],
+        trap: { i: 2, text: 'Area = ' + t[0] + ' × ' + t[2] + ' (side × diagonal) = ' + t[0] * t[2] + ' cm²' } }; },
+    function () { var t = triple(30), x1 = ri(-5, 5), y1 = ri(-5, 5), sx = pick([-1, 1]), sy = pick([-1, 1]), x2 = x1 + sx * t[0], y2 = y1 + sy * t[1];
+      return { kind: 'num', q: 'How far apart are the points (' + sg(x1) + ', ' + sg(y1) + ') and (' + sg(x2) + ', ' + sg(y2) + ')?', a: String(t[2]),
+        steps: ['Across: ' + sg(x2) + ' − ' + br(x1) + ' → ' + t[0] + ' units. Up/down: ' + sg(y2) + ' − ' + br(y1) + ' → ' + t[1] + ' units.', 'distance² = ' + t[0] + '² + ' + t[1] + '² = ' + t[2] * t[2] + '.', 'distance = ' + t[2]],
+        trap: { i: 1, text: 'distance = ' + t[0] + ' + ' + t[1] + ' = ' + (t[0] + t[1]) + '.' } }; },
+    function () { var t = triple(40);
+      return { kind: 'num', q: 'An isosceles triangle has two equal sides of ' + t[2] + ' cm and a base of ' + 2 * t[0] + ' cm. What is its area (in cm²)?', a: String(t[0] * t[1]),
+        steps: ['The height cuts the base in half: ' + t[0] + ' cm each side, making two right-angled triangles.', 'height² = ' + t[2] + '² − ' + t[0] + '² = ' + t[1] * t[1] + ', so height = ' + t[1] + ' cm.', 'Area = ½ × ' + 2 * t[0] + ' × ' + t[1] + ' = ' + t[0] * t[1] + ' cm²'],
+        trap: { i: 0, text: 'The height is the same as the equal side: ' + t[2] + ' cm.' } }; },
+    function () { var t = triple(60), d = pick([['north', 'east'], ['south', 'west'], ['east', 'south']]);
+      return { kind: 'num', q: 'Meera walks ' + t[0] + ' km ' + d[0] + ', then ' + t[1] + ' km ' + d[1] + '. How far is she from where she started, in a straight line (in km)?', a: String(t[2]),
+        steps: ['The two walks are at right angles, so they are the shorter sides.', 'distance² = ' + t[0] * t[0] + ' + ' + t[1] * t[1] + ' = ' + t[2] * t[2] + '.', 'distance = ' + t[2] + ' km'],
+        trap: { i: 1, text: 'distance = ' + t[0] + ' + ' + t[1] + ' = ' + (t[0] + t[1]) + ' km (she walked that far).' } }; },
+    function () { var t = triple(40);
+      return { kind: 'num', q: 'A rhombus has diagonals of ' + 2 * t[0] + ' cm and ' + 2 * t[1] + ' cm. How long is each side (in cm)?', a: String(t[2]),
+        steps: ['The diagonals cut each other in half at right angles: halves of ' + t[0] + ' and ' + t[1] + ' cm.', 'side² = ' + t[0] + '² + ' + t[1] + '² = ' + t[2] * t[2] + '.', 'side = ' + t[2] + ' cm'],
+        trap: { i: 0, text: 'Use the whole diagonals: side² = ' + 2 * t[0] + '² + ' + 2 * t[1] + '².' } }; },
+    function () { var t = triple(60);
+      return { kind: 'num', q: 'A right-angled triangle has a hypotenuse of ' + t[2] + ' cm and one side of ' + t[1] + ' cm. What is its perimeter (in cm)?', a: String(t[0] + t[1] + t[2]),
+        steps: ['Third side² = ' + t[2] + '² − ' + t[1] + '² = ' + t[0] * t[0] + ', so it is ' + t[0] + ' cm.', 'Perimeter = ' + t[0] + ' + ' + t[1] + ' + ' + t[2] + '.', '= ' + (t[0] + t[1] + t[2]) + ' cm'],
+        trap: { i: 0, text: 'Third side = ' + t[2] + ' − ' + t[1] + ' = ' + (t[2] - t[1]) + ' cm.' } }; }
+  ]));
+
+  /* ================= Speed, Distance & Time ================= */
+  set('m-speed', mix([
+    function () { var v = pick([24, 36, 40, 48, 60, 72, 80]), m = pick([15, 20, 30, 40, 45, 75, 90]), d = v * m / 60; if (d % 1) return byId('m-speed').gen();
+      return { kind: 'num', q: 'A bus travels at ' + v + ' km/h for ' + m + ' minutes. How far does it go (in km)?', a: String(d),
+        steps: ['Change minutes to hours: ' + m + ' ÷ 60 = ' + dp(m / 60, 3) + ' h.', 'Distance = speed × time = ' + v + ' × ' + dp(m / 60, 3) + '.', '= ' + d + ' km'],
+        trap: { i: 0, text: 'Use the minutes as they are: ' + v + ' × ' + m + '.' } }; },
+    function () { var v = pick([30, 40, 45, 50, 60, 75, 90]), d = v * ri(1, 6) / pick([2, 4]), t = d / v * 60; if (d % 1 || t % 1) return byId('m-speed').gen();
+      return { kind: 'num', q: 'How many minutes does it take to cycle ' + d + ' km at ' + v + ' km/h?', a: String(t),
+        steps: ['Time = distance ÷ speed = ' + d + ' ÷ ' + v + ' = ' + dp(d / v, 3) + ' h.', 'Change to minutes: × 60.', '= ' + t + ' minutes'],
+        trap: { i: 0, text: 'Time = speed ÷ distance = ' + v + ' ÷ ' + d + '.' } }; },
+    function () { var ms = pick([5, 10, 15, 20, 25, 30]);
+      return { kind: 'num', q: 'A cheetah runs at ' + ms + ' m/s. What is that in km/h?', a: String(ms * 3.6),
+        steps: ['In 1 hour (3,600 seconds) it runs ' + ms + ' × 3,600 = ' + comma(ms * 3600) + ' m.', comma(ms * 3600) + ' m = ' + dp(ms * 3.6) + ' km.', 'So ' + dp(ms * 3.6) + ' km/h'],
+        trap: { i: 0, text: 'In 1 hour (60 seconds) it runs ' + ms + ' × 60 = ' + ms * 60 + ' m.' } }; },
+    function () { var d1 = ri(4, 12) * 10, t1 = ri(1, 3), d2 = ri(2, 8) * 10, t2 = ri(1, 2), avg = (d1 + d2) / (t1 + t2); if (avg % 1) return byId('m-speed').gen();
+      return { kind: 'num', q: 'A car goes ' + d1 + ' km in ' + t1 + ' h, then ' + d2 + ' km in ' + t2 + ' h. What is its average speed for the whole trip (in km/h)?', a: String(avg),
+        steps: ['Total distance: ' + d1 + ' + ' + d2 + ' = ' + (d1 + d2) + ' km.', 'Total time: ' + t1 + ' + ' + t2 + ' = ' + (t1 + t2) + ' h.', (d1 + d2) + ' ÷ ' + (t1 + t2) + ' = ' + avg + ' km/h'],
+        trap: { i: 2, text: 'Average the two speeds: (' + dp(d1 / t1, 1) + ' + ' + dp(d2 / t2, 1) + ') ÷ 2 = ' + dp((d1 / t1 + d2 / t2) / 2, 1) + '.' } }; }
+  ]), mix([
+    function () { var pr = pick([[30, 60], [40, 60], [60, 90], [20, 30], [36, 45], [48, 72]]), a = pr[0], b = pr[1], avg = 2 * a * b / (a + b);
+      return { kind: 'num', q: 'Ravi drives to his aunt’s house at ' + a + ' km/h and comes back the same way at ' + b + ' km/h. What is his average speed for the whole round trip (in km/h)?', a: dp(avg),
+        steps: ['Pick a distance both speeds divide into, say ' + lcm(a, b) + ' km each way.', 'Times: ' + lcm(a, b) + ' ÷ ' + a + ' = ' + lcm(a, b) / a + ' h, and ' + lcm(a, b) + ' ÷ ' + b + ' = ' + lcm(a, b) / b + ' h. Total: ' + 2 * lcm(a, b) + ' km in ' + (lcm(a, b) / a + lcm(a, b) / b) + ' h.', 'Average = ' + 2 * lcm(a, b) + ' ÷ ' + (lcm(a, b) / a + lcm(a, b) / b) + ' = ' + dp(avg) + ' km/h'],
+        trap: { i: 2, text: 'Average = (' + a + ' + ' + b + ') ÷ 2 = ' + (a + b) / 2 + ' km/h' } }; },
+    function () { var a = ri(4, 12) * 5, b = ri(4, 12) * 5, t = pick([30, 45, 60, 90, 120]), D = (a + b) * t / 60; if (D % 1) return byId('m-speed').hard.gen();
+      return { kind: 'num', q: 'Two towns are ' + D + ' km apart. A car leaves each town at the same time, driving towards each other at ' + a + ' km/h and ' + b + ' km/h. After how many minutes do they meet?', a: String(t),
+        steps: ['Moving towards each other, the gap closes at ' + a + ' + ' + b + ' = ' + (a + b) + ' km/h.', 'Time = ' + D + ' ÷ ' + (a + b) + ' = ' + dp(t / 60, 3) + ' h.', '= ' + t + ' minutes'],
+        trap: { i: 0, text: 'The gap closes at ' + Math.abs(a - b) + ' km/h (the difference of the speeds).' } }; },
+    function () { var v1 = pick([4, 5, 6, 8]), v2 = v1 + pick([2, 3, 4]), lag = pick([0.5, 1, 1.5, 2]), head = v1 * lag, t = head / (v2 - v1); if ((t * 60) % 1) return byId('m-speed').hard.gen();
+      return { kind: 'num', q: 'Asha starts walking at ' + v1 + ' km/h. ' + (lag * 60) + ' minutes later her brother sets off after her on the same path at ' + v2 + ' km/h. How many minutes does he take to catch her?', a: String(t * 60),
+        steps: ['Head start: ' + v1 + ' × ' + lag + ' = ' + dp(head) + ' km.', 'He gains ' + v2 + ' − ' + v1 + ' = ' + (v2 - v1) + ' km every hour.', dp(head) + ' ÷ ' + (v2 - v1) + ' = ' + dp(t, 3) + ' h = ' + t * 60 + ' minutes'],
+        trap: { i: 1, text: 'He gains ' + v2 + ' km every hour.' } }; },
+    function () { var v = pick([36, 54, 72, 90, 108]), L = ri(5, 30) * 10, s = L / (v / 3.6); if (s % 1) return byId('m-speed').hard.gen();
+      return { kind: 'num', q: 'A ' + L + ' m long train passes a lamp post at ' + v + ' km/h. How many seconds does it take to pass the post completely?', a: String(s),
+        steps: ['Change to m/s: ' + v + ' × 1000 ÷ 3600 = ' + v / 3.6 + ' m/s.', 'The whole train (' + L + ' m) must go past.', L + ' ÷ ' + v / 3.6 + ' = ' + s + ' seconds'],
+        trap: { i: 0, text: 'Use ' + v + ' m/s as it is.' } }; },
+    function () { var v = pick([36, 54, 72, 90]), L = ri(10, 25) * 10, P = ri(10, 40) * 10, s = (L + P) / (v / 3.6); if (s % 1) return byId('m-speed').hard.gen();
+      return { kind: 'num', q: 'A ' + L + ' m train goes through a ' + P + ' m long platform at ' + v + ' km/h. How many seconds from the front entering to the back leaving?', a: String(s),
+        steps: ['The front must travel the platform AND the train’s own length: ' + L + ' + ' + P + ' = ' + (L + P) + ' m.', 'Speed: ' + v + ' km/h = ' + v / 3.6 + ' m/s.', (L + P) + ' ÷ ' + v / 3.6 + ' = ' + s + ' seconds'],
+        trap: { i: 0, text: 'It only travels the platform: ' + P + ' m.' } }; },
+    function () { var pr = pick([[40, 60], [30, 40], [40, 50], [30, 45], [60, 80]]), s1 = pr[0], s2 = pr[1], late = pick([10, 15, 20, 30]), D = (2 * late / 60) * s1 * s2 / (s2 - s1); if (D % 1) return byId('m-speed').hard.gen();
+      return { kind: 'num', q: 'At ' + s1 + ' km/h Dev reaches school ' + late + ' minutes late. At ' + s2 + ' km/h he reaches ' + late + ' minutes early. How far is the school (in km)?', a: String(D),
+        steps: ['The two trips differ by ' + late + ' + ' + late + ' = ' + 2 * late + ' minutes = ' + dp(2 * late / 60, 3) + ' h.', 'D ÷ ' + s1 + ' − D ÷ ' + s2 + ' = ' + dp(2 * late / 60, 3) + '. With D = ' + D + ': ' + dp(D / s1, 3) + ' − ' + dp(D / s2, 3) + ' = ' + dp(D / s1 - D / s2, 3) + ' ✓.', 'D = ' + D + ' km'],
+        trap: { i: 0, text: 'The two trips differ by ' + late + ' minutes.' } }; }
+  ]));
+
+  /* ================= Probability ================= */
+  set('m-probability', mix([
+    function () { var r = ri(2, 9), b = ri(2, 9), g = ri(1, 9), tot = r + b + g, c = pick([['red', r], ['blue', b], ['green', g]]), ans = fr(tot - c[1], tot); if (2 * c[1] === tot) return byId('m-probability').gen();
+      return { kind: 'num', simplest: true, q: 'A bag has ' + r + ' red, ' + b + ' blue and ' + g + ' green marbles. One is picked without looking. What is the probability it is NOT ' + c[0] + '? (simplest form)', a: fs(ans),
+        steps: ['Total marbles: ' + tot + '. Not ' + c[0] + ': ' + tot + ' − ' + c[1] + ' = ' + (tot - c[1]) + '.', 'P = {' + (tot - c[1]) + '/' + tot + '}.', '= ' + fm(ans)],
+        trap: { i: 1, text: 'P = {' + c[1] + '/' + tot + '}.' } }; },
+    function () { var ev = pick([['a prime number', [2, 3, 5]], ['a multiple of 3', [3, 6]], ['more than 4', [5, 6]], ['a factor of 6', [1, 2, 3, 6]], ['an odd number', [1, 3, 5]]]), ans = fr(ev[1].length, 6);
+      return { kind: 'num', simplest: true, q: 'You roll a normal dice (1 to 6). What is the probability of getting ' + ev[0] + '? (simplest form)', a: fs(ans),
+        steps: ['The ways it can happen: ' + ev[1].join(', ') + ' (' + ev[1].length + ' ways).', 'There are 6 equally likely outcomes.', 'P = {' + ev[1].length + '/6} = ' + fm(ans)],
+        trap: { i: 0, text: 'The ways it can happen: just 1 number, so P = {1/6}.' } }; },
+    function () { var n = pick([20, 30, 40, 50]), k = pick([3, 4, 6, 7]), m = Math.floor(n / k), ans = fr(m, n);
+      return { kind: 'num', simplest: true, q: 'Cards numbered 1 to ' + n + ' are shuffled. One is picked. What is the probability it is a multiple of ' + k + '? (simplest form)', a: fs(ans),
+        steps: ['Multiples of ' + k + ' up to ' + n + ': ' + n + ' ÷ ' + k + ' → ' + m + ' of them.', 'P = {' + m + '/' + n + '}.', '= ' + fm(ans)],
+        trap: { i: 0, text: 'Multiples of ' + k + ': just one card, ' + k + '.' } }; }
+  ]), mix([
+    function () { var s = ri(3, 11), ways = 6 - Math.abs(7 - s), ans = fr(ways, 36);
+      return { kind: 'num', simplest: true, q: 'Two dice are rolled and the numbers are added. What is the probability the total is ' + s + '? (simplest form)', a: fs(ans),
+        steps: ['There are 6 × 6 = 36 equally likely pairs.', 'Pairs that make ' + s + ': ' + ways + ' (for example ' + Math.max(1, s - 6) + ' + ' + (s - Math.max(1, s - 6)) + ').', 'P = {' + ways + '/36} = ' + fm(ans)],
+        trap: { i: 0, text: 'There are 11 possible totals (2 to 12), so P = {1/11}.' } }; },
+    function () { var r = ri(3, 8), b = ri(3, 8), ans = fr(r - 1, r + b - 1);
+      return { kind: 'num', simplest: true, q: 'A box has ' + r + ' red and ' + b + ' blue pens. Sam takes out a red pen and keeps it. Then Priya picks one. What is the probability Priya’s pen is red? (simplest form)', a: fs(ans),
+        steps: ['After Sam: ' + (r - 1) + ' red and ' + b + ' blue are left.', 'Total left: ' + (r + b - 1) + '.', 'P(red) = {' + (r - 1) + '/' + (r + b - 1) + '} = ' + fm(ans)],
+        trap: { i: 0, text: 'Nothing changes: P(red) = {' + r + '/' + (r + b) + '}.' } }; },
+    function () { var f = pick([[1, 6], [1, 4], [2, 5], [3, 10], [1, 8], [3, 4]]), N = f[1] * ri(5, 30);
+      return { kind: 'num', q: 'The probability of a spinner landing on gold is {' + f[0] + '/' + f[1] + '}. If you spin it ' + N + ' times, about how many times would you expect gold?', a: String(N * f[0] / f[1]),
+        steps: ['Expected = probability × number of spins.', '{' + f[0] + '/' + f[1] + '} × ' + N + ' = ' + N + ' ÷ ' + f[1] + ' × ' + f[0] + '.', '= ' + N * f[0] / f[1]],
+        trap: { i: 1, text: N + ' ÷ ' + f[0] + ' = ' + dp(N / f[0], 2) + '.' } }; },
+    function () { var r = ri(2, 6), b = r + ri(2, 8);
+      return { kind: 'num', q: 'A bag has ' + r + ' red and ' + b + ' blue beads. How many red beads must be added to make the chance of picking red exactly {1/2}?', a: String(b - r),
+        steps: ['For {1/2}, there must be as many red as blue.', 'Red needs to go from ' + r + ' to ' + b + '.', 'Add ' + b + ' − ' + r + ' = ' + (b - r)],
+        trap: { i: 0, text: 'For {1/2}, red must be half of the beads already there: ' + dp((r + b) / 2, 1) + '.' } }; },
+    function () { var k = pick([7, 8, 9, 10, 11]), ways = 0; for (var x = 1; x <= 6; x++) for (var y = 1; y <= 6; y++) if (x + y >= k) ways++; var ans = fr(ways, 36);
+      return { kind: 'num', simplest: true, q: 'Two dice are rolled. What is the probability the total is ' + k + ' or more? (simplest form)', a: fs(ans),
+        steps: ['There are 36 equally likely pairs.', 'Count the pairs with a total of ' + k + ' or more: ' + ways + '.', 'P = {' + ways + '/36} = ' + fm(ans)],
+        trap: { i: 1, text: 'Totals ' + k + ' to 12 are ' + (13 - k) + ' totals, so P = {' + (13 - k) + '/11}.' } }; },
+    function () { var n = pick([2, 3]), ans = fr(Math.pow(2, n) - 1, Math.pow(2, n));
+      return { kind: 'num', simplest: true, q: 'You toss ' + n + ' coins. What is the probability of getting AT LEAST one head? (simplest form)', a: fs(ans),
+        steps: ['It is easier to find the opposite: NO heads means all tails.', 'P(all tails) = {1/' + Math.pow(2, n) + '} (only one of the ' + Math.pow(2, n) + ' outcomes).', 'P(at least one head) = 1 − {1/' + Math.pow(2, n) + '} = ' + fm(ans)],
+        trap: { i: 1, text: 'P(all tails) = {1/2}, as each coin is half and half.' } }; }
+  ]));
+
+  /* ================= Simultaneous Equations ================= */
+  set('m-simultaneous', mix([
+    function () { var x = nz(-9, 12), y = nz(-9, 12), want = pick(['x', 'y']);
+      return { kind: 'num', q: 'x + y = ' + sg(x + y) + ' and x − y = ' + sg(x - y) + '. What is ' + want + '?', a: String(want === 'x' ? x : y),
+        steps: ['Add the equations: 2x = ' + sg(x + y) + ' + ' + br(x - y) + ' = ' + sg(2 * x) + ', so x = ' + sg(x) + '.', 'Put it back: ' + sg(x) + ' + y = ' + sg(x + y) + ', so y = ' + sg(y) + '.', want + ' = ' + sg(want === 'x' ? x : y)],
+        trap: { i: 0, text: 'Add the equations: x = ' + sg(x + y) + ' + ' + br(x - y) + ' = ' + sg(2 * x) + '.' } }; },
+    function () { var x = ri(1, 12), y = ri(1, 12), a = ri(2, 5);
+      return { kind: 'num', q: a + 'x + y = ' + (a * x + y) + ' and x + y = ' + (x + y) + '. What is x?', a: String(x),
+        steps: ['Subtract the second from the first: (' + a + 'x + y) − (x + y) = ' + (a - 1) + 'x.', (a * x + y) + ' − ' + (x + y) + ' = ' + (a - 1) * x + ', so ' + (a - 1) + 'x = ' + (a - 1) * x + '.', 'x = ' + x],
+        trap: { i: 0, text: 'Subtract: (' + a + 'x + y) − (x + y) = ' + a + 'x.' } }; },
+    function () { var c = ri(2, 9), b = ri(3, 12), pc = pick([10, 20, 30]), pb = pick([5, 15, 25]); if (pc <= pb) return byId('m-simultaneous').gen();
+      return { kind: 'num', q: 'At a fair, a child’s ticket costs ₹' + pb + ' and an adult’s costs ₹' + pc + '. A group of ' + (c + b) + ' people paid ₹' + (c * pc + b * pb) + '. How many adults were there?', a: String(c),
+        steps: ['Let a = adults, k = children: a + k = ' + (c + b) + ' and ' + pc + 'a + ' + pb + 'k = ' + (c * pc + b * pb) + '.', 'If all ' + (c + b) + ' were children: ₹' + pb * (c + b) + '. Each adult adds ₹' + (pc - pb) + ' more.', '(' + (c * pc + b * pb) + ' − ' + pb * (c + b) + ') ÷ ' + (pc - pb) + ' = ' + c + ' adults'],
+        trap: { i: 1, text: 'Divide the total by the adult price: ' + (c * pc + b * pb) + ' ÷ ' + pc + '.' } }; }
+  ]), mix([
+    function () { var x = nz(-6, 9), y = nz(-6, 9), a = ri(2, 5), b = ri(2, 4), c = ri(1, 4), d = ri(1, 3); if (a * d === b * c) return byId('m-simultaneous').hard.gen(); var e1 = a * x + b * y, e2 = c * x - d * y;
+      return { kind: 'num', q: a + 'x + ' + b + 'y = ' + sg(e1) + ' and ' + c + 'x − ' + d + 'y = ' + sg(e2) + '. What is x?', a: String(x),
+        steps: ['Make the y parts match: × ' + d + ' and × ' + b + ': ' + a * d + 'x + ' + b * d + 'y = ' + sg(e1 * d) + ' and ' + b * c + 'x − ' + b * d + 'y = ' + sg(e2 * b) + '.', 'Add them: ' + (a * d + b * c) + 'x = ' + sg(e1 * d + e2 * b) + '.', 'x = ' + sg(x)],
+        trap: { i: 1, text: 'Subtract them: ' + (a * d - b * c) + 'x = ' + sg(e1 * d - e2 * b) + '.' } }; },
+    function () { var t = ri(3, 12), f = ri(3, 12), n = t + f, v = 2 * t + 5 * f;
+      return { kind: 'num', q: 'Mia has ' + n + ' coins, all ₹2 and ₹5 coins. Together they are worth ₹' + v + '. How many ₹5 coins does she have?', a: String(f),
+        steps: ['If all ' + n + ' were ₹2 coins: ₹' + 2 * n + '.', 'Each ₹5 coin adds ₹3 more: ' + v + ' − ' + 2 * n + ' = ' + (v - 2 * n) + '.', (v - 2 * n) + ' ÷ 3 = ' + f + ' coins of ₹5'],
+        trap: { i: 1, text: 'Each ₹5 coin adds ₹5 more: ' + (v - 2 * n) + ' ÷ 5.' } }; },
+    function () { var s = ri(5, 15), k = ri(3, 5), m = k * s;
+      return { kind: 'num', q: 'Mum is ' + k + ' times as old as her son. Together their ages add up to ' + (m + s) + '. How old is the son?', a: String(s),
+        steps: ['Let the son be s. Mum is ' + k + 's.', 's + ' + k + 's = ' + (k + 1) + 's = ' + (m + s) + '.', 's = ' + (m + s) + ' ÷ ' + (k + 1) + ' = ' + s],
+        trap: { i: 1, text: 's + ' + k + 's = ' + k + 's = ' + (m + s) + '.' } }; },
+    function () { var x = ri(2, 15), y = ri(2, 15); if (x === y) return byId('m-simultaneous').hard.gen(); var p = pick([[3, 2], [4, 3], [5, 2]]), A = p[0] * x + p[1] * y, B = p[1] * x + p[0] * y;
+      return { kind: 'num', q: p[0] + ' pens and ' + p[1] + ' pencils cost ₹' + A + '. ' + p[1] + ' pens and ' + p[0] + ' pencils cost ₹' + B + '. How much does ONE pen cost (in ₹)?', a: String(x),
+        steps: ['Add: ' + (p[0] + p[1]) + ' pens + ' + (p[0] + p[1]) + ' pencils = ₹' + (A + B) + ', so 1 pen + 1 pencil = ₹' + (x + y) + '.', 'Subtract: ' + (p[0] - p[1]) + ' pen' + (p[0] - p[1] > 1 ? 's' : '') + ' − ' + (p[0] - p[1]) + ' pencil' + (p[0] - p[1] > 1 ? 's' : '') + ' = ₹' + (A - B) + ', so pen − pencil = ₹' + (x - y) + '.', 'Pen = (' + (x + y) + ' + ' + br(x - y) + ') ÷ 2 = ₹' + x],
+        trap: { i: 0, text: 'Add: 1 pen + 1 pencil = ₹' + (A + B) + '.' } }; },
+    function () { var x = ri(-5, 8), m1 = ri(1, 4), m2 = -ri(1, 3), c1 = ri(-6, 6), c2 = m1 * x + c1 - m2 * x;
+      return { kind: 'num', q: 'Solve: y = ' + (m1 === 1 ? '' : m1) + 'x ' + (c1 < 0 ? '− ' + -c1 : '+ ' + c1) + ' and y = −' + (m2 === -1 ? '' : -m2) + 'x ' + (c2 < 0 ? '− ' + -c2 : '+ ' + c2) + '. What is x?', a: String(x),
+        steps: ['Both equal y, so set them equal: ' + (m1 === 1 ? '' : m1) + 'x ' + (c1 < 0 ? '− ' + -c1 : '+ ' + c1) + ' = −' + (m2 === -1 ? '' : -m2) + 'x ' + (c2 < 0 ? '− ' + -c2 : '+ ' + c2) + '.', 'Collect: ' + (m1 - m2) + 'x = ' + sg(c2 - c1) + '.', 'x = ' + sg(x)],
+        trap: { i: 1, text: 'Collect: ' + (m1 + m2) + 'x = ' + sg(c2 - c1) + '.' } }; }
+  ]));
+
+  /* ================= Straight-Line Graphs ================= */
+  function lin(m, c) { return 'y = ' + (m === 1 ? '' : m === -1 ? '−' : sg(m)) + 'x' + (c ? (c < 0 ? ' − ' + -c : ' + ' + c) : ''); }
+  set('m-linear-graphs', mix([
+    function () { var m = nz(-5, 5), x1 = ri(-5, 4), run = ri(1, 4), y1 = ri(-6, 6), x2 = x1 + run, y2 = y1 + m * run;
+      return { kind: 'num', q: 'What is the gradient of the line through (' + sg(x1) + ', ' + sg(y1) + ') and (' + sg(x2) + ', ' + sg(y2) + ')?', a: String(m),
+        steps: ['Rise (change in y): ' + sg(y2) + ' − ' + br(y1) + ' = ' + sg(y2 - y1) + '.', 'Run (change in x): ' + sg(x2) + ' − ' + br(x1) + ' = ' + run + '.', 'Gradient = ' + sg(y2 - y1) + ' ÷ ' + run + ' = ' + sg(m)],
+        trap: { i: 2, text: 'Gradient = ' + run + ' ÷ ' + sg(y2 - y1) + ' (run over rise).' } }; },
+    function () { var m = nz(-4, 5), c = ri(-8, 8), x = nz(-5, 6);
+      return { kind: 'num', q: 'For the line ' + lin(m, c) + ', what is y when x = ' + sg(x) + '?', a: String(m * x + c),
+        steps: ['Put x = ' + sg(x) + ' in: y = ' + sg(m) + ' × ' + br(x) + (c ? (c < 0 ? ' − ' + -c : ' + ' + c) : '') + '.', sg(m) + ' × ' + br(x) + ' = ' + sg(m * x) + '.', 'y = ' + sg(m * x + c)],
+        trap: { i: 1, text: sg(m) + ' × ' + br(x) + ' = ' + sg(-m * x) + '.' } }; },
+    function () { var k = pick([2, 3, 4]), m = nz(-4, 4), c = ri(-6, 6);
+      return { kind: 'num', q: 'Where does the line ' + k + 'y = ' + (k * m === 1 ? '' : sg(k * m)) + 'x' + (k * c ? (k * c < 0 ? ' − ' + -k * c : ' + ' + k * c) : '') + ' cross the y-axis? (Give the y value.)', a: String(c),
+        steps: ['Get y on its own: divide everything by ' + k + '.', lin(m, c) + '.', 'It crosses the y-axis where x = 0: y = ' + sg(c) + '.'],
+        trap: { i: 2, text: 'It crosses at the number on the end: ' + sg(k * c) + '.' } }; },
+    function () { var m = nz(-3, 4), c = ri(-5, 5), x = nz(-4, 5), on = Math.random() < 0.5, y = m * x + c + (on ? 0 : pick([-2, -1, 1, 2]));
+      return { kind: 'choice', q: 'Is the point (' + sg(x) + ', ' + sg(y) + ') on the line ' + lin(m, c) + '?', opts: ['Yes', 'No'], a: on ? 'Yes' : 'No',
+        steps: ['Put x = ' + sg(x) + ' into the equation.', 'y = ' + sg(m) + ' × ' + br(x) + (c ? (c < 0 ? ' − ' + -c : ' + ' + c) : '') + ' = ' + sg(m * x + c) + '.', on ? 'That matches ' + sg(y) + ', so yes.' : 'The point has y = ' + sg(y) + ', which doesn’t match, so no.'],
+        trap: { i: 0, text: 'Put y = ' + sg(y) + ' in as x.' } }; }
+  ]), mix([
+    function () { var m = nz(-4, 4), c = ri(-8, 8), x1 = ri(-5, -1), x2 = x1 + ri(1, 4); if (x2 === 0) x2 = 1; var y0, y1 = m * x1 + c, y2 = m * x2 + c;
+      return { kind: 'num', q: 'A straight line goes through (' + sg(x1) + ', ' + sg(y1) + ') and (' + sg(x2) + ', ' + sg(y2) + '). Where does it cross the y-axis? (Give the y value.)', a: String(c),
+        steps: ['Gradient: ' + sg(y2 - y1) + ' ÷ ' + (x2 - x1) + ' = ' + sg(m) + '.', 'Use a point in y = mx + c: ' + sg(y1) + ' = ' + sg(m) + ' × ' + br(x1) + ' + c.', 'c = ' + sg(y1) + ' − ' + br(m * x1) + ' = ' + sg(c)],
+        trap: { i: 2, text: 'c = ' + sg(y1) + ' + ' + br(m * x1) + ' = ' + sg(y1 + m * x1) + '.' } }; },
+    function () { var m = nz(-5, 5), r = nz(-6, 6), c = -m * r;
+      return { kind: 'num', q: 'Where does the line ' + lin(m, c) + ' cross the x-axis? (Give the x value.)', a: String(r),
+        steps: ['On the x-axis, y = 0.', '0 = ' + sg(m) + 'x ' + (c < 0 ? '− ' + -c : '+ ' + c) + ', so ' + sg(m) + 'x = ' + sg(-c) + '.', 'x = ' + sg(-c) + ' ÷ ' + br(m) + ' = ' + sg(r)],
+        trap: { i: 0, text: 'On the x-axis, x = 0.' } }; },
+    function () { var x = nz(-5, 5), m1 = nz(-3, 4), m2 = nz(-3, 4); if (m1 === m2) return byId('m-linear-graphs').hard.gen(); var c1 = ri(-6, 6), c2 = (m1 - m2) * x + c1;
+      return { kind: 'num', q: 'At what x value do the lines ' + lin(m1, c1) + ' and ' + lin(m2, c2) + ' cross?', a: String(x),
+        steps: ['Where they cross, the y values are equal: ' + lin(m1, c1).slice(4) + ' = ' + lin(m2, c2).slice(4) + '.', 'Collect x on one side: ' + sg(m1 - m2) + 'x = ' + sg(c2 - c1) + '.', 'x = ' + sg(x)],
+        trap: { i: 1, text: 'Collect: ' + sg(m1 + m2) + 'x = ' + sg(c2 + c1) + '.' } }; },
+    function () { var m = nz(-4, 4), c0 = ri(-5, 5), p = nz(-4, 4), q = ri(-8, 8), c = q - m * p;
+      return { kind: 'num', q: 'A line is parallel to ' + lin(m, c0) + ' and passes through (' + sg(p) + ', ' + sg(q) + '). Where does it cross the y-axis? (Give the y value.)', a: String(c),
+        steps: ['Parallel lines have the same gradient: ' + sg(m) + '.', sg(q) + ' = ' + sg(m) + ' × ' + br(p) + ' + c.', 'c = ' + sg(q) + ' − ' + br(m * p) + ' = ' + sg(c)],
+        trap: { i: 0, text: 'Parallel lines cross the y-axis at the same place: ' + sg(c0) + '.' } }; },
+    function () { var k = pick([2, 3, 4, 5]), m = nz(-4, 4), c = ri(-5, 5);
+      return { kind: 'num', q: 'What is the gradient of the line ' + k + 'y ' + (k * m < 0 ? '+ ' + -k * m : '− ' + k * m) + 'x = ' + sg(k * c) + '?', a: String(m),
+        steps: ['Get y on its own: ' + k + 'y = ' + (k * m === 1 ? '' : sg(k * m)) + 'x ' + (k * c < 0 ? '− ' + -k * c : '+ ' + k * c) + '.', 'Divide by ' + k + ': ' + lin(m, c) + '.', 'Gradient = ' + sg(m)],
+        trap: { i: 1, text: 'No need to divide: the gradient is ' + sg(k * m) + '.' } }; },
+    function () { var m = ri(1, 4), r = ri(1, 6), c = m * r;
+      return { kind: 'num', q: 'The line y = −' + (m === 1 ? '' : m) + 'x + ' + c + ' makes a triangle with the x-axis and the y-axis. What is the area of the triangle?', a: dp(r * c / 2),
+        steps: ['It crosses the y-axis at y = ' + c + ' (put x = 0).', 'It crosses the x-axis at x = ' + c + ' ÷ ' + m + ' = ' + r + ' (put y = 0).', 'Area = ½ × ' + r + ' × ' + c + ' = ' + dp(r * c / 2)],
+        trap: { i: 2, text: 'Area = ' + r + ' × ' + c + ' = ' + r * c + '.' } }; }
+  ]));
+
 })();
