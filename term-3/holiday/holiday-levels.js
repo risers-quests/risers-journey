@@ -3720,4 +3720,98 @@
         { i: 1, text: cm + ' + ' + s + ' = ' + (cm + s) + ' km' }); }
   ]);
 
+  /* ===== Batch 23: more MEDIUM types for place value, adding/subtracting, equivalent fractions, factors, angles, perimeter/area ===== */
+  addMed('m-place-value', [
+    function () { var N = ri(100000, 999999), d = String(N), k = ri(0, 3), place = [100000, 10000, 1000, 100][k], name = ['hundred thousands', 'ten thousands', 'thousands', 'hundreds'][k], dig = +d.charAt(k);
+      if (!dig) return byId('m-place-value').gen();
+      return nm('In ' + comma(N) + ', what is the VALUE of the digit in the ' + name + ' place?', dig * place,
+        ['The digit in the ' + name + ' place is ' + dig + '.', 'Its value is ' + dig + ' × ' + comma(place) + ' = ' + comma(dig * place)],
+        { i: 1, text: 'Its value is just ' + dig + '.' }); },
+    function () { var N = ri(10000, 99999) * 10 + ri(0, 9), r = Math.round(N / 1000) * 1000;
+      return nm('Round ' + comma(N) + ' to the nearest thousand.', r,
+        ['Look at the hundreds digit: ' + String(N).charAt(String(N).length - 3) + '.', (+String(N).charAt(String(N).length - 3) >= 5 ? '5 or more: round up' : 'Less than 5: round down') + ' to ' + comma(r) + '.'],
+        { i: 1, text: 'Round to the nearest hundred instead: ' + comma(Math.round(N / 100) * 100) + '.' }); },
+    function () { var a = ri(2, 9), b = ri(0, 9), c = ri(1, 9), N = a * 100000 + b * 1000 + c * 10;
+      return nm('Write in figures: ' + a + ' hundred thousands, ' + b + ' thousands and ' + c + ' tens.', N,
+        ['Put each digit in its place, with 0 in the empty places.', a + '0' + b + ',0' + c + '0 → ' + comma(N)],
+        { i: 1, text: 'Write the digits side by side: ' + a + '' + b + '' + c + '.' }); }
+  ]);
+
+  addMed('m-add-sub', [
+    function () { var a = ri(2000, 9000), b = ri(1000, 5000), c = ri(500, 3000), tot = a + b + c, have = tot + ri(100, 2000);
+      return nm('Dev has ₹' + comma(have) + '. He buys a bike for ₹' + comma(a) + ', a helmet for ₹' + comma(c) + ' and a lock for ₹' + comma(b) + '. How much money is left?', have - tot,
+        ['Total spent: ' + comma(a) + ' + ' + comma(c) + ' + ' + comma(b) + ' = ' + comma(tot) + '.', comma(have) + ' − ' + comma(tot) + ' = ₹' + comma(have - tot)],
+        { i: 1, text: comma(have) + ' − ' + comma(a) + ' = ₹' + comma(have - a) }); },
+    function () { var a = ri(10000, 60000), d = ri(1000, 9000);
+      return nm('A number is ' + comma(d) + ' less than ' + comma(a) + '. What is the number?', a - d,
+        ['“Less than” means subtract.', comma(a) + ' − ' + comma(d) + ' = ' + comma(a - d)],
+        { i: 1, text: comma(a) + ' + ' + comma(d) + ' = ' + comma(a + d) }); },
+    function () { var x = ri(1200, 8000), b = ri(300, 2000);
+      return nm('□ + ' + comma(b) + ' = ' + comma(x + b) + '. What number goes in the box?', x,
+        ['Undo the adding: ' + comma(x + b) + ' − ' + comma(b) + '.', '= ' + comma(x)],
+        { i: 0, text: 'Add again: ' + comma(x + b) + ' + ' + comma(b) + ' = ' + comma(x + 2 * b) + '.' }); }
+  ]);
+
+  addMed('m-frac-equiv', [
+    function () { var p = ri(1, 5), q; do { q = ri(p + 1, 9); } while (gcd(p, q) !== 1); var k = ri(3, 9);
+      return nm('Simplify {' + (p * k) + '/' + (q * k) + '} fully. (Type it like 2/3)', p + '/' + q,
+        ['Find the HCF of ' + (p * k) + ' and ' + (q * k) + ': ' + k + '.', 'Divide top and bottom by ' + k + ': {' + p + '/' + q + '}'],
+        { i: 1, text: 'Take 1 from the top and the bottom: {' + (p * k - 1) + '/' + (q * k - 1) + '}' }); },
+    function () { var a = rfrac(9), b; do { b = rfrac(9); } while (fsame(a, b)); var big = a.p * b.q > b.p * a.q ? a : b;
+      return ch('Which is bigger: ' + fm(a) + ' or ' + fm(b) + '?', fm(big), [fm(big === a ? b : a), 'They are equal'],
+        ['Use a common bottom number: ' + (a.q * b.q) + '.', fm(a) + ' = {' + (a.p * b.q) + '/' + (a.q * b.q) + '} and ' + fm(b) + ' = {' + (b.p * a.q) + '/' + (a.q * b.q) + '}.', 'So ' + fm(big) + ' is bigger.'],
+        { i: 1, text: 'Compare the bottoms: the bigger bottom means the bigger fraction.' }); },
+    function () { var w = ri(1, 5), q = ri(2, 9), p = ri(1, q - 1); if (gcd(p, q) !== 1) p = 1;
+      return nm('Write ' + w + '{' + p + '/' + q + '} as an improper fraction. (Type it like 7/3)', (w * q + p) + '/' + q,
+        [w + ' wholes = {' + (w * q) + '/' + q + '}.', '{' + (w * q) + '/' + q + '} + {' + p + '/' + q + '} = {' + (w * q + p) + '/' + q + '}'],
+        { i: 0, text: w + ' wholes = {' + w + '/' + q + '}.' }); }
+  ]);
+
+  addMed('m-factors', [
+    function () { var a = ri(2, 9), b = ri(2, 9); if (a === b) b++; var L = lcm(a, b);
+      return nm('Buns come in packs of ' + a + ' and sausages in packs of ' + b + '. What is the smallest number of each you can buy to have the same number of buns and sausages?', L,
+        ['You need a number in both times tables: the LCM of ' + a + ' and ' + b + '.', 'LCM = ' + L],
+        { i: 1, text: 'LCM = ' + a + ' + ' + b + ' = ' + (a + b) }); },
+    function () { var n = pick([24, 30, 36, 40, 42, 48, 60, 72]), f = []; for (var i = 1; i <= n; i++) if (n % i === 0) f.push(i);
+      return nm('How many factors does ' + n + ' have?', f.length,
+        ['List them in pairs: ' + f.slice(0, Math.ceil(f.length / 2)).map(function (x) { return x + ' × ' + (n / x); }).join(', ') + '.', 'That is ' + f.length + ' factors.'],
+        { i: 1, text: 'That is ' + Math.ceil(f.length / 2) + ' factors.' }); },
+    function () { var n = pick([91, 87, 51, 57, 69, 77, 39, 93, 97, 89, 83, 79]), pr = isPrime(n);
+      var d = 0; if (!pr) for (var i = 2; i < n; i++) if (n % i === 0) { d = i; break; }
+      return ch('Is ' + n + ' a prime number?', pr ? 'Yes, it’s prime' : 'No', [pr ? 'No' : 'Yes, it’s prime'],
+        ['Try dividing by small primes: 2, 3, 5, 7.', pr ? 'None of them divide ' + n + ' exactly, so it is prime.' : n + ' = ' + d + ' × ' + (n / d) + ', so it is not prime.'],
+        { i: 1, text: 'It is odd, so it must be prime.' }); }
+  ]);
+
+  addMed('m-angles', [
+    function () { var a = ri(20, 80), b = ri(20, 150 - a), c = 180 - a - b;
+      return nm('Two angles of a triangle are ' + a + '° and ' + b + '°. What is the third angle?', c,
+        ['The angles of a triangle add up to 180°.', '180 − ' + a + ' − ' + b + ' = ' + c + '°'],
+        { i: 0, text: 'The angles of a triangle add up to 360°.' }); },
+    function () { var a = ri(20, 160);
+      return nm('Two angles sit on a straight line. One is ' + a + '°. What is the other?', 180 - a,
+        ['Angles on a straight line add up to 180°.', '180 − ' + a + ' = ' + (180 - a) + '°'],
+        { i: 0, text: 'Angles on a straight line add up to 90°.' }); },
+    function () { var a = ri(30, 150), b = ri(30, 150), c = 360 - a - b - ri(30, 100); var d = 360 - a - b - c;
+      if (c < 20 || d < 20) return byId('m-angles').gen();
+      return nm('Three of the angles of a four-sided shape are ' + a + '°, ' + b + '° and ' + c + '°. What is the fourth?', d,
+        ['The angles of a quadrilateral add up to 360°.', '360 − ' + a + ' − ' + b + ' − ' + c + ' = ' + d + '°'],
+        { i: 0, text: 'The angles of a quadrilateral add up to 180°.' }); }
+  ]);
+
+  addMed('m-perimeter-area', [
+    function () { var L = ri(5, 20), W = ri(3, L - 1);
+      return nm('A rectangular field is ' + L + ' m long and ' + W + ' m wide. A fence goes all the way round. How many metres of fence are needed?', 2 * (L + W),
+        ['Perimeter = 2 × (length + width).', '2 × (' + L + ' + ' + W + ') = ' + (2 * (L + W)) + ' m'],
+        { i: 1, text: L + ' × ' + W + ' = ' + (L * W) + ' m' }); },
+    function () { var L = ri(4, 12), W = ri(3, 9), t = pick([1, 2]) ;
+      return nm('A floor is ' + L + ' m by ' + W + ' m. Tiles are 1 m by 1 m. How many tiles cover the floor?', L * W,
+        ['Each tile covers 1 m².', 'Area = ' + L + ' × ' + W + ' = ' + (L * W) + ' m², so ' + (L * W) + ' tiles.'],
+        { i: 1, text: 'Perimeter = 2 × (' + L + ' + ' + W + ') = ' + (2 * (L + W)) + ' tiles.' }); },
+    function () { var A = ri(3, 12), B = ri(2, 8), C = ri(2, A - 1), D = ri(2, 6), area = A * B + C * D;
+      return nm('An L-shape is made of two rectangles: one ' + A + ' cm × ' + B + ' cm and one ' + C + ' cm × ' + D + ' cm. What is its total area, in cm²?', area,
+        ['Area of the first: ' + A + ' × ' + B + ' = ' + (A * B) + '.', 'Area of the second: ' + C + ' × ' + D + ' = ' + (C * D) + '.', 'Total: ' + area + ' cm²'],
+        { i: 0, text: 'Area of the first: ' + A + ' + ' + B + ' = ' + (A + B) + '.' }); }
+  ]);
+
 })();
