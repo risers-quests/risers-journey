@@ -3622,4 +3622,102 @@
     }
   ]);
 
+  /* ===== Batch 22: more MEDIUM question types (word problems and reasoning, not bare sums) ===== */
+  function addMed(id, fns) {
+    var t = byId(id); if (!t || !t.gen) return;
+    var old = t.gen;
+    t.gen = mix([function () { return old.call(t); }].concat(fns));
+  }
+
+  addMed('m-multiply', [
+    function () { var box = ri(12, 30), each = ri(10, 25), n = ri(11, 40), tot = box * each * n;
+      return nm('A carton holds ' + box + ' packets. Each packet has ' + each + ' biscuits. How many biscuits are there in ' + n + ' cartons?', tot,
+        ['Biscuits in one carton: ' + box + ' × ' + each + ' = ' + (box * each) + '.', (box * each) + ' × ' + n + ' = ' + comma(tot)],
+        { i: 0, text: 'Biscuits in one carton: ' + box + ' + ' + each + ' = ' + (box + each) + '.' }); },
+    function () { var a = ri(3, 9) * 10 + pick([-1, 1, -2, 2]), b = ri(2, 9) * 10 + pick([-1, 1]), est = Math.round(a / 10) * 10 * Math.round(b / 10) * 10;
+      return ch('Which is the best estimate of ' + a + ' × ' + b + '?', comma(est), [comma(est * 10), comma(est / 10), comma(Math.round(a / 10) * 10 + Math.round(b / 10) * 10)],
+        ['Round each number to the nearest ten: ' + (Math.round(a / 10) * 10) + ' and ' + (Math.round(b / 10) * 10) + '.', (Math.round(a / 10) * 10) + ' × ' + (Math.round(b / 10) * 10) + ' = ' + comma(est)],
+        { i: 1, text: (Math.round(a / 10) * 10) + ' + ' + (Math.round(b / 10) * 10) + ' = ' + (Math.round(a / 10) * 10 + Math.round(b / 10) * 10) }); },
+    function () { var t = ri(2, 9), u = ri(1, 9), b = ri(11, 19), n = 10 * t + u;
+      return nm('Split it up: ' + n + ' × ' + b + ' = ' + (10 * t) + ' × ' + b + ' + ' + u + ' × ' + b + '. What is the answer?', n * b,
+        [(10 * t) + ' × ' + b + ' = ' + (10 * t * b) + '.', u + ' × ' + b + ' = ' + (u * b) + '.', (10 * t * b) + ' + ' + (u * b) + ' = ' + (n * b)],
+        { i: 0, text: (10 * t) + ' × ' + b + ' = ' + (t * b) + '.' }); }
+  ]);
+
+  addMed('m-divide', [
+    function () { var k = ri(11, 25), each = ri(15, 95), tot = k * each;
+      return nm('₹' + comma(tot) + ' is shared equally among ' + k + ' children. How much does each child get, in ₹?', each,
+        [comma(tot) + ' ÷ ' + k + '.', '= ₹' + each],
+        { i: 1, text: '= ₹' + (each * 10) }); },
+    function () { var d = ri(100, 365), w = Math.floor(d / 7), r = d % 7;
+      return nm('How many FULL weeks are there in ' + d + ' days?', w,
+        [d + ' ÷ 7 = ' + w + ' remainder ' + r + '.', 'The remainder is days left over, so ' + w + ' full weeks.'],
+        { i: 1, text: 'Round up: ' + (w + 1) + ' weeks.' }); },
+    function () { var a = ri(12, 96) * 100, b = pick([20, 30, 40, 50, 60, 80]); if (a % b) a = b * ri(20, 150);
+      return nm('Work out ' + comma(a) + ' ÷ ' + b + ' in your head.', a / b,
+        ['Cross off one zero from each: ' + comma(a / 10) + ' ÷ ' + (b / 10) + '.', '= ' + comma(a / b)],
+        { i: 0, text: 'Cross off one zero from the first number only: ' + comma(a / 10) + ' ÷ ' + b + '.' }); }
+  ]);
+
+  addMed('m-decimals', [
+    function () { var t = ri(1, 9), th = ri(1, 9), w = ri(0, 12);
+      return nm('Write ' + (w ? w + ' ones, ' : '') + t + ' tenths and ' + th + ' thousandths as a decimal.', (w || 0) + '.' + t + '0' + th,
+        ['Tenths go in the 1st place after the point, hundredths in the 2nd, thousandths in the 3rd.', 'There are no hundredths, so put a 0 there: ' + (w || 0) + '.' + t + '0' + th],
+        { i: 1, text: 'Write them side by side: ' + (w || 0) + '.' + t + th }); },
+    function () { var x = ri(1, 30) + ri(1, 99) / 100; if (Math.abs((x % 1) - 0.5) < 0.005) x += 0.01; var r = Math.round(x);
+      return nm('Round ' + x.toFixed(2) + ' to the nearest whole number.', r,
+        ['Look at the tenths digit: ' + x.toFixed(2).split('.')[1].charAt(0) + '.', (x % 1 >= 0.5 ? '5 or more: round up' : 'Less than 5: round down') + ' to ' + r + '.'],
+        { i: 1, text: Math.floor(x) === r ? 'Always round up: ' + (r + 1) + '.' : 'Just drop the decimals: ' + Math.floor(x) + '.' }); },
+    function () { var b = ri(2, 8), L = ['0.' + b, '0.' + b + '5', '0.' + b + '05', '0.' + (b - 1) + '9'], small = '0.' + (b - 1) + '9';
+      return ch('Which is the smallest?', small, L.filter(function (v) { return v !== small; }),
+        ['Write them all with 3 decimal places: ' + L.map(function (v) { return (+v).toFixed(3); }).join(', ') + '.', 'The smallest is ' + small + '.'],
+        { i: 1, text: 'The shortest number is the smallest: 0.' + b + '.' }); }
+  ]);
+
+  addMed('m-percent', [
+    function () { var n = pick([20, 25, 40, 50]), p = pick([20, 30, 40, 60]), boys = n * p / 100;
+      return nm('A class has ' + n + ' children. ' + p + '% are boys. How many girls are there?', n - boys,
+        [p + '% of ' + n + ' = ' + boys + ' boys.', 'Girls = ' + n + ' − ' + boys + ' = ' + (n - boys)],
+        { i: 1, text: 'Girls = ' + boys + '.' }); },
+    function () { var tot = pick([20, 25, 40, 50]), p = pick([60, 70, 80, 90, 75, 45]), s = tot * p / 100; if (!Number.isInteger(s)) { tot = 20; s = tot * p / 100; if (!Number.isInteger(s)) { p = 80; s = 16; } }
+      return nm('Ria scored ' + s + ' out of ' + tot + ' in a test. What is her score as a percentage?', p,
+        ['Write it as a fraction: {' + s + '/' + tot + '}.', 'Make the bottom 100: × ' + (100 / tot) + ' gives {' + p + '/100} = ' + p + '%.'],
+        { i: 1, text: 'The percentage is just ' + s + '%.' }); },
+    function () { var n = ri(5, 40) * 10; if (n === 100) n = 120; var p = pick([10, 20, 25, 50]), up = Math.random() < 0.5, ans = n * (100 + (up ? p : -p)) / 100;
+      return nm((up ? 'Increase ' : 'Decrease ') + n + ' by ' + p + '%.', ans,
+        [p + '% of ' + n + ' = ' + (n * p / 100) + '.', n + (up ? ' + ' : ' − ') + (n * p / 100) + ' = ' + ans],
+        { i: 1, text: n + (up ? ' + ' : ' − ') + p + ' = ' + (up ? n + p : n - p) }); }
+  ]);
+
+  addMed('m-integers', [
+    function () { var L = shuffle([-ri(10, 19), -ri(1, 9), 0, ri(1, 9)]), lo = Math.min.apply(null, L);
+      return ch('Which temperature is the coldest?', sg(lo) + '°C', L.filter(function (v) { return v !== lo; }).map(function (v) { return sg(v) + '°C'; }),
+        ['On a number line, colder means further left.', 'The most negative number is furthest left: ' + sg(lo) + '°C.'],
+        { i: 1, text: 'The number closest to zero is the coldest.' }); },
+    function () { var s = -ri(1, 3), up = ri(4, 9), dn = ri(2, 6), end = s + up - dn;
+      return nm('A lift starts at floor ' + sg(s) + ' (below ground). It goes up ' + up + ' floors, then down ' + dn + '. Which floor is it on now?', sgn(end),
+        [sg(s) + ' + ' + up + ' = ' + sg(s + up) + '.', sg(s + up) + ' − ' + dn + ' = ' + sg(end)],
+        { i: 0, text: sg(s) + ' + ' + up + ' = ' + sg(-s + up) + '.' }); },
+    function () { var a = ri(2, 9), b = ri(2, 9), c = ri(2, 15), ans = a * b - c;
+      return nm('Work out (−' + a + ') × (−' + b + ') − ' + c + '.', sgn(ans),
+        ['(−' + a + ') × (−' + b + ') = ' + (a * b) + ' (two negatives make a positive).', (a * b) + ' − ' + c + ' = ' + sg(ans)],
+        { i: 0, text: '(−' + a + ') × (−' + b + ') = −' + (a * b) + '.' }); }
+  ]);
+
+  addMed('m-ratio', [
+    function () { var a, b; do { a = ri(1, 7); b = ri(2, 9); } while (a === b || gcd(a, b) !== 1); var k = ri(3, 12);
+      return ch('Simplify the ratio ' + (a * k) + ' : ' + (b * k) + '.', a + ' : ' + b, [(a * k / gcd(k, 2 * k) ) + ' : ' + (b * k), (a + 1) + ' : ' + (b + 1), b + ' : ' + a],
+        ['Find the HCF of ' + (a * k) + ' and ' + (b * k) + ': ' + k + '.', 'Divide both by ' + k + ': ' + a + ' : ' + b],
+        { i: 1, text: 'Divide only the first number by ' + k + ': ' + a + ' : ' + (b * k) }); },
+    function () { var p = pick([2, 4, 5]), q; do { q = pick([3, 6, 8, 10]); } while (q === p); var g = ri(2, 6) * 30, per = g / p, ans = per * q;
+      if (!Number.isInteger(per)) { g = p * 60; per = 60; ans = per * q; }
+      return nm('A recipe for ' + p + ' people uses ' + g + ' g of rice. How much rice is needed for ' + q + ' people, in grams?', ans,
+        ['For 1 person: ' + g + ' ÷ ' + p + ' = ' + per + ' g.', 'For ' + q + ' people: ' + per + ' × ' + q + ' = ' + ans + ' g'],
+        { i: 1, text: 'For ' + q + ' people: ' + g + ' + ' + (q - p) + ' = ' + (g + q - p) + ' g' }); },
+    function () { var s = pick([2, 3, 5, 10]), cm = ri(3, 12);
+      return nm('On a map, 1 cm stands for ' + s + ' km. Two villages are ' + cm + ' cm apart on the map. How far apart are they really, in km?', s * cm,
+        ['Each cm is ' + s + ' km.', cm + ' × ' + s + ' = ' + (s * cm) + ' km'],
+        { i: 1, text: cm + ' + ' + s + ' = ' + (cm + s) + ' km' }); }
+  ]);
+
 })();
