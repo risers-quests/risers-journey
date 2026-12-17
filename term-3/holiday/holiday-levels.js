@@ -3814,4 +3814,803 @@
         { i: 0, text: 'Area of the first: ' + A + ' + ' + B + ' = ' + (A + B) + '.' }); }
   ]);
 
+
+  /* ===== Brain-busters (Hard only): multi-step problems, a few in every
+     Practice Set, Read & Get It and Mastery Check (holiday-engine.js, E.bosses). ===== */
+  function boss(id, fns) { var t = byId(id); if (!t) return; t.hard = t.hard || {}; t.hard.boss = (t.hard.boss || []).concat(fns); }
+  function T(i, text) { return { i: i, text: text }; }
+  function C2(n) { return n * (n - 1) / 2; }
+  function nth(n) { var t = n % 100, u = n % 10; return n + (t > 10 && t < 14 ? 'th' : u === 1 ? 'st' : u === 2 ? 'nd' : u === 3 ? 'rd' : 'th'); }
+
+  boss('m-place-value', [
+    function () { // count a digit 1..N
+      var N = ri(120, 999), d = ri(1, 9), c = [0, 0, 0];
+      for (var x = 1; x <= N; x++) { var s = String(x); for (var k = 0; k < s.length; k++) if (+s[s.length - 1 - k] === d) c[k]++; }
+      var tot = c[0] + c[1] + c[2];
+      return nm('You write every whole number from 1 to ' + N + '. How many times do you write the digit ' + d + '?', tot,
+        ['Count the ' + d + 's in the ones place: ' + c[0] + '.', 'Count them in the tens place: ' + c[1] + '.', 'Count them in the hundreds place: ' + c[2] + '.', 'Total: ' + c[0] + ' + ' + c[1] + ' + ' + c[2] + ' = ' + tot],
+        T(1, 'A number like ' + d + d + ' only counts once, so skip the tens place.'));
+    },
+    function () { // biggest number divisible by 5 from digits, under a limit
+      var ds; do { ds = digitsOf(6, true); } while (ds.indexOf(0) === -1 && ds.indexOf(5) === -1);
+      var best = -1, P = perms(ds);
+      P.forEach(function (p) { if (!p[0]) return; var n = +p.join(''); if (n % 5 === 0 && n % 2 === 1 && n > best) best = n; });
+      if (best < 0) return byId('m-place-value').hard.boss[1]();
+      return nm('Use each of the digits ' + ds.join(', ') + ' exactly once to make the LARGEST 6-digit number that is divisible by 5 but is ODD.', best,
+        ['Divisible by 5 means it ends in 0 or 5. Odd means it can’t end in 0, so it ends in 5.', 'Put the other digits in order, biggest first.', 'Answer: ' + comma(best)],
+        T(0, 'Divisible by 5 means it ends in 0, so put 0 last.'));
+    },
+    function () { // two equal digits, difference of place values
+      var p1 = ri(4, 6), p2 = ri(0, p1 - 2), d = ri(2, 9), digs = [];
+      for (var k = 0; k <= p1; k++) { var x; do { x = ri(0, 9); } while (x === d); digs[k] = x; }
+      digs[p1] = d; digs[p2] = d;
+      var n = +digs.slice().reverse().join(''), diff = d * Math.pow(10, p1) - d * Math.pow(10, p2);
+      return nm('In ' + comma(n) + ', what is the difference between the place values of the two ' + d + 's?', diff,
+        ['The left ' + d + ' is in the ' + PLACES[p1] + ' place: value ' + comma(d * Math.pow(10, p1)) + '.', 'The right ' + d + ' is in the ' + PLACES[p2] + ' place: value ' + comma(d * Math.pow(10, p2)) + '.', 'Difference: ' + comma(diff)],
+        T(2, 'Both are ' + d + 's, so the difference is 0.'));
+    }
+  ]);
+
+  boss('m-add-sub', [
+    function () { // hidden digits
+      var a = ri(2000, 6999), b = ri(1000, 2999), s = a + b, p1 = ri(0, 3), p2; do { p2 = ri(0, 3); } while (p2 === p1);
+      var A = String(a).split(''), B = String(b).split(''), x = +A[3 - p1], y = +B[3 - p2]; A[3 - p1] = '■'; B[3 - p2] = '▲';
+      return nm(A.join('') + ' + ' + B.join('') + ' = ' + s + '. ■ and ▲ are single digits. What is ■ + ▲?', x + y,
+        ['Work column by column from the ones, carrying as you go.', 'The ' + PLACES[p1] + ' column gives ■ = ' + x + '; the ' + PLACES[p2] + ' column gives ▲ = ' + y + '.', '■ + ▲ = ' + (x + y)],
+        T(0, 'Start from the thousands column and ignore carries.'));
+    },
+    function () { // Gauss sum
+      var A = ri(101, 300), B = A + ri(40, 200), n = B - A + 1, S = (A + B) * n / 2;
+      if (S % 1) return byId('m-add-sub').hard.boss[1]();
+      return nm('Add up every whole number from ' + A + ' to ' + B + ' (including both).', S,
+        ['There are ' + B + ' − ' + A + ' + 1 = ' + n + ' numbers.', 'Pair the first with the last: ' + A + ' + ' + B + ' = ' + (A + B) + '. Every pair makes the same.', 'Sum = ' + (A + B) + ' × ' + n + ' ÷ 2 = ' + comma(S)],
+        T(0, 'There are ' + B + ' − ' + A + ' = ' + (n - 1) + ' numbers.'));
+    },
+    function () { // work backwards
+      var x = ri(1000, 9000), a = ri(1200, 4999), b = ri(5000, 9999), c = ri(1000, 6000), r = x + a - b + c;
+      if (r < 1000) return byId('m-add-sub').hard.boss[2]();
+      return nm('Mira thinks of a number. She adds ' + comma(a) + ', subtracts ' + comma(b) + ', then adds ' + comma(c) + '. She gets ' + comma(r) + '. What was her number?', x,
+        ['Work backwards and do the opposite of each step.', comma(r) + ' − ' + comma(c) + ' = ' + comma(r - c) + '; + ' + comma(b) + ' = ' + comma(r - c + b) + '.', '− ' + comma(a) + ' = ' + comma(x)],
+        T(0, 'Do the same steps again in the same order.'));
+    }
+  ]);
+
+  boss('m-multiply', [
+    function () { // trailing zeros of n!
+      var n = ri(26, 99), z = Math.floor(n / 5) + Math.floor(n / 25);
+      return nm('1 × 2 × 3 × … × ' + n + ' is a huge number. How many zeros does it end with?', z,
+        ['Each zero at the end comes from a 2 × 5. There are plenty of 2s, so count the 5s.', 'Multiples of 5 up to ' + n + ': ' + Math.floor(n / 5) + '.', 'Multiples of 25 give an extra 5 each: ' + Math.floor(n / 25) + '.', 'Zeros: ' + z],
+        T(2, 'Multiples of 25 are already counted, so add nothing more.'));
+    },
+    function () { // consecutive evens product
+      var n = 2 * ri(10, 45), P = n * (n + 2);
+      return nm('Two consecutive even numbers multiply to make ' + comma(P) + '. What do they add up to?', 2 * n + 2,
+        ['The two numbers are close together, so each is near the square root of ' + comma(P) + '.', 'Try ' + n + ' × ' + (n + 2) + ' = ' + comma(P) + '. ✓', 'Sum: ' + n + ' + ' + (n + 2) + ' = ' + (2 * n + 2)],
+        T(1, 'Try ' + (n + 1) + ' × ' + (n + 1) + '; they must both be ' + (n + 1) + '.'));
+    },
+    function () { // multi-step sharing
+      var cr = ri(6, 18), bx = ri(12, 24), pk = ri(8, 25), tot = cr * bx * pk, cls, kids;
+      var tries = 0; do { cls = ri(4, 9); kids = ri(24, 36); tries++; } while (tot % (cls * kids) && tries < 200);
+      if (tot % (cls * kids)) return byId('m-multiply').hard.boss[2]();
+      var each = tot / (cls * kids);
+      return nm('A school buys ' + cr + ' crates. Each crate holds ' + bx + ' boxes of ' + pk + ' pencils. The pencils are shared equally between ' + cls + ' classes of ' + kids + ' children. How many pencils does each child get?', each,
+        ['Pencils: ' + cr + ' × ' + bx + ' × ' + pk + ' = ' + comma(tot) + '.', 'Children: ' + cls + ' × ' + kids + ' = ' + (cls * kids) + '.', 'Each: ' + comma(tot) + ' ÷ ' + (cls * kids) + ' = ' + each],
+        T(1, 'Children: ' + cls + ' + ' + kids + ' = ' + (cls + kids) + '.'));
+    }
+  ]);
+
+  boss('m-divide', [
+    function () { // same remainder
+      var s = pick([[4, 6, 9], [3, 4, 5], [6, 8, 12], [5, 6, 8], [4, 9, 12], [6, 10, 15], [8, 12, 18]]), L = lcm(lcm(s[0], s[1]), s[2]), r = ri(1, s[0] - 1);
+      return nm('What is the smallest number bigger than ' + r + ' that leaves a remainder of ' + r + ' when divided by ' + s[0] + ', by ' + s[1] + ' AND by ' + s[2] + '?', L + r,
+        ['Take away the remainder: the number − ' + r + ' must divide exactly by ' + s.join(', ') + '.', 'The smallest such number is the LCM of ' + s.join(', ') + ' = ' + L + '.', 'Add the remainder back: ' + L + ' + ' + r + ' = ' + (L + r)],
+        T(1, 'Multiply them: ' + s[0] + ' × ' + s[1] + ' × ' + s[2] + ' = ' + (s[0] * s[1] * s[2]) + '.'));
+    },
+    function () { // remainder by a factor
+      var d = pick([12, 18, 20, 24, 30, 36]), fs2 = [], k;
+      for (k = 3; k < d; k++) if (d % k === 0) fs2.push(k);
+      var e = pick(fs2), r = ri(e + 1, d - 1), q = ri(20, 90), N = d * q + r;
+      return nm('When a number is divided by ' + d + ', the remainder is ' + r + '. What is the remainder when the same number is divided by ' + e + '?', r % e,
+        ['The number = ' + d + ' × (something) + ' + r + '.', d + ' divides exactly by ' + e + ', so that part leaves nothing over.', 'So only ' + r + ' matters: ' + r + ' ÷ ' + e + ' leaves ' + (r % e) + '.', '(Check with ' + N + ': ' + N + ' ÷ ' + e + ' leaves ' + (N % e) + '.)'],
+        T(2, 'The remainder stays ' + r + '.'));
+    },
+    function () { // divisible by a or b
+      var a = pick([3, 4, 6]), b = pick([5, 7]), N = ri(150, 600), A = Math.floor(N / a), B = Math.floor(N / b), AB = Math.floor(N / (a * b)), ans = A + B - AB;
+      return nm('How many whole numbers from 1 to ' + N + ' divide exactly by ' + a + ' or by ' + b + ' (or both)?', ans,
+        ['Multiples of ' + a + ': ' + N + ' ÷ ' + a + ' → ' + A + '.', 'Multiples of ' + b + ': ' + N + ' ÷ ' + b + ' → ' + B + '.', 'Multiples of both (of ' + (a * b) + ') were counted twice: ' + AB + '.', 'Answer: ' + A + ' + ' + B + ' − ' + AB + ' = ' + ans],
+        T(2, 'Multiples of both are fine: no need to take any away.'));
+    }
+  ]);
+
+  boss('m-frac-equiv', [
+    function () {
+      var p = ri(2, 7), q = ri(p + 1, 12); if (gcd(p, q) !== 1) return byId('m-frac-equiv').hard.boss[0]();
+      var k = ri(4, 15), S = k * (p + q);
+      return nm('A fraction is equivalent to ' + fq(p, q) + '. Its top and bottom add up to ' + S + '. What is its denominator?', k * q,
+        ['Top : bottom = ' + p + ' : ' + q + ', so the total is ' + (p + q) + ' parts.', 'One part = ' + S + ' ÷ ' + (p + q) + ' = ' + k + '.', 'Denominator: ' + q + ' × ' + k + ' = ' + (k * q)],
+        T(1, 'One part = ' + S + ' ÷ ' + q + '.'));
+    },
+    function () {
+      var a = fr(ri(1, 5), ri(6, 9)), b = fr(ri(3, 7), ri(8, 11)); if (a.p * b.q >= b.p * a.q) return byId('m-frac-equiv').hard.boss[1]();
+      var m = fr(a.p * b.q + b.p * a.q, 2 * a.q * b.q);
+      return nm('What fraction is exactly halfway between ' + fm(a) + ' and ' + fm(b) + '? Give it in its simplest form.', fs(m),
+        ['Add them: ' + fm(a) + ' + ' + fm(b) + ' = ' + fm(fadd(a, b)) + '.', 'Halfway means half of the total: ' + fm(fadd(a, b)) + ' ÷ 2.', '= ' + fm(m)],
+        T(1, 'Halfway: add the tops and add the bottoms.'));
+    },
+    function () {
+      var a = fr(ri(1, 3), ri(4, 7)), b = fr(ri(2, 5), ri(5, 6)), D = pick([20, 24, 30, 36, 40, 48, 60]), c = 0;
+      if (a.p * b.q >= b.p * a.q) return byId('m-frac-equiv').hard.boss[2]();
+      for (var n = 1; n < D; n++) if (n * a.q > a.p * D && n * b.q < b.p * D) c++;
+      if (c < 2) return byId('m-frac-equiv').hard.boss[2]();
+      return nm('How many fractions with denominator ' + D + ' (like ' + fq(1, D) + ', ' + fq(2, D) + ', …) are strictly between ' + fm(a) + ' and ' + fm(b) + '?', c,
+        ['Write both with denominator ' + D + ': ' + fm(a) + ' = ' + dp(a.p * D / a.q, 2) + '/' + D + ', ' + fm(b) + ' = ' + dp(b.p * D / b.q, 2) + '/' + D + '.', 'Count the whole-number tops strictly between them.', 'Answer: ' + c],
+        T(1, 'Count the tops between them, including both ends.'));
+    }
+  ]);
+
+  boss('m-frac-addsub', [
+    function () {
+      var k = ri(5, 12), terms = []; for (var i = 1; i <= Math.min(k, 4); i++) terms.push(fq(1, i * (i + 1)));
+      return nm('Work out ' + terms.join(' + ') + ' + … + ' + fq(1, k * (k + 1)) + '. (Each bottom is n × (n + 1).)', fs(fr(k, k + 1)),
+        ['Each piece splits into two: 1 ÷ (n × (n + 1)) = 1/n − 1/(n + 1). For example ' + fq(1, 6) + ' = ' + fq(1, 2) + ' − ' + fq(1, 3) + '.', 'Add them: almost everything cancels, leaving 1 − ' + fq(1, k + 1) + '.', '= ' + fq(k, k + 1)],
+        T(1, 'Add the tops and the bottoms: it gets bigger than 1.'));
+    },
+    function () {
+      var Q = pick([12, 15, 20, 24, 30]), dn = []; for (var d = 2; d <= Q; d++) if (Q % d === 0 && d < Q) dn.push(d);
+      var a = fr(ri(1, Q - 1), Q), u = fr(1, pick(dn)), v = fr(1, pick(dn));
+      var r = fadd(fsub(a, u), v);
+      if (u.q === v.q || a.p * u.q <= u.p * a.q || r.p >= r.q || r.p <= 0) return byId('m-frac-addsub').hard.boss[1]();
+      return nm('A tank is ' + fm(a) + ' full. ' + fm(u) + ' of the whole tank is used, then ' + fm(v) + ' of the whole tank is added. What fraction of the tank is full now?', fs(r),
+        ['Start: ' + fm(a) + '.', 'Used: ' + fm(a) + ' − ' + fm(u) + ' = ' + fm(fsub(a, u)) + '.', 'Added: ' + fm(fsub(a, u)) + ' + ' + fm(v) + ' = ' + fm(r)],
+        T(2, 'Added: ' + fm(fsub(a, u)) + ' + ' + fm(v) + ': add the tops and add the bottoms.'));
+    },
+    function () {
+      var a = pick([2, 3, 4, 5]), b = pick([3, 4, 5, 6]), k = ri(2, 12), Tt = a * b * k * 2;
+      var left1 = Tt - Tt / a, left2 = left1 - left1 / b;
+      return nm('Ravi read ' + fq(1, a) + ' of a book on Monday and ' + fq(1, b) + ' of the REST on Tuesday. He still has ' + left2 + ' pages to read. How many pages are in the book?', Tt,
+        ['After Monday, ' + fq(a - 1, a) + ' of the book is left.', 'Tuesday leaves ' + fq(b - 1, b) + ' of that: ' + fq(a - 1, a) + ' × ' + fq(b - 1, b) + ' = ' + fm(fr((a - 1) * (b - 1), a * b)) + ' of the book.', fm(fr((a - 1) * (b - 1), a * b)) + ' of the book = ' + left2 + ' pages, so the book = ' + Tt + ' pages.'],
+        T(1, 'He has read ' + fq(1, a) + ' + ' + fq(1, b) + ' of the book.'));
+    }
+  ]);
+
+  boss('m-frac-multiply', [
+    function () {
+      var a = pick([3, 4, 5]), b = pick([3, 4, 5]), k = ri(3, 15), S = a * b * k * 10, m1 = S / a, rest = S - m1, m2 = rest * (b - 1) / b, left = rest - m2;
+      if (m2 % 1 || left % 1) return byId('m-frac-multiply').hard.boss[0]();
+      return nm('Neha spent ' + fq(1, a) + ' of her money on a book and ' + fq(b - 1, b) + ' of what was left on a game. She had ' + rs(left) + ' left. How much did she start with?', S,
+        ['After the book, ' + fq(a - 1, a) + ' is left.', 'After the game, ' + fq(1, b) + ' of that is left: ' + fq(a - 1, a) + ' × ' + fq(1, b) + ' = ' + fm(fr(a - 1, a * b)) + ' of her money.', fm(fr(a - 1, a * b)) + ' = ' + rs(left) + ', so she started with ' + rs(S) + '.'],
+        T(1, 'The game cost ' + fq(b - 1, b) + ' of all her money.'));
+    },
+    function () {
+      var p = pick([[2, 3, 1, 4], [3, 4, 1, 3], [3, 5, 1, 4], [5, 6, 1, 2], [2, 3, 2, 5], [3, 4, 2, 3]]), L = lcm(p[1], p[3]), k = ri(2, 9), N = L * k;
+      var diff = N * p[0] / p[1] - N * p[2] / p[3];
+      return nm(fq(p[0], p[1]) + ' of a number is ' + diff + ' more than ' + fq(p[2], p[3]) + ' of it. What is the number?', N,
+        ['The gap is ' + fq(p[0], p[1]) + ' − ' + fq(p[2], p[3]) + ' = ' + fm(fsub(fr(p[0], p[1]), fr(p[2], p[3]))) + ' of the number.', fm(fsub(fr(p[0], p[1]), fr(p[2], p[3]))) + ' of the number = ' + diff + '.', 'Number = ' + diff + ' ÷ ' + fm(fsub(fr(p[0], p[1]), fr(p[2], p[3]))) + ' = ' + N],
+        T(2, 'Number = ' + diff + ' × ' + fm(fsub(fr(p[0], p[1]), fr(p[2], p[3]))) + '.'));
+    },
+    function () {
+      var n = ri(6, 40);
+      return nm('Work out (1 − ' + fq(1, 2) + ') × (1 − ' + fq(1, 3) + ') × (1 − ' + fq(1, 4) + ') × … × (1 − ' + fq(1, n) + ').', fs(fr(1, n)),
+        ['Each bracket simplifies: ' + fq(1, 2) + ' × ' + fq(2, 3) + ' × ' + fq(3, 4) + ' × … × ' + fq(n - 1, n) + '.', 'Each top cancels the bottom before it.', 'Only 1 on top and ' + n + ' on the bottom are left: ' + fq(1, n)],
+        T(1, 'Nothing cancels, so multiply all the tops and all the bottoms.'));
+    }
+  ]);
+
+  boss('m-decimals', [
+    function () {
+      var w = ri(1, 9), t = ri(0, 8), lo = ri(0, 4), hi = ri(lo + 3, 9), A = w + '.' + t + (lo ? lo : ''), B = w + '.' + t + hi, c = hi - lo - 1;
+      return nm('How many numbers with exactly two decimal places (like ' + w + '.' + t + '5) lie strictly between ' + A + ' and ' + B + '?', c,
+        [(lo ? 'Both have two decimal places already.' : A + ' = ' + w + '.' + t + '0.'), 'List them: ' + w + '.' + t + (lo + 1) + ' up to ' + w + '.' + t + (hi - 1) + '.', 'Count: ' + c],
+        T(0, A + ' has only one decimal place, so start from ' + w + '.' + t + '0 and count it.'));
+    },
+    function () {
+      var S = ri(50, 400) / 100, D = ri(10, 150) / 100;
+      var a = (S + D) / 2, b = (S - D) / 2; if (b <= 0 || Math.round(a * 1000) % 5) return byId('m-decimals').hard.boss[1]();
+      return nm('Two numbers add up to ' + dp(S, 2) + '. One is ' + dp(D, 2) + ' bigger than the other. What is the bigger number?', dp(a, 3),
+        ['Take the difference off: ' + dp(S, 2) + ' − ' + dp(D, 2) + ' = ' + dp(S - D, 2) + '. That is two of the smaller number.', 'Smaller: ' + dp(S - D, 2) + ' ÷ 2 = ' + dp(b, 3) + '.', 'Bigger: ' + dp(b, 3) + ' + ' + dp(D, 2) + ' = ' + dp(a, 3)],
+        T(1, 'Smaller: ' + dp(S, 2) + ' ÷ 2 = ' + dp(S / 2, 3) + '.'));
+    },
+    function () {
+      var d = ri(1, 9), x = ri(1, 9), list = shuffle(['0.' + d + '0' + x, '0.' + d + x, '0.' + d, '0.0' + d + x, '0.' + x + d, '0.' + d + x + '1']), vals = list.map(Number);
+      if (d === x) return byId('m-decimals').hard.boss[2]();
+      var srt = list.slice().sort(function (p, q) { return +p - +q; }), uniq = {}; list.forEach(function (s) { uniq[+s] = 1; }); if (Object.keys(uniq).length < 6) return byId('m-decimals').hard.boss[2]();
+      return ch('Put these in order from smallest: ' + list.join(', ') + '. Which is THIRD?', srt[2], [srt[1], srt[3], srt[4], list[0]],
+        ['Line them up with the same number of decimal places: ' + list.map(function (s) { return (+s).toFixed(4); }).join(', ') + '.', 'Order: ' + srt.join(' < ') + '.', 'Third: ' + srt[2]],
+        T(1, 'Order by how many digits they have: ' + list.slice().sort(function (p, q) { return p.length - q.length; }).join(' < ') + '.'));
+    }
+  ]);
+
+  boss('m-measure-time', [
+    function () { // clock angle
+      var H = ri(1, 11), M = pick([10, 15, 20, 25, 35, 40, 45, 50]), raw = Math.abs(30 * H - 5.5 * M), ang = Math.min(raw, 360 - raw);
+      return nm('What is the smaller angle between the hour hand and the minute hand at ' + H + ':' + (M < 10 ? '0' : '') + M + '?', dp(ang, 1),
+        ['The minute hand: ' + M + ' × 6° = ' + (6 * M) + '° from 12.', 'The hour hand moves 0.5° each minute: ' + H + ' × 30° + ' + M + ' × 0.5° = ' + dp(30 * H + 0.5 * M, 1) + '° from 12.', 'Gap: ' + dp(raw, 1) + '°' + (raw > 180 ? ', so the smaller angle is 360° − ' + dp(raw, 1) + '° = ' + dp(ang, 1) + '°.' : '.')],
+        T(1, 'The hour hand points exactly at the ' + H + ': ' + (30 * H) + '° from 12.'));
+    },
+    function () { // fast clock
+      var g = pick([2, 3, 4, 5, 6]), h = ri(5, 14), start = pick([6, 7, 8, 9]), real = start * 60 + h * 60, shown = real + g * h;
+      return ch('A clock gains ' + g + ' minutes every hour. It is set right at ' + start + ':00 am. What time does it show when the real time is ' + h + ' hours later?', hm(Math.floor(shown / 60), shown % 60),
+        [hm(Math.floor(real / 60), real % 60), hm(Math.floor((real + g) / 60), (real + g) % 60), hm(Math.floor((shown + g) / 60), (shown + g) % 60), hm(Math.floor((real - g * h) / 60), (real - g * h) % 60)],
+        ['Real time then: ' + hm(Math.floor(real / 60), real % 60) + '.', 'It gains ' + g + ' min × ' + h + ' hours = ' + (g * h) + ' min.', 'It shows ' + hm(Math.floor(shown / 60), shown % 60) + '.'],
+        T(1, 'It gains ' + g + ' minutes, so add ' + g + ' minutes.'));
+    },
+    function () { // overnight journey
+      var sh = ri(19, 23), sm = ri(5, 55), dh = ri(6, 11), dm = ri(5, 55), t = sh * 60 + sm + dh * 60 + dm, ah = Math.floor(t / 60) % 24, am = t % 60;
+      return ch('A train leaves at ' + hm(sh, sm) + ' on Monday. The journey takes ' + dh + ' h ' + dm + ' min. When does it arrive?', hm(ah, am) + ' Tuesday',
+        [hm(ah, am) + ' Monday', hm((ah + 1) % 24, am) + ' Tuesday', hm(ah, (am + 40) % 60) + ' Tuesday', hm((ah + 23) % 24, am) + ' Tuesday'],
+        ['Add the hours: ' + hm(sh, sm) + ' + ' + dh + ' h = ' + hm((sh + dh) % 24, sm) + (sh + dh >= 24 ? ' (next day)' : '') + '.', 'Add the minutes: + ' + dm + ' min = ' + hm(ah, am) + '.', 'It passes midnight, so it arrives on Tuesday.'],
+        T(2, 'It is still Monday because it left on Monday.'));
+    }
+  ]);
+
+  boss('m-perimeter-area', [
+    function () {
+      var k = ri(2, 5), w = ri(3, 15), L = k * w, P = 2 * (L + w);
+      return nm('A rectangle’s length is ' + k + ' times its width. Its perimeter is ' + P + ' cm. What is its area in cm²?', L * w,
+        ['Perimeter = 2 × (length + width) = 2 × (' + k + ' widths + 1 width) = ' + (2 * (k + 1)) + ' widths.', 'Width: ' + P + ' ÷ ' + (2 * (k + 1)) + ' = ' + w + ' cm, so length = ' + L + ' cm.', 'Area: ' + L + ' × ' + w + ' = ' + (L * w) + ' cm²'],
+        T(0, 'Perimeter = length + width = ' + (k + 1) + ' widths.'));
+    },
+    function () {
+      var L = ri(12, 40), W = ri(6, L - 2), w = ri(1, 3), A = (L + 2 * w) * (W + 2 * w) - L * W;
+      return nm('A lawn is ' + L + ' m by ' + W + ' m. A path ' + w + ' m wide runs all the way around the OUTSIDE. What is the area of the path in m²?', A,
+        ['The outer rectangle is ' + (L + 2 * w) + ' m by ' + (W + 2 * w) + ' m (the path adds ' + w + ' m on BOTH sides).', 'Outer area: ' + (L + 2 * w) + ' × ' + (W + 2 * w) + ' = ' + ((L + 2 * w) * (W + 2 * w)) + ' m². Lawn: ' + (L * W) + ' m².', 'Path: ' + ((L + 2 * w) * (W + 2 * w)) + ' − ' + (L * W) + ' = ' + A + ' m²'],
+        T(0, 'The outer rectangle is ' + (L + w) + ' m by ' + (W + w) + ' m.'));
+    },
+    function () {
+      var L = ri(10, 30), W; do { W = ri(2, L - 2); } while ((L + W) % 2);
+      var s = (L + W) / 2, d = s * s - L * W;
+      return nm('A square and a ' + L + ' cm by ' + W + ' cm rectangle have the same perimeter. How much bigger is the square’s area, in cm²?', d,
+        ['Rectangle perimeter: 2 × (' + L + ' + ' + W + ') = ' + (2 * (L + W)) + ' cm.', 'Square side: ' + (2 * (L + W)) + ' ÷ 4 = ' + s + ' cm, area ' + (s * s) + ' cm².', 'Difference: ' + (s * s) + ' − ' + (L * W) + ' = ' + d + ' cm²'],
+        T(1, 'Same perimeter means same area, so the difference is 0.'));
+    }
+  ]);
+
+  boss('m-factors', [
+    function () { // number of factors
+      var a = ri(1, 4), b = ri(0, 3), c = ri(0, 2), N = Math.pow(2, a) * Math.pow(3, b) * Math.pow(5, c);
+      if (N < 60 || N > 2000 || (!b && !c)) return byId('m-factors').hard.boss[0]();
+      var f = (a + 1) * (b + 1) * (c + 1), pf = ['2' + (a > 1 ? '^' + a : '')]; if (b) pf.push('3' + (b > 1 ? '^' + b : '')); if (c) pf.push('5' + (c > 1 ? '^' + c : ''));
+      return nm('How many factors does ' + comma(N) + ' have? (Count 1 and ' + comma(N) + ' too.)', f,
+        ['Prime factors: ' + comma(N) + ' = ' + pf.join(' × ') + '.', 'A factor uses each prime 0, 1, 2… times up to its power: ' + (a + 1) + (b ? ' × ' + (b + 1) : '') + (c ? ' × ' + (c + 1) : '') + ' choices.', 'Factors: ' + f],
+        T(1, 'Multiply the powers: ' + a + (b ? ' × ' + b : '') + (c ? ' × ' + c : '') + '.'));
+    },
+    function () { // HCF × LCM
+      var h = ri(2, 12), m, n; do { m = ri(2, 9); n = ri(2, 11); } while (gcd(m, n) !== 1 || m === n);
+      var A = h * m, B = h * n, L = h * m * n;
+      return nm('Two numbers have HCF ' + h + ' and LCM ' + L + '. One of them is ' + A + '. What is the other?', B,
+        ['For two numbers, HCF × LCM = the two numbers multiplied.', h + ' × ' + L + ' = ' + (h * L) + '.', 'Other number: ' + (h * L) + ' ÷ ' + A + ' = ' + B],
+        T(0, 'The other number is the LCM ÷ HCF.'));
+    },
+    function () { // bells
+      var s = pick([[6, 8, 10], [9, 12, 15], [4, 10, 15], [8, 12, 18], [6, 15, 20], [12, 16, 20]]), L = lcm(lcm(s[0], s[1]), s[2]), k = ri(2, 3);
+      return nm('Three bells ring every ' + s[0] + ', ' + s[1] + ' and ' + s[2] + ' minutes. They ring together at 9:00. How many minutes after 9:00 do they ring together for the ' + (k === 2 ? 'SECOND' : 'THIRD') + ' time after that?', L * k,
+        ['They ring together every LCM(' + s.join(', ') + ') minutes.', 'LCM = ' + L + ' minutes.', (k === 2 ? 'Second' : 'Third') + ' time: ' + k + ' × ' + L + ' = ' + (L * k) + ' minutes after 9:00.'],
+        T(1, 'LCM = ' + s[0] + ' × ' + s[1] + ' × ' + s[2] + ' = ' + (s[0] * s[1] * s[2]) + ' minutes.'));
+    }
+  ]);
+
+  boss('m-integers', [
+    function () {
+      var a = -ri(15, 40), d = ri(3, 9), n = ri(12, 30), v = a + (n - 1) * d;
+      return nm('A pattern goes ' + sg(a) + ', ' + sg(a + d) + ', ' + sg(a + 2 * d) + ', ' + sg(a + 3 * d) + ', … What is the ' + nth(n) + ' number?', sgn(v),
+        ['It goes up by ' + d + ' each time.', 'The ' + nth(n) + ' number is ' + (n - 1) + ' steps after the first: ' + (n - 1) + ' × ' + d + ' = ' + ((n - 1) * d) + '.', sg(a) + ' + ' + ((n - 1) * d) + ' = ' + sg(v)],
+        T(1, 'The ' + nth(n) + ' number is ' + n + ' steps after the first.'));
+    },
+    function () {
+      var s = -ri(3, 12), up = ri(2, 5), hrs = 6, dn = ri(1, 3), later = ri(6, 12), noon = s + up * hrs, fin = noon - dn * later;
+      return nm('At 6 am it is ' + sg(s) + '°C. It rises ' + up + '°C every hour until noon, then falls ' + dn + '°C every hour. What is the temperature ' + later + ' hours after noon?', sgn(fin),
+        ['6 am to noon is 6 hours: ' + sg(s) + ' + 6 × ' + up + ' = ' + sg(noon) + '°C.', 'Then it falls ' + later + ' × ' + dn + ' = ' + (later * dn) + '°C.', sg(noon) + ' − ' + (later * dn) + ' = ' + sg(fin) + '°C'],
+        T(0, '6 am to noon is 12 hours.'));
+    },
+    function () {
+      var a = ri(20, 80), b = a + ri(5, 40), S = (a + 1 + b) * (b - a) / 2;
+      return nm('Work out (' + sg(-a) + ') + (' + sg(-a + 1) + ') + (' + sg(-a + 2) + ') + … + ' + (b - 1) + ' + ' + b + '.', S,
+        ['Each negative cancels its positive partner: ' + sg(-a) + ' + ' + a + ' = 0, and so on, and 0 adds nothing.', 'Left over: ' + (a + 1) + ' + ' + (a + 2) + ' + … + ' + b + '.', 'That is ' + (b - a) + ' numbers averaging ' + dp((a + 1 + b) / 2, 1) + ': ' + S],
+        T(0, 'The negatives and positives all cancel, so the answer is 0.'));
+    }
+  ]);
+
+  boss('m-frac-ops', [
+    function () {
+      var a = fr(ri(1, 4), ri(2, 5)), b = fr(ri(1, 3), ri(3, 6)), c = fr(ri(3, 7), ri(2, 4)), d = fr(ri(1, 3), ri(4, 6));
+      var top = fadd(a, b), bot = fsub(c, d); if (bot.p <= 0) return byId('m-frac-ops').hard.boss[0]();
+      var r = fdiv(top, bot);
+      return nm('Work out (' + fm(a) + ' + ' + fm(b) + ') ÷ (' + fm(c) + ' − ' + fm(d) + ').', fs(r),
+        ['First bracket: ' + fm(a) + ' + ' + fm(b) + ' = ' + fm(top) + '.', 'Second bracket: ' + fm(c) + ' − ' + fm(d) + ' = ' + fm(bot) + '.', 'Divide: ' + fm(top) + ' × ' + fm(fr(bot.q, bot.p)) + ' = ' + fm(r)],
+        T(2, 'Divide: ' + fm(top) + ' × ' + fm(bot) + '.'));
+    },
+    function () {
+      var Lq = pick([2, 3, 4]), piece = fr(ri(Lq + 1, 3 * Lq), Lq), n = ri(4, 11), lq = pick([4, 8, 6]), left = fr(ri(1, lq - 1), lq);
+      if (left.p * piece.q >= piece.p * left.q) return byId('m-frac-ops').hard.boss[1]();
+      var rope = fadd(fmul(piece, fr(n, 1)), left);
+      return nm('A rope is ' + mixd(rope) + ' m long. You cut as many ' + mixd(piece) + ' m pieces as you can. How many metres are left over?', fs(left),
+        ['Pieces: ' + mixd(rope) + ' ÷ ' + mixd(piece) + ' = ' + dp(rope.p * piece.q / (rope.q * piece.p), 2) + '…, so ' + n + ' whole pieces.', 'They use ' + n + ' × ' + mixd(piece) + ' = ' + mixd(fmul(piece, fr(n, 1))) + ' m.', 'Left: ' + mixd(rope) + ' − ' + mixd(fmul(piece, fr(n, 1))) + ' = ' + fm(left) + ' m'],
+        T(0, 'Pieces: ' + mixd(rope) + ' ÷ ' + mixd(piece) + ' rounds up to ' + (n + 1) + ' pieces.'));
+    },
+    function () {
+      var a = ri(2, 6), x = fr(a + 1, a), y = fadd(fr(1, 1), fr(x.q, x.p)), z = fadd(fr(1, 1), fr(y.q, y.p));
+      return nm('Work out 1 + 1 ÷ (1 + 1 ÷ (1 + 1/' + a + ')). Give a fraction.', fs(z),
+        ['Inside first: 1 + 1/' + a + ' = ' + fm(x) + '.', 'Next: 1 + 1 ÷ ' + fm(x) + ' = 1 + ' + fm(fr(x.q, x.p)) + ' = ' + fm(y) + '.', 'Last: 1 + 1 ÷ ' + fm(y) + ' = 1 + ' + fm(fr(y.q, y.p)) + ' = ' + fm(z)],
+        T(1, 'Next: 1 + 1 ÷ ' + fm(x) + ' = 1 + ' + fm(x) + '.'));
+    }
+  ]);
+
+  boss('m-decimal-ops', [
+    function () {
+      var x = ri(6, 60), m = pick([0.4, 0.6, 0.8, 1.2, 0.25]), dv = pick([0.05, 0.2, 0.04, 0.5]), r = x * m / dv;
+      if (Math.abs(r - Math.round(r)) > 1e-9) return byId('m-decimal-ops').hard.boss[0]();
+      r = Math.round(r);
+      return nm('A number is multiplied by ' + m + ', then the answer is divided by ' + dv + '. The result is ' + r + '. What was the number?', x,
+        ['Work backwards: ' + r + ' × ' + dv + ' = ' + dp(r * dv, 4) + '.', 'Then ' + dp(r * dv, 4) + ' ÷ ' + m + ' = ' + x + '.', 'The number is ' + x],
+        T(0, 'Work backwards: ' + r + ' ÷ ' + dv + ' = ' + dp(r / dv, 4) + '.'));
+    },
+    function () {
+      var a = ri(12, 96) / 10, b = pick([0.012, 0.0004, 0.025, 0.08, 0.006]), r = a / b;
+      if (Math.abs(r * 100 - Math.round(r * 100)) > 1e-6) return byId('m-decimal-ops').hard.boss[1]();
+      var sh = String(b).split('.')[1].length;
+      return nm('Work out ' + dp(a, 2) + ' ÷ ' + b + '.', dp(r, 2),
+        ['Make the divisor a whole number: multiply both by ' + comma(Math.pow(10, sh)) + '.', dp(a * Math.pow(10, sh), 2) + ' ÷ ' + Math.round(b * Math.pow(10, sh)) + '.', '= ' + dp(r, 2)],
+        T(0, 'Multiply only ' + b + ' by ' + comma(Math.pow(10, sh)) + ', leave ' + dp(a, 2) + ' as it is.'));
+    },
+    function () {
+      var p = ri(9450, 10890) / 100, kmL = ri(12, 22), D = kmL * ri(8, 30), L = D / kmL, cost = p * L;
+      return nm('Petrol costs ₹' + p.toFixed(2) + ' a litre. A car goes ' + kmL + ' km on one litre. How much does petrol cost for a ' + D + ' km trip, to the nearest rupee?', Math.round(cost),
+        ['Litres: ' + D + ' ÷ ' + kmL + ' = ' + L + ' litres.', 'Cost: ' + L + ' × ' + p.toFixed(2) + ' = ₹' + cost.toFixed(2) + '.', 'Nearest rupee: ₹' + Math.round(cost)],
+        T(0, 'Litres: ' + D + ' × ' + kmL + ' = ' + (D * kmL) + ' litres.'));
+    }
+  ]);
+
+  boss('m-percent', [
+    function () {
+      var a = pick([10, 20, 25, 30, 40, 50]), b = pick([10, 20, 25, 30, 40, 50]), net = (100 + a) * (100 - b) / 100 - 100;
+      if (!net) return byId('m-percent').hard.boss[0]();
+      return ch('A price goes UP by ' + a + '%, then the new price goes DOWN by ' + b + '%. Overall, what happened?', (net > 0 ? 'Up ' : 'Down ') + dp(Math.abs(net), 2) + '%',
+        [(a - b > 0 ? 'Up ' : a - b < 0 ? 'Down ' : 'No change') + (a !== b ? Math.abs(a - b) + '%' : ''), (net > 0 ? 'Down ' : 'Up ') + dp(Math.abs(net), 2) + '%', (net > 0 ? 'Up ' : 'Down ') + dp(Math.abs(net) + 2, 2) + '%'],
+        ['Start with ₹100. Up ' + a + '%: ₹' + (100 + a) + '.', 'Down ' + b + '% of ₹' + (100 + a) + ': ₹' + (100 + a) + ' × ' + (100 - b) + '% = ₹' + dp((100 + a) * (100 - b) / 100, 2) + '.', 'Compared with ₹100: ' + (net > 0 ? 'up ' : 'down ') + dp(Math.abs(net), 2) + '%.'],
+        T(1, 'Down ' + b + '% of the ORIGINAL ₹100: ₹' + (100 + a - b) + '.'));
+    },
+    function () {
+      var d = pick([10, 15, 20, 25, 30, 35, 40]), O = 20 * ri(20, 150), X = O * (100 - d) / 100;
+      return nm('After a ' + d + '% discount, a bike costs ₹' + comma(X) + '. What was the price before the discount?', O,
+        ['After the discount you pay ' + (100 - d) + '% of the old price.', (100 - d) + '% = ₹' + comma(X) + ', so 1% = ₹' + dp(X / (100 - d), 2) + '.', '100% = ₹' + comma(O)],
+        T(0, 'Add ' + d + '% of ₹' + comma(X) + ' back on.'));
+    },
+    function () {
+      var p = pick([[25, 20], [100, 50], [60, 37.5], [300, 75], [150, 60], [400, 80], [20, '16 2/3'], [50, '33 1/3']]);
+      return nm('A price goes up by ' + p[0] + '%. By what percent must the NEW price go down to get back to the original?', p[1],
+        ['Start at ₹100. After the rise: ₹' + (100 + p[0]) + '.', 'It must fall by ₹' + p[0] + ' out of ₹' + (100 + p[0]) + '.', p[0] + ' ÷ ' + (100 + p[0]) + ' × 100 = ' + p[1] + '%'],
+        T(1, 'It must fall by ' + p[0] + '% to undo it.'));
+    }
+  ]);
+
+  boss('m-ratio', [
+    function () {
+      var a = ri(1, 5), b = ri(2, 6), c = ri(2, 6), d = ri(2, 7);
+      if (gcd(a, b) !== 1 || gcd(c, d) !== 1) return byId('m-ratio').hard.boss[0]();
+      var A = a * c, B = b * c, Cc = b * d, g = gcd(gcd(A, B), Cc); A /= g; B /= g; Cc /= g;
+      return ch('a : b = ' + a + ' : ' + b + ' and b : c = ' + c + ' : ' + d + '. What is a : b : c?', A + ' : ' + B + ' : ' + Cc,
+        [a + ' : ' + b + ' : ' + d, a + ' : ' + (b + c) + ' : ' + d, (a * d) + ' : ' + (b * c) + ' : ' + (b * d), A + ' : ' + Cc + ' : ' + B],
+        ['b must be the same number in both: make b = ' + (b * c / gcd(b, c) / 1) + ' (LCM of ' + b + ' and ' + c + ').', 'Scale: a : b = ' + (a * c / gcd(b, c)) + ' : ' + (b * c / gcd(b, c)) + ', b : c = ' + (b * c / gcd(b, c)) + ' : ' + (d * b / gcd(b, c)) + '.', 'a : b : c = ' + A + ' : ' + B + ' : ' + Cc],
+        T(0, 'Just join them: a : b : c = ' + a + ' : ' + b + ' : ' + d + '.'));
+    },
+    function () {
+      var p = ri(2, 5), q = p + ri(1, 3), k = ri(3, 12); if (gcd(p, q) !== 1) return byId('m-ratio').hard.boss[1]();
+      var x = (q - p) * k;
+      return nm('The ratio of boys to girls in a club is ' + p + ' : ' + q + '. When ' + x + ' more boys join, there are equal numbers of boys and girls. How many children were in the club at first?', (p + q) * k,
+        ['The ' + x + ' new boys fill the gap: ' + q + ' − ' + p + ' = ' + (q - p) + ' parts.', 'One part = ' + x + ' ÷ ' + (q - p) + ' = ' + k + '.', 'At first: ' + (p + q) + ' parts = ' + ((p + q) * k) + ' children.'],
+        T(1, 'One part = ' + x + ' ÷ ' + p + '.'));
+    },
+    function () {
+      var w = ri(4, 10), d = ri(9, 20), W = w * d, t = ri(2, d - 3), j = ri(1, 6), rem = W - w * t, nw = w + j;
+      if (rem % nw) return byId('m-ratio').hard.boss[2]();
+      var tot = t + rem / nw;
+      return nm(w + ' workers can build a wall in ' + d + ' days. They work for ' + t + ' days, then ' + j + ' more workers join. How many days does the whole wall take?', tot,
+        ['The wall is ' + w + ' × ' + d + ' = ' + W + ' worker-days of work.', 'Done in ' + t + ' days: ' + w + ' × ' + t + ' = ' + (w * t) + '. Left: ' + rem + '.', 'Now ' + nw + ' workers: ' + rem + ' ÷ ' + nw + ' = ' + (rem / nw) + ' days. Total ' + t + ' + ' + (rem / nw) + ' = ' + tot],
+        T(2, 'Now ' + nw + ' workers, so the wall takes ' + rem + ' ÷ ' + nw + ' = ' + (rem / nw) + ' days in total.'));
+    }
+  ]);
+
+  boss('m-exponents', [
+    function () {
+      var b = pick([2, 3, 4, 7, 8, 9, 12, 13, 17]), n = ri(21, 99), cyc = [], x = b % 10;
+      do { cyc.push(x); x = (x * b) % 10; } while (x !== cyc[0]);
+      var u = cyc[(n - 1) % cyc.length];
+      return nm('What is the last digit of ' + b + '^' + n + '?', u,
+        ['Last digits of the powers of ' + b + ' repeat: ' + cyc.join(', ') + ', … (every ' + cyc.length + ').', n + ' ÷ ' + cyc.length + ' leaves ' + (n % cyc.length) + (n % cyc.length ? '' : ' (so it is the last in the cycle)') + '.', 'Last digit: ' + u],
+        T(0, 'The last digit of ' + b + '^' + n + ' is the last digit of ' + b + ' × ' + n + ' = ' + (b * n) + '.'));
+    },
+    function () {
+      var b = ri(2, 5), x = ri(2, 6), v = (b + 1) * Math.pow(b, x);
+      return nm('Solve: ' + b + '^(x + 1) + ' + b + '^x = ' + comma(v) + '.', x,
+        [b + '^(x + 1) = ' + b + ' × ' + b + '^x, so the left side is ' + (b + 1) + ' × ' + b + '^x.', b + '^x = ' + comma(v) + ' ÷ ' + (b + 1) + ' = ' + comma(Math.pow(b, x)) + '.', 'x = ' + x],
+        T(0, b + '^(x + 1) + ' + b + '^x = ' + b + '^(2x + 1).'));
+    },
+    function () {
+      var a = ri(2, 6), b = ri(1, 5), c = ri(1, 4), e = 2 * a + 3 * b - 4 * c;
+      return nm('Write 4^' + a + ' × 8^' + b + ' ÷ 16^' + c + ' as a power of 2. What is the power?', sgn(e),
+        ['4 = 2², 8 = 2³, 16 = 2⁴.', 'So it is 2^' + (2 * a) + ' × 2^' + (3 * b) + ' ÷ 2^' + (4 * c) + '.', 'Power: ' + (2 * a) + ' + ' + (3 * b) + ' − ' + (4 * c) + ' = ' + sg(e)],
+        T(1, 'So it is 2^' + (a + 2) + ' × 2^' + (b + 3) + ' ÷ 2^' + (c + 4) + '.'));
+    }
+  ]);
+
+  boss('m-algebra', [
+    function () {
+      var k = ri(3, 12);
+      return nm('If x + 1/x = ' + k + ', what is x² + 1/x²?', k * k - 2,
+        ['Square both sides: (x + 1/x)² = x² + 2 + 1/x².', 'So x² + 2 + 1/x² = ' + k + '² = ' + (k * k) + '.', 'x² + 1/x² = ' + (k * k) + ' − 2 = ' + (k * k - 2)],
+        T(0, 'Square both sides: (x + 1/x)² = x² + 1/x².'));
+    },
+    function () {
+      var p = ri(2, 12), q = ri(3, 40);
+      return nm('a − b = ' + p + ' and ab = ' + q + '. What is a² + b²?', p * p + 2 * q,
+        ['(a − b)² = a² − 2ab + b².', 'So ' + p + '² = a² + b² − 2 × ' + q + ', which is ' + (p * p) + ' = a² + b² − ' + (2 * q) + '.', 'a² + b² = ' + (p * p) + ' + ' + (2 * q) + ' = ' + (p * p + 2 * q)],
+        T(1, 'So a² + b² = ' + p + '² − 2 × ' + q + ' = ' + (p * p - 2 * q) + '.'));
+    },
+    function () {
+      var x = ri(3, 12), s = [[2, 3], [1, -1], [3, 4]].map(function (c) { return [ri(1, 4), ri(-3, 9)]; }), sides = s.map(function (c) { return c[0] * x + c[1]; });
+      if (sides.some(function (v) { return v <= 0; }) || sides[0] + sides[1] <= sides[2] || sides[1] + sides[2] <= sides[0] || sides[0] + sides[2] <= sides[1]) return byId('m-algebra').hard.boss[2]();
+      var A = s[0][0] + s[1][0] + s[2][0], B = s[0][1] + s[1][1] + s[2][1], P = A * x + B, big = Math.max.apply(null, sides);
+      if (sides.filter(function (v) { return v === big; }).length > 1) return byId('m-algebra').hard.boss[2]();
+      return nm('A triangle has sides (' + s.map(function (c) { return poly([[c[0], 'x'], [c[1], '']]); }).join('), (') + ') cm. Its perimeter is ' + P + ' cm. How long is the LONGEST side?', big,
+        ['Add the sides: ' + poly([[A, 'x'], [B, '']]) + ' = ' + P + '.', 'Solve: ' + A + 'x = ' + (P - B) + ', so x = ' + x + '.', 'Sides: ' + sides.join(', ') + ' cm. Longest: ' + big + ' cm'],
+        T(2, 'The longest side is x = ' + x + ' cm.'));
+    }
+  ]);
+
+  boss('m-equations', [
+    function () {
+      var sets = [], s, k, m, n;
+      for (var tries = 0; tries < 200; tries++) { s = ri(4, 15); k = ri(3, 7); m = ri(2, k - 1); n = s * (k - m) / (m - 1); if (n % 1 === 0 && n > 0 && n < 40) break; }
+      if (n % 1 || n <= 0 || n >= 40) return byId('m-equations').hard.boss[0]();
+      return nm('A father is ' + k + ' times as old as his son. In ' + n + ' years he will be ' + m + ' times as old as his son. How old is the son now?', s,
+        ['Let the son be s. Father = ' + k + 's.', 'In ' + n + ' years: ' + k + 's + ' + n + ' = ' + m + '(s + ' + n + ').', (k - m) + 's = ' + (m * n - n) + ', so s = ' + s],
+        T(1, 'In ' + n + ' years: ' + k + 's + ' + n + ' = ' + m + 's + ' + n + '.'));
+    },
+    function () {
+      var a = 2 * ri(5, 40) + 1, S = 3 * a + 6;
+      return nm('Three consecutive ODD numbers add up to ' + S + '. What is the largest?', a + 4,
+        ['Call them n, n + 2, n + 4.', '3n + 6 = ' + S + ', so 3n = ' + (S - 6) + ' and n = ' + a + '.', 'Largest: ' + a + ' + 4 = ' + (a + 4)],
+        T(0, 'Call them n, n + 1, n + 2.'));
+    },
+    function () {
+      var p = pick([2, 3, 4, 5]), q = pick([3, 4, 6]), a = ri(1, 9), b = ri(1, 9), x, tries = 0;
+      if (p === q) return byId('m-equations').hard.boss[2]();
+      do { x = ri(5, 60); tries++; } while (((x + a) % p || (x - b) % q) && tries < 300);
+      if ((x + a) % p || (x - b) % q) return byId('m-equations').hard.boss[2]();
+      var c = (x + a) / p - (x - b) / q;
+      return nm('Solve: (x + ' + a + ')/' + p + ' − (x − ' + b + ')/' + q + ' = ' + sg(c) + '.', x,
+        ['Multiply everything by ' + lcm(p, q) + ': ' + (lcm(p, q) / p) + '(x + ' + a + ') − ' + (lcm(p, q) / q) + '(x − ' + b + ') = ' + sg(c * lcm(p, q)) + '.', 'Expand: ' + poly([[lcm(p, q) / p - lcm(p, q) / q, 'x'], [lcm(p, q) / p * a + lcm(p, q) / q * b, '']]) + ' = ' + sg(c * lcm(p, q)) + '.', 'x = ' + x],
+        T(1, 'Expand: ' + poly([[lcm(p, q) / p - lcm(p, q) / q, 'x'], [lcm(p, q) / p * a - lcm(p, q) / q * b, '']]) + ' = ' + sg(c * lcm(p, q)) + ' (− × − stays −).'));
+    }
+  ]);
+
+  boss('m-angles', [
+    function () {
+      var n = pick([5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36]), A = 180 - 360 / n;
+      return nm('Each inside angle of a regular polygon is ' + A + '°. How many sides does it have?', n,
+        ['Each outside angle = 180° − ' + A + '° = ' + (360 / n) + '°.', 'The outside angles of any polygon add up to 360°.', 'Sides: 360 ÷ ' + (360 / n) + ' = ' + n],
+        T(1, 'The outside angles add up to 180°.'));
+    },
+    function () {
+      var a, b, c, S; do { a = ri(1, 5); b = ri(a, 7); c = ri(b + 1, 9); S = a + b + c; } while (180 % S);
+      return nm('The angles of a triangle are in the ratio ' + a + ' : ' + b + ' : ' + c + '. What is the largest angle in degrees?', 180 / S * c,
+        ['Total parts: ' + a + ' + ' + b + ' + ' + c + ' = ' + S + '.', 'One part: 180° ÷ ' + S + ' = ' + (180 / S) + '°.', 'Largest: ' + c + ' × ' + (180 / S) + '° = ' + (180 / S * c) + '°'],
+        T(1, 'One part: 360° ÷ ' + S + ' = ' + dp(360 / S, 2) + '°.'));
+    },
+    function () {
+      var x = 2 * ri(10, 70), base = (180 - x) / 2, ext = 180 - base;
+      return nm('Triangle ABC has AB = AC and angle A = ' + x + '°. BC is extended past C to D. What is angle ACD?', ext,
+        ['AB = AC, so angles B and C are equal: (180° − ' + x + '°) ÷ 2 = ' + base + '° each.', 'Angle ACD is on a straight line with angle C.', 'ACD = 180° − ' + base + '° = ' + ext + '°'],
+        T(0, 'AB = AC, so angle C = angle A = ' + x + '°.'));
+    }
+  ]);
+
+  boss('m-area-volume', [
+    function () {
+      var n = ri(4, 12), w = pick([1, 2, 2]), ans = [8, 12 * (n - 2), 6 * (n - 2) * (n - 2)][w], name = ['exactly 3', 'exactly 2', 'exactly 1'][w];
+      return nm('A ' + n + ' × ' + n + ' × ' + n + ' cube is painted on the outside, then cut into 1 cm cubes. How many small cubes have ' + name + ' painted face' + (w === 2 ? '' : 's') + '?', ans,
+        ['Corner cubes have 3 painted faces (8 corners). Edge cubes (not corners) have 2: each of the 12 edges has ' + (n - 2) + '.', 'Face cubes (not on an edge) have 1: each of the 6 faces has ' + (n - 2) + ' × ' + (n - 2) + ' = ' + ((n - 2) * (n - 2)) + '.', 'Answer: ' + ans],
+        T(0, 'Each of the 12 edges has ' + n + ' cubes with 2 painted faces.'));
+    },
+    function () {
+      var L = 10 * ri(4, 15), W = 10 * ri(3, 10), H = 10 * ri(3, 8), lit = L * W * H / 1000, r = pick([2, 4, 5, 8, 10, 12]);
+      if (lit % r) return byId('m-area-volume').hard.boss[1]();
+      return nm('A tank is ' + L + ' cm long, ' + W + ' cm wide and ' + H + ' cm deep. A tap fills it at ' + r + ' litres a minute. How many minutes to fill it? (1 litre = 1000 cm³)', lit / r,
+        ['Volume: ' + L + ' × ' + W + ' × ' + H + ' = ' + comma(L * W * H) + ' cm³.', 'In litres: ' + comma(L * W * H) + ' ÷ 1000 = ' + lit + ' litres.', 'Minutes: ' + lit + ' ÷ ' + r + ' = ' + (lit / r)],
+        T(1, 'In litres: ' + comma(L * W * H) + ' ÷ 100 = ' + (L * W * H / 100) + ' litres.'));
+    },
+    function () {
+      var r = 7 * ri(1, 5), w = 7 * ri(1, 2), R = r + w, A = 22 / 7 * (R * R - r * r);
+      return nm('A round pond has radius ' + r + ' m. A path ' + w + ' m wide goes all round it. What is the area of the path in m²? (Use π = 22/7.)', A,
+        ['Outer circle radius: ' + r + ' + ' + w + ' = ' + R + ' m.', 'Path = outer area − pond area = 22/7 × (' + R + '² − ' + r + '²) = 22/7 × ' + (R * R - r * r) + '.', '= ' + A + ' m²'],
+        T(1, 'Path = 22/7 × ' + w + '² = ' + dp(22 / 7 * w * w, 2) + ' m².'));
+    }
+  ]);
+
+  boss('m-data', [
+    function () {
+      var n = ri(5, 9), m = ri(12, 40), m2 = m + pick([-3, -2, -1, 1, 2, 3]), x = n * m - (n - 1) * m2;
+      if (x <= 0) return byId('m-data').hard.boss[0]();
+      return nm('The mean of ' + n + ' numbers is ' + m + '. One number is taken away and the mean of the rest is ' + m2 + '. Which number was taken away?', x,
+        ['Total of all ' + n + ': ' + n + ' × ' + m + ' = ' + (n * m) + '.', 'Total of the other ' + (n - 1) + ': ' + (n - 1) + ' × ' + m2 + ' = ' + ((n - 1) * m2) + '.', 'Taken away: ' + (n * m) + ' − ' + ((n - 1) * m2) + ' = ' + x],
+        T(2, 'Taken away: ' + m + ' − ' + m2 + ' = ' + (m - m2) + '.'));
+    },
+    function () {
+      var b = ri(10, 20), g = ri(10, 20), mb = ri(50, 80), mg = ri(50, 85), M = (b * mb + g * mg) / (b + g);
+      if (Math.round(M * 100) / 100 !== M) return byId('m-data').hard.boss[1]();
+      return nm('In a class, ' + b + ' boys have a mean score of ' + mb + ' and ' + g + ' girls have a mean score of ' + mg + '. What is the mean score of the whole class?', dp(M, 2),
+        ['Boys’ total: ' + b + ' × ' + mb + ' = ' + (b * mb) + '. Girls’ total: ' + g + ' × ' + mg + ' = ' + (g * mg) + '.', 'Class total: ' + (b * mb + g * mg) + ' for ' + (b + g) + ' children.', 'Mean: ' + (b * mb + g * mg) + ' ÷ ' + (b + g) + ' = ' + dp(M, 2)],
+        T(0, 'Mean: (' + mb + ' + ' + mg + ') ÷ 2 = ' + dp((mb + mg) / 2, 2) + '.'));
+    },
+    function () {
+      var m = ri(5, 15), x = ri(m + 2, 3 * m), big = 5 * x - (1 + 2 + m + m + 1);
+      if (big <= m + 1) return byId('m-data').hard.boss[2]();
+      return nm('Five DIFFERENT whole numbers have a smallest of 1, a median of ' + m + ' and a mean of ' + x + '. What is the largest the biggest number could be?', big,
+        ['Total: 5 × ' + x + ' = ' + (5 * x) + '.', 'To make the biggest as big as possible, make the others as small as possible: 1, 2, ' + m + ', ' + (m + 1) + '.', 'Biggest: ' + (5 * x) + ' − ' + (1 + 2 + m + m + 1) + ' = ' + big],
+        T(1, 'The others could be 1, 1, ' + m + ', ' + m + '.'));
+    }
+  ]);
+
+  boss('m-bar-models', [
+    function () {
+      var a = ri(20, 120), y = ri(5, a - 5), A = a + y, B = 2 * a - y;
+      if (B <= 0) return byId('m-bar-models').hard.boss[0]();
+      return nm('Asha and Ben have ₹' + (A + B) + ' altogether. After Asha gives Ben ₹' + y + ', Ben has twice as much as Asha. How much did Asha have at first?', A,
+        ['The total stays ₹' + (A + B) + '. After the gift it is 1 part (Asha) + 2 parts (Ben) = 3 parts.', 'One part: ' + (A + B) + ' ÷ 3 = ' + a + '. Asha then has ₹' + a + '.', 'Before giving ₹' + y + ': ' + a + ' + ' + y + ' = ₹' + A],
+        T(2, 'Before giving ₹' + y + ': ' + a + ' − ' + y + ' = ₹' + (a - y) + '.'));
+    },
+    function () {
+      var p = ri(3, 8), q = ri(1, p - 1), k = 2 * ri(2, 10); if (gcd(p, q) !== 1) return byId('m-bar-models').hard.boss[1]();
+      var g = k * (p - q) / 2;
+      return nm('Ali and Ben had marbles in the ratio ' + p + ' : ' + q + '. Ali gave Ben ' + g + ' marbles and now they have the same. How many did Ali have at first?', p * k,
+        ['The gap is ' + (p - q) + ' part' + (p - q > 1 ? 's' : '') + '. Giving ' + g + ' closes the gap from both sides: the gap was 2 × ' + g + ' = ' + (2 * g) + '.', 'One part: ' + (2 * g) + ' ÷ ' + (p - q) + ' = ' + k + '.', 'Ali: ' + p + ' × ' + k + ' = ' + (p * k)],
+        T(0, 'Giving ' + g + ' closes the gap, so the gap was ' + g + '.'));
+    },
+    function () {
+      var g = ri(5, 30), h = ri(8, 35), H = g + h, L = 4 * g + 2 * h;
+      return nm('A farm has hens and goats: ' + H + ' heads and ' + L + ' legs. How many goats?', g,
+        ['If all ' + H + ' were hens: ' + (2 * H) + ' legs.', 'Extra legs: ' + L + ' − ' + (2 * H) + ' = ' + (L - 2 * H) + '. Each goat adds 2 more.', 'Goats: ' + (L - 2 * H) + ' ÷ 2 = ' + g],
+        T(2, 'Goats: ' + (L - 2 * H) + ' ÷ 4 = ' + dp((L - 2 * H) / 4, 2) + '.'));
+    }
+  ]);
+
+  boss('m-pythagoras', [
+    function () {
+      var t = triple(60), P = 2 * (t[0] + t[1]);
+      return nm('A rectangle has a diagonal of ' + t[2] + ' cm and one side of ' + t[0] + ' cm. What is its perimeter?', P,
+        ['The diagonal makes a right-angled triangle: other side² = ' + t[2] + '² − ' + t[0] + '² = ' + (t[2] * t[2] - t[0] * t[0]) + '.', 'Other side = ' + t[1] + ' cm.', 'Perimeter: 2 × (' + t[0] + ' + ' + t[1] + ') = ' + P + ' cm'],
+        T(0, 'Other side² = ' + t[2] + '² + ' + t[0] + '².'));
+    },
+    function () {
+      var t = triple(50), a = ri(1, t[0] - 1), c = t[0] - a;
+      return nm('A ship sails ' + a + ' km north, then ' + t[1] + ' km east, then ' + c + ' km north. How far is it from where it started (in a straight line)?', t[2],
+        ['North altogether: ' + a + ' + ' + c + ' = ' + t[0] + ' km. East: ' + t[1] + ' km.', 'Distance² = ' + t[0] + '² + ' + t[1] + '² = ' + (t[2] * t[2]) + '.', 'Distance = ' + t[2] + ' km'],
+        T(0, 'Add every leg: ' + (a + t[1] + c) + ' km.'));
+    },
+    function () {
+      var s = pick([[2, 3, 6, 7], [1, 4, 8, 9], [2, 6, 9, 11], [4, 4, 7, 9], [6, 6, 7, 11], [2, 10, 11, 15], [3, 4, 12, 13], [1, 2, 2, 3]]), k = ri(1, 3);
+      var l = s[0] * k, w = s[1] * k, h = s[2] * k;
+      return nm('A box is ' + l + ' cm by ' + w + ' cm by ' + h + ' cm. How long is the longest straight stick that fits inside (corner to opposite corner)?', s[3] * k,
+        ['Floor diagonal² = ' + l + '² + ' + w + '² = ' + (l * l + w * w) + '.', 'Space diagonal² = floor diagonal² + height² = ' + (l * l + w * w) + ' + ' + (h * h) + ' = ' + (l * l + w * w + h * h) + '.', 'Length = √' + (l * l + w * w + h * h) + ' = ' + (s[3] * k) + ' cm'],
+        T(1, 'The longest stick is the floor diagonal: √' + (l * l + w * w) + '.'));
+    }
+  ]);
+
+  boss('m-speed', [
+    function () {
+      var p = pick([[40, 60, 48], [30, 60, 40], [20, 30, 24], [60, 90, 72], [45, 90, 60], [30, 70, 42], [36, 45, 40], [40, 120, 60]]);
+      return nm('A car goes from A to B at ' + p[0] + ' km/h and comes straight back at ' + p[1] + ' km/h. What is its average speed for the whole trip?', p[2],
+        ['Pick a distance both divide into: say ' + lcm(p[0], p[1]) + ' km each way.', 'Time there: ' + dp(lcm(p[0], p[1]) / p[0], 2) + ' h. Time back: ' + dp(lcm(p[0], p[1]) / p[1], 2) + ' h.', 'Average = total distance ÷ total time = ' + (2 * lcm(p[0], p[1])) + ' ÷ ' + dp(lcm(p[0], p[1]) / p[0] + lcm(p[0], p[1]) / p[1], 2) + ' = ' + p[2] + ' km/h'],
+        T(2, 'Average = (' + p[0] + ' + ' + p[1] + ') ÷ 2 = ' + ((p[0] + p[1]) / 2) + ' km/h.'));
+    },
+    function () {
+      var a = 5 * ri(8, 16), b = 5 * ri(8, 16), m = pick([30, 45, 60, 75, 90, 120, 150]), D = (a + b) * m / 60;
+      if (D % 1) return byId('m-speed').hard.boss[1]();
+      return nm('Two towns are ' + D + ' km apart. Two cars leave at the same time towards each other at ' + a + ' km/h and ' + b + ' km/h. After how many MINUTES do they meet?', m,
+        ['They close the gap at ' + a + ' + ' + b + ' = ' + (a + b) + ' km/h.', 'Time: ' + D + ' ÷ ' + (a + b) + ' = ' + dp(D / (a + b), 2) + ' h.', 'In minutes: ' + dp(D / (a + b), 2) + ' × 60 = ' + m],
+        T(0, 'They close the gap at ' + Math.abs(a - b) + ' km/h (the difference).'));
+    },
+    function () {
+      var v = 18 * ri(2, 5), ms = v / 3.6, L = 10 * ri(10, 30), P = 10 * ri(10, 40), t = (L + P) / ms;
+      if (t % 1) return byId('m-speed').hard.boss[2]();
+      return nm('A train ' + L + ' m long travels at ' + v + ' km/h. How many seconds does it take to pass completely through a ' + P + ' m platform?', t,
+        ['In m/s: ' + v + ' × 1000 ÷ 3600 = ' + ms + ' m/s.', 'The front must travel the platform AND the train’s own length: ' + P + ' + ' + L + ' = ' + (L + P) + ' m.', 'Time: ' + (L + P) + ' ÷ ' + ms + ' = ' + t + ' s'],
+        T(1, 'It only has to travel the platform: ' + P + ' m.'));
+    }
+  ]);
+
+  boss('m-probability', [
+    function () {
+      var s = ri(3, 11), c = 0; for (var i = 1; i <= 6; i++) for (var j = 1; j <= 6; j++) if (i + j === s) c++;
+      return nm('Two ordinary dice are rolled. What is the probability that the total is ' + s + '? Give a fraction in its simplest form.', fs(fr(c, 36)),
+        ['There are 6 × 6 = 36 equally likely results.', 'Ways to make ' + s + ': ' + c + ' (for example ' + Math.max(1, s - 6) + ' + ' + (s - Math.max(1, s - 6)) + ' and ' + (s - Math.max(1, s - 6)) + ' + ' + Math.max(1, s - 6) + ' are different).', 'Probability: ' + c + '/36 = ' + fm(fr(c, 36))],
+        T(0, 'There are 11 possible totals, so it’s 1/11.'));
+    },
+    function () {
+      var r = ri(3, 8), b = ri(2, 8), n = r + b, P = fr(r * (r - 1), n * (n - 1));
+      return nm('A bag has ' + r + ' red and ' + b + ' blue balls. Two are taken out without putting the first back. What is the probability both are red?', fs(P),
+        ['First red: ' + fq(r, n) + '.', 'Then ' + (r - 1) + ' red are left out of ' + (n - 1) + ': ' + fq(r - 1, n - 1) + '.', 'Both: ' + fq(r, n) + ' × ' + fq(r - 1, n - 1) + ' = ' + fm(P)],
+        T(1, 'Second red is still ' + fq(r, n) + '.'));
+    },
+    function () {
+      var a = pick([3, 4, 6]), b = pick([5, 7]), N = 10 * ri(6, 20), c = Math.floor(N / a) + Math.floor(N / b) - Math.floor(N / (a * b)), P = fr(c, N);
+      return nm('A number is picked at random from 1 to ' + N + '. What is the probability it divides exactly by ' + a + ' or by ' + b + '?', fs(P),
+        ['Multiples of ' + a + ': ' + Math.floor(N / a) + '. Of ' + b + ': ' + Math.floor(N / b) + '.', 'Multiples of both (' + (a * b) + ') were counted twice: ' + Math.floor(N / (a * b)) + '. So ' + c + ' numbers.', 'Probability: ' + c + '/' + N + ' = ' + fm(P)],
+        T(1, 'So ' + (Math.floor(N / a) + Math.floor(N / b)) + ' numbers.'));
+    }
+  ]);
+
+  boss('m-simultaneous', [
+    function () {
+      var a = 10 * ri(8, 20), c = 10 * ri(3, a / 10 - 2), A = ri(5, 40), K = ri(5, 40), n = A + K, T2 = a * A + c * K;
+      return nm('Adult tickets cost ₹' + a + ' and child tickets ₹' + c + '. ' + n + ' tickets were sold for ₹' + comma(T2) + '. How many ADULT tickets were sold?', A,
+        ['If all ' + n + ' were child tickets: ' + n + ' × ' + c + ' = ₹' + comma(n * c) + '.', 'Extra money: ' + comma(T2) + ' − ' + comma(n * c) + ' = ₹' + comma(T2 - n * c) + '. Each adult ticket adds ₹' + (a - c) + '.', 'Adults: ' + comma(T2 - n * c) + ' ÷ ' + (a - c) + ' = ' + A],
+        T(1, 'Adults: ' + comma(T2) + ' ÷ ' + a + '.'));
+    },
+    function () {
+      var p = ri(5, 40), q = ri(10, 60), X = 3 * p + 2 * q, Y = 2 * p + 5 * q;
+      return nm('3 pens and 2 notebooks cost ₹' + X + '. 2 pens and 5 notebooks cost ₹' + Y + '. How much do 1 pen and 1 notebook cost together?', p + q,
+        ['Make the pens match: × 2 → 6p + 4n = ' + (2 * X) + '; × 3 → 6p + 15n = ' + (3 * Y) + '.', 'Subtract: 11n = ' + (3 * Y - 2 * X) + ', so n = ' + q + '. Then 3p = ' + X + ' − ' + (2 * q) + ', p = ' + p + '.', 'Together: ' + p + ' + ' + q + ' = ₹' + (p + q)],
+        T(1, 'Subtract: 11n = ' + (3 * Y + 2 * X) + '.'));
+    },
+    function () {
+      var a = ri(1, 7), b = ri(a + 1, 9), s = a + b, k = b - a;
+      return nm('A two-digit number’s digits add up to ' + s + '. When you swap the digits, the number goes up by ' + (9 * k) + '. What is the number?', 10 * a + b,
+        ['Let it be 10t + u. Swapped: 10u + t. The increase is 9(u − t) = ' + (9 * k) + ', so u − t = ' + k + '.', 't + u = ' + s + ' and u − t = ' + k + '. Add: 2u = ' + (s + k) + ', so u = ' + b + ', t = ' + a + '.', 'The number is ' + (10 * a + b)],
+        T(0, 'The increase is u − t = ' + (9 * k) + '.'));
+    }
+  ]);
+
+  boss('m-linear-graphs', [
+    function () {
+      var x = ri(-6, 6), m1 = nz(-4, 4), m2; do { m2 = nz(-4, 4); } while (m2 === m1);
+      var y = ri(-8, 8), c1 = y - m1 * x, c2 = y - m2 * x;
+      return nm('The lines y = ' + poly([[m1, 'x'], [c1, '']]) + ' and y = ' + poly([[m2, 'x'], [c2, '']]) + ' cross. What is the x-coordinate of the crossing point?', sgn(x),
+        ['Where they cross, the y values are equal: ' + poly([[m1, 'x'], [c1, '']]) + ' = ' + poly([[m2, 'x'], [c2, '']]) + '.', poly([[m1 - m2, 'x']]) + ' = ' + sg(c2 - c1) + '.', 'x = ' + sg(x)],
+        T(1, poly([[m1 + m2, 'x']]) + ' = ' + sg(c2 - c1) + '.'));
+    },
+    function () {
+      var m = nz(-4, 4), c = ri(-9, 9), x1 = ri(-5, 2), x2 = x1 + ri(1, 5), y1 = m * x1 + c, y2 = m * x2 + c;
+      return nm('A straight line goes through (' + sg(x1) + ', ' + sg(y1) + ') and (' + sg(x2) + ', ' + sg(y2) + '). Where does it cross the y-axis? (Give the y value.)', sgn(c),
+        ['Gradient = change in y ÷ change in x = ' + sg(y2 - y1) + ' ÷ ' + (x2 - x1) + ' = ' + sg(m) + '.', 'y = ' + sg(m) + 'x + c. Put in (' + sg(x1) + ', ' + sg(y1) + '): ' + sg(y1) + ' = ' + sg(m * x1) + ' + c.', 'c = ' + sg(c)],
+        T(0, 'Gradient = change in x ÷ change in y.'));
+    },
+    function () {
+      var m = pick([1, 2, 3, -1, -2, -3]), xi = ri(1, 6) * (Math.random() < 0.5 ? 1 : -1), c = -m * xi, A = Math.abs(c * xi) / 2;
+      return nm('The line y = ' + poly([[m, 'x'], [c, '']]) + ' makes a triangle with the x-axis and the y-axis. What is its area?', dp(A, 1),
+        ['It crosses the y-axis at y = ' + sg(c) + ' (put x = 0).', 'It crosses the x-axis where y = 0: x = ' + sg(xi) + '.', 'Area = ½ × ' + Math.abs(xi) + ' × ' + Math.abs(c) + ' = ' + dp(A, 1)],
+        T(2, 'Area = ' + Math.abs(xi) + ' × ' + Math.abs(c) + ' = ' + Math.abs(c * xi) + '.'));
+    }
+  ]);
+
+  boss('m-factorise', [
+    function () {
+      var a = ri(51, 99), b = ri(11, 49);
+      return nm('Use factorising to work out ' + a + '² − ' + b + '² without a calculator.', a * a - b * b,
+        ['a² − b² = (a − b)(a + b).', '(' + a + ' − ' + b + ')(' + a + ' + ' + b + ') = ' + (a - b) + ' × ' + (a + b) + '.', '= ' + comma(a * a - b * b)],
+        T(0, 'a² − b² = (a − b)².'));
+    },
+    function () {
+      var r1 = ri(1, 12), r2 = ri(r1 + 1, 15), S = r1 + r2, P = r1 * r2;
+      return nm('x² − ' + S + 'x + ' + P + ' = 0. What is the LARGER value of x?', r2,
+        ['Find two numbers that multiply to ' + P + ' and add to ' + S + ': ' + r1 + ' and ' + r2 + '.', '(x − ' + r1 + ')(x − ' + r2 + ') = 0.', 'x = ' + r1 + ' or x = ' + r2 + '. Larger: ' + r2],
+        T(1, '(x + ' + r1 + ')(x + ' + r2 + ') = 0.'));
+    },
+    function () {
+      var a = ri(2, 4), b = nz(-6, 6), c = nz(-6, 6), d = nz(-5, 5), x2 = a - 1, x1 = a * c + b - 2 * d, x0 = b * c - d * d, want = pick(['x', 'n']);
+      return nm('Expand and simplify (' + poly([[a, 'x'], [b, '']]) + ')(' + poly([[1, 'x'], [c, '']]) + ') − (' + poly([[1, 'x'], [d, '']]) + ')². What is the ' + (want === 'x' ? 'number in front of x' : 'number on its own (the constant)') + '?', sgn(want === 'x' ? x1 : x0),
+        ['First: ' + poly([[a, 'x²'], [a * c + b, 'x'], [b * c, '']]) + '.', 'Second: (' + poly([[1, 'x'], [d, '']]) + ')² = ' + poly([[1, 'x²'], [2 * d, 'x'], [d * d, '']]) + '.', 'Take away: ' + poly([[x2, 'x²'], [x1, 'x'], [x0, '']]) + '.'],
+        T(1, 'Second: (' + poly([[1, 'x'], [d, '']]) + ')² = ' + poly([[1, 'x²'], [d * d, '']]) + '.'));
+    }
+  ]);
+
+  boss('m-indian-system', [
+    function () {
+      var a = ri(1, 9), b = ri(1, 9) * 10, c = ri(1, 9) * 10, v = 100 * a + b - c / 10 * 0 - c;
+      return nm('Work out ' + a + ' crore + ' + (b / 10) + ' million − ' + c + ' lakh. Give your answer in LAKH.', 100 * a + b - c,
+        ['1 crore = 100 lakh, so ' + a + ' crore = ' + (100 * a) + ' lakh.', '1 million = 10 lakh, so ' + (b / 10) + ' million = ' + b + ' lakh.', (100 * a) + ' + ' + b + ' − ' + c + ' = ' + (100 * a + b - c) + ' lakh'],
+        T(1, '1 million = 1 lakh, so ' + (b / 10) + ' million = ' + (b / 10) + ' lakh.'));
+    },
+    function () {
+      var n = ri(2, 9), m = 10 * ri(1, 90);
+      return nm('How many crore is ' + n + ' billion + ' + m + ' million?', dp(100 * n + m / 10, 1),
+        ['1 billion = 1,000,000,000 = 100 crore, so ' + n + ' billion = ' + (100 * n) + ' crore.', '1 million = 10 lakh = 0.1 crore, so ' + m + ' million = ' + dp(m / 10, 1) + ' crore.', 'Total: ' + dp(100 * n + m / 10, 1) + ' crore'],
+        T(0, '1 billion = 10 crore.'));
+    },
+    function () {
+      var cr = ri(2, 9), lk = ri(10, 99), th = ri(10, 99), N = cr * 1e7 + lk * 1e5 + th * 1e3;
+      return nm('Write ' + cr + ' crore ' + lk + ' lakh ' + th + ' thousand as a number. How many MILLION is that? (It can be a decimal.)', dp(N / 1e6, 3),
+        ['In figures: ' + indian(N) + ' = ' + comma(N) + '.', '1 million = 1,000,000.', comma(N) + ' ÷ 1,000,000 = ' + dp(N / 1e6, 3) + ' million'],
+        T(1, '1 million = 1 lakh.'));
+    }
+  ]);
+
+  boss('m-roman', [
+    function () {
+      var a = ri(1200, 3500), b = ri(150, 999), d = a - b;
+      return ch('Work out ' + roman(a) + ' − ' + roman(b) + '. Give the answer in Roman numerals.', roman(d), [roman(d + 10), roman(d - 1), roman(d + 100), roman(a + b)],
+        [roman(a) + ' = ' + a + ', ' + roman(b) + ' = ' + b + '.', a + ' − ' + b + ' = ' + d + '.', d + ' = ' + roman(d)],
+        T(0, roman(a) + ' = ' + (a + 10) + ', ' + roman(b) + ' = ' + b + '.'));
+    },
+    function () {
+      var A = ri(1, 30) * 10 + 1000, B = A + ri(20, 99), best = 0, yr = 0;
+      for (var y = A; y <= B; y++) if (roman(y).length > best) { best = roman(y).length; yr = y; }
+      return nm('Of all the years from ' + A + ' to ' + B + ', which needs the MOST letters in Roman numerals? (If there’s a tie, give the earliest.)', yr,
+        ['Long Roman numerals come from 8s (VIII, LXXX, DCCC) and from 3s (III, XXX, CCC).', 'Check the 8s first in each place within the range.', yr + ' = ' + roman(yr) + ' (' + best + ' letters).'],
+        T(0, 'The biggest year always needs the most letters.'));
+    },
+    function () {
+      var n = ri(400, 3999), r = roman(n);
+      return nm('How many letters does ' + comma(n).replace(',', '') + ' need in Roman numerals?', r.length,
+        ['Split it by place: ' + String(n).split('').map(function (d, i, s) { return d + '×' + Math.pow(10, s.length - 1 - i); }).join(' + ') + '.', 'Write each part: ' + r + '.', 'Count: ' + r.length + ' letters'],
+        T(1, 'Write each part: one letter per digit, ' + String(n).length + ' letters.'));
+    }
+  ]);
+
+  boss('m-shapes', [
+    function () {
+      var n = ri(6, 20);
+      return nm('How many diagonals does a polygon with ' + n + ' sides have?', n * (n - 3) / 2,
+        ['From each corner you can draw a diagonal to every other corner except itself and its 2 neighbours: ' + (n - 3) + '.', n + ' corners × ' + (n - 3) + ' = ' + (n * (n - 3)) + ', but that counts each diagonal twice.', 'Diagonals: ' + (n * (n - 3)) + ' ÷ 2 = ' + (n * (n - 3) / 2)],
+        T(1, n + ' × ' + (n - 3) + ' = ' + (n * (n - 3)) + ', and that is the answer.'));
+    },
+    function () {
+      var n = ri(5, 12), tri = Math.random() < 0.5, ans = tri ? n * (n - 1) * (n - 2) / 6 : C2(n);
+      return nm(n + ' points are drawn on a circle. How many different ' + (tri ? 'triangles' : 'straight lines') + ' can be made by joining them?', ans,
+        [tri ? 'A triangle needs 3 of the points: ' + n + ' × ' + (n - 1) + ' × ' + (n - 2) + ' = ' + (n * (n - 1) * (n - 2)) + ' ordered choices.' : 'A line needs 2 points: ' + n + ' × ' + (n - 1) + ' = ' + (n * (n - 1)) + ' ordered choices.', tri ? 'Each triangle is counted 6 times (3 × 2 × 1 orders).' : 'Each line is counted twice (A to B and B to A).', 'Answer: ' + ans],
+        T(1, 'Each one is counted once.'));
+    },
+    function () {
+      var r = 7 * ri(1, 6), C = 2 * 22 / 7 * r, A = 22 / 7 * r * r;
+      return nm('A circle’s circumference is ' + C + ' cm. What is its area in cm²? (Use π = 22/7.)', A,
+        ['Circumference = 2 × π × r, so r = ' + C + ' ÷ (2 × 22/7) = ' + r + ' cm.', 'Area = π × r² = 22/7 × ' + r + ' × ' + r + '.', '= ' + A + ' cm²'],
+        T(0, 'Circumference = π × r, so r = ' + dp(C / (22 / 7), 2) + ' cm.'));
+    }
+  ]);
+
+  boss('m-rational', [
+    function () {
+      var p = fr(-ri(1, 5), ri(2, 4)), q = fr(ri(1, 7), ri(2, 5)), r = fadd(p, fmul(fsub(q, p), fr(1, 3)));
+      return nm('What number is one third of the way from ' + fm(p) + ' to ' + fm(q) + '?', fs(r),
+        ['The gap: ' + fm(q) + ' − (' + fm(p) + ') = ' + fm(fsub(q, p)) + '.', 'One third of it: ' + fm(fmul(fsub(q, p), fr(1, 3))) + '.', 'Start + that: ' + fm(p) + ' + ' + fm(fmul(fsub(q, p), fr(1, 3))) + ' = ' + fm(r)],
+        T(0, 'The gap: ' + fm(q) + ' − ' + fm(fr(-p.p, p.q)) + ' = ' + fm(fsub(q, fr(-p.p, p.q))) + '.'));
+    },
+    function () {
+      var a = fr(ri(1, 7), ri(2, 9)), c = fr(-ri(1, 5), ri(2, 7)), inv = fr(-a.p, a.q), rec = fr(c.q, c.p), s = fadd(inv, rec);
+      if (a.p === a.q || c.p === -c.q) return byId('m-rational').hard.boss[1]();
+      return nm('Add the additive inverse of ' + fm(a) + ' to the multiplicative inverse (reciprocal) of ' + fm(c) + '.', fs(s),
+        ['Additive inverse of ' + fm(a) + ': ' + fm(inv) + ' (they add to 0).', 'Reciprocal of ' + fm(c) + ': ' + fm(rec) + ' (they multiply to 1; the sign stays).', fm(inv) + ' + (' + fm(rec) + ') = ' + fm(s)],
+        T(1, 'Reciprocal of ' + fm(c) + ': ' + fm(fr(-c.q, c.p)) + ' (flip it and change the sign).'));
+    },
+    function () {
+      var ab = ri(1, 98); if (ab % 11 === 0) return byId('m-rational').hard.boss[2]();
+      var f = fr(ab, 99), s2 = (ab < 10 ? '0' : '') + ab;
+      return nm('Write 0.' + s2 + s2 + s2 + '… (the ' + s2 + ' repeats forever) as a fraction in its simplest form.', fs(f),
+        ['Let x = 0.' + s2 + s2 + '… Then 100x = ' + s2 + '.' + s2 + s2 + '…', 'Subtract: 99x = ' + ab + ', so x = ' + ab + '/99.', 'Simplest form: ' + fm(f)],
+        T(1, 'Subtract: 100x = ' + ab + ', so x = ' + ab + '/100.'));
+    }
+  ]);
+
+  boss('m-sets', [
+    function () {
+      var abc = ri(1, 5), ab = abc + ri(1, 6), bc = abc + ri(1, 6), ac = abc + ri(1, 6), A = ab + ac - abc + ri(2, 10), B = ab + bc - abc + ri(2, 10), Cc = ac + bc - abc + ri(2, 10), U = A + B + Cc - ab - bc - ac + abc;
+      return nm('n(A) = ' + A + ', n(B) = ' + B + ', n(C) = ' + Cc + ', n(A∩B) = ' + ab + ', n(B∩C) = ' + bc + ', n(A∩C) = ' + ac + ', n(A∩B∩C) = ' + abc + '. What is n(A∪B∪C)?', U,
+        ['Add the three sets: ' + (A + B + Cc) + '. Elements in two sets were counted twice.', 'Take away the pairs: ' + (A + B + Cc) + ' − ' + (ab + bc + ac) + ' = ' + (A + B + Cc - ab - bc - ac) + '. Now the middle part was added 3 times and taken away 3 times.', 'Add it back once: ' + (A + B + Cc - ab - bc - ac) + ' + ' + abc + ' = ' + U],
+        T(2, 'Take the middle part away once more: ' + (A + B + Cc - ab - bc - ac) + ' − ' + abc + ' = ' + (A + B + Cc - ab - bc - ac - abc) + '.'));
+    },
+    function () {
+      var N = ri(30, 60), a = ri(Math.ceil(N / 2) + 2, N - 3), b = ri(N - a + 3, N - 2), both = a + b - N;
+      return nm('In a group of ' + N + ' children, ' + a + ' play chess and ' + b + ' play carrom. What is the SMALLEST number who could play both?', both,
+        ['Chess + carrom = ' + (a + b) + ', but there are only ' + N + ' children.', 'At least ' + (a + b) + ' − ' + N + ' must be counted twice.', 'Smallest overlap: ' + both + ' (when everyone plays at least one).'],
+        T(2, 'Smallest overlap: 0.'));
+    },
+    function () {
+      var N = ri(30, 60), t = ri(10, N - 10), c = N - t + ri(2, Math.min(t, 10) - 1), both = t + c - N;
+      if (both < 1 || c > N) return byId('m-sets').hard.boss[2]();
+      return nm('Everyone in a group of ' + N + ' likes tea or coffee or both. ' + t + ' like tea and ' + c + ' like coffee. How many like ONLY tea?', t - both,
+        ['Both: ' + t + ' + ' + c + ' − ' + N + ' = ' + both + '.', 'Only tea = tea − both.', t + ' − ' + both + ' = ' + (t - both)],
+        T(1, 'Only tea = ' + t + ' (everyone who likes tea).'));
+    }
+  ]);
+
 })();

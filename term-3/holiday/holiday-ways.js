@@ -27,7 +27,7 @@ window.HL_WAYS = [
     why: 'Seeing it explained, then picking out what matters, makes it stick.',
     mins: { math: 20, lang: 20, write: 20 }, evidence: 'auto' },
   { id: 'practice', stage: 'practise', icon: '✏️', name: 'Practice Set',
-    line: '10 questions, marked as you go. Wrong ones come back until you fix them.',
+    line: 'A set of questions, marked as you go. Wrong ones come back until you fix them.',
     why: 'Practice with instant correction turns “I think I get it” into “I can do it”.',
     mins: { math: 25, lang: 15, write: 15 }, evidence: 'auto' },
   { id: 'game', stage: 'practise', icon: '⏱️', name: 'Beat the Clock',

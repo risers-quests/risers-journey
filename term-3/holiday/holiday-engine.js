@@ -174,10 +174,30 @@
     }
     return out;
   };
+  // Brain-busters (Hard only): multi-step problems from a topic's
+  // hard.boss makers, a different kind each time where there are enough.
+  function bossList(t) { return t && t.challenge && t.hard && t.hard.boss && t.hard.boss.length ? t.hard.boss : null; }
+  E.bosses = function (topicId, n) {
+    var B = bossList(E.topic(topicId)), out = [], seen = {};
+    if (!B) return out;
+    var order = shuffle(B.map(function (f, i) { return i; }));
+    for (var k = 0; out.length < n && k < n * 30; k++) {
+      var bi = order[k % order.length], q = B[bi]();
+      if (seen[q.q]) continue;
+      seen[q.q] = 1; q.boss = bi; out.push(q);
+    }
+    return out;
+  };
+  // Hard questions with brain-busters at the end (none where a topic has no makers).
+  E.withBosses = function (topicId, n, b) {
+    var bs = E.bosses(topicId, b);
+    return E.questions(topicId, n - bs.length).concat(bs);
+  };
   // A fresh question like this one (for the “try one like it” correction).
   // Banks: a different question on the same topic, the least seen first.
   E.another = function (topicId, qn) {
-    var t = E.topic(topicId);
+    var t = E.topic(topicId), B = bossList(t);
+    if (B && qn.boss !== undefined && B[qn.boss]) { for (var j = 0; j < 30; j++) { var bq = B[qn.boss](); if (bq.q !== qn.q) { bq.boss = qn.boss; return bq; } } }
     if (t && t.gen) { for (var i = 0; i < 30; i++) { var q = t.gen(); if (q.q !== qn.q) return q; } }
     var pool = shuffle(E.pool(topicId).filter(function (x) { return x.q + '|' + x.a !== qn.q + '|' + qn.a; }))
       .sort(function (x, y) { return seenCount(x.key) - seenCount(y.key); });
@@ -304,7 +324,7 @@
     if ((rec.attempts || []).some(function (a) { return a.total && a.score >= E.passMark(a.total); })) return true;
     return rec.best >= E.passMark(rec.total);
   };
-  E.mastery = function (topicId) { return E.questions(topicId, E.MASTERY.n); };
+  E.mastery = function (topicId) { return E.CHALLENGE ? E.withBosses(topicId, E.MASTERY.n, 2) : E.questions(topicId, E.MASTERY.n); };
 
   /* ---------- the plan & the meter ---------- */
   // How much a topic needs, by how big the gap is.

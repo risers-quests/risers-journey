@@ -182,6 +182,15 @@ if (HL.track(plan, work, '2026-12-24').overall.key !== 'ahead') fail('track: ahe
     if (base.hard && base.hard.detective) for (const d of base.hard.detective) if (!d.s.includes(d.bad)) fail(base.id, 'hard detective', d.s);
     if (!t.gen) { if (HL.pool(t.id).length < 15) fail(base.id, 'hard pool small', HL.pool(t.id).length); if (HL.cases(t.id, 5).length < 5) fail(base.id, 'hard cases'); }
     if (HL.questions(t.id, 10).length !== 10) fail(base.id, 'hard questions(10)');
+    if (base.subject === 'math' && !(base.hard && base.hard.boss && base.hard.boss.length >= 3)) fail(base.id, 'no brain-busters');
+    if (base.hard && base.hard.boss) base.hard.boss.forEach((f, bi) => { for (let i = 0; i < 2000; i++) {
+      const q = f(), txt = JSON.stringify(q);
+      if (/NaN|undefined|Infinity|null/.test(txt)) { fail(base.id, 'boss ' + bi + ': bad text', txt); break; }
+      if (!q.steps || !q.trap || q.trap.i >= q.steps.length || q.trap.text === q.steps[q.trap.i]) { fail(base.id, 'boss ' + bi + ': steps/trap', txt); break; }
+      if (q.kind === 'choice' && (!q.opts.includes(q.a) || new Set(q.opts).size !== q.opts.length || q.opts.length < 2)) { fail(base.id, 'boss ' + bi + ': opts', txt); break; }
+      if (q.kind === 'num' && !HL.check(q, q.a).ok) { fail(base.id, 'boss ' + bi + ': key fails own check', txt); break; }
+    } });
+    if (base.hard && base.hard.boss) { const m = HL.mastery(t.id), p = HL.withBosses(t.id, 15, 3); if (m.length !== HL.MASTERY.n || m.filter(q => q.boss !== undefined).length !== 2) fail(base.id, 'mastery bosses'); if (p.length !== 15) fail(base.id, 'practice 15'); const a2 = HL.another(t.id, p[14]); if (a2.boss !== p[14].boss) fail(base.id, 'boss retry'); }
     if (HL.statements(t.id, 6).length !== 6) fail(base.id, 'hard statements');
     if (base.task && !(t.task.min > base.task.min)) fail(base.id, 'hard task not longer');
   }

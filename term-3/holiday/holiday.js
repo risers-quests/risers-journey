@@ -1061,7 +1061,9 @@
       body.appendChild(box);
       var nav = el('div', 'hl-navrow');
       if (i) nav.appendChild(btn('hl-btn is-quiet', '← Back', function () { i--; card(); }));
-      nav.appendChild(btn('hl-btn', i < t.lesson.length - 1 ? 'Next →' : 'Check I’ve got it →', function () { if (i < t.lesson.length - 1) { i++; card(); } else trueFalse(body, t, done, 'read'); }));
+      nav.appendChild(btn('hl-btn', i < t.lesson.length - 1 ? 'Next →' : 'Check I’ve got it →', function () { if (i < t.lesson.length - 1) { i++; card(); } else if (E.CHALLENGE && E.questions(t.id, 1).length) trueFalse(body, t, done, 'read', '', function (f1, n1) {
+          drill(body, E.withBosses(t.id, 5, 2), t.id, 'Now use it', function (f2, n2) { done({ score: f1 + f2, total: n1 + n2 }); });
+        }); else trueFalse(body, t, done, 'read'); }));
       body.appendChild(nav);
     }
     card();
@@ -1198,6 +1200,7 @@
       body.appendChild(progressBar(solved, N));
       var cur = queue[0];
       if (cur.retry) body.appendChild(el('p', 'hl-retry', '↺ Fix-it round: one like the one you missed'));
+      else if (cur.q.boss !== undefined) body.appendChild(el('p', 'hl-eyebrow', '🧠 Brain-buster: take your time, use paper'));
       else if (label) body.appendChild(el('p', 'hl-eyebrow', label));
       var qe = questionEl(cur.q, { onAnswer: function (ok, given) {
         queue.shift();
@@ -1213,7 +1216,8 @@
 
   /* ----- Practice Set: 10 questions, correction loop ----- */
   function runPractice(body, t, w, it, done) {
-    drill(body, E.questions(t.id, 10), t.id, '', function (first, N) { done({ score: first, total: N }); });
+    var qs = E.CHALLENGE ? E.withBosses(t.id, 15, 3) : E.questions(t.id, 10);
+    drill(body, qs, t.id, '', function (first, N) { done({ score: first, total: N }); });
   }
 
   /* ----- Beat the Clock: up to 3 rounds of 60 seconds ----- */
@@ -1275,7 +1279,7 @@
 
   /* ----- Mistake Detective ----- */
   function runDetective(body, t, w, it, done) {
-    var cases = E.cases(t.id, 5), i = 0, firstTry = 0;
+    var cases = E.cases(t.id, E.CHALLENGE ? 8 : 5), i = 0, firstTry = 0;
     function next() {
       body.innerHTML = '';
       if (i >= cases.length) return done({ score: firstTry, total: cases.length });
